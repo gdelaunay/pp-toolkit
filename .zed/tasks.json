@@ -1,0 +1,47 @@
+// Tasks Power Platform : alt-shift-t (task: spawn) puis taper "PP", alt-t pour relancer la dernière.
+// Toute la logique est dans scripts/pp.ps1 (réutilisable hors Zed / en CI).
+[
+  {
+    "label": "PP: Status (profil + env)",
+    "command": "pwsh",
+    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "status"],
+    "reveal": "always"
+  },
+  {
+    "label": "PP: Pull (env → local, décompresse les canvas)",
+    "command": "pwsh",
+    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "pull"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Pack (local → out/*.zip, sans import)",
+    "command": "pwsh",
+    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "pack"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Pack (seulement la canvas app du fichier courant)",
+    "command": "pwsh",
+    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "pack", "-File", "$ZED_FILE"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Push vers dev (pack + import + publish)",
+    "command": "pwsh",
+    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "push", "-Env", "dev"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Solution Checker",
+    "command": "pwsh",
+    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "check"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Ouvrir le Maker portal",
+    "command": "pwsh",
+    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "maker"],
+    "reveal": "never",
+    "hide": "on_success"
+  }
+]
