@@ -1,0 +1,7 @@
+{
+  "solution": "MaSolution",
+  "environments": {
+    "dev": "https://<org>.crm<N>.dynamics.com/"
+  },
+  "checkerGeo": "France"
+}

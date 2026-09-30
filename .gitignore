@@ -1,3 +1,10 @@
+# Données de travail récupérées depuis les environnements (pull) : pas partie du workspace
+apps/
+solutions/
+
+# Config personnelle (solution, URL d'environnement) : copier config/workspace.example.json
+config/workspace.json
+
 # Artefacts de build / pack
 out/
 bin/

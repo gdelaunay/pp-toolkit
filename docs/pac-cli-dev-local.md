@@ -124,7 +124,7 @@ pac env who
    ```powershell
    pac canvas unpack --msapp <chemin>.msapp --sources .\apps\MonApp --layout SourceCode
    ```
-3. **Versionner** : `git add` / `commit`. On versionne les sources décompressées, pas les zip.
+3. **Versionner** (si les sources de l'app doivent l'être) : dans un repo dédié à l'app ou au projet, pas dans ce workspace (§6). On versionne les sources décompressées, pas les zip.
 4. *(Optionnel)* **Retoucher le YAML dans VS Code** (formules Power Fx, propriétés, écrans), puis :
    ```powershell
    pac canvas pack --sources .\apps\MonApp --msapp <chemin>.msapp --overwrite
@@ -159,21 +159,20 @@ Toutes ces commandes peuvent tourner en CI (GitHub Actions `microsoft/powerplatf
 - **Licences** : les Code apps et la plupart des connecteurs utiles demandent des licences Premium côté utilisateurs. Les Code apps doivent aussi être activées sur l'environnement.
 - **Git natif Power Platform** : Microsoft propose aussi une intégration Git directement dans les solutions (connexion à Azure DevOps). C'est une alternative ou un complément au couple `sync` + Git manuel. **À vérifier** : périmètre et disponibilité sur notre tenant.
 
-## 6. Structure de workspace proposée
+## 6. Structure du workspace
+
+Le repo contient **l'outillage** (scripts, config, doc, schéma), pas les apps. `solutions/` et `apps/` sont des **données de travail locales**, recréées par `pull` et ignorées par Git. Leur source de vérité reste l'environnement Dataverse. Pour versionner une solution livrée, il faudra un repo dédié par projet, ou l'intégration Git native (§5).
 
 ```
 power_workspace/
-├─ docs/                      # cette doc, conventions
-├─ solutions/
-│  └─ MaSolution/             # projet .cdsproj (pac solution init/clone)
-│     └─ src/                 # sources SolutionPackager (versionnées)
-├─ apps/
-│  └─ MonApp/                 # canvas décompressée en .pa.yaml (pac canvas unpack)
-├─ components/                # projets PCF (pac pcf init) référencés par la solution
-├─ code-apps/                 # Code apps (pac code init) si on part pro-code
-├─ config/                    # deploymentSettings par environnement
-├─ scripts/                   # pull.ps1 / push.ps1 qui enchaînent les commandes ci-dessus
-└─ .gitignore                 # bin/, obj/, out/, *.zip, node_modules/
+├─ docs/                      # cette doc, conventions            (versionné)
+├─ scripts/                   # pp.ps1, validate-pa-yaml.mjs       (versionné)
+├─ tools/                     # schéma pa.yaml                     (versionné)
+├─ config/                    # workspace.json : solution, envs    (versionné)
+├─ .zed/                      # tasks + schéma YAML pour Zed       (versionné)
+├─ solutions/<Solution>/      # pac solution clone/sync            (ignoré)
+├─ apps/<App>/                # canvas décompressée en .pa.yaml    (ignoré)
+└─ out/                       # zip, logs, checker                 (ignoré)
 ```
 
 ## 7. Ce qui est en place dans ce workspace (Zed)
@@ -218,7 +217,9 @@ Piège classique : en YAML, une valeur non quotée ne doit pas contenir « `: ` 
 
 **Pourquoi pas l'extension VS Code ?** *Power Platform Tools* apporte surtout un panneau graphique : profils d'auth, environnements, liste des solutions, un terminal pac intégré, et beaucoup de choses pour Power Pages. Elle **n'automatise pas** le cycle pull → unpack → pack → import d'une canvas. Ces scripts ne la réinventent donc pas : ils ajoutent la partie qui manque, et ils restent réutilisables en CI.
 
-**Testé le 29/09/2026** sur une solution canvas de test : `status`, `pull` et `pack` fonctionnent. Le `push` n'a **pas encore été testé**.
+**Testé les 29 et 30/09/2026** sur une solution canvas de test : `status`, `pull`, `validate`, `pack` et `push` fonctionnent. Un écran entier ajouté en YAML s'ouvre correctement dans Studio.
+
+**Mise en route** : `npm install`, puis copier `config/workspace.example.json` en `config/workspace.json` (fichier ignoré par Git) et y renseigner sa solution et ses environnements.
 
 ## 8. Prochaines étapes suggérées
 

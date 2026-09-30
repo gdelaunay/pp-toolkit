@@ -19,7 +19,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$cfg = Get-Content (Join-Path $root 'config/workspace.json') -Raw | ConvertFrom-Json
+$cfgPath = Join-Path $root 'config/workspace.json'
+if (-not (Test-Path $cfgPath)) {
+    throw "config/workspace.json absent : copie config/workspace.example.json et renseigne ta solution et tes environnements."
+}
+$cfg = Get-Content $cfgPath -Raw | ConvertFrom-Json
 
 if (-not $Solution) { $Solution = $cfg.solution }
 $envUrl = $cfg.environments.$Env
