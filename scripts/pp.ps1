@@ -9,7 +9,7 @@
 #>
 param(
     [Parameter(Mandatory, Position = 0)]
-    [ValidateSet('status', 'pull', 'pack', 'push', 'check', 'maker')]
+    [ValidateSet('status', 'pull', 'validate', 'pack', 'push', 'check', 'maker')]
     [string]$Action,
     [string]$Env = 'dev',
     [string]$Solution,
@@ -31,8 +31,15 @@ $outDir = Join-Path $root 'out'
 
 function Invoke-Pac {
     Write-Host "> pac $($args -join ' ')" -ForegroundColor DarkGray
-    & pac @args | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "pac a échoué (code $LASTEXITCODE)" }
+    # pac peut sortir en code 0 malgré une erreur (ex. import AppLeaseConflict) : on surveille aussi les lignes "Error:"
+    $failed = $false
+    & pac @args 2>&1 | ForEach-Object {
+        $line = "$_"
+        if ($line -match 'newer version of Microsoft.PowerApps.CLI') { return }
+        if ($line -match '^\s*Error:') { $failed = $true }
+        Write-Host $line
+    }
+    if ($LASTEXITCODE -ne 0 -or $failed) { throw "pac a échoué (code $LASTEXITCODE)" }
 }
 
 function Get-SolutionSrc {
@@ -62,7 +69,16 @@ function Get-TargetApps {
     $apps
 }
 
+function Test-PaYaml {
+    # pac canvas pack n'analyse pas le YAML : sans ce contrôle, les erreurs n'apparaissent qu'à l'ouverture dans Studio
+    $apps = @(Get-TargetApps)
+    if (-not $apps) { return }
+    & node (Join-Path $PSScriptRoot 'validate-pa-yaml.mjs') @($apps.FullName) | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'YAML invalide : corrige les erreurs ci-dessus avant de packer.' }
+}
+
 function Build-Solution {
+    Test-PaYaml
     foreach ($app in Get-TargetApps) {
         $msapp = Get-Msapps | Where-Object { (Get-AppName $_) -eq $app.Name } | Select-Object -First 1
         if (-not $msapp) { Write-Warning "Pas de .msapp correspondant à apps/$($app.Name) dans la solution, ignorée."; continue }
@@ -90,6 +106,9 @@ switch ($Action) {
             $dest = Join-Path $appsDir (Get-AppName $msapp)
             Invoke-Pac canvas unpack --msapp $msapp.FullName --sources $dest --layout SourceCode --overwrite
         }
+    }
+    'validate' {
+        Test-PaYaml
     }
     'pack' {
         $zip = Build-Solution

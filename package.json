@@ -1,0 +1,12 @@
+{
+  "name": "power-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-pa-yaml.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "yaml": "^2.9.1"
+  }
+}

@@ -14,6 +14,12 @@
     "save": "all"
   },
   {
+    "label": "PP: Validate (syntaxe YAML + schéma pa.yaml)",
+    "command": "pwsh",
+    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "validate"],
+    "save": "all"
+  },
+  {
     "label": "PP: Pack (local → out/*.zip, sans import)",
     "command": "pwsh",
     "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "pack"],

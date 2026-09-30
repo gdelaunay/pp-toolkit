@@ -63,7 +63,7 @@ Le profil actif est le sandbox perso. C'est l'endroit idéal pour expérimenter.
 | `pac canvas list` | Lister les canvas apps |
 | `pac canvas download` | Télécharger une app en `.msapp`, avec extraction possible |
 | `pac canvas unpack --layout SourceCode` | Transforme le `.msapp` en sources `.pa.yaml` |
-| ~~`pac canvas validate`~~ | Toujours listé dans l'aide, mais renvoie **« no longer supported »** (testé en 2.7.4) |
+| ~~`pac canvas validate`~~ | Toujours listé dans l'aide, mais renvoie **« no longer supported »** (testé en 2.7.4). Remplacé ici par `scripts/validate-pa-yaml.mjs` (voir §7) |
 | `pac canvas pack` | Reconstruit un `.msapp` à partir des sources (preview). L'app doit ensuite être **rouverte en édition dans Studio** pour être validée (avertissement pac) |
 | `pac canvas create` | Génère une canvas app à partir d'un connecteur personnalisé |
 
@@ -184,6 +184,7 @@ Toute la logique est dans **`scripts/pp.ps1`**, un script PowerShell qui ne dép
 |---|---|
 | `status` | Profil pac et environnement ciblé |
 | `pull` | `clone` au premier lancement, `sync` ensuite, puis `canvas unpack` de chaque app vers `apps/<nom>/` |
+| `validate [-File f]` | Syntaxe YAML + schéma officiel pa.yaml v3.0 (`tools/pa.schema.yaml`). Lancé automatiquement avant `pack`, `push` et `check` |
 | `pack [-File f]` | Repacke les canvas depuis le YAML (toutes, ou seulement celle qui contient `f`), puis `solution pack` vers `out/<solution>.zip` |
 | `push [-Env dev]` | `pack`, puis import et publish |
 | `check` | `pack`, puis Solution Checker (résultats dans `out/checker`) |
@@ -204,6 +205,16 @@ Zed ne permet pas d'ajouter des boutons personnalisés dans la barre d'outils (n
   }
 }
 ```
+
+**Validation du YAML** : `pac canvas pack` **n'analyse pas** le YAML, il l'emballe tel quel, et les erreurs n'apparaissent qu'à l'ouverture dans Studio (erreur `PA1001 … YamlInvalidSyntax`). Deux garde-fous ont donc été ajoutés :
+- `scripts/validate-pa-yaml.mjs` (Node : `yaml` + `ajv`, `npm install` une fois) vérifie la syntaxe puis le schéma. Le schéma Microsoft contient une regex invalide, que le script neutralise au chargement.
+- `.zed/settings.json` associe le schéma aux fichiers `*.pa.yaml` dans le serveur YAML de Zed, pour avoir la validation et l'autocomplétion pendant la frappe.
+
+Piège classique : en YAML, une valeur non quotée ne doit pas contenir « `: ` » (deux-points + espace). `Text: ="A : B"` est donc invalide. Il faut reformuler, ou passer en bloc `Text: |-` avec la formule à la ligne suivante.
+
+**Autres pièges constatés :**
+- **pac renvoie le code 0 même quand une commande échoue** (vérifié en 2.7.4 sur `solution export` et `solution import`). `pp.ps1` surveille donc aussi les lignes `Error:` de la sortie. En CI, ne pas se fier au seul code retour.
+- **`AppLeaseConflict`** : l'import d'une canvas échoue si l'app est ouverte en édition dans Studio (verrou d'édition). Il faut fermer l'onglet Studio avant de lancer `push`.
 
 **Pourquoi pas l'extension VS Code ?** *Power Platform Tools* apporte surtout un panneau graphique : profils d'auth, environnements, liste des solutions, un terminal pac intégré, et beaucoup de choses pour Power Pages. Elle **n'automatise pas** le cycle pull → unpack → pack → import d'une canvas. Ces scripts ne la réinventent donc pas : ils ajoutent la partie qui manque, et ils restent réutilisables en CI.
 

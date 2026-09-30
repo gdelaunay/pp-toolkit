@@ -1,0 +1,14 @@
+// Validation en direct des sources canvas : le serveur YAML de Zed applique le schéma officiel pa.yaml
+{
+  "lsp": {
+    "yaml-language-server": {
+      "settings": {
+        "yaml": {
+          "schemas": {
+            "./tools/pa.schema.yaml": "*.pa.yaml"
+          }
+        }
+      }
+    }
+  }
+}

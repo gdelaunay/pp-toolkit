@@ -1,5 +1,21 @@
+# Artefacts de build / pack
 out/
 bin/
 obj/
-node_modules/
 *.zip
+
+# Dépendances
+node_modules/
+
+# Logs
+*.log
+
+# Secrets (profils SPN, settings avec secrets)
+.env
+.env.*
+*.secrets.json
+
+# OS / outils locaux
+Thumbs.db
+.DS_Store
+.claude/settings.local.json
