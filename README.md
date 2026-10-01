@@ -42,6 +42,18 @@ reference/
 
 Dans Zed, `.zed/tasks.json` expose ces commandes sous forme de tasks `PP: …` (`alt-shift-t` puis « PP », `alt-t` pour relancer la dernière). `.zed/settings.json` associe le schéma pa.yaml aux fichiers `*.pa.yaml` : le schéma n'étant pas dans le catalogue SchemaStore, Zed ne le trouve pas tout seul.
 
+Zed ne permet pas d'ajouter des boutons à la barre d'outils. Le plus proche : un raccourci par task dans le `keymap.json` utilisateur :
+
+```json
+{
+  "context": "Workspace",
+  "bindings": {
+    "alt-p alt-l": ["task::Spawn", { "task_name": "PP: Pull (env → local, décompresse les canvas)" }],
+    "alt-p alt-p": ["task::Spawn", { "task_name": "PP: Push vers dev (pack + import + publish)" }]
+  }
+}
+```
+
 Mise en route : `npm install`, puis copier `pp.config.example.json` en `pp.config.json`.
 
 ## Étendre l'outil
