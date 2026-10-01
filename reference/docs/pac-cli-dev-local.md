@@ -63,7 +63,7 @@ Le profil actif est le sandbox perso. C'est l'endroit idéal pour expérimenter.
 | `pac canvas list` | Lister les canvas apps |
 | `pac canvas download` | Télécharger une app en `.msapp`, avec extraction possible |
 | `pac canvas unpack --layout SourceCode` | Transforme le `.msapp` en sources `.pa.yaml` |
-| ~~`pac canvas validate`~~ | Toujours listé dans l'aide, mais renvoie **« no longer supported »** (testé en 2.7.4). Remplacé ici par `scripts/validate-pa-yaml.mjs` (voir §7) |
+| ~~`pac canvas validate`~~ | Toujours listé dans l'aide, mais renvoie **« no longer supported »** (testé en 2.7.4). Remplacé par le validateur `pa-yaml-schema` (voir §6) |
 | `pac canvas pack` | Reconstruit un `.msapp` à partir des sources (preview). L'app doit ensuite être **rouverte en édition dans Studio** pour être validée (avertissement pac) |
 | `pac canvas create` | Génère une canvas app à partir d'un connecteur personnalisé |
 
@@ -124,7 +124,7 @@ pac env who
    ```powershell
    pac canvas unpack --msapp <chemin>.msapp --sources .\apps\MonApp --layout SourceCode
    ```
-3. **Versionner** (si les sources de l'app doivent l'être) : dans un repo dédié à l'app ou au projet, pas dans ce workspace (§6). On versionne les sources décompressées, pas les zip.
+3. **Versionner** (si les sources de l'app doivent l'être) : dans un repo dédié à l'app ou au projet, pas dans le repo d'outillage (voir le README). On versionne les sources décompressées, pas les zip.
 4. *(Optionnel)* **Retoucher le YAML dans VS Code** (formules Power Fx, propriétés, écrans), puis :
    ```powershell
    pac canvas pack --sources .\apps\MonApp --msapp <chemin>.msapp --overwrite
@@ -159,73 +159,23 @@ Toutes ces commandes peuvent tourner en CI (GitHub Actions `microsoft/powerplatf
 - **Licences** : les Code apps et la plupart des connecteurs utiles demandent des licences Premium côté utilisateurs. Les Code apps doivent aussi être activées sur l'environnement.
 - **Git natif Power Platform** : Microsoft propose aussi une intégration Git directement dans les solutions (connexion à Azure DevOps). C'est une alternative ou un complément au couple `sync` + Git manuel. **À vérifier** : périmètre et disponibilité sur notre tenant.
 
-## 6. Structure du workspace
+## 6. Pièges constatés
 
-Le repo contient **l'outillage** (scripts, config, doc, schéma), pas les apps. `solutions/` et `apps/` sont des **données de travail locales**, recréées par `pull` et ignorées par Git. Leur source de vérité reste l'environnement Dataverse. Pour versionner une solution livrée, il faudra un repo dédié par projet, ou l'intégration Git native (§5).
+Relevés en 2.7.4 sur une solution canvas de test (29 et 30/09/2026). L'outillage qui en découle est décrit dans le [README](../../README.md).
 
-```
-power_workspace/
-├─ docs/                      # cette doc, conventions            (versionné)
-├─ scripts/                   # pp.ps1, validate-pa-yaml.mjs       (versionné)
-├─ tools/                     # schéma pa.yaml                     (versionné)
-├─ config/                    # workspace.json : solution, envs    (versionné)
-├─ .zed/                      # tasks + schéma YAML pour Zed       (versionné)
-├─ solutions/<Solution>/      # pac solution clone/sync            (ignoré)
-├─ apps/<App>/                # canvas décompressée en .pa.yaml    (ignoré)
-└─ out/                       # zip, logs, checker                 (ignoré)
-```
+- **`pac canvas pack` n'analyse pas le YAML** : il l'emballe tel quel, et les erreurs n'apparaissent qu'à l'ouverture dans Studio (`PA1001 … YamlInvalidSyntax`). D'où le validateur `pa-yaml-schema` (syntaxe + schéma officiel), qui remplace `pac canvas validate`, retiré.
+- **Le schéma officiel pa.yaml v3.0 contient une regex invalide** (parenthèse non ouverte). Le validateur la neutralise au chargement.
+- **YAML et « `: ` »** : une valeur non quotée ne doit pas contenir deux-points + espace. `Text: ="A : B"` est donc invalide. Il faut reformuler, ou passer en bloc `Text: |-` avec la formule à la ligne suivante.
+- **pac renvoie le code 0 même quand une commande échoue** (vérifié sur `solution export` et `solution import`). Il faut aussi surveiller les lignes `Error:` de la sortie, en CI comme en local.
+- **`AppLeaseConflict`** : l'import d'une canvas échoue si l'app est ouverte en édition dans Studio (verrou d'édition). Fermer l'onglet Studio avant l'import.
+- **Après un pack depuis le YAML**, pac demande de rouvrir l'app en édition dans Studio pour la valider, puis de refaire un pull.
+- **Pas de bouton personnalisé dans Zed** (ni config, ni extension). Le plus proche : un raccourci par task dans le `keymap.json` utilisateur, par ex. `["task::Spawn", { "task_name": "PP: Pull (env → local, décompresse les canvas)" }]`.
+- **L'extension VS Code Power Platform Tools** apporte surtout un panneau graphique (profils, environnements, solutions, Power Pages). Elle n'automatise pas le cycle pull → unpack → pack → import d'une canvas.
 
-## 7. Ce qui est en place dans ce workspace (Zed)
-
-Toute la logique est dans **`scripts/pp.ps1`**, un script PowerShell qui ne dépend d'aucun éditeur. Il se lance aussi à la main ou en CI, et lit sa configuration dans **`config/workspace.json`** (solution active, URL des environnements, région du checker).
-
-| Action | Effet |
-|---|---|
-| `status` | Profil pac et environnement ciblé |
-| `pull` | `clone` au premier lancement, `sync` ensuite, puis `canvas unpack` de chaque app vers `apps/<nom>/` |
-| `validate [-File f]` | Syntaxe YAML + schéma officiel pa.yaml v3.0 (`tools/pa.schema.yaml`). Lancé automatiquement avant `pack`, `push` et `check` |
-| `pack [-File f]` | Repacke les canvas depuis le YAML (toutes, ou seulement celle qui contient `f`), puis `solution pack` vers `out/<solution>.zip` |
-| `push [-Env dev]` | `pack`, puis import et publish |
-| `check` | `pack`, puis Solution Checker (résultats dans `out/checker`) |
-| `maker` | Ouvre le maker portal sur l'environnement |
-
-Dans Zed, **`.zed/tasks.json`** expose ces actions sous forme de tasks `PP: …` :
-- `alt-shift-t` (ou `task: spawn` dans la palette) ouvre la liste, on tape « PP » ;
-- `alt-t` relance la dernière task.
-
-Zed ne permet pas d'ajouter des boutons personnalisés dans la barre d'outils (ni la config, ni les extensions ne le permettent). L'équivalent le plus proche est un raccourci par task dans le `keymap.json` utilisateur :
-
-```json
-{
-  "context": "Workspace",
-  "bindings": {
-    "alt-p alt-l": ["task::Spawn", { "task_name": "PP: Pull (env → local, décompresse les canvas)" }],
-    "alt-p alt-p": ["task::Spawn", { "task_name": "PP: Push vers dev (pack + import + publish)" }]
-  }
-}
-```
-
-**Validation du YAML** : `pac canvas pack` **n'analyse pas** le YAML, il l'emballe tel quel, et les erreurs n'apparaissent qu'à l'ouverture dans Studio (erreur `PA1001 … YamlInvalidSyntax`). Deux garde-fous ont donc été ajoutés :
-- `scripts/validate-pa-yaml.mjs` (Node : `yaml` + `ajv`, `npm install` une fois) vérifie la syntaxe puis le schéma. Le schéma Microsoft contient une regex invalide, que le script neutralise au chargement.
-- `.zed/settings.json` associe le schéma aux fichiers `*.pa.yaml` dans le serveur YAML de Zed, pour avoir la validation et l'autocomplétion pendant la frappe.
-
-Piège classique : en YAML, une valeur non quotée ne doit pas contenir « `: ` » (deux-points + espace). `Text: ="A : B"` est donc invalide. Il faut reformuler, ou passer en bloc `Text: |-` avec la formule à la ligne suivante.
-
-**Autres pièges constatés :**
-- **pac renvoie le code 0 même quand une commande échoue** (vérifié en 2.7.4 sur `solution export` et `solution import`). `pp.ps1` surveille donc aussi les lignes `Error:` de la sortie. En CI, ne pas se fier au seul code retour.
-- **`AppLeaseConflict`** : l'import d'une canvas échoue si l'app est ouverte en édition dans Studio (verrou d'édition). Il faut fermer l'onglet Studio avant de lancer `push`.
-
-**Pourquoi pas l'extension VS Code ?** *Power Platform Tools* apporte surtout un panneau graphique : profils d'auth, environnements, liste des solutions, un terminal pac intégré, et beaucoup de choses pour Power Pages. Elle **n'automatise pas** le cycle pull → unpack → pack → import d'une canvas. Ces scripts ne la réinventent donc pas : ils ajoutent la partie qui manque, et ils restent réutilisables en CI.
-
-**Testé les 29 et 30/09/2026** sur une solution canvas de test : `status`, `pull`, `validate`, `pack` et `push` fonctionnent. Un écran entier ajouté en YAML s'ouvre correctement dans Studio.
-
-**Mise en route** : `npm install`, puis copier `config/workspace.example.json` en `config/workspace.json` (fichier ignoré par Git) et y renseigner sa solution et ses environnements.
-
-## 8. Prochaines étapes suggérées
+## 7. Prochaines étapes suggérées
 
 1. `pac install latest` pour mettre la CLI à jour.
 2. Créer un publisher et une solution de test sur le sandbox de dev, avec une canvas app minimale.
 3. Dérouler le cycle `clone`, `unpack`, `commit`, retouche YAML, `pack`, `import` pour valider le round-trip en vrai.
-4. Écrire `scripts/pull.ps1` et `scripts/push.ps1`.
-5. En parallèle, faire un POC **Code app** (`pac code init`) pour comparer avec la canvas sur l'aspect « dev en IDE ».
-6. Plus tard : CI GitHub/ADO avec un service principal, et le Solution Checker en gate.
+4. En parallèle, faire un POC **Code app** (`pac code init`) pour comparer avec la canvas sur l'aspect « dev en IDE ».
+5. Plus tard : CI GitHub/ADO avec un service principal, et le Solution Checker en gate.

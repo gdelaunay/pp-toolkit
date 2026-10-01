@@ -1,9 +1,8 @@
-# Données de travail récupérées depuis les environnements (pull) : pas partie du workspace
+# Projet de test local (POC) : ce repo est l'outillage, pas un projet.
+# Dans un repo de solution, ces trois entrées sont au contraire versionnées.
 apps/
 solutions/
-
-# Config personnelle (solution, URL d'environnement) : copier config/workspace.example.json
-config/workspace.json
+pp.config.json
 
 # Artefacts de build / pack
 out/

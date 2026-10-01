@@ -5,7 +5,7 @@
       "settings": {
         "yaml": {
           "schemas": {
-            "./tools/pa.schema.yaml": "*.pa.yaml"
+            "./reference/schemas/pa.schema.yaml": "*.pa.yaml"
           }
         }
       }

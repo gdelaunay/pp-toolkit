@@ -1,52 +1,52 @@
 // Tasks Power Platform : alt-shift-t (task: spawn) puis taper "PP", alt-t pour relancer la dernière.
-// Toute la logique est dans scripts/pp.ps1 (réutilisable hors Zed / en CI).
+// Toute la logique est dans cli/pp.mjs (réutilisable hors Zed / en CI).
 [
   {
     "label": "PP: Status (profil + env)",
-    "command": "pwsh",
-    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "status"],
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "status"],
     "reveal": "always"
   },
   {
     "label": "PP: Pull (env → local, décompresse les canvas)",
-    "command": "pwsh",
-    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "pull"],
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "pull"],
     "save": "all"
   },
   {
-    "label": "PP: Validate (syntaxe YAML + schéma pa.yaml)",
-    "command": "pwsh",
-    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "validate"],
+    "label": "PP: Validate (tous les validateurs)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "validate"],
     "save": "all"
   },
   {
     "label": "PP: Pack (local → out/*.zip, sans import)",
-    "command": "pwsh",
-    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "pack"],
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "pack"],
     "save": "all"
   },
   {
     "label": "PP: Pack (seulement la canvas app du fichier courant)",
-    "command": "pwsh",
-    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "pack", "-File", "$ZED_FILE"],
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "pack", "--file", "$ZED_FILE"],
     "save": "all"
   },
   {
     "label": "PP: Push vers dev (pack + import + publish)",
-    "command": "pwsh",
-    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "push", "-Env", "dev"],
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "push", "--env", "dev"],
     "save": "all"
   },
   {
     "label": "PP: Solution Checker",
-    "command": "pwsh",
-    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "check"],
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "check"],
     "save": "all"
   },
   {
     "label": "PP: Ouvrir le Maker portal",
-    "command": "pwsh",
-    "args": ["-NoProfile", "-File", "$ZED_WORKTREE_ROOT/scripts/pp.ps1", "maker"],
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "maker"],
     "reveal": "never",
     "hide": "on_success"
   }

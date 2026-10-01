@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+// Point d'entrée unique (tasks Zed, terminal, CI) : pp <commande> [options]
+import { parseArgs } from 'node:util';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { styleText } from 'node:util';
+import { loadProject } from '../core/project.mjs';
+
+const commandsDir = join(import.meta.dirname, 'commands');
+const commands = readdirSync(commandsDir).map((f) => f.replace(/\.mjs$/, ''));
+
+const usage = `Usage : pp <commande> [options]
+
+Commandes : ${commands.join(', ')}
+
+Options :
+  --env <nom>        environnement de pp.config.json (défaut : dev)
+  --solution <nom>   remplace la solution de pp.config.json
+  --file <chemin>    limite pack/validate au composant qui contient ce fichier
+  --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)`;
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    env: { type: 'string', default: 'dev' },
+    solution: { type: 'string' },
+    file: { type: 'string' },
+    root: { type: 'string' },
+    help: { type: 'boolean', short: 'h' },
+  },
+});
+
+const [name, ...rest] = positionals;
+if (values.help || !name) {
+  console.log(usage);
+  process.exit(name || values.help ? 0 : 1);
+}
+const commandFile = join(commandsDir, `${name}.mjs`);
+if (!existsSync(commandFile)) {
+  console.error(`Commande inconnue : ${name}\n\n${usage}`);
+  process.exit(1);
+}
+
+try {
+  const { default: run } = await import(pathToFileURL(commandFile));
+  const project = loadProject(values);
+  await run(project, { ...values, args: rest });
+} catch (e) {
+  console.error(styleText('red', e.message));
+  process.exit(1);
+}
