@@ -12,6 +12,9 @@
 
 ## Prochaines étapes
 
+- **Tables v1.2** : modifications non destructives d'éléments existants (libellés, descriptions, longueurs, bornes, niveau requis, ajout d'options à un choix) ; colonnes fichier et image ; colonnes formule créées sans formule (à vérifier : l'API l'accepte-t-elle ?). Toujours aucun changement de type ni suppression.
+- **Tables v1.3** : libellés multilingues, en gardant le raccourci texte simple pour la langue de base.
+- **Tables v1.5** : relations N:N.
 - **Autres composants** : flows, PCF. Les sources déjà lisibles (flows en JSON, tables en XML) ne demandent que des validateurs.
 
 ## En suspens
@@ -25,7 +28,7 @@
 - **Composants modèles** réutilisables (futur `templates/components/`).
 - **Référentiel enrichi** avec la doc Microsoft, utilisable par les devs comme par l'IA. Base : `_upstream/canvas-apps/references/` (ControlGuide : enums, propriétés divergentes, versions ; dépannage Layout, GridLayout, Power Fx ; table d'erreurs de YamlSyntax). Manque la liste des propriétés par contrôle.
 - **Validateur QA pa.yaml** : règles mécaniques de `QAChecks.md` (checks 2 à 31) que le compilateur ne voit pas (`=` manquant, enum nu, `Variant` absent, `FillPortions`, `AccessibleLabel`…).
-- **Tables, suite** : relations N:N, ajout d'options à un choix existant, colonnes fichier / image / calculées, libellés multilingues.
+- **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.
 - **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
 - **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).
 - Écarté : le serveur MCP `canvas-authoring` (dépend d'une session Studio ouverte).
