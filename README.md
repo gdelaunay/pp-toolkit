@@ -27,7 +27,10 @@ Dans le repo du projet (nouveau dossier, `git init` fait) :
 
 ```
 git submodule add https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit.git .pp
-cd .pp && npm install && npm link && cd ..
+cd .pp
+npm install
+npm link
+cd ..
 pp init
 ```
 
