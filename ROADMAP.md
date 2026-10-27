@@ -5,11 +5,11 @@
 - Cycle complet pull → validate → pack → push / check opérationnel.
 - Composants : canvas apps uniquement.
 - Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0).
+- Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/` ignorés par Git).
 
 ## Prochaines étapes
 
-- **Sous-module** : intégrer l'outil en `.pp/` dans chaque repo de solution. `pp init` génère déjà `.zed/`, `.gitignore` et `pp.config.json`, mais les tasks Zed pointent en absolu vers ce repo : à passer sur `.pp/`.
 - **Autres composants** : flows, PCF. Les sources déjà lisibles (flows en JSON, tables en XML) ne demandent que des validateurs.
 
 ## En suspens
