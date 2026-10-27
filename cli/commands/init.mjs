@@ -3,10 +3,10 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpat
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { styleText } from 'node:util';
-import { checkTools } from '../../core/auth.mjs';
+import { checkTools, currentPacAccount } from '../../core/auth.mjs';
 import { pac, pacOutput } from '../../core/pac.mjs';
 import { ask, choose, closePrompt } from '../../core/prompt.mjs';
-import { CONFIG_FILE, loadProject } from '../../core/project.mjs';
+import { CONFIG_FILE, loadProject, readConfig } from '../../core/project.mjs';
 import pull from './pull.mjs';
 
 const toolRoot = resolve(import.meta.dirname, '../..');
@@ -71,7 +71,7 @@ export default async function init(_project, { args }) {
   const configFile = join(root, CONFIG_FILE);
   try {
     if (existsSync(configFile)) {
-      const config = JSON.parse(readFileSync(configFile, 'utf8'));
+      const config = readConfig(configFile);
       console.log(`Un projet est déjà configuré dans ${root} :`);
       console.log(`  Solution : ${config.solution}`);
       for (const [name, url] of Object.entries(config.environments ?? {})) console.log(`  Env '${name}' : ${url}`);
@@ -85,7 +85,8 @@ export default async function init(_project, { args }) {
     const solution = await chooseSolution(root, envUrl);
 
     title('4. Fichiers du projet');
-    const config = { solution: solution.name, environments: { dev: envUrl }, checkerGeo: 'France' };
+    // Compte pac du projet : resélectionné par chaque commande si un autre profil est actif
+    const config = { solution: solution.name, environments: { dev: envUrl }, pac: currentPacAccount(), checkerGeo: 'France' };
     writeFileSync(configFile, JSON.stringify(config, null, 2) + '\n');
     copyFileSync(join(toolRoot, 'templates', 'project', 'gitignore'), join(root, '.gitignore'));
     writeZed(root);

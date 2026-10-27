@@ -19,21 +19,46 @@ export function checkTools() {
   if (!has('az')) console.log(styleText('yellow', 'az introuvable : requis pour la création de tables (https://aka.ms/installazurecli)'));
 }
 
-// Tenant du profil pac actif. Lu dans le fichier des profils de pac : `pac auth who` peut prendre 30 s.
-// Format non documenté : en cas de doute, repli sur `pac auth who`.
-async function pacTenant() {
+// Profils pac, lus dans leur fichier : `pac auth who` peut prendre 30 s. Format non documenté : undefined s'il change.
+// Compte d'un profil : { user, tenant }. L'ordre de Profiles est celui de `pac auth list` (index à partir de 1).
+function pacProfiles() {
   try {
     const base = process.env.LOCALAPPDATA ?? join(homedir(), '.local', 'share');
-    const profiles = JSON.parse(readFileSync(join(base, 'Microsoft', 'PowerAppsCLI', 'authprofiles_v2.json'), 'utf8'));
-    const tenant = profiles.Current?.UNIVERSAL?.TenantId;
-    if (tenant) return tenant;
-  } catch {}
+    const file = JSON.parse(readFileSync(join(base, 'Microsoft', 'PowerAppsCLI', 'authprofiles_v2.json'), 'utf8'));
+    const account = (p) => p?.TenantId && { user: p.User, tenant: p.TenantId };
+    if (!Array.isArray(file.Profiles)) return undefined;
+    return { current: account(file.Current?.UNIVERSAL), profiles: file.Profiles.map(account) };
+  } catch {
+    return undefined;
+  }
+}
+
+const sameAccount = (a, b) => !!a && !!b && a.tenant === b.tenant && a.user?.toLowerCase() === b.user?.toLowerCase();
+
+// Compte du profil pac actif (écrit par pp init dans pp.config.json)
+export const currentPacAccount = () => pacProfiles()?.current;
+
+async function pacTenant() {
+  const tenant = pacProfiles()?.current?.tenant;
+  if (tenant) return tenant;
   const who = await pacOutput('auth', 'who').catch(() => '');
   return who.match(/^Tenant Id:\s*(\S+)/m)?.[1];
 }
 
-// Profil pac actif, sinon proposition de connexion. Renvoie le tenant (réutilisé pour az).
-export async function ensurePac() {
+// Le profil pac actif est global à la machine : s'il n'est pas celui du projet, on sélectionne celui du projet
+async function selectProjectProfile(account) {
+  const file = pacProfiles();
+  if (!file || sameAccount(file.current, account)) return;
+  const index = file.profiles.findIndex((p) => sameAccount(p, account));
+  if (index < 0) throw new Error(`Aucun profil pac pour ${account.user} (tenant ${account.tenant}), compte de ce projet : lance \`pac auth create --tenant ${account.tenant}\`.`);
+  console.log(styleText('gray', `Profil pac du projet sélectionné : ${account.user}`));
+  await pacOutput('auth', 'select', '--index', String(index + 1));
+}
+
+// Profil pac du projet (account : pac de pp.config.json, absent pour un ancien projet), sinon le profil actif,
+// sinon proposition de connexion. Renvoie le tenant (réutilisé pour az).
+export async function ensurePac(account) {
+  if (account) await selectProjectProfile(account);
   const tenant = await pacTenant();
   if (tenant) return tenant;
 
@@ -76,10 +101,11 @@ export async function azToken(envUrl, tenant) {
   }
 }
 
-// Compte az connecté (pour status), sans proposer de connexion
-export async function azAccount() {
+// Compte az connecté sur le tenant (celui dont pp tables prendra le jeton), sans proposer de connexion. Pour status.
+export async function azAccount(tenant) {
   try {
-    return (await az(['account', 'show', '--query', 'user.name', '-o', 'tsv'])).trim() || undefined;
+    const accounts = JSON.parse(await az(['account', 'list', '--all', '-o', 'json']));
+    return accounts.find((a) => !tenant || a.tenantId === tenant)?.user?.name;
   } catch {
     return undefined;
   }

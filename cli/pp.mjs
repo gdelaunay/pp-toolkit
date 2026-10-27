@@ -57,7 +57,7 @@ try {
   const { default: run } = await import(pathToFileURL(commandFile));
   // init crée le projet : il n'y en a pas encore à charger
   const project = name === 'init' ? undefined : loadProject(values);
-  if (online.has(name)) project.tenant = await ensurePac();
+  if (online.has(name)) project.tenant = await ensurePac(project.config.pac);
   await run(project, { ...values, args: rest });
 } catch (e) {
   console.error(styleText('red', e.message));

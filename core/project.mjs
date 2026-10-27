@@ -5,6 +5,9 @@ import { dirname, join, resolve } from 'node:path';
 
 export const CONFIG_FILE = 'pp.config.json';
 
+// pp.config.json, BOM toléré (fichier enregistré par PowerShell 5 ou le Bloc-notes)
+export const readConfig = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+
 // Racine explicite (--root), sinon on remonte depuis le dossier courant jusqu'au pp.config.json
 export function findProjectRoot(explicit) {
   if (explicit) {
@@ -22,7 +25,7 @@ export function findProjectRoot(explicit) {
 
 export function loadProject({ root: explicitRoot, env = 'dev', solution } = {}) {
   const root = findProjectRoot(explicitRoot);
-  const config = JSON.parse(readFileSync(join(root, CONFIG_FILE), 'utf8'));
+  const config = readConfig(join(root, CONFIG_FILE));
   const solutionName = solution ?? config.solution;
   if (!solutionName) throw new Error(`Champ "solution" absent de ${CONFIG_FILE}`);
 

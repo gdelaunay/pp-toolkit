@@ -37,9 +37,12 @@ node .pp/cli/pp.mjs init
 {
   "solution": "MaSolution",
   "environments": { "dev": "https://<org>.crm<N>.dynamics.com/" },
+  "pac": { "user": "moi@client.com", "tenant": "<tenant id>" },
   "checkerGeo": "France"
 }
 ```
+
+`pac` : compte du profil pac choisi à l'init. Le profil pac actif est global à la machine : chaque commande resélectionne celui du projet s'il en est actif un autre.
 
 ## Commandes
 
