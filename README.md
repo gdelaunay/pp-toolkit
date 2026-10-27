@@ -1,4 +1,4 @@
-# pp-tooling
+# pp-toolkit
 
 CLI `pp` pour développer des solutions Power Platform en local : orchestration de `pac`, validation statique des sources et référentiel technique (schémas, doc `pac`).
 
