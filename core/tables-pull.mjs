@@ -8,6 +8,7 @@ import {
   CASCADE_DEFAULTS, SOURCE_TYPES, TABLE_PROPS, YAML_TYPES, booleanDefaults, columnProps, customColumns, defaultRelationship,
   envLabel, envOptions, envValue, labelMap, matchOptions, naming, readEnvironment, readTable, resolveSpecs, specFiles, yamlLabel,
 } from './tables.mjs';
+import { schemaErrors } from '../validators/tables-schema/index.mjs';
 
 // Merge n'est pas récupéré : Dataverse impose Cascade vers certaines tables (account…), quelle que soit la demande
 const CASCADE_KEYS = Object.keys(CASCADE_DEFAULTS).filter((k) => k !== 'Merge');
@@ -78,7 +79,9 @@ function desiredPrimary(table, ctx, n) {
   return clean(spec);
 }
 
-// Colonnes et clés de l'environnement gérées par le YAML : colonnes personnalisées du préfixe du publisher
+// Colonnes et clés de l'environnement gérées par le YAML : colonnes personnalisées du préfixe du publisher.
+// Clés : libellé obligatoire dans le YAML, mais parfois absent de l'environnement (clé en cours de création) :
+// le nom sert alors de libellé à une nouvelle clé, et le libellé du YAML n'est pas effacé (unlabeled).
 function desiredParts(table, ctx, n, warnings) {
   const columns = new Map();
   for (const a of customColumns(table)) {
@@ -88,12 +91,17 @@ function desiredParts(table, ctx, n, warnings) {
     else columns.set(a.LogicalName, spec);
   }
   const schemaNames = new Map(table.Attributes.map((a) => [a.LogicalName, a.SchemaName]));
-  const keys = new Map(table.Keys.filter((k) => n.ours(k.SchemaName)).map((k) => [k.SchemaName.toLowerCase(), {
-    SchemaName: n.bare(k.SchemaName),
-    DisplayName: yamlLabel(envLabel(k.DisplayName), ctx),
-    KeyAttributes: k.KeyAttributes.map((c) => n.bare(schemaNames.get(c) ?? c)),
-  }]));
-  return { columns, keys };
+  const ourKeys = table.Keys.filter((k) => n.ours(k.SchemaName));
+  const unlabeled = new Set();
+  const keys = new Map(ourKeys.map((k) => {
+    const id = k.SchemaName.toLowerCase();
+    const label = yamlLabel(envLabel(k.DisplayName), ctx);
+    if (!label) unlabeled.add(id);
+    return [id, { SchemaName: n.bare(k.SchemaName), DisplayName: label ?? n.bare(k.SchemaName), KeyAttributes: k.KeyAttributes.map((c) => n.bare(schemaNames.get(c) ?? c)) }];
+  }));
+  // Index en cours de construction (Pending, InProgress) : la clé n'est pas encore stable, le YAML n'est pas modifié
+  const building = new Set(ourKeys.filter((k) => k.EntityKeyIndexStatus && !['Active', 'Failed'].includes(k.EntityKeyIndexStatus)).map((k) => k.SchemaName.toLowerCase()));
+  return { columns, keys, unlabeled, building };
 }
 
 function desiredTable(table, ctx, n) {
@@ -128,7 +136,9 @@ function writer(doc, file, ctx, n, report) {
     if (LABEL_KEYS.has(key)) return json(labelMap(a, ctx)) === json(labelMap(b, ctx));
     if (key === 'CascadeConfiguration') return json(cascadeOf(a)) === json(cascadeOf(b));
     const ref = (v) => n.withPrefix(String(v)).toLowerCase();
-    if (key === 'KeyAttributes' || key === 'Targets') return json(a.map(ref)) === json(b.map(ref));
+    // Dataverse renvoie les colonnes d'une clé dans l'ordre alphabétique : l'ordre du YAML est gardé
+    if (key === 'KeyAttributes') return json(a.map(ref).sort()) === json(b.map(ref).sort());
+    if (key === 'Targets') return json(a.map(ref)) === json(b.map(ref));
     if (key === 'GlobalOptionSet' || key === 'RelationshipSchemaName') return ref(a) === ref(b);
     return json(a) === json(b);
   }
@@ -222,7 +232,7 @@ function pullTable(w, target, table, ctx, n, warnings) {
     if (primary) w.map(primary, desired.PrimaryName, { defaults: { MaxLength: 100, RequiredLevel: 'ApplicationRequired', AutoNumberFormat: null }, skip: ['SchemaName'] }, `${where} (nom principal)`);
   }
 
-  const { columns, keys } = desiredParts(table, ctx, n, warnings);
+  const { columns, keys, unlabeled, building } = desiredParts(table, ctx, n, warnings);
   w.list(target, 'Attributes', columns, (a) => n.withPrefix(a.SchemaName).toLowerCase(), (item, wanted) => {
     const logical = n.withPrefix(w.js(item.get('SchemaName', true))).toLowerCase();
     const at = `${where}.${logical}`;
@@ -238,7 +248,12 @@ function pullTable(w, target, table, ctx, n, warnings) {
     else if (item.has('Options')) w.map(item, {}, { skip: [...item.items.map((p) => w.js(p.key)).filter((k) => k !== 'Options')] }, at);
   }, where);
   w.list(target, 'Keys', keys, (k) => n.withPrefix(k.SchemaName).toLowerCase(), (item, wanted) => {
-    w.map(item, wanted, { skip: ['SchemaName'] }, `${where}.${wanted.SchemaName}`);
+    const id = n.withPrefix(wanted.SchemaName).toLowerCase();
+    if (building.has(id)) {
+      warnings.push(`${where}.${id} : index de la clé en cours de construction, clé non relue (relance pp tables pull plus tard).`);
+      return;
+    }
+    w.map(item, wanted, { skip: ['SchemaName', ...(unlabeled.has(id) ? ['DisplayName'] : [])] }, `${where}.${wanted.SchemaName}`);
   }, `${where} (clés)`);
 }
 
@@ -349,7 +364,10 @@ export async function pull(dv, project, ctx, { requested = [] } = {}) {
   return {
     changes,
     warnings,
+    // Le YAML est validé avant d'être écrit : un fichier invalide bloquerait les commandes suivantes
     write() {
+      const invalid = [...touched].flatMap((file) => schemaErrors(docs.get(file).toJS() ?? {}).map((e) => `${file} : ${e}`));
+      if (invalid.length) throw new Error(`YAML obtenu invalide, rien n'est écrit :\n${invalid.join('\n')}`);
       if (created.length) mkdirSync(project.paths.tables, { recursive: true });
       for (const file of touched) writeFileSync(file, unpadSequences(docs.get(file).toString({ lineWidth: 0 })));
       return [...touched];

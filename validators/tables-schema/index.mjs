@@ -13,6 +13,13 @@ function schemaValidator() {
   return compiled;
 }
 
+// Erreurs de schéma de données déjà lues (pp tables pull, avant écriture)
+export function schemaErrors(data) {
+  const validate = schemaValidator();
+  if (validate(data)) return [];
+  return validate.errors.filter((e) => e.keyword !== 'if').map((e) => `${e.instancePath || '/'} ${e.message}`);
+}
+
 const key = (name) => name.toLowerCase();
 
 // Contrôles que le schéma ne peut pas exprimer. Les références inconnues du YAML ne sont que des avertissements :

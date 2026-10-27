@@ -178,6 +178,7 @@ Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, Org
 - À la création d'une table, Dataverse ignore la longueur et le niveau requis du nom principal, `HasNotes` et `HasActivities` : `apply` les applique juste après, par une relecture.
 - Une table tout juste créée peut rester introuvable quelques secondes (« EntityMetadata … does not exist ») : `apply` la relit toutes les 3 s, une minute au plus, avant de passer à ses colonnes.
 - L'index d'une clé alternative est construit en tâche de fond : `apply` rend la main avant ; un échec apparaît au `plan` suivant.
+- `pull` : l'ordre des colonnes d'une clé n'est pas comparé (Dataverse les renvoie triées) ; une clé dont l'index est en cours de construction n'est pas relue ; un libellé de clé absent de l'environnement n'efface pas celui du YAML ; le YAML est validé avant d'être écrit.
 - Tables standards complétées (`contact`…) : ajoutées à la solution sans leurs sous-composants, avec seulement les colonnes créées.
 - Proxy d'entreprise qui inspecte le TLS : Node utilise aussi les certificats du système.
 - Profil pac lu directement dans `%LOCALAPPDATA%\Microsoft\PowerAppsCLI\authprofiles_v2.json` (`pac auth who` peut prendre 30 s) ; format non documenté, repli sur `pac auth who` s'il change.
