@@ -14,7 +14,8 @@
 
 ## En suspens
 
-- **Nouvelle solution en ligne** : `pp init` ne crée une nouvelle solution qu'en local (`pac solution init`). `pac` n'a pas de commande de création en ligne ; il faudrait pack + import de la solution vide.
+- **Nouvelle solution en ligne** : `pp init` ne crée une nouvelle solution qu'en local (`pac solution init`). `pac` n'a pas de commande de création en ligne ; il faudrait pack + import de la solution vide (`pp push` le fait peut-être déjà : à tester).
+- **Éditeurs (publishers)** : `pp init` demande nom et préfixe en texte libre. À gérer : lister ceux de l'environnement, en choisir un, ou en créer un.
 
 ## Pistes
 
