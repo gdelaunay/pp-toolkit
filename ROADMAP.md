@@ -4,7 +4,7 @@
 
 - Cycle complet pull → validate → pack → push / check opérationnel.
 - Composants : canvas apps uniquement.
-- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `pa-controls` (contrôles, variantes, propriétés, enums, imbrication, d'après `reference/controls/`), `pa-qa` (pièges de mise en page et d'accessibilité de `QAChecks.md`), `tables-schema` (specs de tables).
+- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `pa-controls` (contrôles, variantes, propriétés, enums, imbrication, d'après `reference/controls/`), `pa-qa` (pièges de mise en page et d'accessibilité de `QAChecks.md`), `pa-datasources` (tables des apps décrites dans `tables/`), `tables-schema` (specs de tables).
 - Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule sans formule, numérotation automatique), choix locaux et globaux, lookups, relations N:N et clés depuis `tables/*.yaml`, applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées), et `pp tables pull` récupère dans le YAML les modifications faites dans le maker. Libellés multilingues. Web API + jeton `az`. Doc : `docs/tables.md`.
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
@@ -34,7 +34,7 @@ Ce qu'il manque, dans l'ordre :
 3. **Typage Power Fx** : moteur open source Microsoft (.NET), lancé depuis un `index.mjs` qui renvoie des diagnostics JSON, avec les types des tables et des contrôles.
 
 Étapes suivantes :
-- **Validation croisée** : vérifier que les apps ne référencent que des tables et colonnes présentes dans `tables/*.yaml`. Premier pas, bien moins cher, avant le typage complet.
+- **Validation croisée** : tables faites, `pa-datasources` (table Dataverse personnalisée d'une app absente de `tables/*.yaml`, lue dans `apps/<App>/app.msapr`). Les colonnes des formules relèvent du typage Power Fx : `DataSources.json` embarque les métadonnées des tables, utilisables pour lui fournir les types.
 - **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
 - **Module de tests** : créer et lancer des tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée dans l'environnement.
 
