@@ -60,7 +60,13 @@ pp tables apply    # création dans l'environnement, rattachée à la solution, 
 pp pull            # ramène les tables dans solutions/
 ```
 
-Création et ajout seulement : un élément existant n'est jamais modifié ni supprimé. Relançable sans risque.
+Création et ajout seulement : un élément existant n'est jamais modifié ni supprimé. Relançable sans risque : pour ajouter des colonnes plus tard, on complète le YAML et on relance.
+
+Règles d'écriture (pour un humain comme pour un LLM) :
+- noms sans préfixe (`Projet`, pas `pptst_Projet`) ;
+- `SchemaName` pour une table décrite dans le YAML, `LogicalName` pour compléter une table qui n'en vient pas (`account`, `contact`, table créée dans le maker) ;
+- une référence (`Targets` d'un lookup, `GlobalOptionSet`, `KeyAttributes`) reprend le nom donné dans le YAML, ou le nom logique d'un élément existant (`account`) ;
+- `pp tables` pour vérifier avant `pp tables apply`.
 
 ## Structure
 
