@@ -82,7 +82,10 @@ components/   transformations par type de composant (canvas-app)
 validators/   validateurs, découverts automatiquement
 reference/    schémas pa.yaml v3.0 et tables, doc pac et pièges
 templates/    fichiers copiés dans les projets, exemple de specs de tables
+_upstream/    sources externes, non versionnées
 ```
+
+**Sources externes** : `_upstream/canvas-apps/` est une copie du plugin canvas-apps du repo Microsoft [power-platform-skills](https://github.com/microsoft/power-platform-skills/tree/main/plugins/canvas-apps). C'est la base et la source de référence pour les canvas apps (`references/` : ControlGuide, `QAChecks.md`…). Ce dossier est ignoré par Git : le copier depuis ce repo après un clone.
 
 **Validateur** : `validators/<id>/index.mjs` exporte `{ id, description, match(file), run(files, ctx) }` et renvoie des diagnostics `{ file, line, col?, severity, message, rule? }`, affichés au format `fichier:ligne:col: error: message [id/règle]`.
 
