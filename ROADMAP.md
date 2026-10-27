@@ -4,7 +4,7 @@
 
 - Cycle complet pull → validate → pack → push / check opérationnel.
 - Composants : canvas apps uniquement.
-- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `pa-controls` (contrôles, variantes, propriétés, enums, imbrication, d'après `reference/controls/`), `tables-schema` (specs de tables).
+- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `pa-controls` (contrôles, variantes, propriétés, enums, imbrication, d'après `reference/controls/`), `pa-qa` (pièges de mise en page et d'accessibilité de `QAChecks.md`), `tables-schema` (specs de tables).
 - Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule sans formule, numérotation automatique), choix locaux et globaux, lookups, relations N:N et clés depuis `tables/*.yaml`, applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées), et `pp tables pull` récupère dans le YAML les modifications faites dans le maker. Libellés multilingues. Web API + jeton `az`. Doc : `docs/tables.md`.
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
@@ -30,7 +30,7 @@ Ce qu'il manque, dans l'ordre :
    - **Variantes de galerie** : le MCP n'en liste que 3 (filtrées « pour les agents »). Plus tard : une app avec tous les types de galerie, fournie par Goulwen, d'où extraire et vérifier les variantes.
    - **Écran et App** : `reference/controls/app-screen.json`, noms vérifiés par `compile_canvas`, types et descriptions de la doc officielle. Plus tard : composants (non vérifiés aujourd'hui), formules nommées et fonctions définies par l'utilisateur.
    - Le validateur couvre les `QACHK` d'enum et de `Variant` du point 2.
-2. **Validateur QA** : automatiser au maximum les contrôles de `_upstream/canvas-apps/references/QAChecks.md`, guide en prompt du skill Power Platform (identifiants `QACHK-*` : `=` manquant, clé dupliquée, enum, `Variant`, mise en page…). Ce qui demande du jugement reste en prompt pour l'IA. Première estimation : checks 2 à 31. Le 1 dépend de `describe_control` (MCP), et les 32 à 44 relèvent du jugement (ajustement du texte, contrats d'action, cohérence visuelle).
+2. **Validateur QA** : fait, `pa-qa` (avertissements). Checks de `QAChecks.md` décidables sur le YAML : taille minimale des conteneurs, piège du défilement, hauteur par défaut, conflit FillPortions / taille, galerie positionnée en absolu, largeur fixe, `ItemDisplayText` constant, `AccessibleLabel`, racine sans défilement, contraste (fond sans couleur de texte, texte clair sur surface claire), carte et badge sans contenu, grille incomplète, ancêtre en lecture seule, galerie à 0 ligne. Déjà couverts : `=` manquant (schéma), clé dupliquée (YAML), enum et `Variant` (`pa-controls`). Laissés à l'IA (jugement ou style) : 1, 7, 8, 10, 12, 19, 24, 26 à 28, et 32 à 44.
 3. **Typage Power Fx** : moteur open source Microsoft (.NET), lancé depuis un `index.mjs` qui renvoie des diagnostics JSON, avec les types des tables et des contrôles.
 
 Étapes suivantes :
