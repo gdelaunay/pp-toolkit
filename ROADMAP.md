@@ -4,7 +4,7 @@
 
 - Cycle complet pull → validate → pack → push / check opérationnel.
 - Composants : canvas apps uniquement.
-- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `tables-schema` (specs de tables).
+- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `pa-controls` (contrôles, variantes, propriétés, enums, imbrication, d'après `reference/controls/`), `tables-schema` (specs de tables).
 - Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule sans formule, numérotation automatique), choix locaux et globaux, lookups, relations N:N et clés depuis `tables/*.yaml`, applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées), et `pp tables pull` récupère dans le YAML les modifications faites dans le maker. Libellés multilingues. Web API + jeton `az`. Doc : `docs/tables.md`.
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
@@ -20,12 +20,16 @@ Objectif : un vrai workspace local pour les canvas apps, avec une validation éq
 
 Aujourd'hui, `pp validate` couvre :
 - la syntaxe YAML et le schéma officiel v3.0 (`pa-yaml-schema`) ;
+- le contenu, d'après le catalogue des contrôles (`pa-controls`) : contrôle connu, `Variant` et `Layout`, propriété inconnue ou en lecture seule, valeur d'enum littérale, imbrication, pour l'App, les écrans et les contrôles. Vérifié contre `compile_canvas` : mêmes erreurs. En plus, en avertissement : propriété de conteneur (AutoLayout, grille) ou d'une autre variante, acceptée par Studio mais sans effet ;
 - la structure, via `pac canvas pack`, qui ne fait que réassembler le `.msapp` : il ne vérifie ni les noms de propriétés ni les formules.
 
 Le vrai compilateur (`compile_canvas`, serveur MCP `canvas-authoring`) exige une session Studio ouverte : écarté comme moteur, utilisé seulement pour extraire le catalogue des contrôles.
 
 Ce qu'il manque, dans l'ordre :
-1. **Propriétés par contrôle** : fait, `reference/controls/` (113 contrôles extraits une fois par le MCP `describe_control` : types, défauts, enums, variantes, imbrication). Reste : le validateur qui s'en sert (propriété inconnue, enum, variante, imbrication), et `Screen` / `App` / composants, non décrits par le MCP. Socle des deux suivants.
+1. **Propriétés par contrôle** : fait, `reference/controls/` (113 contrôles extraits une fois par le MCP `describe_control` : types, défauts, enums, variantes, imbrication). Validateur `pa-controls` fait. Socle des deux suivants.
+   - **Variantes de galerie** : le MCP n'en liste que 3 (filtrées « pour les agents »). Plus tard : une app avec tous les types de galerie, fournie par Goulwen, d'où extraire et vérifier les variantes.
+   - **Écran et App** : `reference/controls/app-screen.json`, noms vérifiés par `compile_canvas`, types et descriptions de la doc officielle. Plus tard : composants (non vérifiés aujourd'hui), formules nommées et fonctions définies par l'utilisateur.
+   - Le validateur couvre les `QACHK` d'enum et de `Variant` du point 2.
 2. **Validateur QA** : automatiser au maximum les contrôles de `_upstream/canvas-apps/references/QAChecks.md`, guide en prompt du skill Power Platform (identifiants `QACHK-*` : `=` manquant, clé dupliquée, enum, `Variant`, mise en page…). Ce qui demande du jugement reste en prompt pour l'IA. Première estimation : checks 2 à 31. Le 1 dépend de `describe_control` (MCP), et les 32 à 44 relèvent du jugement (ajustement du texte, contrats d'action, cohérence visuelle).
 3. **Typage Power Fx** : moteur open source Microsoft (.NET), lancé depuis un `index.mjs` qui renvoie des diagnostics JSON, avec les types des tables et des contrôles.
 
@@ -46,6 +50,7 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 ## Pistes
 
 - **Composants modèles** réutilisables (futur `templates/components/`).
+- **Référence des contrôles générée** depuis `reference/controls/controls.json`, hiérarchisée pour qu'un dev ou un agent choisisse vite ses contrôles sans parcourir 3 000 propriétés (index par famille et par usage, modernes d'abord, puis une page par contrôle).
 - **Référentiel enrichi** avec la doc Microsoft, utilisable par les devs comme par l'IA. Base : `_upstream/canvas-apps/references/` (ControlGuide : enums, propriétés divergentes, versions ; dépannage Layout, GridLayout, Power Fx ; table d'erreurs de YamlSyntax).
 - **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.
 - **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).

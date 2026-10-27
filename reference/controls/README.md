@@ -1,17 +1,18 @@
 # Catalogue des contrôles canvas
 
-Propriétés valides par contrôle (types, défauts, enums, variantes, imbrication), base du futur validateur des `*.pa.yaml`.
+Propriétés valides par contrôle (types, défauts, enums, variantes, imbrication), lues par le validateur `pa-controls` des `*.pa.yaml`.
 
 | Fichier | Contenu |
 |---|---|
 | `raw/*.md` | Sorties brutes de `describe_control` (serveur MCP `canvas-authoring`), une par contrôle ; `raw/_list.txt` : `list_controls` |
 | `controls.json` | Catalogue parsé, généré depuis `raw/` |
+| `app-screen.json` | App et Screen, écrits à la main (le MCP ne les décrit pas) : noms vérifiés par `compile_canvas`, types et descriptions de la doc officielle |
 
 Par contrôle : `family` (React = modernes, Classic, FluentV9, MixedReality), `variant` / `layout` (mot-clé obligatoire ou non, valeurs), `nesting`, `inputs`, `autoLayoutInputs` (enfant d'un conteneur vertical ou horizontal), `gridLayoutInputs` (enfant d'un conteneur grille), `variantInputs.<variante>`, `outputs`. Une propriété : `type`, `default`, `enum` et `values`, `required`, `description` (sorties).
 
 Version : la dernière proposée par Studio au moment de l'extraction (les sorties ne donnent pas de numéro de version). Descriptions dans la langue de Studio (français ici).
 
-Limites : `variant.filtered` signale une liste de variantes réduite par Microsoft à celles « attendues pour les agents » : d'autres variantes existent. Ni `Screen`, ni `App`, ni les composants ne sont décrits.
+Limites : `variant.filtered` signale une liste de variantes réduite par Microsoft à celles « attendues pour les agents » : d'autres variantes existent. Les composants (`Component`, `CodeComponent`) ne sont pas décrits : non vérifiés.
 
 ## Régénérer
 
