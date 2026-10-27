@@ -10,6 +10,8 @@
 
 ## Prochaines étapes
 
+- **Création de tables Dataverse** (`pp tables plan` / `apply`) depuis des specs YAML, via la Web API metadata et un jeton `az`. Conception : `docs/tables-dataverse.md`. v1 : tables, colonnes, choix locaux, lookups ; v1.1 : choix globaux, clés alternatives.
+
 - **Autres composants** : flows, PCF. Les sources déjà lisibles (flows en JSON, tables en XML) ne demandent que des validateurs.
 
 ## En suspens
