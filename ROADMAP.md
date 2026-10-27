@@ -9,8 +9,12 @@
 
 ## Prochaines étapes
 
-- **Sous-module + `pp init`** : intégrer l'outil en `.pp/` dans chaque repo de solution et y générer `.zed/`, `.gitignore`, `pp.config.json` (futur `templates/project/`).
+- **Sous-module** : intégrer l'outil en `.pp/` dans chaque repo de solution. `pp init` génère déjà `.zed/`, `.gitignore` et `pp.config.json`, mais les tasks Zed pointent en absolu vers ce repo : à passer sur `.pp/`.
 - **Autres composants** : flows, PCF. Les sources déjà lisibles (flows en JSON, tables en XML) ne demandent que des validateurs.
+
+## En suspens
+
+- **Nouvelle solution en ligne** : `pp init` ne crée une nouvelle solution qu'en local (`pac solution init`). `pac` n'a pas de commande de création en ligne ; il faudrait pack + import de la solution vide.
 
 ## Pistes
 
@@ -19,7 +23,6 @@
 - **Composants modèles** réutilisables (futur `templates/components/`).
 - **Référentiel enrichi** avec la doc Microsoft, utilisable par les devs comme par l'IA. Base : `_upstream/canvas-apps/references/` (ControlGuide : enums, propriétés divergentes, versions ; dépannage Layout, GridLayout, Power Fx ; table d'erreurs de YamlSyntax). Manque la liste des propriétés par contrôle.
 - **Validateur QA pa.yaml** : règles mécaniques de `QAChecks.md` (checks 2 à 31) que le compilateur ne voit pas (`=` manquant, enum nu, `Variant` absent, `FillPortions`, `AccessibleLabel`…).
-- **`pp init` via `pac solution init`** (publisher, préfixe) pour démarrer une solution sans `clone`.
 - **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
 - **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).
 - Écarté : le serveur MCP `canvas-authoring` (dépend d'une session Studio ouverte).

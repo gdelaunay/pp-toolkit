@@ -1,0 +1,19 @@
+# Artefacts de build / pack
+out/
+bin/
+obj/
+*.zip
+
+# Logs
+*.log
+
+# Secrets (profils SPN, settings avec secrets)
+.env
+.env.*
+*.secrets.json
+
+# OS / outils locaux
+Thumbs.db
+.DS_Store
+desktop.ini
+.claude/settings.local.json

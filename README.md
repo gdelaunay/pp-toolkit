@@ -8,8 +8,10 @@ Ce repo est l'outil, pas un projet. En attendant le sous-module, il sert aussi d
 
 ```
 npm install
-cp pp.config.example.json pp.config.json
+node cli/pp.mjs init <dossier du projet>
 ```
+
+`init` pose les questions et génère `pp.config.json` (on peut aussi copier `pp.config.example.json` à la main) :
 
 ```json
 {
@@ -27,6 +29,7 @@ cp pp.config.example.json pp.config.json
 
 | Commande | Effet |
 |---|---|
+| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore` et `.zed/` et propose un `pull` |
 | `status` | Profil pac, solution et environnement ciblés |
 | `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |

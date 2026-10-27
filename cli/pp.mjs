@@ -18,7 +18,9 @@ Options :
   --env <nom>        environnement de pp.config.json (défaut : dev)
   --solution <nom>   remplace la solution de pp.config.json
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
-  --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)`;
+  --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
+
+pp init [dossier]    prépare un projet (défaut : dossier courant)`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -44,7 +46,8 @@ if (!existsSync(commandFile)) {
 
 try {
   const { default: run } = await import(pathToFileURL(commandFile));
-  const project = loadProject(values);
+  // init crée le projet : il n'y en a pas encore à charger
+  const project = name === 'init' ? undefined : loadProject(values);
   await run(project, { ...values, args: rest });
 } catch (e) {
   console.error(styleText('red', e.message));
