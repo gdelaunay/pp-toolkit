@@ -21,8 +21,10 @@ Options :
   --solution <nom>   remplace la solution de pp.config.json
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
   --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
+  --yes              pas de confirmation (pp tables apply)
 
-pp init [dossier]    prépare un projet (défaut : dossier courant)`;
+pp init [dossier]    prépare un projet (défaut : dossier courant)
+pp tables [plan|apply]  crée les tables décrites dans tables/*.yaml (défaut : plan)`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -31,6 +33,7 @@ const { values, positionals } = parseArgs({
     solution: { type: 'string' },
     file: { type: 'string' },
     root: { type: 'string' },
+    yes: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
   },
 });
