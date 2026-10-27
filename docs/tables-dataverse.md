@@ -9,75 +9,78 @@ Décrire tables et colonnes dans un YAML versionné (souvent écrit par un LLM �
 | Sujet | Choix |
 |---|---|
 | Outil | Web API metadata Dataverse (`/api/data/v9.2/EntityDefinitions`…), appelée en Node (`fetch`) |
-| Authentification | Azure CLI : `az account get-access-token --resource https://<org>.crm.dynamics.com` |
-| Entrée | Fichiers YAML dans `tables/`, validés par un schéma JSON (même mécanisme que `validators/`) |
+| Authentification | Azure CLI : `az account get-access-token`, dans le tenant du profil pac |
+| Entrée | Fichiers YAML dans `tables/`, validés par `reference/schemas/tables.schema.yaml` (validateur `tables-schema`) |
 | Rattachement | Header `MSCRM.SolutionUniqueName` : tout est créé dans la solution de `pp.config.json` |
 | Comportement | Création / ajout seulement : jamais de modification ni de suppression |
 
-Prérequis du toolkit : `pac` et `az` (connecté via `az login`).
+Prérequis du toolkit : `pac` et `az`. Les connexions manquantes sont proposées à la volée (`pac auth create`, `az login --allow-no-subscriptions --tenant <tenant pac>`).
 
 ## Flux
 
 ```
-tables/*.yaml  →  pp tables plan   →  pp tables apply  →  pp pull
-   (specs)        (diff vs env)        (création + publish)  (récupère le XML dans solutions/)
+tables/*.yaml  →  pp tables        →  pp tables apply      →  pp pull
+   (specs)        (plan : diff env)    (création + publish)     (XML des tables dans solutions/)
 ```
 
-Le YAML n'est pas un dossier de travail intermédiaire : c'est la source de vérité des tables. `apply` crée directement dans l'environnement, puis `pull` ramène la solution comme aujourd'hui.
+Le YAML est la source de vérité des tables. `apply` crée directement dans l'environnement ; la solution locale est ensuite mise à jour par `pull`, comme pour le reste. On ne génère pas le XML de solution nous-mêmes (format verbeux et fragile).
 
 ## Commandes
 
-- **`pp tables plan`** : lit les YAML, valide, interroge l'environnement (`GET EntityDefinitions`, `Attributes`) et affiche ce qui serait créé. Les écarts non applicables (type ou longueur changés, élément présent dans l'env mais absent du YAML) sont signalés en avertissement.
-- **`pp tables apply`** : exécute le plan, avec progression lisible (une ligne par élément, durée), puis `PublishXml` sur les tables touchées. Relançable sans casse.
+- **`pp tables`** (ou `pp tables plan`) : valide les YAML, lit le publisher de la solution (préfixe, préfixe d'options) et la langue de l'organisation, interroge l'environnement et affiche ce qui serait créé.
+  - Avertissements : type différent entre YAML et environnement, colonne personnalisée présente dans l'environnement mais absente du YAML, index de clé en échec.
+  - Erreurs bloquantes : table existante (`LogicalName`) introuvable, cible de lookup ou choix global introuvable.
+- **`pp tables apply`** : même plan, confirmation (`--yes` pour s'en passer, obligatoire hors terminal), puis création avec une ligne par élément et sa durée, puis `PublishXml` des tables et choix touchés. En cas d'échec, on s'arrête ; une relance ignore ce qui a déjà été créé.
 
-Ordre d'exécution : choix globaux → tables (avec colonne primaire) → colonnes → lookups (relations 1:N).
+Ordre d'exécution : choix globaux → tables (avec colonne nom principal) → colonnes → lookups (relations 1:N) → clés alternatives.
 
 ## Format YAML
 
-Noms de propriétés et valeurs de la Web API Dataverse (`EntityMetadata`, `*AttributeMetadata`), avec quelques raccourcis que le toolkit développe avant l'envoi :
+Noms de propriétés et valeurs de la Web API (`EntityMetadata`, `*AttributeMetadata`, `OneToManyRelationshipMetadata`, `EntityKeyMetadata`, `OptionSetMetadata`, vérifiés dans le `$metadata` v9.2), avec des raccourcis développés par pp :
 
-- **Libellés** : `DisplayName: Projet` → `{ LocalizedLabels: [{ Label, LanguageCode: 1036 }] }` (langue configurable).
-- **Préfixe** : `SchemaName` sans préfixe, celui du publisher de la solution est ajouté.
-- **Type** : `Type: String` au lieu de `@odata.type: Microsoft.Dynamics.CRM.StringAttributeMetadata`.
-- **Niveau requis** : `RequiredLevel: Recommended` → `{ Value: Recommended }`.
-- **Choix** : `Options: [Brouillon, Actif, Clos]` → `OptionSet` avec valeurs générées (préfixe d'option du publisher).
-- **Lookup** : `Type: Lookup` + `Target` → `OneToManyRelationshipDefinition` (nom de relation généré).
+| Raccourci | Envoyé à l'API |
+|---|---|
+| `DisplayName: Projet` | `{ LocalizedLabels: [{ Label, LanguageCode: <langue de l'org> }] }` |
+| `SchemaName: Projet` | `pptst_Projet` (préfixe du publisher, sauf si déjà présent) |
+| `AttributeType: String` | `@odata.type: Microsoft.Dynamics.CRM.StringAttributeMetadata` |
+| `RequiredLevel`, `IsAuditEnabled`, `FormatName`, `DateTimeBehavior` en valeur simple | `{ Value: … }` |
+| `Options: [A, B]` | `OptionSet` local, valeurs `<préfixe d'option>0000`, `0001`… |
+| `GlobalOptionSet: Categorie` | liaison au choix global (du YAML ou existant) |
+| `TrueOption` / `FalseOption` (Boolean) | `BooleanOptionSetMetadata` (défaut Oui/Non, ou Yes/No) |
+| `AttributeType: Lookup` + `Targets` | relation 1:N générée (`RelationshipSchemaName` et `CascadeConfiguration` optionnels) |
+| `LogicalName: account` (au lieu de `SchemaName`) | table existante : on n'y ajoute que des colonnes et des clés |
 
-Toute autre propriété Dataverse reconnue par le schéma est transmise telle quelle.
+Les références (`Targets`, `GlobalOptionSet`, `KeyAttributes`) visent d'abord un élément du YAML, par son nom sans préfixe ; sinon un nom logique existant.
 
-```yaml
-Tables:
-  - SchemaName: Projet              # → <prefix>_Projet
-    DisplayName: Projet
-    DisplayCollectionName: Projets
-    OwnershipType: UserOwned
-    PrimaryName: { SchemaName: Nom, DisplayName: Nom, MaxLength: 200 }
-    Columns:
-      - { SchemaName: DateDebut, Type: DateTime, DisplayName: Date de début, Format: DateOnly, DateTimeBehavior: DateOnly }
-      - { SchemaName: Budget, Type: Money, DisplayName: Budget, Precision: 2 }
-      - { SchemaName: Statut, Type: Picklist, DisplayName: Statut, Options: [Brouillon, Actif, Clos] }
-      - { SchemaName: Client, Type: Lookup, DisplayName: Client, Target: account, RequiredLevel: Recommended }
+Exemple complet : `templates/tables/exemple.yaml`.
 
-GlobalOptionSets:                   # v1.1
-  - { Name: Categorie, DisplayName: Catégorie, Options: [Interne, Externe] }
-```
+## Types de colonnes
 
-## Le schéma
+| AttributeType | Options | Défauts |
+|---|---|---|
+| `String` | `MaxLength`, `FormatName` (Text, Email, Url, Phone, TextArea, TickerSymbol, Json, RichText) | 100, Text |
+| `Memo` | `MaxLength`, `FormatName` | 2000, TextArea |
+| `Integer` | `MinValue`, `MaxValue`, `Format` (None, Duration, TimeZone, Language, Locale) | bornes Int32, None |
+| `Decimal` / `Double` | `MinValue`, `MaxValue`, `Precision` | ±100 milliards, 2 |
+| `Money` | `MinValue`, `MaxValue`, `Precision`, `PrecisionSource` | précision de la devise, ou `Precision` si donné |
+| `DateTime` | `Format` (DateOnly, DateAndTime), `DateTimeBehavior` (UserLocal, DateOnly, TimeZoneIndependent) | DateAndTime, UserLocal |
+| `Boolean` | `TrueOption`, `FalseOption`, `DefaultValue` | Oui / Non, false |
+| `Picklist` / `MultiSelectPicklist` | `Options` ou `GlobalOptionSet`, `DefaultFormValue` | |
+| `Lookup` | `Targets` (une table), `RelationshipSchemaName`, `CascadeConfiguration` | Delete RemoveLink, le reste NoCascade |
 
-Schéma JSON du format ci-dessus (`reference/schemas/`), utilisé par un validateur comme `pa-yaml-schema`. Il sert aussi de doc à fournir au LLM qui écrit le YAML.
+Communs : `SchemaName`, `DisplayName`, `Description`, `RequiredLevel` (None, Recommended, ApplicationRequired), `IsAuditEnabled`.
 
-Les propriétés et leurs valeurs autorisées sont reprises du document `$metadata` de la Web API (source officielle), pour les seuls types supportés ; on élargit type par type.
-
-Types v1 : `String`, `Memo`, `Integer`, `Decimal`, `Money`, `DateTime`, `Boolean`, `Picklist` (choix local), `Lookup`.
+Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, OrganizationOwned), `HasActivities`, `HasNotes`, `ChangeTrackingEnabled`, `IsAuditEnabled`, `IsQuickCreateEnabled`, `EntityColor`, `PrimaryName` (obligatoire), `Keys`.
 
 ## Périmètre
 
-- **v1** : tables, colonnes des types ci-dessus avec choix locaux, lookups, `plan` / `apply`.
-- **v1.1** (juste après) : choix globaux, clés alternatives.
-- Hors périmètre : relations N:N, modifications et suppressions, formulaires et vues.
+- Fait : tables, colonnes des types ci-dessus, choix locaux et globaux, lookups, clés alternatives, compléments de tables existantes.
+- Hors périmètre : relations N:N, modifications et suppressions, formulaires et vues, colonnes calculées, fichiers et images.
 
-## Points de vigilance
+## Points d'attention
 
-- Création de métadonnées lente (plusieurs secondes par table) : progression indispensable.
+- Création lente : de 1 à 30 s par élément (une table avec une quinzaine de colonnes : ~1 min 30).
+- L'index d'une clé alternative est construit en tâche de fond : `apply` rend la main avant ; un échec apparaît au `plan` suivant.
+- Tables standards complétées (`contact`…) : ajoutées à la solution sans leurs sous-composants, avec seulement les colonnes créées.
+- Proxy d'entreprise qui inspecte le TLS : Node utilise aussi les certificats du système.
 - Divergence YAML / modifications faites dans le maker : détectée par `plan`, jamais corrigée automatiquement.
-- Jeton `az` expiré ou utilisateur non connecté : message clair invitant à `az login`.

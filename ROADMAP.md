@@ -4,13 +4,13 @@
 
 - Cycle complet pull → validate → pack → push / check opérationnel.
 - Composants : canvas apps uniquement.
-- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0).
+- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `tables-schema` (specs de tables).
+- Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes, choix locaux et globaux, lookups et clés depuis `tables/*.yaml` (Web API + jeton `az`). Conception : `docs/tables-dataverse.md`.
+- Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/` ignorés par Git).
 
 ## Prochaines étapes
-
-- **Création de tables Dataverse** (`pp tables plan` / `apply`) depuis des specs YAML, via la Web API metadata et un jeton `az`. Conception : `docs/tables-dataverse.md`. v1 : tables, colonnes, choix locaux, lookups ; v1.1 : choix globaux, clés alternatives.
 
 - **Autres composants** : flows, PCF. Les sources déjà lisibles (flows en JSON, tables en XML) ne demandent que des validateurs.
 
@@ -25,6 +25,7 @@
 - **Composants modèles** réutilisables (futur `templates/components/`).
 - **Référentiel enrichi** avec la doc Microsoft, utilisable par les devs comme par l'IA. Base : `_upstream/canvas-apps/references/` (ControlGuide : enums, propriétés divergentes, versions ; dépannage Layout, GridLayout, Power Fx ; table d'erreurs de YamlSyntax). Manque la liste des propriétés par contrôle.
 - **Validateur QA pa.yaml** : règles mécaniques de `QAChecks.md` (checks 2 à 31) que le compilateur ne voit pas (`=` manquant, enum nu, `Variant` absent, `FillPortions`, `AccessibleLabel`…).
+- **Tables, suite** : relations N:N, ajout d'options à un choix existant, colonnes fichier / image / calculées, libellés multilingues.
 - **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
 - **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).
 - Écarté : le serveur MCP `canvas-authoring` (dépend d'une session Studio ouverte).
