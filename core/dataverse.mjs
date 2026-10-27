@@ -17,7 +17,7 @@ export async function connect(project) {
   const base = `${new URL(project.envUrl).origin}/api/data/v9.2/`;
   const token = await azToken(project.envUrl, project.tenant);
 
-  async function request(method, path, { body, solution } = {}) {
+  async function request(method, path, { body, solution, mergeLabels } = {}) {
     const headers = {
       Authorization: `Bearer ${token}`,
       Accept: 'application/json',
@@ -27,6 +27,8 @@ export async function connect(project) {
     if (body) headers['Content-Type'] = 'application/json; charset=utf-8';
     // Rattache à la solution tout composant créé par la requête
     if (solution) headers['MSCRM.SolutionUniqueName'] = solution;
+    // Mise à jour : garde les libellés des autres langues
+    if (mergeLabels) headers['MSCRM.MergeLabels'] = 'true';
 
     const res = await fetch(base + path, { method, headers, body: body && JSON.stringify(body) });
     const text = await res.text();
@@ -43,5 +45,7 @@ export async function connect(project) {
       throw e;
     }),
     post: (path, body, options) => request('POST', path, { body, ...options }),
+    // Remplace une définition (table, colonne) : propriétés absentes du corps remises à leur défaut
+    put: (path, body, options) => request('PUT', path, { body, mergeLabels: true, ...options }),
   };
 }

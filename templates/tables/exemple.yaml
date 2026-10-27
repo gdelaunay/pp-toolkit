@@ -30,10 +30,15 @@ Tables:
         Options:
           - Brouillon
           - Actif
+          # Options existantes reconnues par leur libellé ; pour renommer, donner leur Value
           - { Label: Clos, Color: '#808080' }
       - { SchemaName: Tags, AttributeType: MultiSelectPicklist, DisplayName: Tags, Options: [Interne, Client, Urgent] }
       - { SchemaName: Categorie, AttributeType: Picklist, DisplayName: Catégorie, GlobalOptionSet: Categorie }
       - { SchemaName: Client, AttributeType: Lookup, DisplayName: Client, Targets: [account] }
+      - { SchemaName: Contrat, AttributeType: File, DisplayName: Contrat signé, MaxSizeInKB: 10240 }
+      - { SchemaName: Logo, AttributeType: Image, DisplayName: Logo }
+      # Colonne formule : créée sans formule, à saisir ensuite dans le maker
+      - { SchemaName: Libelle, AttributeType: String, DisplayName: Libellé complet, SourceType: Formula }
     Keys:
       - { SchemaName: CleCode, DisplayName: Code unique, KeyAttributes: [Code] }
 

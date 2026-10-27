@@ -5,14 +5,13 @@
 - Cycle complet pull → validate → pack → push / check opérationnel.
 - Composants : canvas apps uniquement.
 - Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `tables-schema` (specs de tables).
-- Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes, choix locaux et globaux, lookups et clés depuis `tables/*.yaml` (Web API + jeton `az`). Conception : `docs/tables-dataverse.md`.
+- Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule sans formule), choix locaux et globaux, lookups et clés depuis `tables/*.yaml`, et applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées). Web API + jeton `az`. Conception : `docs/tables-dataverse.md`.
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/` ignorés par Git).
 
 ## Prochaines étapes
 
-- **Tables v1.2** : modifications non destructives d'éléments existants (libellés, descriptions, longueurs, bornes, niveau requis, ajout d'options à un choix : options existantes reconnues par leur libellé, nouvelle option à la prochaine valeur libre, l'ordre du YAML ne compte plus) ; colonnes fichier et image ; colonnes formule créées sans formule (à vérifier : l'API l'accepte-t-elle ?). Toujours aucun changement de type ni suppression.
 - **Tables v1.3** : libellés multilingues, en gardant le raccourci texte simple pour la langue de base.
 - **Tables v1.5** : relations N:N.
 - **Autres composants** : flows, PCF. Les sources déjà lisibles (flows en JSON, tables en XML) ne demandent que des validateurs.

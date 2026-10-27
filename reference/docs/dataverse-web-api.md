@@ -12,6 +12,7 @@ Ce que `core/dataverse.mjs` et `core/tables.mjs` utilisent, et comment ça a ét
   ```
   Chercher `<EntityType Name="StringAttributeMetadata"`, `<EnumType Name="CascadeType"`, etc.
 - Comportement **vérifié par des créations réelles** dans `PpTestPush` (env Développement) : tous les types de colonnes, choix local et global, lookups, clé, colonne sur `contact`, puis relecture des métadonnées créées et `pp pull`.
+- v1.2, **vérifié de même** : modifications de table, de colonnes (dont nom principal et colonne de `contact`), de choix global ; ajout, renommage et couleur d'options ; libellé Oui ; colonnes fichier, image et formule (texte, entier, décimal, booléen, date) ; puis `plan` vide.
 
 ## Authentification
 
@@ -27,13 +28,19 @@ Base : `https://<org>/api/data/v9.2/`. En-tête `MSCRM.SolutionUniqueName: <solu
 |---|---|
 | Préfixes du publisher | `GET solutions?$filter=uniquename eq 'X'&$expand=publisherid($select=customizationprefix,customizationoptionvalueprefix)` |
 | Langue de base | `GET organizations?$select=languagecode` |
-| Table existante + colonnes + clés | `GET EntityDefinitions(LogicalName='x')?$expand=Attributes($select=LogicalName,AttributeTypeName,IsCustomAttribute,AttributeOf),Keys(...)` (404 si absente) |
+| Table existante + colonnes + clés | `GET EntityDefinitions(LogicalName='x')?$select=...&$expand=Attributes($select=LogicalName,AttributeTypeName,IsCustomAttribute,AttributeOf),Keys(...)` (404 si absente) |
+| Détail des colonnes d'un type | `GET EntityDefinitions(LogicalName='x')/Attributes/Microsoft.Dynamics.CRM.StringAttributeMetadata` (`$expand=OptionSet` pour les choix et booléens) |
 | Choix global existant | `GET GlobalOptionSetDefinitions(Name='x')` |
 | Créer un choix global | `POST GlobalOptionSetDefinitions` (`OptionSetMetadata`, `IsGlobal: true`) |
 | Créer une table | `POST EntityDefinitions` (`EntityMetadata` avec `Attributes: [colonne nom principal, IsPrimaryName: true]`) |
 | Créer une colonne | `POST EntityDefinitions(LogicalName='x')/Attributes` (`@odata.type` = `Microsoft.Dynamics.CRM.<Type>AttributeMetadata`) |
 | Créer un lookup | `POST RelationshipDefinitions` (`OneToManyRelationshipMetadata` avec `Lookup`, `ReferencedEntity`, `ReferencingEntity`, `CascadeConfiguration`) |
 | Créer une clé | `POST EntityDefinitions(LogicalName='x')/Keys` (`SchemaName`, `DisplayName`, `KeyAttributes`) |
+| Modifier une table | `PUT EntityDefinitions(LogicalName='x')` : définition relue complète, propriétés changées |
+| Modifier une colonne | `PUT EntityDefinitions(LogicalName='x')/Attributes(LogicalName='y')` : idem, avec `@odata.type` |
+| Modifier un choix global | `PUT GlobalOptionSetDefinitions(<MetadataId>)` |
+| Ajouter une option | `POST InsertOptionValue` (`OptionSetName`, ou `EntityLogicalName` + `AttributeLogicalName` ; `Value`, `Label`, `Color`, `SolutionUniqueName`) |
+| Modifier une option | `POST UpdateOptionValue` (mêmes cibles, `Value`, `MergeLabels: true`) ; aussi pour Oui (1) / Non (0) d'un booléen |
 | Publier | `POST PublishXml` avec `<importexportxml><entities>…</entities><optionsets>…</optionsets></importexportxml>` |
 
 ## Pièges constatés
@@ -45,4 +52,8 @@ Base : `https://<org>/api/data/v9.2/`. En-tête `MSCRM.SolutionUniqueName: <solu
 - Choix multiple : `AttributeType` vaut `Virtual`, le vrai type est dans `AttributeTypeName` (`MultiSelectPicklistType`).
 - Clé alternative : l'index est construit en tâche de fond (`EntityKeyIndexStatus` : Pending, Active, Failed).
 - Lookup vers une table standard : la table cible est ajoutée à la solution sans ses sous-composants (`rootcomponentbehavior` 1), comme pour une colonne ajoutée à `contact`.
-- Durées observées : 1 à 2 s par colonne, 8 à 30 s par table ou relation.
+- Modification : `PUT` remplace toute la définition (une propriété absente revient à son défaut) : on relit la définition complète, on change les propriétés voulues, on renvoie le tout, sans `OptionSet` ni `GlobalOptionSet` développés. En-tête `MSCRM.MergeLabels: true` pour garder les libellés des autres langues.
+- Colonne formule : `SourceType: 3` sans `FormulaDefinition` est accepté (texte, entier, décimal, booléen, date) ; `IsValidForCreate` vaut alors false.
+- Colonne image : crée aussi `<colonne>id` (sans `AttributeOf`).
+- Création d'une table : `MaxLength` du nom principal ignoré (850), `HasNotes: true` ignoré ; les deux passent ensuite par un `PUT`.
+- Durées observées : 1 à 2 s par colonne (24 s pour une colonne fichier), 8 à 30 s par table ou relation, ~1 s par option, 1 à 11 s par modification.

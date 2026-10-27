@@ -17,7 +17,8 @@ Notées pendant le développement de la branche `feature/tables`. Pour chacune, 
 6. **Nom des relations générées** : `<préfixe>_<table>_<colonne>_<cible>` (ex. `pptst_pptache_projet_ppprojet`). Le maker fait autrement ; `RelationshipSchemaName` permet de forcer.
 -> c'est quoi le défaut du maker ? c'est pas bien ?
 7. **Valeurs des options** : `<préfixe d'option> × 10000 + rang` (144950000, 144950001…), comme le maker. Ajouter une option au milieu d'une liste dans le YAML décalerait les valeurs : pas grave en création seule, à revoir si on gère les modifications.
--> ouai c'est un problème, il va falloir gérer ça en v1.2 pour poyvoir ajouter des options. d'ailleuyrs pourquoi y'a un putain de prefixe d'option ? on garde hein pour rester natif, mais j'aime pas ça. tu prend bien le prefix d'option du publisher ?
+-> ouai c'est un problème, il va falloir gérer ça en v1.2 pour poyvoir ajouter des options.
+   *(v1.2 : options existantes reconnues par libellé ou par `Value`, nouvelle option à la prochaine valeur libre. Oui, le préfixe d'option est celui du publisher de la solution.)* d'ailleuyrs pourquoi y'a un putain de prefixe d'option ? on garde hein pour rester natif, mais j'aime pas ça. tu prend bien le prefix d'option du publisher ?
 8. **Nom principal** : `PrimaryName` obligatoire, `RequiredLevel` par défaut `ApplicationRequired` (comme le maker).
 -> oui 
 

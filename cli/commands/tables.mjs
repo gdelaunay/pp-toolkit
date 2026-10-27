@@ -1,4 +1,4 @@
-// pp tables [plan|apply] : crée dans l'environnement, directement dans la solution, les tables décrites dans tables/*.yaml.
+// pp tables [plan|apply] : crée ou met à jour dans l'environnement, directement dans la solution, les tables décrites dans tables/*.yaml.
 // Ensuite, `pp pull` ramène les tables dans solutions/.
 import { relative } from 'node:path';
 import { styleText } from 'node:util';
@@ -26,17 +26,18 @@ async function prepare(project) {
 
 function show({ steps, warnings, errors }) {
   console.log();
-  for (const step of steps) console.log(`${styleText('green', '+')} ${step.kind.padEnd(12)} ${step.label}`);
+  for (const step of steps) console.log(`${styleText(step.op === '+' ? 'green' : 'cyan', step.op)} ${step.kind.padEnd(12)} ${step.label}`);
   for (const w of warnings) console.log(`${styleText('yellow', '!')} ${w}`);
   for (const e of errors) console.log(`${styleText('red', '✗')} ${e}`);
-  if (!steps.length && !errors.length) console.log(styleText('green', 'Rien à créer : l\'environnement est à jour.'));
-  else console.log(`\n${steps.length} élément(s) à créer, ${warnings.length} avertissement(s), ${errors.length} erreur(s).`);
+  const created = steps.filter((s) => s.op === '+').length;
+  if (!steps.length && !errors.length) console.log(styleText('green', 'Rien à faire : l\'environnement est à jour.'));
+  else console.log(`\n${created} à créer, ${steps.length - created} à modifier, ${warnings.length} avertissement(s), ${errors.length} erreur(s).`);
 }
 
 async function apply(dv, { steps, touched }, { yes }) {
   if (!yes) {
     if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
-    if (!(await confirm('\nCréer ces éléments ?', 'n'))) return;
+    if (!(await confirm('\nAppliquer ces changements ?', 'n'))) return;
   }
   console.log();
   const total = Date.now();

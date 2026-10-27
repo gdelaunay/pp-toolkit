@@ -6,7 +6,8 @@
 #   - AttributeType au lieu de @odata.type (MultiSelectPicklist en plus des AttributeTypeCode) ;
 #   - RequiredLevel, IsAuditEnabled, FormatName, DateTimeBehavior en valeur simple au lieu de { Value } ;
 #   - Options (liste de libellés) au lieu d'un OptionSet, valeurs générées avec le préfixe d'option du publisher ;
-#   - Lookup : Targets + options de relation, la relation 1:N est générée.
+#   - Lookup : Targets + options de relation, la relation 1:N est générée ;
+#   - SourceType: Formula au lieu de 3 (colonne formule, créée sans formule).
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://pp-toolkit/tables.schema.yaml
 title: Specs de tables Dataverse (pp tables)
@@ -40,7 +41,11 @@ $defs:
         required: [Label]
         properties:
           Label: { $ref: '#/$defs/Label' }
-          Value: { type: integer, description: Défaut = préfixe d'option du publisher × 10000 + rang }
+          Value:
+            type: integer
+            description: >-
+              Défaut : préfixe d'option du publisher × 10000 + rang à la création, prochaine valeur libre pour une option ajoutée.
+              Donnée, elle identifie l'option existante (renommage possible) ; sinon c'est le libellé.
           Description: { $ref: '#/$defs/Label' }
           Color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
   Options:
@@ -134,12 +139,19 @@ $defs:
     properties:
       SchemaName: { $ref: '#/$defs/Name' }
       AttributeType:
-        enum: [String, Memo, Integer, Decimal, Double, Money, DateTime, Boolean, Picklist, MultiSelectPicklist, Lookup]
+        enum: [String, Memo, Integer, Decimal, Double, Money, DateTime, Boolean, Picklist, MultiSelectPicklist, Lookup, File, Image]
       DisplayName: { $ref: '#/$defs/Label' }
       Description: { $ref: '#/$defs/Label' }
       RequiredLevel: { $ref: '#/$defs/RequiredLevel' }
       IsAuditEnabled: { type: boolean }
+      SourceType:
+        description: Colonne formule, créée sans formule (à saisir ensuite dans le maker)
+        const: Formula
     allOf:
+      - if: { required: [SourceType] }
+        then:
+          properties:
+            AttributeType: { enum: [String, Integer, Decimal, Boolean, DateTime] }
       - if: { properties: { AttributeType: { const: String } } }
         then:
           properties:
@@ -219,6 +231,16 @@ $defs:
                 Reparent: { $ref: '#/$defs/CascadeType' }
                 Share: { $ref: '#/$defs/CascadeType' }
                 Unshare: { $ref: '#/$defs/CascadeType' }
+      - if: { properties: { AttributeType: { const: File } } }
+        then:
+          properties:
+            MaxSizeInKB: { type: integer, minimum: 1, maximum: 10485760, default: 32768 }
+      - if: { properties: { AttributeType: { const: Image } } }
+        then:
+          properties:
+            MaxSizeInKB: { type: integer, minimum: 1, maximum: 30720, default: 10240 }
+            CanStoreFullImage: { type: boolean, default: true }
+            IsPrimaryImage: { type: boolean, default: false }
     unevaluatedProperties: false
 
   CascadeType:
