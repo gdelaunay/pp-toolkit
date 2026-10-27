@@ -27,9 +27,11 @@ Dans le repo du projet (nouveau dossier, `git init` fait) :
 
 ```
 git submodule add https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit.git .pp
-cd .pp && npm install && cd ..
-node .pp/cli/pp.mjs init
+cd .pp && npm install && npm link && cd ..
+pp init
 ```
+
+`npm link` rend la commande `pp` globale (une fois par machine). Elle pointe vers le dernier `.pp` lié : relancer `npm link` dans le `.pp` du projet en cours si plusieurs projets ont des versions différentes.
 
 `init` génère `pp.config.json` :
 
@@ -46,7 +48,7 @@ node .pp/cli/pp.mjs init
 
 ## Commandes
 
-`node cli/pp.mjs <commande> [--env dev] [--solution X] [--file f] [--root dir] [--yes]`
+`pp <commande> [--env dev] [--solution X] [--file f] [--root dir] [--yes]`
 
 | Commande | Effet |
 |---|---|
