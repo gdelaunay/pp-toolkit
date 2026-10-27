@@ -1,7 +1,6 @@
 // pp tables pull : environnement → tables/*.yaml. Les YAML sont modifiés sur place (commentaires et mise en forme gardés) :
 // valeurs alignées sur l'environnement, éléments ajoutés dans le maker ajoutés, éléments supprimés retirés.
 // Une propriété égale à son défaut n'est pas écrite (mais une valeur par défaut déjà écrite est gardée).
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Document, parseDocument } from 'yaml';
@@ -9,20 +8,6 @@ import {
   CASCADE_DEFAULTS, SOURCE_TYPES, TABLE_PROPS, YAML_TYPES, booleanDefaults, columnProps, customColumns, defaultRelationship,
   envLabel, envOptions, envValue, labelMap, matchOptions, naming, readEnvironment, readTable, resolveSpecs, specFiles, yamlLabel,
 } from './tables.mjs';
-
-// Le pull réécrit les YAML : refusé s'ils ont des modifications non commitées, qui seraient perdues
-export function checkClean(project) {
-  let out;
-  try {
-    out = execFileSync('git', ['status', '--porcelain', '--', project.paths.tables], { cwd: project.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  } catch {
-    throw new Error('tables/ n\'est pas dans un repo Git : le pull écraserait les YAML sans historique. Relance avec --force pour l\'accepter.');
-  }
-  if (out.trim()) {
-    throw new Error(`Modifications non commitées dans tables/ :\n${out.trimEnd()}\n`
-      + 'Applique-les (pp tables apply) et commite-les avant le pull, ou relance avec --force pour les écraser.');
-  }
-}
 
 // Merge n'est pas récupéré : Dataverse impose Cascade vers certaines tables (account…), quelle que soit la demande
 const CASCADE_KEYS = Object.keys(CASCADE_DEFAULTS).filter((k) => k !== 'Merge');

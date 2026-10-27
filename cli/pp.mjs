@@ -21,8 +21,7 @@ Options :
   --solution <nom>   remplace la solution de pp.config.json
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
   --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
-  --yes              pas de confirmation (pp tables apply)
-  --force            pp tables pull même avec des modifications non commitées dans tables/ (elles sont écrasées)
+  --yes              pas de confirmation (pp tables apply, pp tables pull)
 
 pp init [dossier]    prépare un projet (défaut : dossier courant)
 pp tables [plan|apply]   applique tables/*.yaml à l'environnement (défaut : plan)
@@ -36,7 +35,6 @@ const { values, positionals } = parseArgs({
     file: { type: 'string' },
     root: { type: 'string' },
     yes: { type: 'boolean' },
-    force: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
   },
 });

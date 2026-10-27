@@ -5,7 +5,7 @@ import { styleText } from 'node:util';
 import { connect } from '../../core/dataverse.mjs';
 import { confirm } from '../../core/prompt.mjs';
 import { plan, publish, readSpecs, resolveSpecs, solutionContext, specFiles } from '../../core/tables.mjs';
-import { checkClean, pull } from '../../core/tables-pull.mjs';
+import { pull } from '../../core/tables-pull.mjs';
 import { validate } from '../../validators/index.mjs';
 
 const seconds = (start) => `${((Date.now() - start) / 1000).toFixed(1)} s`;
@@ -72,8 +72,7 @@ async function apply(dv, { steps, touched }, { yes }) {
   console.log(styleText('green', `\nTerminé en ${seconds(total)}.`) + ' Lance `pp pull` pour récupérer les tables dans la solution locale.');
 }
 
-async function pullTables(project, requested, { force }) {
-  if (!force) checkClean(project);
+async function pullTables(project, requested, { yes }) {
   await validated(project, specFiles(project));
   const { dv, ctx } = await connectTo(project);
   console.log(styleText('gray', 'Lecture de l\'environnement…'));
@@ -86,16 +85,23 @@ async function pullTables(project, requested, { force }) {
     console.log(styleText('green', 'Rien à faire : le YAML est à jour.'));
     return;
   }
+  // Un élément absent de l'environnement peut aussi avoir été ajouté au YAML sans apply : confirmation avant de le retirer
+  const removals = changes.filter((c) => c.op === '-').length;
+  if (removals && !yes) {
+    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
+    console.log(styleText('yellow', `\n${removals} élément(s) absent(s) de l'environnement seront retirés du YAML. S'ils ont été ajoutés au YAML sans \`pp tables apply\`, ils seront perdus.`));
+    if (!(await confirm('Écrire ces changements ?', 'n'))) return;
+  }
   const files = write();
-  console.log(`\n${changes.length} changement(s) dans ${files.length} fichier(s). Relis-les avec \`git diff\`.`);
+  console.log(`\n${changes.length} changement(s) dans ${files.length} fichier(s).`);
   // Le YAML réécrit doit rester valide : sinon le plan suivant serait bloqué
-  if (await validate(project, files)) throw new Error('YAML écrit invalide : corrige les erreurs ci-dessus (ou annule avec git).');
+  if (await validate(project, files)) throw new Error('YAML écrit invalide : corrige les erreurs ci-dessus.');
 }
 
-export default async function tables(project, { args, yes, force }) {
+export default async function tables(project, { args, yes }) {
   const [action = 'plan', ...rest] = args;
   if (!['plan', 'apply', 'pull'].includes(action)) throw new Error(`Action inconnue : ${action} (plan, apply ou pull)`);
-  if (action === 'pull') return pullTables(project, rest, { force });
+  if (action === 'pull') return pullTables(project, rest, { yes });
 
   const { dv, result } = await prepare(project);
   show(result);

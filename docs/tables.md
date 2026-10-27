@@ -31,7 +31,7 @@ Règles d'écriture (pour un humain comme pour un LLM) :
 | `solutions/<solution>/` (XML) | Sortie de `pp pull`, comme le reste de la solution : jamais lue par `pp tables` |
 
 - **Modifier une table** : modifier le YAML, `pp tables` pour relire le plan, `pp tables apply`, puis commiter.
-- **Après une modification dans le maker** : `pp tables pull`, relire avec `git diff`, commiter. Le plan signale les écarts et le rappelle.
+- **Après une modification dans le maker** : `pp tables pull`. Le plan signale les écarts et le rappelle.
 - **Table créée dans le maker** (ou table standard à compléter) : `pp tables pull <table>` génère sa spec, à modifier ensuite comme les autres.
 - **Autres environnements** (test, prod) : ils reçoivent les tables par l'import de la solution, comme les applications. `pp tables` ne vise que le dev.
 
@@ -43,12 +43,12 @@ Le pull modifie les YAML sur place : commentaires, ordre et mise en forme sont g
 
 - Valeur différente : remplacée. Valeur revenue au défaut : retirée (une valeur par défaut déjà écrite est gardée).
 - Colonne, option ou clé ajoutée dans le maker : ajoutée en fin de liste. Seules les colonnes et clés au préfixe du publisher sont prises en compte.
-- Table, colonne, option ou clé supprimée dans l'environnement : retirée du YAML (`-` dans l'affichage). Le YAML est dans Git : `git diff` montre tout, `git checkout` annule.
+- Table, colonne, option ou clé supprimée dans l'environnement : retirée du YAML (`-` dans l'affichage), après confirmation.
 - Libellés : texte simple si seule la langue de base est renseignée, dictionnaire par langue sinon.
 - Colonnes ignorées, avec un avertissement : types non gérés (client, propriétaire…), colonnes calculées et cumuls.
 - La cascade `Merge` des lookups n'est pas récupérée : Dataverse impose `Cascade` vers certaines tables (`account`…).
 
-Garde-fou : le pull est refusé si `tables/` contient des modifications non commitées (un changement pas encore appliqué serait pris pour une suppression dans l'environnement, et perdu). Les appliquer et les commiter d'abord, ou forcer avec `--force`. Hors repo Git, `--force` est obligatoire.
+Confirmation : un élément du YAML absent de l'environnement peut avoir été supprimé dans le maker, ou ajouté au YAML sans `apply` ; rien ne permet de les distinguer. S'il y a des retraits, le pull les affiche et demande confirmation avant d'écrire (`--yes` pour s'en passer, obligatoire hors terminal). Le reste est écrit sans confirmation.
 
 À l'inverse, `apply` ne supprime jamais rien dans l'environnement : supprimer une colonne détruit ses données. Les suppressions se font dans le maker, suivies d'un `pull`.
 
@@ -106,7 +106,7 @@ Code : `core/tables.mjs` (modèle, propriétés et défauts, plan), `core/tables
   - Avertissements : écart non applicable (type, format, comportement de date, propriétaire, formule ou non, réglages d'image), réduction pouvant invalider des données (longueur, bornes, précision : appliquée quand même), option ou colonne personnalisée présente dans l'environnement mais absente du YAML, colonne standard décrite dans le YAML, index de clé en échec.
   - Erreurs bloquantes : table existante (`LogicalName`) introuvable, cible de lookup ou choix global introuvable, langue inconnue ou non installée.
 - **`pp tables apply`** : même plan, confirmation (`--yes` pour s'en passer, obligatoire hors terminal), puis une ligne par élément avec sa durée, puis `PublishXml` des tables et choix touchés. En cas d'échec, on s'arrête ; une relance ignore ce qui a déjà été fait.
-- **`pp tables pull [table…]`** : voir plus haut. Affiche chaque changement du YAML, écrit les fichiers, puis les valide.
+- **`pp tables pull [table…]`** : voir plus haut. Affiche chaque changement du YAML, demande confirmation s'il y a des retraits, écrit les fichiers, puis les valide.
 
 Ordre d'exécution de `apply` : choix globaux → tables (avec colonne nom principal) → colonnes → lookups (relations 1:N) → clés alternatives → modifications de l'existant.
 
