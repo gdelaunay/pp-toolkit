@@ -2,6 +2,17 @@
 
 CLI `pp` pour développer des solutions Power Platform en local : orchestration de `pac`, validation statique des sources et référentiel technique (schémas, doc `pac`).
 
+Le toolkit s'installe comme sous-module Git, dans le dossier `.pp/` du repo d'un projet. Un projet correspond à une solution Power Platform. Il démarre d'un repo vide : `pp init` y crée `pp.config.json`, puis `pp pull` exporte la solution de l'environnement et en extrait les sources dans `solutions/`.
+
+```
+mon-projet/            repo Git du projet
+  .pp/                 ce toolkit (sous-module)
+  pp.config.json       solution et environnements, écrit par pp init
+  solutions/<nom>/     sources de la solution, extraites par pp pull
+  apps/<nom>/          canvas apps décompressées
+  tables/*.yaml        specs des tables (pp tables)
+```
+
 ## Prérequis
 
 - Node.js 22+
@@ -12,7 +23,7 @@ CLI `pp` pour développer des solutions Power Platform en local : orchestration 
 
 ## Installation
 
-Dans le repo du projet de solution :
+Dans le repo du projet (nouveau dossier, `git init` fait) :
 
 ```
 git submodule add https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit.git .pp
@@ -43,7 +54,7 @@ node .pp/cli/pp.mjs init
 | `pack` | `validate`, repack des canvas, puis `out/<solution>.zip`. `--file` limite au composant concerné |
 | `push` | `pack`, puis import et publish sur `--env` |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
-| `tables [apply]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée tables, colonnes, choix, lookups et clés dans la solution. `--yes` sans confirmation |
+| `tables [apply]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
 Toute erreur de validation bloque `pack`, `push`, `check` et `tables`.
@@ -52,22 +63,7 @@ Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s
 
 ## Tables Dataverse
 
-Specs dans `tables/*.yaml`, au format de `reference/schemas/tables.schema.yaml` : noms de la Web API Dataverse, avec des raccourcis (libellés en texte, préfixe du publisher ajouté). Exemple complet : `templates/tables/exemple.yaml`. Conception : `docs/tables-dataverse.md`.
-
-```
-pp tables          # plan : ce qui serait créé (+) ou modifié (~), écarts avec l'existant
-pp tables apply    # application dans l'environnement, rattachée à la solution, puis publication
-pp pull            # ramène les tables dans solutions/
-```
-
-Le YAML est la source de vérité : on le modifie et on relance. Modifications non destructives seulement (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées) : jamais de changement de type ni de suppression, ces écarts sont seulement signalés. Une réduction de longueur ou de bornes est appliquée, avec un avertissement.
-
-Règles d'écriture (pour un humain comme pour un LLM) :
-- noms sans préfixe (`Projet`, pas `pptst_Projet`) ;
-- `SchemaName` pour une table décrite dans le YAML, `LogicalName` pour compléter une table qui n'en vient pas (`account`, `contact`, table créée dans le maker) ;
-- une référence (`Targets` d'un lookup, `GlobalOptionSet`, `KeyAttributes`) reprend le nom donné dans le YAML, ou le nom logique d'un élément existant (`account`) ;
-- options d'un choix existant reconnues par leur libellé : pour en renommer une, donner sa `Value` (visible dans le maker) ;
-- `pp tables` pour vérifier avant `pp tables apply`.
+`pp tables` crée et met à jour les tables de la solution depuis des specs YAML (`tables/*.yaml`). Utilisation, format et règles d'écriture : [docs/tables.md](docs/tables.md).
 
 ## Structure
 

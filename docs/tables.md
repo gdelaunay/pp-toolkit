@@ -1,10 +1,41 @@
-# Création de tables Dataverse depuis des specs YAML
+# Tables Dataverse (`pp tables`)
 
-## Objectif
+Décrire tables et colonnes dans des YAML versionnés (souvent écrits par un LLM à partir des specs fonctionnelles, puis relus), et les créer ou les mettre à jour dans l'environnement de dev, directement dans la solution du projet.
 
-Décrire tables et colonnes dans un YAML versionné (souvent écrit par un LLM à partir des specs fonctionnelles, puis relu), et les créer dans l'environnement, directement dans la solution du projet.
+## Utilisation
 
-## Choix
+Specs dans `tables/*.yaml` à la racine du projet, au format de `reference/schemas/tables.schema.yaml` : noms de la Web API Dataverse, avec des raccourcis (libellés en texte, préfixe du publisher ajouté). Exemple complet : `templates/tables/exemple.yaml`.
+
+```
+pp tables          # plan : ce qui serait créé (+) ou modifié (~), écarts avec l'existant
+pp tables apply    # application dans l'environnement, rattachée à la solution, puis publication
+pp pull            # ramène les tables (XML) dans solutions/
+```
+
+Règles d'écriture (pour un humain comme pour un LLM) :
+- noms sans préfixe (`Projet`, pas `pptst_Projet`) ;
+- `SchemaName` pour une table décrite dans le YAML, `LogicalName` pour compléter une table qui n'en vient pas (`account`, `contact`, table créée dans le maker) ;
+- une référence (`Targets` d'un lookup, `GlobalOptionSet`, `KeyAttributes`) reprend le nom donné dans le YAML, ou le nom logique d'un élément existant (`account`) ;
+- options d'un choix existant reconnues par leur libellé : pour en renommer une, donner sa `Value` (visible dans le maker) ;
+- `pp tables` pour vérifier avant `pp tables apply`.
+
+## YAML, environnement et XML de solution
+
+Trois copies des tables, chacune avec son rôle :
+
+| Copie | Rôle |
+|---|---|
+| `tables/*.yaml` | Source de vérité, écrite à la main. Seule entrée de `pp tables` |
+| Environnement de dev | Ce que `apply` crée ou modifie |
+| `solutions/<solution>/` (XML) | Sortie de `pp pull`, comme le reste de la solution : jamais relue par `pp tables` |
+
+Après `apply` puis `pull`, les trois concordent. Rien ne les resynchronise ensuite automatiquement :
+- une modification faite dans le maker apparaît dans le XML au `pull` suivant, et comme écart au `pp tables` suivant ; `apply` la ramène à la valeur du YAML pour les propriétés modifiables, sinon un avertissement reste affiché. Pour la garder, il faut la reporter dans le YAML ;
+- le YAML n'est jamais généré depuis l'environnement ni depuis le XML.
+
+Les autres environnements (test, prod) reçoivent les tables par l'import de la solution, comme les applications : `pp tables` ne vise que le dev.
+
+## Conception
 
 | Sujet | Choix |
 |---|---|
@@ -24,7 +55,7 @@ tables/*.yaml  →  pp tables        →  pp tables apply      →  pp pull
                                         + publish)
 ```
 
-Le YAML est la source de vérité des tables. `apply` crée directement dans l'environnement ; la solution locale est ensuite mise à jour par `pull`, comme pour le reste. On ne génère pas le XML de solution nous-mêmes (format verbeux et fragile).
+On ne génère pas le XML de solution nous-mêmes (format verbeux et fragile) : `apply` passe par la Web API, puis `pull` le récupère.
 
 ## Commandes
 
@@ -68,7 +99,7 @@ Noms de propriétés et valeurs de la Web API (`EntityMetadata`, `*AttributeMeta
 
 Les références (`Targets`, `GlobalOptionSet`, `KeyAttributes`) visent d'abord un élément du YAML, par son nom sans préfixe ; sinon un nom logique existant.
 
-Exemple complet : `templates/tables/exemple.yaml`.
+Relations générées : nommées `<préfixe>_<table>_<colonne>_<cible>` (ex. `pptst_pptache_projet_ppprojet`), `RelationshipSchemaName` pour forcer un autre nom.
 
 ## Types de colonnes
 
@@ -101,6 +132,10 @@ Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, Org
 - L'index d'une clé alternative est construit en tâche de fond : `apply` rend la main avant ; un échec apparaît au `plan` suivant.
 - Tables standards complétées (`contact`…) : ajoutées à la solution sans leurs sous-composants, avec seulement les colonnes créées.
 - Proxy d'entreprise qui inspecte le TLS : Node utilise aussi les certificats du système.
+- Profil pac lu directement dans `%LOCALAPPDATA%\Microsoft\PowerAppsCLI\authprofiles_v2.json` (`pac auth who` peut prendre 30 s) ; format non documenté, repli sur `pac auth who` s'il change.
+- Détails de l'API et pièges : `reference/docs/dataverse-web-api.md`.
+- Profil pac lu directement dans `%LOCALAPPDATA%\Microsoft\PowerAppsCLIuthprofiles_v2.json` (`pac auth who` peut prendre 30 s) ; format non documenté, repli sur `pac auth who` s'il change.
+- Détails de l'API et pièges : `reference/docs/dataverse-web-api.md`.
 - Divergence YAML / modifications faites dans le maker : détectée par `plan`, et ramenée au YAML par `apply` pour les propriétés modifiables (le YAML est la source de vérité).
 - Nom principal : Dataverse ignore `MaxLength` à la création de la table (850) ; le `plan` suivant propose de l'appliquer.
 - `HasNotes: true` n'est pas pris en compte à la création de la table ; le `plan` suivant l'active.

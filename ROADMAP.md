@@ -5,7 +5,7 @@
 - Cycle complet pull → validate → pack → push / check opérationnel.
 - Composants : canvas apps uniquement.
 - Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `tables-schema` (specs de tables).
-- Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule sans formule), choix locaux et globaux, lookups et clés depuis `tables/*.yaml`, et applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées). Web API + jeton `az`. Conception : `docs/tables-dataverse.md`.
+- Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule sans formule), choix locaux et globaux, lookups et clés depuis `tables/*.yaml`, et applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées). Web API + jeton `az`. Doc : `docs/tables.md`.
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/` ignorés par Git).
@@ -18,6 +18,8 @@
 
 ## En suspens
 
+- **Tables, non testé** : propositions de login à la volée (`az logout` puis `pp tables`), tasks Zed `PP: Tables plan` / `PP: Tables apply`.
+- **`pp init` et `tables/`** : `init` ne crée pas `tables/` et n'y copie pas l'exemple. À décider.
 - **Éditeurs (publishers)** : `pp init` demande nom et préfixe en texte libre. À gérer : lister ceux de l'environnement, en choisir un, ou en créer un.
 
 ## Pistes
