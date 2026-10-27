@@ -73,6 +73,7 @@ function desiredPrimary(table, ctx, n) {
   const detail = table.details.get(table.PrimaryNameAttribute);
   const spec = { SchemaName: n.bare(detail.SchemaName), DisplayName: yamlLabel(envLabel(detail.DisplayName), ctx), Description: yamlLabel(envLabel(detail.Description), ctx) };
   if (detail.MaxLength !== 100) spec.MaxLength = detail.MaxLength;
+  if (detail.AutoNumberFormat) spec.AutoNumberFormat = detail.AutoNumberFormat;
   if (detail.RequiredLevel?.Value !== 'ApplicationRequired') spec.RequiredLevel = detail.RequiredLevel?.Value;
   return clean(spec);
 }
@@ -218,7 +219,7 @@ function pullTable(w, target, table, ctx, n, warnings) {
   w.map(target, desired, { defaults: defaultsOf(TABLE_PROPS), skip: ['SchemaName', 'LogicalName', 'PrimaryName', 'Attributes', 'Keys'] }, where);
   if (desired.PrimaryName) {
     const primary = target.get('PrimaryName', true);
-    if (primary) w.map(primary, desired.PrimaryName, { defaults: { MaxLength: 100, RequiredLevel: 'ApplicationRequired' }, skip: ['SchemaName'] }, `${where} (nom principal)`);
+    if (primary) w.map(primary, desired.PrimaryName, { defaults: { MaxLength: 100, RequiredLevel: 'ApplicationRequired', AutoNumberFormat: null }, skip: ['SchemaName'] }, `${where} (nom principal)`);
   }
 
   const { columns, keys } = desiredParts(table, ctx, n, warnings);

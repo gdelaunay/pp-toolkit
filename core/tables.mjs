@@ -166,7 +166,12 @@ const COLUMN_COMMON = [
   prop('IsAuditEnabled', 'managed', { default: true }),
 ];
 const COLUMN_TYPES = {
-  String: [prop('MaxLength', 'plain', { default: 100, loss: shrink }), prop('FormatName', 'managed', { default: 'Text', fixed: true })],
+  String: [
+    prop('MaxLength', 'plain', { default: 100, loss: shrink }),
+    prop('FormatName', 'managed', { default: 'Text', fixed: true }),
+    // Numérotation automatique (ex. PRJ-{SEQNUM:5}) : modifiable, les valeurs déjà attribuées restent
+    prop('AutoNumberFormat', 'plain', { default: null }),
+  ],
   Memo: [prop('MaxLength', 'plain', { default: 2000, loss: shrink }), prop('FormatName', 'managed', { default: 'TextArea', fixed: true })],
   Integer: [...bounds(-2147483648, 2147483647), prop('Format', 'plain', { default: 'None', fixed: true })],
   Decimal: [prop('Precision', 'plain', { default: 2, loss: shrink }), ...bounds(-100000000000, 100000000000)],
@@ -218,7 +223,7 @@ export function envValue(current, { name, kind }) {
   if (kind === 'label') return envLabel(value);
   if (kind === 'managed') return value?.Value;
   if (name === 'DefaultFormValue') return value === -1 ? null : value ?? null;
-  if (name === 'EntityColor') return value || null;
+  if (name === 'EntityColor' || name === 'AutoNumberFormat') return value || null;
   return value;
 }
 
@@ -270,7 +275,7 @@ export function attributeBody({ spec, schemaName }, ctx, optionSetId) {
   const [yes, no] = booleanDefaults(ctx);
   switch (spec.AttributeType) {
     case 'String':
-      return clean({ ...type('String'), MaxLength: spec.MaxLength ?? 100, FormatName: { Value: spec.FormatName ?? 'Text' } });
+      return clean({ ...type('String'), MaxLength: spec.MaxLength ?? 100, FormatName: { Value: spec.FormatName ?? 'Text' }, AutoNumberFormat: spec.AutoNumberFormat });
     case 'Memo':
       return clean({ ...type('Memo'), MaxLength: spec.MaxLength ?? 2000, FormatName: { Value: spec.FormatName ?? 'TextArea' } });
     case 'Integer':

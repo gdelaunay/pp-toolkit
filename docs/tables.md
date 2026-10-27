@@ -117,7 +117,7 @@ Une propriété absente du YAML vaut son défaut : elle est comparée à ce déf
 | Élément | Modifiable | Signalé seulement |
 |---|---|---|
 | Table | `DisplayName`, `DisplayCollectionName`, `Description`, `IsAuditEnabled`, `ChangeTrackingEnabled`, `IsQuickCreateEnabled`, `EntityColor`, `HasNotes` et `HasActivities` (activation seulement) | `OwnershipType`, désactivation des notes ou activités |
-| Colonne personnalisée (et nom principal) | `DisplayName`, `Description`, `RequiredLevel`, `IsAuditEnabled`, `MaxLength`, `MinValue`, `MaxValue`, `Precision`, `DefaultValue` (booléen), `DefaultFormValue` (choix) | type, `FormatName`, `Format`, `DateTimeBehavior`, `PrecisionSource`, colonne formule ou non, réglages des fichiers et images |
+| Colonne personnalisée (et nom principal) | `DisplayName`, `Description`, `RequiredLevel`, `IsAuditEnabled`, `MaxLength`, `AutoNumberFormat`, `MinValue`, `MaxValue`, `Precision`, `DefaultValue` (booléen), `DefaultFormValue` (choix) | type, `FormatName`, `Format`, `DateTimeBehavior`, `PrecisionSource`, colonne formule ou non, réglages des fichiers et images |
 | Colonne standard (`contact.firstname`…) | rien | toute colonne décrite |
 | Lookup | comme une colonne | `CascadeConfiguration` : appliquée à la création seulement, ni modifiée ni signalée ensuite (le pull la récupère) |
 | Choix global | `DisplayName`, `Description`, options | options absentes du YAML |
@@ -151,7 +151,7 @@ Relations générées : nommées `<préfixe>_<table>_<colonne>_<cible>` (ex. `pp
 
 | AttributeType | Options | Défauts |
 |---|---|---|
-| `String` | `MaxLength`, `FormatName` (Text, Email, Url, Phone, TextArea, TickerSymbol, Json, RichText) | 100, Text |
+| `String` | `MaxLength`, `FormatName` (Text, Email, Url, Phone, TextArea, TickerSymbol, Json, RichText), `AutoNumberFormat` (numérotation automatique, ex. `PRJ-{SEQNUM:5}`, `{DATETIMEUTC:yyyyMMdd}-{RANDSTRING:4}-{SEQNUM:3}` ; aussi sur `PrimaryName`) | 100, Text, aucune |
 | `Memo` | `MaxLength`, `FormatName` | 2000, TextArea |
 | `Integer` | `MinValue`, `MaxValue`, `Format` (None, Duration, TimeZone, Language, Locale) | bornes Int32, None |
 | `Decimal` / `Double` | `MinValue`, `MaxValue`, `Precision` | ±100 milliards, 2 |
