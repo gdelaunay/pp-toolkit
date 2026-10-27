@@ -13,23 +13,50 @@
 ## Prochaines étapes
 
 - **Tables v1.5** : relations N:N.
-- **Autres composants** : flows, PCF. Les sources déjà lisibles (flows en JSON, tables en XML) ne demandent que des validateurs.
+- **`pp init` et `tables/`** : `init` crée `tables/` et y copie l'exemple.
+
+## Moteur de validation canvas
+
+Objectif : un vrai workspace local pour les canvas apps, avec une validation équivalente à la compilation de Studio, sans session Studio ouverte.
+
+Aujourd'hui, `pp validate` couvre :
+- la syntaxe YAML et le schéma officiel v3.0 (`pa-yaml-schema`) ;
+- la structure, via `pac canvas pack`, qui ne fait que réassembler le `.msapp` : il ne vérifie ni les noms de propriétés ni les formules.
+
+Le vrai compilateur (`compile_canvas`, serveur MCP `canvas-authoring`) exige une session Studio ouverte : écarté.
+
+Ce qu'il manque, dans l'ordre :
+1. **Propriétés par contrôle** : référentiel des propriétés valides par contrôle et par version, enums compris. Base : `_upstream/canvas-apps/references/` (ControlGuide). C'est le socle des deux suivants.
+2. **Validateur QA** : automatiser au maximum les contrôles de `_upstream/canvas-apps/references/QAChecks.md`, guide en prompt du skill Power Platform (identifiants `QACHK-*` : `=` manquant, clé dupliquée, enum, `Variant`, mise en page…). Ce qui demande du jugement reste en prompt pour l'IA. Première estimation : checks 2 à 31. Le 1 dépend de `describe_control` (MCP), et les 32 à 44 relèvent du jugement (ajustement du texte, contrats d'action, cohérence visuelle).
+3. **Typage Power Fx** : moteur open source Microsoft (.NET), lancé depuis un `index.mjs` qui renvoie des diagnostics JSON, avec les types des tables et des contrôles.
+
+Étapes suivantes :
+- **Validation croisée** : vérifier que les apps ne référencent que des tables et colonnes présentes dans `tables/*.yaml`. Premier pas, bien moins cher, avant le typage complet.
+- **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
+- **Module de tests** : créer et lancer des tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée dans l'environnement.
+
+## Power Automate
+
+Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs.
 
 ## En suspens
 
 - **Tables, non testé** : propositions de login à la volée (`az logout` puis `pp tables`), tasks Zed `PP: Tables plan` / `apply` / `pull`.
-- **`pp init` et `tables/`** : `init` ne crée pas `tables/` et n'y copie pas l'exemple. À décider.
 - **Éditeurs (publishers)** : `pp init` demande nom et préfixe en texte libre. À gérer : lister ceux de l'environnement, en choisir un, ou en créer un.
 
 ## Pistes
 
-- **Validateur Power Fx** via le moteur open source Microsoft (.NET), lancé depuis un `index.mjs` qui renvoie des diagnostics JSON.
-- **Parseurs partagés** entre validateurs (Power Fx, expressions Power Automate), quand plusieurs en auront besoin.
 - **Composants modèles** réutilisables (futur `templates/components/`).
-- **Référentiel enrichi** avec la doc Microsoft, utilisable par les devs comme par l'IA. Base : `_upstream/canvas-apps/references/` (ControlGuide : enums, propriétés divergentes, versions ; dépannage Layout, GridLayout, Power Fx ; table d'erreurs de YamlSyntax). Manque la liste des propriétés par contrôle.
-- **Validateur QA pa.yaml** : règles mécaniques de `QAChecks.md` (checks 2 à 31) que le compilateur ne voit pas (`=` manquant, enum nu, `Variant` absent, `FillPortions`, `AccessibleLabel`…).
+- **Référentiel enrichi** avec la doc Microsoft, utilisable par les devs comme par l'IA. Base : `_upstream/canvas-apps/references/` (ControlGuide : enums, propriétés divergentes, versions ; dépannage Layout, GridLayout, Power Fx ; table d'erreurs de YamlSyntax).
 - **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.
-- **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
 - **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).
-- Écarté : le serveur MCP `canvas-authoring` (dépend d'une session Studio ouverte).
+- **Rôles de sécurité** : rôles et privilèges par table, déclarés en YAML, sur le modèle de `pp tables`.
+- **Données de référence** : `pp data push`, upsert depuis CSV/YAML sur les clés alternatives.
+- **`pp doc`** : Markdown et diagramme ER (Mermaid) générés depuis `tables/*.yaml` et les apps.
+- **`pp diff`** : comparer la solution entre deux environnements, ou avec Git.
+- **Variables d'environnement et références de connexion** : les déclarer et les vérifier. Prérequis de `pp release` (valeurs par environnement).
+- **Tables, modifications destructives** : mode explicite (`--destructive`, avec confirmation) pour supprimer une colonne, changer un type…
+- **Tables, logique** : règles métier, et formules des colonnes formule (créées aujourd'hui sans formule).
+- **Contexte pour l'IA** : résumé du projet généré automatiquement (tables, apps, écrans, variables), lu par l'IA avant de coder. Rejoint `pp doc`.
 - **Raccourcis Zed** : pas de boutons possibles dans la barre d'outils ; documenter des bindings `task::Spawn` dans le `keymap.json` utilisateur.
+- Lointain : composants PCF, apps model-driven (sitemap, formulaires, vues), plugins .NET, ressources web.
