@@ -55,7 +55,7 @@ pp init
 
 | Commande | Effet |
 |---|---|
-| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore` et `.zed/` et propose un `pull` |
+| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore`, `.zed/` et `tables/_exemple.yaml` (si `tables/` n'existe pas) et propose un `pull` |
 | `status` | Profil pac, compte az, solution et environnement ciblés |
 | `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |

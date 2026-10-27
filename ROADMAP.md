@@ -7,13 +7,12 @@
 - Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `tables-schema` (specs de tables).
 - Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule sans formule, numérotation automatique), choix locaux et globaux, lookups et clés depuis `tables/*.yaml`, applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées), et `pp tables pull` récupère dans le YAML les modifications faites dans le maker. Libellés multilingues. Web API + jeton `az`. Doc : `docs/tables.md`.
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
-- Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`).
+- Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/` ignorés par Git).
 
 ## Prochaines étapes
 
 - **Tables v1.5** : relations N:N.
-- **`pp init` et `tables/`** : `init` crée `tables/` et y copie l'exemple.
 
 ## Moteur de validation canvas
 
@@ -41,7 +40,7 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 
 ## En suspens
 
-- **Tables, non testé** : propositions de login à la volée (`az logout` puis `pp tables`), tasks Zed `PP: Tables plan` / `apply` / `pull`.
+- **Tables, non testé** : propositions de login à la volée (`az logout` puis `pp tables`).
 - **Éditeurs (publishers)** : `pp init` demande nom et préfixe en texte libre. À gérer : lister ceux de l'environnement, en choisir un, ou en créer un.
 
 ## Pistes
@@ -58,5 +57,4 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 - **Tables, modifications destructives** : mode explicite (`--destructive`, avec confirmation) pour supprimer une colonne, changer un type…
 - **Tables, logique** : règles métier, et formules des colonnes formule (créées aujourd'hui sans formule).
 - **Contexte pour l'IA** : résumé du projet généré automatiquement (tables, apps, écrans, variables), lu par l'IA avant de coder. Rejoint `pp doc`.
-- **Raccourcis Zed** : pas de boutons possibles dans la barre d'outils ; documenter des bindings `task::Spawn` dans le `keymap.json` utilisateur.
 - Lointain : composants PCF, apps model-driven (sitemap, formulaires, vues), plugins .NET, ressources web.

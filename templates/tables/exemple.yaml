@@ -1,4 +1,5 @@
-# Exemple de specs pour `pp tables` : à copier dans tables/ à la racine du projet.
+# Exemple de specs pour `pp tables` : copié par `pp init` en tables/_exemple.yaml.
+# Les fichiers en _ sont validés mais ignorés par `pp tables` : renommer (sans _) pour appliquer.
 # Format : reference/schemas/tables.schema.yaml (noms de la Web API Dataverse, avec raccourcis).
 # Les SchemaName sont sans préfixe : celui du publisher de la solution est ajouté (ex. pptst_Projet).
 

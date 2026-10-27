@@ -4,7 +4,7 @@ Décrire tables et colonnes dans des YAML versionnés (souvent écrits par un LL
 
 ## Utilisation
 
-Specs dans `tables/*.yaml` à la racine du projet, au format de `reference/schemas/tables.schema.yaml` : noms de la Web API Dataverse, avec des raccourcis (libellés en texte, préfixe du publisher ajouté). Exemple complet : `templates/tables/exemple.yaml`.
+Specs dans `tables/*.yaml` à la racine du projet, au format de `reference/schemas/tables.schema.yaml` : noms de la Web API Dataverse, avec des raccourcis (libellés en texte, préfixe du publisher ajouté). Exemple complet : `templates/tables/exemple.yaml`, copié par `pp init` en `tables/_exemple.yaml`. Les fichiers dont le nom commence par `_` sont validés mais ignorés par `pp tables`.
 
 ```
 pp tables                # plan : ce qui serait créé (+) ou modifié (~) dans l'environnement

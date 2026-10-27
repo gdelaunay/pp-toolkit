@@ -22,10 +22,11 @@ export const SOURCE_TYPES = { Formula: 3 };
 
 export const CASCADE_DEFAULTS = { Assign: 'NoCascade', Delete: 'RemoveLink', Merge: 'NoCascade', Reparent: 'NoCascade', Share: 'NoCascade', Unshare: 'NoCascade' };
 
+// Fichiers en _ ignorés (ex. _exemple.yaml copié par pp init) : validés, jamais appliqués
 export function specFiles(project) {
   const dir = project.paths.tables;
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => join(dir, f));
+  return readdirSync(dir).filter((f) => /\.ya?ml$/.test(f) && !f.startsWith('_')).map((f) => join(dir, f));
 }
 
 // Préfixe, préfixe d'options, langue de base et langues installées : tout ce qu'il faut pour développer les raccourcis du YAML

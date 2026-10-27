@@ -1,4 +1,4 @@
-// Prépare un projet : profil pac, environnement, solution (existante ou nouvelle), puis pp.config.json, .gitignore, .zed/
+// Prépare un projet : profil pac, environnement, solution (existante ou nouvelle), puis pp.config.json, .gitignore, .zed/, tables/
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -90,7 +90,14 @@ export default async function init(_project, { args }) {
     writeFileSync(configFile, JSON.stringify(config, null, 2) + '\n');
     copyFileSync(join(toolRoot, 'templates', 'project', 'gitignore'), join(root, '.gitignore'));
     writeZed(root);
-    console.log(`${CONFIG_FILE}, .gitignore et .zed/ écrits dans ${root}`);
+    // Exemple en _ : ignoré par pp tables, à renommer pour l'appliquer
+    const tables = join(root, 'tables');
+    const withTables = !existsSync(tables);
+    if (withTables) {
+      mkdirSync(tables);
+      copyFileSync(join(toolRoot, 'templates', 'tables', 'exemple.yaml'), join(tables, '_exemple.yaml'));
+    }
+    console.log(`${CONFIG_FILE}, .gitignore, .zed/${withTables ? ' et tables/_exemple.yaml' : ''} écrits dans ${root}`);
 
     if (!solution.isNew && (await ask('Lancer le pull maintenant ? (o/n)', 'o')).toLowerCase() === 'o') {
       await pull(loadProject({ root }));
