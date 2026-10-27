@@ -1,6 +1,9 @@
 // Connexions : profil pac (toutes les commandes en ligne) et Azure CLI (jeton pour la Web API Dataverse)
 // Si une connexion manque, on propose de la lancer au lieu d'échouer (sauf hors terminal, ex. CI).
 import { spawn, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { styleText } from 'node:util';
 import { pac, pacOutput } from './pac.mjs';
 import { closePrompt, confirm } from './prompt.mjs';
@@ -16,10 +19,22 @@ export function checkTools() {
   if (!has('az')) console.log(styleText('yellow', 'az introuvable : requis pour la création de tables (https://aka.ms/installazurecli)'));
 }
 
+// Tenant du profil pac actif. Lu dans le fichier des profils de pac : `pac auth who` peut prendre 30 s.
+// Format non documenté : en cas de doute, repli sur `pac auth who`.
+async function pacTenant() {
+  try {
+    const base = process.env.LOCALAPPDATA ?? join(homedir(), '.local', 'share');
+    const profiles = JSON.parse(readFileSync(join(base, 'Microsoft', 'PowerAppsCLI', 'authprofiles_v2.json'), 'utf8'));
+    const tenant = profiles.Current?.UNIVERSAL?.TenantId;
+    if (tenant) return tenant;
+  } catch {}
+  const who = await pacOutput('auth', 'who').catch(() => '');
+  return who.match(/^Tenant Id:\s*(\S+)/m)?.[1];
+}
+
 // Profil pac actif, sinon proposition de connexion. Renvoie le tenant (réutilisé pour az).
 export async function ensurePac() {
-  const who = await pacOutput('auth', 'who').catch(() => '');
-  const tenant = who.match(/^Tenant Id:\s*(\S+)/m)?.[1];
+  const tenant = await pacTenant();
   if (tenant) return tenant;
 
   if (!interactive()) throw new Error('Aucun profil pac actif : lance `pac auth create`.');
