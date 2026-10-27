@@ -22,10 +22,10 @@ Aujourd'hui, `pp validate` couvre :
 - la syntaxe YAML et le schéma officiel v3.0 (`pa-yaml-schema`) ;
 - la structure, via `pac canvas pack`, qui ne fait que réassembler le `.msapp` : il ne vérifie ni les noms de propriétés ni les formules.
 
-Le vrai compilateur (`compile_canvas`, serveur MCP `canvas-authoring`) exige une session Studio ouverte : écarté.
+Le vrai compilateur (`compile_canvas`, serveur MCP `canvas-authoring`) exige une session Studio ouverte : écarté comme moteur, utilisé seulement pour extraire le catalogue des contrôles.
 
 Ce qu'il manque, dans l'ordre :
-1. **Propriétés par contrôle** : référentiel des propriétés valides par contrôle et par version, enums compris. Base : `_upstream/canvas-apps/references/` (ControlGuide). C'est le socle des deux suivants.
+1. **Propriétés par contrôle** : fait, `reference/controls/` (113 contrôles extraits une fois par le MCP `describe_control` : types, défauts, enums, variantes, imbrication). Reste : le validateur qui s'en sert (propriété inconnue, enum, variante, imbrication), et `Screen` / `App` / composants, non décrits par le MCP. Socle des deux suivants.
 2. **Validateur QA** : automatiser au maximum les contrôles de `_upstream/canvas-apps/references/QAChecks.md`, guide en prompt du skill Power Platform (identifiants `QACHK-*` : `=` manquant, clé dupliquée, enum, `Variant`, mise en page…). Ce qui demande du jugement reste en prompt pour l'IA. Première estimation : checks 2 à 31. Le 1 dépend de `describe_control` (MCP), et les 32 à 44 relèvent du jugement (ajustement du texte, contrats d'action, cohérence visuelle).
 3. **Typage Power Fx** : moteur open source Microsoft (.NET), lancé depuis un `index.mjs` qui renvoie des diagnostics JSON, avec les types des tables et des contrôles.
 
