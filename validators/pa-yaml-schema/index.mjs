@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv from 'ajv';
-import { parseDocument, LineCounter } from 'yaml';
+import { parseDocument } from 'yaml';
+import { checkYaml } from '../../core/yaml-schema.mjs';
 
 const schemaPath = join(import.meta.dirname, '../../reference/schemas/pa.schema.yaml');
 
@@ -26,41 +27,7 @@ function schemaValidator() {
   return compiled;
 }
 
-// Position (ligne) d'un chemin JSON dans le document YAML, pour des erreurs cliquables
-function lineOf(doc, lineCounter, instancePath) {
-  const keys = instancePath.split('/').slice(1).map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~'));
-  // Remonte vers le parent le plus proche qui existe dans le YAML
-  for (let n = keys.length; n >= 0; n--) {
-    const node = n ? doc.getIn(keys.slice(0, n), true) : doc.contents;
-    if (node?.range) return lineCounter.linePos(node.range[0]).line;
-  }
-  return 1;
-}
-
-function check(file) {
-  const lineCounter = new LineCounter();
-  const doc = parseDocument(readFileSync(file, 'utf8'), { lineCounter, prettyErrors: false });
-
-  if (doc.errors.length) {
-    return doc.errors.map((e) => {
-      const { line, col } = lineCounter.linePos(e.pos[0]);
-      return { file, line, col, severity: 'error', rule: 'syntax', message: e.message.split('\n')[0] };
-    });
-  }
-
-  const validate = schemaValidator();
-  if (validate(doc.toJS() ?? {})) return [];
-  return validate.errors.map((e) => {
-    const extra = e.params?.additionalProperty ? ` (${e.params.additionalProperty})` : '';
-    return {
-      file,
-      line: lineOf(doc, lineCounter, e.instancePath),
-      severity: 'error',
-      rule: 'schema',
-      message: `${e.instancePath || '/'} ${e.message}${extra}`,
-    };
-  });
-}
+const check = (file) => checkYaml(file, schemaValidator()).diagnostics;
 
 export default {
   id: 'pa-yaml-schema',
