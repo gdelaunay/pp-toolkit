@@ -552,15 +552,29 @@ function updateColumn(table, attr, current, ctx, warnings) {
   return steps;
 }
 
+// Une table tout juste créée n'est pas toujours lisible tout de suite (« does not exist ») : relecture répétée,
+// jusqu'à une minute. Le statut n'est pas garanti (404 en général) : le message fait foi.
+async function readCreated(d, path, tries = 20) {
+  for (let i = 1; ; i++) {
+    try {
+      return await d.get(path);
+    } catch (e) {
+      if (i === tries || !(e.status === 404 || /does not exist/i.test(e.message))) throw e;
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+}
+
 // À la création d'une table, Dataverse ignore MaxLength et RequiredLevel du nom principal, HasNotes et HasActivities :
-// ils sont appliqués juste après, par une relecture et une modification
+// ils sont appliqués juste après, par une relecture et une modification. La relecture sert aussi de barrière :
+// les colonnes, lookups et clés de la table ne sont créés qu'une fois la table lisible.
 async function completeTable(d, table, ctx) {
   const path = entityPath(table.logicalName);
   const primaryPath = `${path}/Attributes(LogicalName=${quote(table.primary.logicalName)})/${castName('String')}`;
-  const primary = await d.get(primaryPath);
+  const primary = await readCreated(d, primaryPath);
   const columnChanges = compare(table.primary.spec, primary, columnProps(table.primary.spec, table.primary), ctx).changes;
   if (columnChanges.length) await d.put(primaryPath.replace(`/${castName('String')}`, ''), updatedBody(primary, columnChanges, castName('String')), { solution: ctx.solution });
-  const current = await d.get(path);
+  const current = await readCreated(d, path);
   const tableChanges = compare(table.spec, current, TABLE_PROPS, ctx).changes;
   if (tableChanges.length) await d.put(path, updatedBody(current, tableChanges, `${CRM}EntityMetadata`), { solution: ctx.solution });
 }
