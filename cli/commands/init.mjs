@@ -2,35 +2,18 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { spawnSync } from 'node:child_process';
-import { createInterface } from 'node:readline';
 import { styleText } from 'node:util';
+import { checkTools } from '../../core/auth.mjs';
 import { pac, pacOutput } from '../../core/pac.mjs';
+import { ask, choose, closePrompt } from '../../core/prompt.mjs';
 import { CONFIG_FILE, loadProject } from '../../core/project.mjs';
 import pull from './pull.mjs';
 
 const toolRoot = resolve(import.meta.dirname, '../..');
-const rl = createInterface({ input: process.stdin });
-// Lignes mises en file : marche aussi quand les réponses arrivent toutes d'un coup (stdin redirigé)
-const lines = rl[Symbol.asyncIterator]();
 const title = (text) => console.log(`\n${styleText('bold', text)}`);
 
 // pac --json peut ajouter des lignes autour du JSON
 const json = (out) => JSON.parse(out.slice(out.indexOf('['), out.lastIndexOf(']') + 1));
-
-async function ask(question, fallback) {
-  process.stdout.write(`${question}${fallback ? ` [${fallback}]` : ''} : `);
-  const { value, done } = await lines.next();
-  if (done) throw new Error('Saisie interrompue.');
-  const answer = value.trim();
-  return answer || fallback || ask(question, fallback);
-}
-
-async function choose(question, items, label) {
-  items.forEach((item, i) => console.log(`  ${i + 1}. ${label(item)}`));
-  const n = Number(await ask(question));
-  return items[n - 1] ?? choose(question, items, label);
-}
 
 async function chooseProfile() {
   title('1. Profil pac');
@@ -85,13 +68,6 @@ function writeZed(root) {
   }
 }
 
-// pac est indispensable ; az ne sert qu'à la création de tables
-function checkPrerequisites() {
-  const has = (cmd) => spawnSync(`${cmd} --version`, { shell: true, stdio: 'ignore' }).status === 0;
-  if (!has('pac')) throw new Error('pac introuvable : installer Power Platform CLI (https://aka.ms/PowerAppsCLI)');
-  if (!has('az')) console.log(styleText('yellow', 'az introuvable : requis pour la création de tables (https://aka.ms/installazurecli)'));
-}
-
 export default async function init(_project, { args }) {
   const root = resolve(args[0] ?? '.');
   const configFile = join(root, CONFIG_FILE);
@@ -105,7 +81,7 @@ export default async function init(_project, { args }) {
     }
     mkdirSync(root, { recursive: true });
 
-    checkPrerequisites();
+    checkTools();
     await chooseProfile();
     const envUrl = await chooseEnvironment();
     const solution = await chooseSolution(root, envUrl);
@@ -121,6 +97,6 @@ export default async function init(_project, { args }) {
       await pull(loadProject({ root }));
     }
   } finally {
-    rl.close();
+    closePrompt();
   }
 }

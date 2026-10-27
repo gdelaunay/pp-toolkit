@@ -5,7 +5,9 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { existsSync, readdirSync } from 'node:fs';
 import { styleText } from 'node:util';
+import { ensurePac } from '../core/auth.mjs';
 import { loadProject } from '../core/project.mjs';
+import { closePrompt } from '../core/prompt.mjs';
 
 const commandsDir = join(import.meta.dirname, 'commands');
 const commands = readdirSync(commandsDir).map((f) => f.replace(/\.mjs$/, ''));
@@ -33,6 +35,9 @@ const { values, positionals } = parseArgs({
   },
 });
 
+// Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer
+const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables']);
+
 const [name, ...rest] = positionals;
 if (values.help || !name) {
   console.log(usage);
@@ -48,8 +53,11 @@ try {
   const { default: run } = await import(pathToFileURL(commandFile));
   // init crée le projet : il n'y en a pas encore à charger
   const project = name === 'init' ? undefined : loadProject(values);
+  if (online.has(name)) project.tenant = await ensurePac();
   await run(project, { ...values, args: rest });
 } catch (e) {
   console.error(styleText('red', e.message));
-  process.exit(1);
+  process.exitCode = 1;
+} finally {
+  closePrompt();
 }
