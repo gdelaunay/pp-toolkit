@@ -12,7 +12,7 @@
 
 ## Prochaines étapes
 
-- **Tables v1.2** : modifications non destructives d'éléments existants (libellés, descriptions, longueurs, bornes, niveau requis, ajout d'options à un choix) ; colonnes fichier et image ; colonnes formule créées sans formule (à vérifier : l'API l'accepte-t-elle ?). Toujours aucun changement de type ni suppression.
+- **Tables v1.2** : modifications non destructives d'éléments existants (libellés, descriptions, longueurs, bornes, niveau requis, ajout d'options à un choix : options existantes reconnues par leur libellé, nouvelle option à la prochaine valeur libre, l'ordre du YAML ne compte plus) ; colonnes fichier et image ; colonnes formule créées sans formule (à vérifier : l'API l'accepte-t-elle ?). Toujours aucun changement de type ni suppression.
 - **Tables v1.3** : libellés multilingues, en gardant le raccourci texte simple pour la langue de base.
 - **Tables v1.5** : relations N:N.
 - **Autres composants** : flows, PCF. Les sources déjà lisibles (flows en JSON, tables en XML) ne demandent que des validateurs.
