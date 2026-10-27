@@ -26,3 +26,5 @@ Thumbs.db
 .DS_Store
 .claude/settings.local.json
 desktop.ini
+
+_upstream/canvas-apps/
