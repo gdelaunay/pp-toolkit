@@ -15,7 +15,7 @@ pp pull                  # ramène les tables (XML) dans solutions/, avec le res
 ```
 
 Règles d'écriture (pour un humain comme pour un LLM) :
-- noms sans préfixe (`Projet`, pas `pptst_Projet`) ;
+- noms sans préfixe (`Projet`, pas `pptst_Projet`) ; une table d'un autre publisher se complète par `LogicalName`, comme une table standard ;
 - `SchemaName` pour une table décrite dans le YAML, `LogicalName` pour compléter une table qui n'en vient pas (`account`, `contact`) ;
 - une référence (`Targets` d'un lookup, `GlobalOptionSet`, `KeyAttributes`) reprend le nom donné dans le YAML, ou le nom logique d'un élément existant (`account`) ;
 - une propriété absente vaut son défaut (tableau des types) : le YAML décrit l'état complet de la table ;
@@ -119,6 +119,7 @@ Une propriété absente du YAML vaut son défaut : elle est comparée à ce déf
 | Table | `DisplayName`, `DisplayCollectionName`, `Description`, `IsAuditEnabled`, `ChangeTrackingEnabled`, `IsQuickCreateEnabled`, `EntityColor`, `HasNotes` et `HasActivities` (activation seulement) | `OwnershipType`, désactivation des notes ou activités |
 | Colonne personnalisée (et nom principal) | `DisplayName`, `Description`, `RequiredLevel`, `IsAuditEnabled`, `MaxLength`, `MinValue`, `MaxValue`, `Precision`, `DefaultValue` (booléen), `DefaultFormValue` (choix) | type, `FormatName`, `Format`, `DateTimeBehavior`, `PrecisionSource`, colonne formule ou non, réglages des fichiers et images |
 | Colonne standard (`contact.firstname`…) | rien | toute colonne décrite |
+| Lookup | comme une colonne | `CascadeConfiguration` : appliquée à la création seulement, ni modifiée ni signalée ensuite (le pull la récupère) |
 | Choix global | `DisplayName`, `Description`, options | options absentes du YAML |
 | Options (choix local, global, Oui / Non) | ajout, libellé, description, couleur | options absentes du YAML (jamais supprimées) |
 

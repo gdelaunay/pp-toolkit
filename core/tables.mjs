@@ -56,7 +56,7 @@ export const readSpecs = (files) => files.map((file) => ({ file, data: parse(rea
 // Modèle résolu : noms logiques préfixés, références (lookups, clés, choix globaux) vers les noms réels.
 // Chaque table et choix garde son origine (source : fichier et rang) pour le pull.
 export function resolveSpecs(specs, { prefix }) {
-  const { withPrefix, bare } = naming(prefix);
+  const { withPrefix } = naming(prefix);
   const from = (key) => specs.flatMap(({ file, data }) => (data[key] ?? []).map((spec, index) => ({ spec, source: { file, index } })));
 
   const optionSets = from('GlobalOptionSets').map((o) => ({ ...o, name: withPrefix(o.spec.Name).toLowerCase() }));
@@ -189,6 +189,8 @@ export function columnProps(spec, { isPrimary } = {}) {
   const props = [...COLUMN_COMMON, ...COLUMN_TYPES[spec.AttributeType]];
   return props
     .filter((p) => !(spec.SourceType && p.name === 'MaxLength'))
+    // Nom principal : seules les propriétés de PrimaryName (schéma) sont comparées
+    .filter((p) => !(isPrimary && ['IsAuditEnabled', 'FormatName'].includes(p.name)))
     .map((p) => {
       if (isPrimary && p.name === 'RequiredLevel') return { ...p, default: 'ApplicationRequired' };
       if (p.name === 'IsAuditEnabled' && (spec.AttributeType === 'Lookup' || spec.SourceType)) return { ...p, default: false };
@@ -458,7 +460,7 @@ export function matchOptions(list, existing, ctx) {
     const o = optionLabel(option);
     const wanted = labelMap(o.Label, ctx);
     const found = o.Value !== undefined
-      ? existing.find((e) => e.value === o.Value)
+      ? existing.find((e) => !matched.has(e) && e.value === o.Value)
       : existing.find((e) => !matched.has(e) && Object.entries(wanted).some(([id, text]) => e.label[id] === text));
     if (found) matched.add(found);
     return [o, found];

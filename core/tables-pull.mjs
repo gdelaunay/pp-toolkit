@@ -96,7 +96,8 @@ function desiredParts(table, ctx, n, warnings) {
 }
 
 function desiredTable(table, ctx, n) {
-  if (!table.IsCustomEntity) return { LogicalName: table.LogicalName };
+  // Table standard ou d'un autre publisher : complétée par LogicalName (colonnes et clés seulement)
+  if (!table.IsCustomEntity || !n.ours(table.LogicalName)) return { LogicalName: table.LogicalName };
   const spec = { SchemaName: n.bare(table.SchemaName) };
   for (const p of TABLE_PROPS) {
     const value = envValue(table, p);
@@ -217,7 +218,7 @@ function pullTable(w, target, table, ctx, n, warnings) {
   w.map(target, desired, { defaults: defaultsOf(TABLE_PROPS), skip: ['SchemaName', 'LogicalName', 'PrimaryName', 'Attributes', 'Keys'] }, where);
   if (desired.PrimaryName) {
     const primary = target.get('PrimaryName', true);
-    w.map(primary, desired.PrimaryName, { defaults: { MaxLength: 100, RequiredLevel: 'ApplicationRequired' }, skip: ['SchemaName'] }, `${where} (nom principal)`);
+    if (primary) w.map(primary, desired.PrimaryName, { defaults: { MaxLength: 100, RequiredLevel: 'ApplicationRequired' }, skip: ['SchemaName'] }, `${where} (nom principal)`);
   }
 
   const { columns, keys } = desiredParts(table, ctx, n, warnings);
@@ -255,8 +256,17 @@ function unpadSequences(text) {
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (c === '\n') comment = false;
-    else if (!comment && quote && c === quote) quote = null;
-    else if (!comment && !quote && (c === '"' || c === "'")) quote = c;
+    else if (!comment && quote && c === quote) {
+      // '' dans une chaîne entre apostrophes : apostrophe échappée, la chaîne continue
+      if (quote === "'" && text[i + 1] === "'") {
+        out += c + c;
+        i++;
+        continue;
+      }
+      quote = null;
+    }
+    // Un guillemet n'ouvre une chaîne qu'en début de valeur (Date d'échéance n'en est pas une)
+    else if (!comment && !quote && (c === '"' || c === "'") && /(^|[\n:,[{-])\s*$/.test(out.slice(-20))) quote = c;
     else if (!comment && !quote && c === '#' && /\s/.test(text[i - 1] ?? '\n')) comment = true;
     else if (!comment && !quote && c === '[' && text[i + 1] === ' ') {
       out += c;

@@ -38,7 +38,8 @@ $defs:
         propertyNames: { pattern: '^([a-z]{2}(-[A-Za-z]{2,4})?|[0-9]+)$' }
         additionalProperties: { type: string, minLength: 1 }
   RequiredLevel:
-    enum: [None, Recommended, ApplicationRequired]
+    description: SystemRequired n'est pas modifiable, mais une colonne existante peut l'avoir (pull)
+    enum: [None, Recommended, ApplicationRequired, SystemRequired]
 
   Option:
     oneOf:
@@ -163,7 +164,7 @@ $defs:
         then:
           properties:
             MaxLength: { type: integer, minimum: 1, maximum: 4000, default: 100 }
-            FormatName: { enum: [Text, Email, Url, Phone, TextArea, TickerSymbol, Json, RichText], default: Text }
+            FormatName: { enum: [Text, Email, Url, Phone, TextArea, TickerSymbol, Json, RichText, PhoneticGuide, VersionNumber], default: Text }
       - if: { properties: { AttributeType: { const: Memo } } }
         then:
           properties:
@@ -226,7 +227,7 @@ $defs:
               minItems: 1
               maxItems: 1
               items: { type: string }
-            RelationshipSchemaName: { $ref: '#/$defs/Name' }
+            RelationshipSchemaName: { type: string, pattern: '^[A-Za-z][A-Za-z0-9_]*$', maxLength: 100 }
             CascadeConfiguration:
               description: 'Défauts : Delete RemoveLink, le reste NoCascade'
               type: object
@@ -246,7 +247,7 @@ $defs:
         then:
           properties:
             MaxSizeInKB: { type: integer, minimum: 1, maximum: 30720, default: 10240 }
-            CanStoreFullImage: { type: boolean, default: true }
+            CanStoreFullImage: { type: boolean, default: false }
             IsPrimaryImage: { type: boolean, default: false }
     unevaluatedProperties: false
 
