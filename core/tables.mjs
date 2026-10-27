@@ -1,23 +1,26 @@
-// Specs de tables (tables/*.yaml) → plan de création comparé à l'environnement → appels Web API metadata.
-// Création, et modification non destructive de l'existant (libellés, longueurs, bornes, niveau requis, options ajoutées).
+// Specs de tables (tables/*.yaml) → plan comparé à l'environnement → appels Web API metadata.
+// Création, et modification non destructive de l'existant (libellés, longueurs, bornes, niveau requis, options).
 // Jamais de changement de type ni de suppression : ces écarts sont seulement signalés.
+// Le sens inverse (environnement → YAML) est dans tables-pull.mjs.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { languageCode, lcid } from './languages.mjs';
 
 const CRM = 'Microsoft.Dynamics.CRM.';
 
-// AttributeType du YAML → AttributeTypeName renvoyé par Dataverse (comparaison avec l'existant)
-const TYPE_NAMES = {
+// AttributeType du YAML → AttributeTypeName renvoyé par Dataverse
+export const TYPE_NAMES = {
   String: 'StringType', Memo: 'MemoType', Integer: 'IntegerType', Decimal: 'DecimalType', Double: 'DoubleType',
   Money: 'MoneyType', DateTime: 'DateTimeType', Boolean: 'BooleanType', Picklist: 'PicklistType',
   MultiSelectPicklist: 'MultiSelectPicklistType', Lookup: 'LookupType', File: 'FileType', Image: 'ImageType',
 };
+export const YAML_TYPES = Object.fromEntries(Object.entries(TYPE_NAMES).map(([type, name]) => [name, type]));
 
 // SourceType de la Web API : 0 simple, 1 calculée, 2 cumul, 3 formule
-const SOURCE_TYPES = { Formula: 3 };
+export const SOURCE_TYPES = { Formula: 3 };
 
-const CASCADE_DEFAULTS = { Assign: 'NoCascade', Delete: 'RemoveLink', Merge: 'NoCascade', Reparent: 'NoCascade', Share: 'NoCascade', Unshare: 'NoCascade' };
+export const CASCADE_DEFAULTS = { Assign: 'NoCascade', Delete: 'RemoveLink', Merge: 'NoCascade', Reparent: 'NoCascade', Share: 'NoCascade', Unshare: 'NoCascade' };
 
 export function specFiles(project) {
   const dir = project.paths.tables;
@@ -25,30 +28,41 @@ export function specFiles(project) {
   return readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => join(dir, f));
 }
 
-// Préfixe, préfixe d'options et langue : tout ce qu'il faut pour développer les raccourcis du YAML
+// Préfixe, préfixe d'options, langue de base et langues installées : tout ce qu'il faut pour développer les raccourcis du YAML
 export async function solutionContext(dv, solution) {
   const filter = encodeURIComponent(`uniquename eq '${solution}'`);
   const [found] = (await dv.get(`solutions?$filter=${filter}&$select=uniquename&$expand=publisherid($select=customizationprefix,customizationoptionvalueprefix)`)).value;
   if (!found) throw new Error(`Solution '${solution}' introuvable dans l'environnement.`);
   const [org] = (await dv.get('organizations?$select=languagecode')).value;
+  const { RetrieveProvisionedLanguages: languages } = await dv.get('RetrieveProvisionedLanguages()');
   return {
     solution: found.uniquename,
     prefix: found.publisherid.customizationprefix,
     optionPrefix: found.publisherid.customizationoptionvalueprefix,
     language: org.languagecode,
+    languages,
   };
 }
 
-// Modèle résolu : noms logiques préfixés, références (lookups, clés, choix globaux) vers les noms réels
-export function resolveSpecs(files, { prefix }) {
-  const specs = files.map((file) => parse(readFileSync(file, 'utf8')) ?? {});
-  const withPrefix = (name) => (name.toLowerCase().startsWith(`${prefix}_`) ? name : `${prefix}_${name}`);
-  const bare = (logical) => logical.replace(new RegExp(`^${prefix}_`), '');
+// Noms avec ou sans préfixe du publisher
+export const naming = (prefix) => ({
+  withPrefix: (name) => (name.toLowerCase().startsWith(`${prefix}_`) ? name : `${prefix}_${name}`),
+  bare: (name) => name.replace(new RegExp(`^${prefix}_`, 'i'), ''),
+  ours: (name) => name.toLowerCase().startsWith(`${prefix}_`),
+});
 
-  const optionSets = specs.flatMap((s) => s.GlobalOptionSets ?? []).map((spec) => ({ name: withPrefix(spec.Name).toLowerCase(), spec }));
-  const tables = specs.flatMap((s) => s.Tables ?? []).map((spec) => {
-    const schemaName = spec.SchemaName && withPrefix(spec.SchemaName);
-    return { spec, isNew: !!spec.SchemaName, schemaName, logicalName: (schemaName ?? spec.LogicalName).toLowerCase() };
+export const readSpecs = (files) => files.map((file) => ({ file, data: parse(readFileSync(file, 'utf8')) ?? {} }));
+
+// Modèle résolu : noms logiques préfixés, références (lookups, clés, choix globaux) vers les noms réels.
+// Chaque table et choix garde son origine (source : fichier et rang) pour le pull.
+export function resolveSpecs(specs, { prefix }) {
+  const { withPrefix, bare } = naming(prefix);
+  const from = (key) => specs.flatMap(({ file, data }) => (data[key] ?? []).map((spec, index) => ({ spec, source: { file, index } })));
+
+  const optionSets = from('GlobalOptionSets').map((o) => ({ ...o, name: withPrefix(o.spec.Name).toLowerCase() }));
+  const tables = from('Tables').map((t) => {
+    const schemaName = t.spec.SchemaName && withPrefix(t.spec.SchemaName);
+    return { ...t, isNew: !!t.spec.SchemaName, schemaName, logicalName: (schemaName ?? t.spec.LogicalName).toLowerCase() };
   });
 
   // Une référence vise d'abord un élément du YAML (avec ou sans préfixe), sinon un nom logique existant
@@ -62,7 +76,7 @@ export function resolveSpecs(files, { prefix }) {
 
   for (const table of tables) {
     const primary = table.spec.PrimaryName;
-    table.primary = primary && { schemaName: withPrefix(primary.SchemaName), spec: primary };
+    table.primary = primary && { schemaName: withPrefix(primary.SchemaName), logicalName: withPrefix(primary.SchemaName).toLowerCase(), spec: { ...primary, AttributeType: 'String' }, isPrimary: true };
     table.attributes = (table.spec.Attributes ?? []).map((spec) => {
       const schemaName = withPrefix(spec.SchemaName);
       const attr = { spec, schemaName, logicalName: schemaName.toLowerCase() };
@@ -71,7 +85,7 @@ export function resolveSpecs(files, { prefix }) {
         attr.target = findTable(target)?.logicalName ?? target.toLowerCase();
         attr.relationship = spec.RelationshipSchemaName
           ? withPrefix(spec.RelationshipSchemaName)
-          : `${prefix}_${bare(table.logicalName)}_${bare(attr.logicalName)}_${bare(attr.target)}`;
+          : defaultRelationship(prefix, table.logicalName, attr.logicalName, attr.target);
       }
       if (spec.GlobalOptionSet) attr.optionSet = findOptionSet(spec.GlobalOptionSet)?.name ?? spec.GlobalOptionSet.toLowerCase();
       return attr;
@@ -86,17 +100,140 @@ export function resolveSpecs(files, { prefix }) {
   return { tables, optionSets };
 }
 
+export function defaultRelationship(prefix, table, column, target) {
+  const { bare } = naming(prefix);
+  return `${prefix}_${bare(table)}_${bare(column)}_${bare(target)}`;
+}
+
+// --- Libellés ---
+// Dans le YAML : texte simple (langue de base) ou dictionnaire par code de langue ({ fr: Projet, en: Project }).
+// Forme commune pour comparer : { <LCID>: texte }.
+
+export function labelMap(value, ctx) {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'object') return { [ctx.language]: String(value) };
+  const map = {};
+  for (const [code, text] of Object.entries(value)) {
+    const id = lcid(code);
+    if (ctx.languages && !ctx.languages.includes(id)) {
+      throw new Error(`Langue '${code}' (${id}) non installée dans l'environnement (installées : ${ctx.languages.map(languageCode).join(', ')}).`);
+    }
+    map[id] = String(text);
+  }
+  return map;
+}
+
+// Libellé de la Web API → { <LCID>: texte }
+export const envLabel = (lbl) => Object.fromEntries((lbl?.LocalizedLabels ?? []).filter((l) => l.Label).map((l) => [l.LanguageCode, l.Label]));
+
+// { <LCID>: texte } → YAML : texte simple si seule la langue de base est renseignée
+export function yamlLabel(map, ctx) {
+  const ids = Object.keys(map ?? {}).map(Number);
+  if (!ids.length) return undefined;
+  if (ids.length === 1 && ids[0] === ctx.language) return map[ctx.language];
+  const ordered = [ctx.language, ...ids.filter((id) => id !== ctx.language)].filter((id) => map[id] !== undefined);
+  return Object.fromEntries(ordered.map((id) => [languageCode(id), map[id]]));
+}
+
+// Les langues demandées ont le bon texte (les autres langues de l'environnement ne comptent pas)
+export const sameLabel = (want, have) => Object.entries(want ?? {}).every(([id, text]) => have?.[id] === text);
+
+const label = (value, ctx) => {
+  const map = labelMap(value, ctx);
+  return map && { LocalizedLabels: Object.entries(map).map(([id, text]) => ({ Label: text, LanguageCode: Number(id) })) };
+};
+const showLabel = (map) => {
+  const entries = Object.entries(map ?? {});
+  if (!entries.length) return '∅';
+  if (entries.length === 1) return `"${entries[0][1]}"`;
+  return `{ ${entries.map(([id, text]) => `${languageCode(Number(id))}: "${text}"`).join(', ')} }`;
+};
+
+// --- Propriétés comparées (plan) et récupérées (pull) ---
+// kind : label, managed ({ Value }), plain. default : valeur quand la propriété est absente du YAML
+// (sans default : pas comparée si absente). fixed : écart signalé, jamais appliqué.
+// loss : sens qui peut invalider des données existantes. enableOnly : activation seulement.
+
+const prop = (name, kind, extra = {}) => ({ name, kind, ...extra });
+const shrink = (from, to) => to < from;
+const grow = (from, to) => to > from;
+const bounds = (min, max) => [prop('MinValue', 'plain', { default: min, loss: grow }), prop('MaxValue', 'plain', { default: max, loss: shrink })];
+
+const COLUMN_COMMON = [
+  prop('DisplayName', 'label'),
+  prop('Description', 'label'),
+  prop('RequiredLevel', 'managed', { default: 'None' }),
+  prop('IsAuditEnabled', 'managed', { default: true }),
+];
+const COLUMN_TYPES = {
+  String: [prop('MaxLength', 'plain', { default: 100, loss: shrink }), prop('FormatName', 'managed', { default: 'Text', fixed: true })],
+  Memo: [prop('MaxLength', 'plain', { default: 2000, loss: shrink }), prop('FormatName', 'managed', { default: 'TextArea', fixed: true })],
+  Integer: [...bounds(-2147483648, 2147483647), prop('Format', 'plain', { default: 'None', fixed: true })],
+  Decimal: [prop('Precision', 'plain', { default: 2, loss: shrink }), ...bounds(-100000000000, 100000000000)],
+  Double: [prop('Precision', 'plain', { default: 2, loss: shrink }), ...bounds(-100000000000, 100000000000)],
+  // Precision n'a de sens que si PrecisionSource vaut 0 : voir columnProps
+  Money: [prop('Precision', 'plain', { loss: shrink }), prop('PrecisionSource', 'plain', { fixed: true }), ...bounds(-922337203685477, 922337203685477)],
+  DateTime: [prop('Format', 'plain', { default: 'DateAndTime', fixed: true }), prop('DateTimeBehavior', 'managed', { default: 'UserLocal', fixed: true })],
+  Boolean: [prop('DefaultValue', 'plain', { default: false })],
+  Picklist: [prop('DefaultFormValue', 'plain', { default: null })],
+  MultiSelectPicklist: [prop('DefaultFormValue', 'plain', { default: null })],
+  File: [prop('MaxSizeInKB', 'plain', { default: 32768, fixed: true })],
+  // IsPrimaryImage : la première colonne image de la table le devient d'office
+  Image: [prop('MaxSizeInKB', 'plain', { default: 10240, fixed: true }), prop('CanStoreFullImage', 'plain', { default: false, fixed: true }), prop('IsPrimaryImage', 'plain', { fixed: true })],
+  Lookup: [],
+};
+
+// Défauts constatés dans Dataverse : audit désactivé sur les lookups et les colonnes formule,
+// longueur d'une colonne formule texte imposée (4000)
+export function columnProps(spec, { isPrimary } = {}) {
+  const props = [...COLUMN_COMMON, ...COLUMN_TYPES[spec.AttributeType]];
+  return props
+    .filter((p) => !(spec.SourceType && p.name === 'MaxLength'))
+    .map((p) => {
+      if (isPrimary && p.name === 'RequiredLevel') return { ...p, default: 'ApplicationRequired' };
+      if (p.name === 'IsAuditEnabled' && (spec.AttributeType === 'Lookup' || spec.SourceType)) return { ...p, default: false };
+      if (spec.AttributeType === 'Money' && p.name === 'PrecisionSource') return { ...p, default: spec.Precision === undefined ? 2 : 0 };
+      return p;
+    });
+}
+
+export const TABLE_PROPS = [
+  prop('DisplayName', 'label'),
+  prop('DisplayCollectionName', 'label'),
+  prop('Description', 'label'),
+  prop('OwnershipType', 'plain', { default: 'UserOwned', fixed: true }),
+  prop('HasActivities', 'plain', { default: false, enableOnly: true }),
+  prop('HasNotes', 'plain', { default: false, enableOnly: true }),
+  prop('ChangeTrackingEnabled', 'plain', { default: false }),
+  prop('IsAuditEnabled', 'managed', { default: false }),
+  prop('IsQuickCreateEnabled', 'plain', { default: false }),
+  prop('EntityColor', 'plain', { default: null }),
+];
+
+// Valeur actuelle dans l'environnement, sous la forme du YAML (libellés : { <LCID>: texte })
+export function envValue(current, { name, kind }) {
+  const value = current?.[name];
+  if (kind === 'label') return envLabel(value);
+  if (kind === 'managed') return value?.Value;
+  if (name === 'DefaultFormValue') return value === -1 ? null : value ?? null;
+  if (name === 'EntityColor') return value || null;
+  return value;
+}
+
+// Libellés par défaut des booléens, dans la langue de base
+export const booleanDefaults = (ctx) => (ctx.language === 1036 ? ['Oui', 'Non'] : ['Yes', 'No']);
+
 // --- Corps des requêtes Web API ---
 
-const label = (text, language) => text === undefined ? undefined : { LocalizedLabels: [{ Label: text, LanguageCode: language }] };
 const managed = (value) => value === undefined ? undefined : { Value: value };
 // Retire les propriétés non renseignées
 const clean = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
+const optionLabel = (option) => (typeof option === 'object' && option !== null && 'Label' in option ? option : { Label: option });
 
-function options(list, { optionPrefix, language }) {
+function options(list, ctx) {
   return list.map((option, i) => {
-    const o = typeof option === 'string' ? { Label: option } : option;
-    return clean({ Value: o.Value ?? optionPrefix * 10000 + i, Label: label(o.Label, language), Description: label(o.Description, language), Color: o.Color });
+    const o = optionLabel(option);
+    return clean({ Value: o.Value ?? ctx.optionPrefix * 10000 + i, Label: label(o.Label, ctx), Description: label(o.Description, ctx), Color: o.Color });
   });
 }
 
@@ -104,8 +241,8 @@ export function optionSetBody({ name, spec }, ctx) {
   return clean({
     '@odata.type': `${CRM}OptionSetMetadata`,
     Name: name,
-    DisplayName: label(spec.DisplayName, ctx.language),
-    Description: label(spec.Description, ctx.language),
+    DisplayName: label(spec.DisplayName, ctx),
+    Description: label(spec.Description, ctx),
     IsGlobal: true,
     OptionSetType: 'Picklist',
     Options: options(spec.Options, ctx),
@@ -115,8 +252,8 @@ export function optionSetBody({ name, spec }, ctx) {
 function commonAttribute(spec, schemaName, ctx) {
   return {
     SchemaName: schemaName,
-    DisplayName: label(spec.DisplayName, ctx.language),
-    Description: label(spec.Description, ctx.language),
+    DisplayName: label(spec.DisplayName, ctx),
+    Description: label(spec.Description, ctx),
     RequiredLevel: managed(spec.RequiredLevel ?? 'None'),
     IsAuditEnabled: managed(spec.IsAuditEnabled),
     // Colonne formule créée sans formule : elle se saisit ensuite dans le maker
@@ -128,7 +265,7 @@ function commonAttribute(spec, schemaName, ctx) {
 export function attributeBody({ spec, schemaName }, ctx, optionSetId) {
   const common = commonAttribute(spec, schemaName, ctx);
   const type = (name) => ({ '@odata.type': `${CRM}${name}AttributeMetadata`, ...common });
-  const french = ctx.language === 1036;
+  const [yes, no] = booleanDefaults(ctx);
   switch (spec.AttributeType) {
     case 'String':
       return clean({ ...type('String'), MaxLength: spec.MaxLength ?? 100, FormatName: { Value: spec.FormatName ?? 'Text' } });
@@ -155,8 +292,8 @@ export function attributeBody({ spec, schemaName }, ctx, optionSetId) {
         DefaultValue: spec.DefaultValue ?? false,
         OptionSet: {
           '@odata.type': `${CRM}BooleanOptionSetMetadata`,
-          TrueOption: { Value: 1, Label: label(spec.TrueOption ?? (french ? 'Oui' : 'Yes'), ctx.language) },
-          FalseOption: { Value: 0, Label: label(spec.FalseOption ?? (french ? 'Non' : 'No'), ctx.language) },
+          TrueOption: { Value: 1, Label: label(spec.TrueOption ?? yes, ctx) },
+          FalseOption: { Value: 0, Label: label(spec.FalseOption ?? no, ctx) },
         },
       });
     case 'Picklist':
@@ -171,7 +308,7 @@ export function attributeBody({ spec, schemaName }, ctx, optionSetId) {
     case 'File':
       return clean({ ...type('File'), MaxSizeInKB: spec.MaxSizeInKB ?? 32768 });
     case 'Image':
-      return clean({ ...type('Image'), MaxSizeInKB: spec.MaxSizeInKB ?? 10240, CanStoreFullImage: spec.CanStoreFullImage ?? true, IsPrimaryImage: spec.IsPrimaryImage ?? false });
+      return clean({ ...type('Image'), MaxSizeInKB: spec.MaxSizeInKB ?? 10240, CanStoreFullImage: spec.CanStoreFullImage ?? false, IsPrimaryImage: spec.IsPrimaryImage });
     default:
       throw new Error(`AttributeType non géré : ${spec.AttributeType}`);
   }
@@ -193,9 +330,9 @@ export function tableBody(table, ctx) {
   return clean({
     '@odata.type': `${CRM}EntityMetadata`,
     SchemaName: table.schemaName,
-    DisplayName: label(spec.DisplayName, ctx.language),
-    DisplayCollectionName: label(spec.DisplayCollectionName, ctx.language),
-    Description: label(spec.Description, ctx.language),
+    DisplayName: label(spec.DisplayName, ctx),
+    DisplayCollectionName: label(spec.DisplayCollectionName, ctx),
+    Description: label(spec.Description, ctx),
     OwnershipType: spec.OwnershipType ?? 'UserOwned',
     IsActivity: false,
     HasActivities: spec.HasActivities ?? false,
@@ -205,39 +342,46 @@ export function tableBody(table, ctx) {
     IsQuickCreateEnabled: spec.IsQuickCreateEnabled,
     EntityColor: spec.EntityColor,
     Attributes: [{
-      ...attributeBody({ spec: { ...primary.spec, AttributeType: 'String', RequiredLevel: primary.spec.RequiredLevel ?? 'ApplicationRequired' }, schemaName: primary.schemaName }, ctx),
+      ...attributeBody({ spec: { ...primary.spec, RequiredLevel: primary.spec.RequiredLevel ?? 'ApplicationRequired' }, schemaName: primary.schemaName }, ctx),
       IsPrimaryName: true,
     }],
   });
 }
 
 export function keyBody(key, ctx) {
-  return { SchemaName: key.schemaName, DisplayName: label(key.spec.DisplayName, ctx.language), KeyAttributes: key.attributes };
+  return { SchemaName: key.schemaName, DisplayName: label(key.spec.DisplayName, ctx), KeyAttributes: key.attributes };
 }
 
 // --- Lecture de l'existant ---
 
-const quote = (name) => `'${name.replace(/'/g, "''")}'`;
+export const quote = (name) => `'${name.replace(/'/g, "''")}'`;
 const entityPath = (logicalName) => `EntityDefinitions(LogicalName=${quote(logicalName)})`;
 const castName = (type) => `${CRM}${type}AttributeMetadata`;
-const TABLE_PROPS = ['DisplayName', 'DisplayCollectionName', 'Description', 'OwnershipType', 'HasActivities', 'HasNotes',
-  'ChangeTrackingEnabled', 'IsAuditEnabled', 'IsQuickCreateEnabled', 'EntityColor'];
 
-// État actuel dans l'environnement des tables et choix du YAML. Les colonnes sont relues en détail, une requête par type
-// (MaxLength, bornes, options… n'existent que sur le type dérivé).
-async function readEnvironment(dv, model) {
+// Une table, avec le détail de ses colonnes (une requête par type : MaxLength, bornes, options… n'existent
+// que sur le type dérivé), ses clés et ses lookups. undefined si elle n'existe pas.
+export async function readTable(dv, logicalName, yamlTypes = []) {
+  const found = await dv.find(`${entityPath(logicalName)}?$select=LogicalName,SchemaName,IsCustomEntity,PrimaryNameAttribute,${TABLE_PROPS.map((p) => p.name).join(',')}`
+    + '&$expand=Attributes($select=LogicalName,SchemaName,AttributeTypeName,IsCustomAttribute,AttributeOf)'
+    + ',Keys($select=LogicalName,SchemaName,DisplayName,KeyAttributes,EntityKeyIndexStatus)'
+    + ',ManyToOneRelationships($select=SchemaName,ReferencingAttribute,ReferencedEntity,CascadeConfiguration)');
+  if (!found) return undefined;
+  found.details = new Map();
+  const envTypes = found.Attributes.filter((a) => a.IsCustomAttribute).map((a) => YAML_TYPES[a.AttributeTypeName?.Value]);
+  const types = new Set(['String', ...yamlTypes, ...envTypes].filter(Boolean));
+  for (const type of types) {
+    const expand = ['Picklist', 'MultiSelectPicklist', 'Boolean'].includes(type) ? '?$expand=OptionSet' : '';
+    for (const a of (await dv.get(`${entityPath(logicalName)}/Attributes/${castName(type)}${expand}`)).value) found.details.set(a.LogicalName, a);
+  }
+  return found;
+}
+
+// État actuel dans l'environnement des tables et choix du YAML
+export async function readEnvironment(dv, model) {
   const tables = new Map();
   for (const table of model.tables) {
-    const found = await dv.find(`${entityPath(table.logicalName)}?$select=LogicalName,${TABLE_PROPS.join(',')}`
-      + '&$expand=Attributes($select=LogicalName,AttributeTypeName,IsCustomAttribute,AttributeOf),Keys($select=LogicalName,EntityKeyIndexStatus)');
-    if (!found) continue;
-    found.details = new Map();
-    const types = new Set([table.primary && 'String', ...table.attributes.map((a) => a.spec.AttributeType)].filter(Boolean));
-    for (const type of types) {
-      const expand = ['Picklist', 'MultiSelectPicklist', 'Boolean'].includes(type) ? '?$expand=OptionSet' : '';
-      for (const a of (await dv.get(`${entityPath(table.logicalName)}/Attributes/${castName(type)}${expand}`)).value) found.details.set(a.LogicalName, a);
-    }
-    tables.set(table.logicalName, found);
+    const found = await readTable(dv, table.logicalName, table.attributes.map((a) => a.spec.AttributeType));
+    if (found) tables.set(table.logicalName, found);
   }
   const optionSets = new Map();
   const referenced = new Set([...model.optionSets.map((o) => o.name), ...model.tables.flatMap((t) => t.attributes.map((a) => a.optionSet).filter(Boolean))]);
@@ -248,6 +392,18 @@ async function readEnvironment(dv, model) {
   return { tables, optionSets };
 }
 
+// Colonnes personnalisées d'une table, sauf celles générées par Dataverse (AttributeOf renseigné,
+// <colonne>_base d'une colonne Money, <colonne>id d'une colonne Image) et le nom principal.
+// Une colonne Image a elle-même AttributeOf (vers <colonne>id) : elle est gardée.
+export function customColumns(table) {
+  const custom = table.Attributes.filter((a) => a.IsCustomAttribute);
+  const typeOf = new Map(custom.map((a) => [a.LogicalName, a.AttributeTypeName?.Value]));
+  return custom.filter((a) => (!a.AttributeOf || a.AttributeTypeName?.Value === 'ImageType')
+    && a.LogicalName !== table.PrimaryNameAttribute
+    && !(a.LogicalName.endsWith('_base') && typeOf.get(a.LogicalName.slice(0, -5)) === 'MoneyType')
+    && !(a.LogicalName.endsWith('id') && typeOf.get(a.LogicalName.slice(0, -2)) === 'ImageType'));
+}
+
 async function tableExists(dv, env, logicalName) {
   if (env.tables.has(logicalName)) return true;
   return !!(await dv.find(`${entityPath(logicalName)}?$select=LogicalName`));
@@ -255,113 +411,99 @@ async function tableExists(dv, env, logicalName) {
 
 // --- Écarts entre le YAML et l'existant ---
 
-// Libellé dans la langue de base de l'organisation
-const text = (lbl, language) => lbl?.LocalizedLabels?.find((l) => l.LanguageCode === language)?.Label ?? lbl?.UserLocalizedLabel?.Label;
-const show = (v) => (typeof v === 'string' ? `"${v}"` : String(v));
+const show = (v) => (typeof v === 'string' ? `"${v}"` : v === null || v === undefined ? '∅' : String(v));
 
-// Propriétés comparées, seulement si elles sont écrites dans le YAML (absente : la valeur actuelle est gardée).
-// kind : label (texte localisé), managed ({ Value }), plain. loss : sens qui peut rendre des données existantes invalides.
-const COLUMN_PROPS = [
-  { name: 'DisplayName', kind: 'label' },
-  { name: 'Description', kind: 'label' },
-  { name: 'RequiredLevel', kind: 'managed' },
-  { name: 'IsAuditEnabled', kind: 'managed' },
-  { name: 'MaxLength', kind: 'plain', loss: (from, to) => to < from },
-  { name: 'MinValue', kind: 'plain', loss: (from, to) => to > from },
-  { name: 'MaxValue', kind: 'plain', loss: (from, to) => to < from },
-  { name: 'Precision', kind: 'plain', loss: (from, to) => to < from },
-];
-const TABLE_PROPS_UPDATABLE = [
-  { name: 'DisplayName', kind: 'label' },
-  { name: 'DisplayCollectionName', kind: 'label' },
-  { name: 'Description', kind: 'label' },
-  { name: 'IsAuditEnabled', kind: 'managed' },
-  { name: 'ChangeTrackingEnabled', kind: 'plain' },
-  { name: 'IsQuickCreateEnabled', kind: 'plain' },
-  { name: 'EntityColor', kind: 'plain' },
-  // Activation seulement : une désactivation est refusée par Dataverse (relations déjà créées)
-  { name: 'HasNotes', kind: 'plain', enableOnly: true },
-  { name: 'HasActivities', kind: 'plain', enableOnly: true },
-];
-// Écarts signalés mais jamais appliqués
-const COLUMN_FIXED = ['FormatName', 'Format', 'DateTimeBehavior', 'PrecisionSource'];
-const TABLE_FIXED = ['OwnershipType'];
-
-function readValue(current, { name, kind }, language) {
-  if (kind === 'label') return text(current[name], language);
-  if (kind === 'managed') return current[name]?.Value;
-  return current[name];
-}
-
-function diff(spec, current, props, language) {
-  return props
-    .filter((p) => spec[p.name] !== undefined && readValue(current, p, language) !== spec[p.name])
-    .map((p) => {
-      const from = readValue(current, p, language);
-      return { ...p, from, to: spec[p.name], loss: from !== undefined && !!p.loss?.(from, spec[p.name]) };
-    });
-}
-
-// Écarts non applicables : [nom, valeur actuelle, valeur du YAML]
-function fixedDiff(spec, current, names) {
-  return names
-    .filter((name) => spec[name] !== undefined && (current[name]?.Value ?? current[name]) !== spec[name])
-    .map((name) => [name, current[name]?.Value ?? current[name], spec[name]]);
+// Écarts d'un élément : changes (applicables) et fixed (signalés seulement, [nom, actuel, voulu])
+function compare(spec, current, props, ctx) {
+  const changes = [];
+  const fixed = [];
+  for (const p of props) {
+    const wanted = spec[p.name] ?? p.default;
+    if (wanted === undefined) continue;
+    const now = envValue(current, p);
+    if (p.kind === 'label') {
+      const map = labelMap(wanted, ctx);
+      if (!sameLabel(map, now)) changes.push({ ...p, from: showLabel(now), to: showLabel(map), value: map });
+      continue;
+    }
+    if (now === wanted) continue;
+    if (p.fixed || (p.enableOnly && !wanted)) fixed.push([p.name, now, wanted]);
+    else changes.push({ ...p, from: show(now), to: show(wanted), value: wanted, loss: now !== undefined && now !== null && !!p.loss?.(now, wanted) });
+  }
+  return { changes, fixed };
 }
 
 // Corps du PUT : la définition actuelle complète, avec les propriétés modifiées
-function updatedBody(current, changes, type, language) {
-  const { '@odata.context': _, OptionSet, GlobalOptionSet, Attributes, Keys, details, ...body } = current;
+function updatedBody(current, changes, type) {
+  const { '@odata.context': _, OptionSet, GlobalOptionSet, Attributes, Keys, ManyToOneRelationships, details, ...body } = current;
   body['@odata.type'] = type;
   for (const c of changes) {
-    if (c.kind === 'label') body[c.name] = label(c.to, language);
-    else if (c.kind === 'managed') body[c.name] = { ...current[c.name], Value: c.to };
-    else body[c.name] = c.to;
+    if (c.kind === 'label') body[c.name] = { LocalizedLabels: Object.entries(c.value).map(([id, text]) => ({ Label: text, LanguageCode: Number(id) })) };
+    else if (c.kind === 'managed') body[c.name] = { ...current[c.name], Value: c.value };
+    else body[c.name] = c.value === null && c.name === 'DefaultFormValue' ? -1 : c.value;
   }
   return body;
 }
 
-const describe = (changes) => changes.map((c) => `${c.name} ${c.from === undefined ? '∅' : show(c.from)} → ${show(c.to)}`).join(', ');
+const describe = (changes) => changes.map((c) => `${c.name} ${c.from} → ${c.to}`).join(', ');
 
-// Options du YAML face aux options existantes : reconnues par Value si elle est donnée, sinon par libellé.
-// Nouvelle option : Value du YAML, ou prochaine valeur libre. L'ordre du YAML ne compte pas.
-function optionDiff(list, current, { optionPrefix, language }) {
-  const existing = current.map((o) => ({ value: o.Value, label: text(o.Label, language), description: text(o.Description, language), color: o.Color ?? undefined }));
-  let next = Math.max(optionPrefix * 10000 - 1, ...existing.map((o) => o.value));
+// Options existantes, libellés sous forme { <LCID>: texte }
+export const envOptions = (list) => list.map((o) => ({ value: o.Value, label: envLabel(o.Label), description: envLabel(o.Description), color: o.Color || undefined }));
+
+// Option du YAML ↔ option existante : par Value si elle est donnée, sinon par libellé (une langue en commun suffit).
+// Renvoie pour chaque option du YAML l'option trouvée (ou undefined), et les options existantes non reconnues.
+export function matchOptions(list, existing, ctx) {
   const matched = new Set();
-  const inserts = [];
-  const updates = [];
-  for (const option of list) {
-    const o = typeof option === 'string' ? { Label: option } : option;
+  const pairs = list.map((option) => {
+    const o = optionLabel(option);
+    const wanted = labelMap(o.Label, ctx);
     const found = o.Value !== undefined
       ? existing.find((e) => e.value === o.Value)
-      : existing.find((e) => e.label === o.Label && !matched.has(e));
+      : existing.find((e) => !matched.has(e) && Object.entries(wanted).some(([id, text]) => e.label[id] === text));
+    if (found) matched.add(found);
+    return [o, found];
+  });
+  return { pairs, orphans: existing.filter((e) => !matched.has(e)) };
+}
+
+// Nouvelle option : Value du YAML, ou prochaine valeur libre. L'ordre du YAML ne compte pas.
+function optionDiff(list, current, ctx) {
+  const existing = envOptions(current);
+  let next = Math.max(ctx.optionPrefix * 10000 - 1, ...existing.map((o) => o.value));
+  const { pairs, orphans } = matchOptions(list, existing, ctx);
+  const inserts = [];
+  const updates = [];
+  for (const [o, found] of pairs) {
+    const lbl = labelMap(o.Label, ctx);
+    const description = labelMap(o.Description, ctx);
     if (!found) {
       const value = o.Value ?? ++next;
       next = Math.max(next, value);
-      inserts.push({ Value: value, Label: o.Label, Description: o.Description, Color: o.Color });
+      inserts.push({ Value: value, Label: lbl, Description: description, Color: o.Color });
       continue;
     }
-    matched.add(found);
-    const changed = ['Label', 'Description', 'Color'].filter((k) => o[k] !== undefined && o[k] !== found[k.toLowerCase()]);
-    if (changed.length) updates.push({ Value: found.value, from: found.label, ...Object.fromEntries(changed.map((k) => [k, o[k]])) });
+    const update = { Value: found.value, from: found.label };
+    if (!sameLabel(lbl, found.label)) update.Label = lbl;
+    if (description && !sameLabel(description, found.description)) update.Description = description;
+    if (o.Color !== undefined && o.Color !== found.color) update.Color = o.Color;
+    if (update.Label || update.Description || update.Color) updates.push(update);
   }
-  const orphans = existing.filter((e) => !matched.has(e)).map((e) => `${show(e.label)} (${e.value})`);
-  return { inserts, updates, orphans };
+  return { inserts, updates, orphans: orphans.map((e) => `${showLabel(e.label)} (${e.value})`) };
 }
+
+const apiLabel = (map) => map && { LocalizedLabels: Object.entries(map).map(([id, text]) => ({ Label: text, LanguageCode: Number(id) })) };
 
 // Étapes InsertOptionValue / UpdateOptionValue. target : { OptionSetName } (choix global) ou { EntityLogicalName, AttributeLogicalName }
 function optionSteps({ inserts, updates }, target, where, ctx, owner) {
-  const lbl = (t) => label(t, ctx.language);
   const steps = inserts.map((o) => ({
-    kind: 'option', op: '+', ...owner, label: `${where} : ${show(o.Label)} (${o.Value})`,
-    run: (d) => d.post('InsertOptionValue', clean({ ...target, Value: o.Value, Label: lbl(o.Label), Description: lbl(o.Description), Color: o.Color, SolutionUniqueName: ctx.solution })),
+    kind: 'option', op: '+', ...owner, label: `${where} : ${showLabel(o.Label)} (${o.Value})`,
+    run: (d) => d.post('InsertOptionValue', clean({ ...target, Value: o.Value, Label: apiLabel(o.Label), Description: apiLabel(o.Description), Color: o.Color, SolutionUniqueName: ctx.solution })),
   }));
   for (const o of updates) {
-    const change = [o.Label && `${show(o.from)} → ${show(o.Label)}`, o.Description && 'description', o.Color && 'couleur'].filter(Boolean).join(', ');
+    const change = [o.Label && `${showLabel(o.from)} → ${showLabel(o.Label)}`, o.Description && 'description', o.Color && 'couleur'].filter(Boolean).join(', ');
     steps.push({
       kind: 'option', op: '~', ...owner, label: `${where} : ${o.Value} ${change}`,
-      run: (d) => d.post('UpdateOptionValue', clean({ ...target, Value: o.Value, Label: lbl(o.Label), Description: lbl(o.Description), Color: o.Color, MergeLabels: true, SolutionUniqueName: ctx.solution })),
+      run: (d) => d.post('UpdateOptionValue', clean({ ...target, Value: o.Value, Label: apiLabel(o.Label), Description: apiLabel(o.Description), Color: o.Color, MergeLabels: true, SolutionUniqueName: ctx.solution })),
     });
   }
   return steps;
@@ -373,19 +515,17 @@ function updateColumn(table, attr, current, ctx, warnings) {
   const name = `${table.logicalName}.${attr.logicalName}`;
   const owner = { table: table.logicalName };
   const steps = [];
-  for (const [prop, now, wanted] of fixedDiff(spec, current, COLUMN_FIXED)) {
-    warnings.push(`${name} : ${prop} ${show(now)} dans l'environnement, ${show(wanted)} dans le YAML (non modifié).`);
-  }
+  const { changes, fixed } = compare(spec, current, columnProps(spec, attr), ctx);
+  for (const [p, now, wanted] of fixed) warnings.push(`${name} : ${p} ${show(now)} dans l'environnement, ${show(wanted)} dans le YAML (non modifié).`);
   const formula = current.SourceType === SOURCE_TYPES.Formula;
   if (formula !== !!spec.SourceType) warnings.push(`${name} : ${formula ? 'colonne formule' : 'colonne simple'} dans l'environnement (non modifiée).`);
 
-  const changes = diff(spec, current, COLUMN_PROPS, ctx.language);
   for (const c of changes.filter((c) => c.loss)) warnings.push(`${name} : ${c.name} ${c.from} → ${c.to}, perte de données possible.`);
   if (changes.length) {
     const path = `${entityPath(table.logicalName)}/Attributes(LogicalName=${quote(attr.logicalName)})`;
     steps.push({
       kind: 'colonne', op: '~', ...owner, label: `${name} : ${describe(changes)}`,
-      run: (d) => d.put(path, updatedBody(current, changes, castName(spec.AttributeType), ctx.language), { solution: ctx.solution }),
+      run: (d) => d.put(path, updatedBody(current, changes, castName(spec.AttributeType)), { solution: ctx.solution }),
     });
   }
 
@@ -396,12 +536,26 @@ function updateColumn(table, attr, current, ctx, warnings) {
     for (const o of options.orphans) warnings.push(`${name} : option ${o} présente dans l'environnement, absente du YAML (non supprimée).`);
   }
   if (spec.AttributeType === 'Boolean' && current.OptionSet) {
-    const updates = [[1, spec.TrueOption, current.OptionSet.TrueOption], [0, spec.FalseOption, current.OptionSet.FalseOption]]
-      .filter(([, wanted, now]) => wanted !== undefined && wanted !== text(now?.Label, ctx.language))
-      .map(([value, wanted, now]) => ({ Value: value, from: text(now?.Label, ctx.language), Label: wanted }));
+    const [yes, no] = booleanDefaults(ctx);
+    const updates = [[1, spec.TrueOption ?? yes, current.OptionSet.TrueOption], [0, spec.FalseOption ?? no, current.OptionSet.FalseOption]]
+      .map(([value, wanted, now]) => ({ Value: value, from: envLabel(now?.Label), Label: labelMap(wanted, ctx) }))
+      .filter((o) => !sameLabel(o.Label, o.from));
     steps.push(...optionSteps({ inserts: [], updates }, target, name, ctx, owner));
   }
   return steps;
+}
+
+// À la création d'une table, Dataverse ignore MaxLength et RequiredLevel du nom principal, HasNotes et HasActivities :
+// ils sont appliqués juste après, par une relecture et une modification
+async function completeTable(d, table, ctx) {
+  const path = entityPath(table.logicalName);
+  const primaryPath = `${path}/Attributes(LogicalName=${quote(table.primary.logicalName)})/${castName('String')}`;
+  const primary = await d.get(primaryPath);
+  const columnChanges = compare(table.primary.spec, primary, columnProps(table.primary.spec, table.primary), ctx).changes;
+  if (columnChanges.length) await d.put(primaryPath.replace(`/${castName('String')}`, ''), updatedBody(primary, columnChanges, castName('String')), { solution: ctx.solution });
+  const current = await d.get(path);
+  const tableChanges = compare(table.spec, current, TABLE_PROPS, ctx).changes;
+  if (tableChanges.length) await d.put(path, updatedBody(current, tableChanges, `${CRM}EntityMetadata`), { solution: ctx.solution });
 }
 
 // --- Plan ---
@@ -409,12 +563,14 @@ function updateColumn(table, attr, current, ctx, warnings) {
 // Étapes dans l'ordre : choix globaux, tables, colonnes, lookups, clés, puis modifications de l'existant.
 // Chaque étape : { kind, op (+ création, ~ modification), label, table?, optionSet?, run(dv) }.
 // Les écarts non applicables vont dans warnings, les blocages dans errors.
+// Une propriété absente du YAML vaut son défaut : le YAML décrit l'état complet (sauf les libellés absents, jamais effacés).
 export async function plan(dv, model, ctx) {
   const env = await readEnvironment(dv, model);
   const steps = { optionSet: [], table: [], attribute: [], lookup: [], key: [], update: [] };
   const warnings = [];
   const errors = [];
   const post = (path, body) => (d) => d.post(path, body, { solution: ctx.solution });
+  const { ours } = naming(ctx.prefix);
 
   for (const set of model.optionSets) {
     const current = env.optionSets.get(set.name);
@@ -423,11 +579,11 @@ export async function plan(dv, model, ctx) {
       continue;
     }
     const owner = { optionSet: set.name };
-    const changes = diff(set.spec, current, [{ name: 'DisplayName', kind: 'label' }, { name: 'Description', kind: 'label' }], ctx.language);
+    const { changes } = compare(set.spec, current, [prop('DisplayName', 'label'), prop('Description', 'label')], ctx);
     if (changes.length) {
       steps.update.push({
         kind: 'choix global', op: '~', ...owner, label: `${set.name} : ${describe(changes)}`,
-        run: (d) => d.put(`GlobalOptionSetDefinitions(${current.MetadataId})`, updatedBody(current, changes, `${CRM}OptionSetMetadata`, ctx.language), { solution: ctx.solution }),
+        run: (d) => d.put(`GlobalOptionSetDefinitions(${current.MetadataId})`, updatedBody(current, changes, `${CRM}OptionSetMetadata`), { solution: ctx.solution }),
       });
     }
     const options = optionDiff(set.spec.Options, current.Options, ctx);
@@ -445,28 +601,29 @@ export async function plan(dv, model, ctx) {
       continue;
     }
     if (!existing) {
-      steps.table.push({ kind: 'table', op: '+', table: table.logicalName, label: `${table.logicalName} (${table.spec.DisplayName})`, run: post('EntityDefinitions', tableBody(table, ctx)) });
+      const body = tableBody(table, ctx);
+      steps.table.push({
+        kind: 'table', op: '+', table: table.logicalName, label: `${table.logicalName} (${showLabel(labelMap(table.spec.DisplayName, ctx))})`,
+        run: async (d) => {
+          await d.post('EntityDefinitions', body, { solution: ctx.solution });
+          await completeTable(d, table, ctx);
+        },
+      });
     } else if (table.isNew) {
-      for (const [prop, now, wanted] of fixedDiff(table.spec, existing, TABLE_FIXED)) {
-        warnings.push(`${table.logicalName} : ${prop} ${show(now)} dans l'environnement, ${show(wanted)} dans le YAML (non modifié).`);
-      }
-      const all = diff(table.spec, existing, TABLE_PROPS_UPDATABLE, ctx.language);
-      const changes = all.filter((c) => !(c.enableOnly && !c.to));
-      for (const c of all.filter((c) => !changes.includes(c))) {
-        warnings.push(`${table.logicalName} : ${c.name} true dans l'environnement, false dans le YAML (non désactivable).`);
+      const { changes, fixed } = compare(table.spec, existing, TABLE_PROPS, ctx);
+      for (const [p, now, wanted] of fixed) {
+        warnings.push(`${table.logicalName} : ${p} ${show(now)} dans l'environnement, ${show(wanted)} dans le YAML (non modifié).`);
       }
       if (changes.length) {
         steps.update.push({
           kind: 'table', op: '~', table: table.logicalName, label: `${table.logicalName} : ${describe(changes)}`,
-          run: async (d) => d.put(path, updatedBody(await d.get(path), changes, `${CRM}EntityMetadata`, ctx.language), { solution: ctx.solution }),
+          run: async (d) => d.put(path, updatedBody(await d.get(path), changes, `${CRM}EntityMetadata`), { solution: ctx.solution }),
         });
       }
     }
 
     const current = new Map((existing?.Attributes ?? []).map((a) => [a.LogicalName, a]));
-    // Le nom principal se compare comme une colonne texte
-    const primary = table.primary && { spec: { ...table.primary.spec, AttributeType: 'String' }, schemaName: table.primary.schemaName, logicalName: table.primary.schemaName.toLowerCase() };
-    for (const attr of [primary, ...table.attributes].filter(Boolean)) {
+    for (const attr of [table.primary, ...table.attributes].filter(Boolean)) {
       const found = current.get(attr.logicalName);
       const type = attr.spec.AttributeType;
       const name = `${table.logicalName}.${attr.logicalName}`;
@@ -480,7 +637,7 @@ export async function plan(dv, model, ctx) {
         }
         continue;
       }
-      if (attr === primary) continue;
+      if (attr.isPrimary) continue;
       const label = `${name} (${type}${attr.spec.SourceType ? ', formule' : ''})`;
       if (type === 'Lookup') {
         const known = model.tables.some((t) => t.logicalName === attr.target && (t.isNew || env.tables.has(t.logicalName)));
@@ -495,27 +652,26 @@ export async function plan(dv, model, ctx) {
         errors.push(`${label} : choix global '${attr.optionSet}' introuvable.`);
         continue;
       }
+      // Libellés : erreur immédiate si une langue est inconnue ou non installée
+      const body = attributeBody(attr, ctx);
       steps.attribute.push({
         kind: 'colonne',
         op: '+',
         table: table.logicalName,
         label,
         run: async (d) => {
-          const optionSetId = attr.optionSet
-            && (await d.get(`GlobalOptionSetDefinitions(Name=${quote(attr.optionSet)})?$select=MetadataId`)).MetadataId;
-          return d.post(`${path}/Attributes`, attributeBody(attr, ctx, optionSetId), { solution: ctx.solution });
+          if (!attr.optionSet) return d.post(`${path}/Attributes`, body, { solution: ctx.solution });
+          const { MetadataId } = await d.get(`GlobalOptionSetDefinitions(Name=${quote(attr.optionSet)})?$select=MetadataId`);
+          return d.post(`${path}/Attributes`, attributeBody(attr, ctx, MetadataId), { solution: ctx.solution });
         },
       });
     }
 
-    // Colonnes personnalisées de l'environnement absentes du YAML, hors colonnes générées par Dataverse
-    // (AttributeOf renseigné, <colonne>_base pour une colonne Money, <colonne>id pour une colonne Image)
-    const declared = new Set([table.primary?.schemaName.toLowerCase(), ...table.attributes.map((a) => a.logicalName)]);
-    const images = new Set(table.attributes.filter((a) => a.spec.AttributeType === 'Image').map((a) => `${a.logicalName}id`));
-    for (const a of existing?.Attributes ?? []) {
-      const generated = a.AttributeOf || images.has(a.LogicalName) || declared.has(a.LogicalName.replace(/_base$/, ''));
-      if (a.IsCustomAttribute && !generated && a.LogicalName.startsWith(`${ctx.prefix}_`) && !declared.has(a.LogicalName)) {
-        warnings.push(`${table.logicalName}.${a.LogicalName} : présente dans l'environnement, absente du YAML.`);
+    // Colonnes personnalisées de l'environnement absentes du YAML
+    if (existing) {
+      const declared = new Set(table.attributes.map((a) => a.logicalName));
+      for (const a of customColumns(existing)) {
+        if (ours(a.LogicalName) && !declared.has(a.LogicalName)) warnings.push(`${table.logicalName}.${a.LogicalName} : présente dans l'environnement, absente du YAML.`);
       }
     }
 

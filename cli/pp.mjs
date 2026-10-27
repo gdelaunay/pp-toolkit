@@ -22,9 +22,11 @@ Options :
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
   --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
   --yes              pas de confirmation (pp tables apply)
+  --force            pp tables pull même avec des modifications non commitées dans tables/ (elles sont écrasées)
 
 pp init [dossier]    prépare un projet (défaut : dossier courant)
-pp tables [plan|apply]  crée les tables décrites dans tables/*.yaml (défaut : plan)`;
+pp tables [plan|apply]   applique tables/*.yaml à l'environnement (défaut : plan)
+pp tables pull [table…]  récupère l'environnement dans tables/*.yaml (tables nommées : nouveau fichier)`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -34,6 +36,7 @@ const { values, positionals } = parseArgs({
     file: { type: 'string' },
     root: { type: 'string' },
     yes: { type: 'boolean' },
+    force: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
   },
 });

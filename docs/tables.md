@@ -1,39 +1,88 @@
 # Tables Dataverse (`pp tables`)
 
-Décrire tables et colonnes dans des YAML versionnés (souvent écrits par un LLM à partir des specs fonctionnelles, puis relus), et les créer ou les mettre à jour dans l'environnement de dev, directement dans la solution du projet.
+Décrire tables et colonnes dans des YAML versionnés (souvent écrits par un LLM à partir des specs fonctionnelles, puis relus), les créer ou les mettre à jour dans l'environnement de dev, directement dans la solution du projet, et récupérer dans ces YAML les modifications faites dans le maker.
 
 ## Utilisation
 
 Specs dans `tables/*.yaml` à la racine du projet, au format de `reference/schemas/tables.schema.yaml` : noms de la Web API Dataverse, avec des raccourcis (libellés en texte, préfixe du publisher ajouté). Exemple complet : `templates/tables/exemple.yaml`.
 
 ```
-pp tables          # plan : ce qui serait créé (+) ou modifié (~), écarts avec l'existant
-pp tables apply    # application dans l'environnement, rattachée à la solution, puis publication
-pp pull            # ramène les tables (XML) dans solutions/
+pp tables                # plan : ce qui serait créé (+) ou modifié (~) dans l'environnement
+pp tables apply          # YAML → environnement, rattaché à la solution, puis publication
+pp tables pull           # environnement → YAML (modifications faites dans le maker)
+pp tables pull account   # génère la spec d'une table absente du YAML (tables/account.yaml)
+pp pull                  # ramène les tables (XML) dans solutions/, avec le reste de la solution
 ```
 
 Règles d'écriture (pour un humain comme pour un LLM) :
 - noms sans préfixe (`Projet`, pas `pptst_Projet`) ;
-- `SchemaName` pour une table décrite dans le YAML, `LogicalName` pour compléter une table qui n'en vient pas (`account`, `contact`, table créée dans le maker) ;
+- `SchemaName` pour une table décrite dans le YAML, `LogicalName` pour compléter une table qui n'en vient pas (`account`, `contact`) ;
 - une référence (`Targets` d'un lookup, `GlobalOptionSet`, `KeyAttributes`) reprend le nom donné dans le YAML, ou le nom logique d'un élément existant (`account`) ;
+- une propriété absente vaut son défaut (tableau des types) : le YAML décrit l'état complet de la table ;
 - options d'un choix existant reconnues par leur libellé : pour en renommer une, donner sa `Value` (visible dans le maker) ;
 - `pp tables` pour vérifier avant `pp tables apply`.
 
-## YAML, environnement et XML de solution
-
-Trois copies des tables, chacune avec son rôle :
+## Cycle de travail
 
 | Copie | Rôle |
 |---|---|
-| `tables/*.yaml` | Source de vérité, écrite à la main. Seule entrée de `pp tables` |
-| Environnement de dev | Ce que `apply` crée ou modifie |
-| `solutions/<solution>/` (XML) | Sortie de `pp pull`, comme le reste de la solution : jamais relue par `pp tables` |
+| `tables/*.yaml` | Référence des tables, versionnée. Entrée de `apply`, sortie de `pull` |
+| Environnement de dev | Modifié par `apply` ou dans le maker |
+| `solutions/<solution>/` (XML) | Sortie de `pp pull`, comme le reste de la solution : jamais lue par `pp tables` |
 
-Après `apply` puis `pull`, les trois concordent. Rien ne les resynchronise ensuite automatiquement :
-- une modification faite dans le maker apparaît dans le XML au `pull` suivant, et comme écart au `pp tables` suivant ; `apply` la ramène à la valeur du YAML pour les propriétés modifiables, sinon un avertissement reste affiché. Pour la garder, il faut la reporter dans le YAML ;
-- le YAML n'est jamais généré depuis l'environnement ni depuis le XML.
+- **Modifier une table** : modifier le YAML, `pp tables` pour relire le plan, `pp tables apply`, puis commiter.
+- **Après une modification dans le maker** : `pp tables pull`, relire avec `git diff`, commiter. Le plan signale les écarts et le rappelle.
+- **Table créée dans le maker** (ou table standard à compléter) : `pp tables pull <table>` génère sa spec, à modifier ensuite comme les autres.
+- **Autres environnements** (test, prod) : ils reçoivent les tables par l'import de la solution, comme les applications. `pp tables` ne vise que le dev.
 
-Les autres environnements (test, prod) reçoivent les tables par l'import de la solution, comme les applications : `pp tables` ne vise que le dev.
+Un écart entre le YAML et l'environnement peut venir des deux côtés ; rien ne permet de savoir lequel. `apply` donne raison au YAML, `pull` à l'environnement.
+
+## Pull : environnement → YAML
+
+Le pull modifie les YAML sur place : commentaires, ordre et mise en forme sont gardés, seules les valeurs qui diffèrent changent.
+
+- Valeur différente : remplacée. Valeur revenue au défaut : retirée (une valeur par défaut déjà écrite est gardée).
+- Colonne, option ou clé ajoutée dans le maker : ajoutée en fin de liste. Seules les colonnes et clés au préfixe du publisher sont prises en compte.
+- Table, colonne, option ou clé supprimée dans l'environnement : retirée du YAML (`-` dans l'affichage). Le YAML est dans Git : `git diff` montre tout, `git checkout` annule.
+- Libellés : texte simple si seule la langue de base est renseignée, dictionnaire par langue sinon.
+- Colonnes ignorées, avec un avertissement : types non gérés (client, propriétaire…), colonnes calculées et cumuls.
+- La cascade `Merge` des lookups n'est pas récupérée : Dataverse impose `Cascade` vers certaines tables (`account`…).
+
+Garde-fou : le pull est refusé si `tables/` contient des modifications non commitées (un changement pas encore appliqué serait pris pour une suppression dans l'environnement, et perdu). Les appliquer et les commiter d'abord, ou forcer avec `--force`. Hors repo Git, `--force` est obligatoire.
+
+À l'inverse, `apply` ne supprime jamais rien dans l'environnement : supprimer une colonne détruit ses données. Les suppressions se font dans le maker, suivies d'un `pull`.
+
+## Langues
+
+Un libellé s'écrit en texte simple (langue de base de l'organisation) ou par code de langue :
+
+```yaml
+DisplayName: { fr: Projet, en: Project }
+```
+
+Valable pour tous les libellés : tables, colonnes, descriptions, options, Oui / Non, choix globaux, clés. Seules les langues écrites sont comparées et modifiées : les autres langues de l'environnement sont gardées. Une langue non installée dans l'environnement bloque le plan.
+
+| Code | LCID | Code | LCID | Code | LCID |
+|---|---|---|---|---|---|
+| `ar` arabe | 1025 | `fr` français | 1036 | `nl` néerlandais | 1043 |
+| `bg` bulgare | 1026 | `fr-CA` français (Canada) | 3084 | `pl` polonais | 1045 |
+| `ca` catalan | 1027 | `gl` galicien | 1110 | `pt` portugais | 2070 |
+| `cs` tchèque | 1029 | `he` hébreu | 1037 | `pt-BR` portugais (Brésil) | 1046 |
+| `da` danois | 1030 | `hi` hindi | 1081 | `ro` roumain | 1048 |
+| `de` allemand | 1031 | `hr` croate | 1050 | `ru` russe | 1049 |
+| `el` grec | 1032 | `hu` hongrois | 1038 | `sk` slovaque | 1051 |
+| `en` anglais | 1033 | `id` indonésien | 1057 | `sl` slovène | 1060 |
+| `en-GB` anglais (R.-U.) | 2057 | `it` italien | 1040 | `sr` serbe (latin) | 2074 |
+| `es` espagnol | 3082 | `ja` japonais | 1041 | `sr-Cyrl` serbe (cyrillique) | 3098 |
+| `et` estonien | 1061 | `kk` kazakh | 1087 | `sv` suédois | 1053 |
+| `eu` basque | 1069 | `ko` coréen | 1042 | `th` thaï | 1054 |
+| `fi` finnois | 1035 | `lt` lituanien | 1063 | `tr` turc | 1055 |
+| | | `lv` letton | 1062 | `uk` ukrainien | 1058 |
+| | | `ms` malais | 1086 | `vi` vietnamien | 1066 |
+| | | `nb` norvégien | 1044 | `zh` chinois simplifié | 2052 |
+| | | | | `zh-HK` / `zh-TW` chinois traditionnel | 3076 / 1028 |
+
+Table dans `core/languages.mjs`. Un LCID écrit tel quel (`1036: Projet`) est aussi accepté.
 
 ## Conception
 
@@ -43,37 +92,32 @@ Les autres environnements (test, prod) reçoivent les tables par l'import de la 
 | Authentification | Azure CLI : `az account get-access-token`, dans le tenant du profil pac |
 | Entrée | Fichiers YAML dans `tables/`, validés par `reference/schemas/tables.schema.yaml` (validateur `tables-schema`) |
 | Rattachement | Header `MSCRM.SolutionUniqueName` : tout est créé dans la solution de `pp.config.json` |
-| Comportement | Création, et modification non destructive de l'existant : jamais de changement de type ni de suppression |
+| Comportement | `apply` : création, et modification non destructive. `pull` : alignement complet du YAML, suppressions comprises |
 
 Prérequis du toolkit : `pac` et `az`. Les connexions manquantes sont proposées à la volée (`pac auth create`, `az login --allow-no-subscriptions --tenant <tenant pac>`).
 
-## Flux
+On ne génère pas le XML de solution nous-mêmes (format verbeux et fragile) : `apply` passe par la Web API, puis `pp pull` le récupère.
 
-```
-tables/*.yaml  →  pp tables        →  pp tables apply      →  pp pull
-   (specs)        (plan : diff env)    (création, modification   (XML des tables dans solutions/)
-                                        + publish)
-```
-
-On ne génère pas le XML de solution nous-mêmes (format verbeux et fragile) : `apply` passe par la Web API, puis `pull` le récupère.
+Code : `core/tables.mjs` (modèle, propriétés et défauts, plan), `core/tables-pull.mjs` (pull), `core/languages.mjs`.
 
 ## Commandes
 
-- **`pp tables`** (ou `pp tables plan`) : valide les YAML, lit le publisher de la solution (préfixe, préfixe d'options) et la langue de l'organisation, interroge l'environnement et affiche ce qui serait créé (`+`) ou modifié (`~`, avec l'ancienne et la nouvelle valeur).
-  - Avertissements : écart non applicable (type, format, comportement de date, propriétaire, formule ou non), réduction pouvant invalider des données (longueur, bornes, précision : appliquée quand même), option ou colonne personnalisée présente dans l'environnement mais absente du YAML, colonne standard décrite dans le YAML, index de clé en échec.
-  - Erreurs bloquantes : table existante (`LogicalName`) introuvable, cible de lookup ou choix global introuvable.
-- **`pp tables apply`** : même plan, confirmation (`--yes` pour s'en passer, obligatoire hors terminal), puis création avec une ligne par élément et sa durée, puis `PublishXml` des tables et choix touchés. En cas d'échec, on s'arrête ; une relance ignore ce qui a déjà été créé.
+- **`pp tables`** (ou `pp tables plan`) : valide les YAML, lit le publisher de la solution (préfixe, préfixe d'options), la langue de base et les langues installées, interroge l'environnement et affiche ce qui serait créé (`+`) ou modifié (`~`, avec l'ancienne et la nouvelle valeur).
+  - Avertissements : écart non applicable (type, format, comportement de date, propriétaire, formule ou non, réglages d'image), réduction pouvant invalider des données (longueur, bornes, précision : appliquée quand même), option ou colonne personnalisée présente dans l'environnement mais absente du YAML, colonne standard décrite dans le YAML, index de clé en échec.
+  - Erreurs bloquantes : table existante (`LogicalName`) introuvable, cible de lookup ou choix global introuvable, langue inconnue ou non installée.
+- **`pp tables apply`** : même plan, confirmation (`--yes` pour s'en passer, obligatoire hors terminal), puis une ligne par élément avec sa durée, puis `PublishXml` des tables et choix touchés. En cas d'échec, on s'arrête ; une relance ignore ce qui a déjà été fait.
+- **`pp tables pull [table…]`** : voir plus haut. Affiche chaque changement du YAML, écrit les fichiers, puis les valide.
 
-Ordre d'exécution : choix globaux → tables (avec colonne nom principal) → colonnes → lookups (relations 1:N) → clés alternatives → modifications de l'existant.
+Ordre d'exécution de `apply` : choix globaux → tables (avec colonne nom principal) → colonnes → lookups (relations 1:N) → clés alternatives → modifications de l'existant.
 
 ## Modifications
 
-Seules les propriétés écrites dans le YAML sont comparées : une propriété absente garde sa valeur actuelle (pas de retour au défaut).
+Une propriété absente du YAML vaut son défaut : elle est comparée à ce défaut. Exception : un libellé ou une description absents ne sont jamais effacés.
 
 | Élément | Modifiable | Signalé seulement |
 |---|---|---|
 | Table | `DisplayName`, `DisplayCollectionName`, `Description`, `IsAuditEnabled`, `ChangeTrackingEnabled`, `IsQuickCreateEnabled`, `EntityColor`, `HasNotes` et `HasActivities` (activation seulement) | `OwnershipType`, désactivation des notes ou activités |
-| Colonne personnalisée (et nom principal) | `DisplayName`, `Description`, `RequiredLevel`, `IsAuditEnabled`, `MaxLength`, `MinValue`, `MaxValue`, `Precision` | type, `FormatName`, `Format`, `DateTimeBehavior`, `PrecisionSource`, colonne formule ou non |
+| Colonne personnalisée (et nom principal) | `DisplayName`, `Description`, `RequiredLevel`, `IsAuditEnabled`, `MaxLength`, `MinValue`, `MaxValue`, `Precision`, `DefaultValue` (booléen), `DefaultFormValue` (choix) | type, `FormatName`, `Format`, `DateTimeBehavior`, `PrecisionSource`, colonne formule ou non, réglages des fichiers et images |
 | Colonne standard (`contact.firstname`…) | rien | toute colonne décrite |
 | Choix global | `DisplayName`, `Description`, options | options absentes du YAML |
 | Options (choix local, global, Oui / Non) | ajout, libellé, description, couleur | options absentes du YAML (jamais supprimées) |
@@ -87,6 +131,7 @@ Noms de propriétés et valeurs de la Web API (`EntityMetadata`, `*AttributeMeta
 | Raccourci | Envoyé à l'API |
 |---|---|
 | `DisplayName: Projet` | `{ LocalizedLabels: [{ Label, LanguageCode: <langue de l'org> }] }` |
+| `DisplayName: { fr: Projet, en: Project }` | un `LocalizedLabel` par langue |
 | `SchemaName: Projet` | `pptst_Projet` (préfixe du publisher, sauf si déjà présent) |
 | `AttributeType: String` | `@odata.type: Microsoft.Dynamics.CRM.StringAttributeMetadata` |
 | `RequiredLevel`, `IsAuditEnabled`, `FormatName`, `DateTimeBehavior` en valeur simple | `{ Value: … }` |
@@ -112,30 +157,26 @@ Relations générées : nommées `<préfixe>_<table>_<colonne>_<cible>` (ex. `pp
 | `Money` | `MinValue`, `MaxValue`, `Precision`, `PrecisionSource` | précision de la devise, ou `Precision` si donné |
 | `DateTime` | `Format` (DateOnly, DateAndTime), `DateTimeBehavior` (UserLocal, DateOnly, TimeZoneIndependent) | DateAndTime, UserLocal |
 | `Boolean` | `TrueOption`, `FalseOption`, `DefaultValue` | Oui / Non, false |
-| `Picklist` / `MultiSelectPicklist` | `Options` ou `GlobalOptionSet`, `DefaultFormValue` | |
+| `Picklist` / `MultiSelectPicklist` | `Options` ou `GlobalOptionSet`, `DefaultFormValue` | aucune valeur par défaut |
 | `Lookup` | `Targets` (une table), `RelationshipSchemaName`, `CascadeConfiguration` | Delete RemoveLink, le reste NoCascade |
 | `File` | `MaxSizeInKB` | 32768 (32 Mo) |
-| `Image` | `MaxSizeInKB`, `CanStoreFullImage`, `IsPrimaryImage` | 10240, true, false |
+| `Image` | `MaxSizeInKB`, `CanStoreFullImage`, `IsPrimaryImage` | 10240, false ; la première image de la table devient l'image principale |
 
-Communs : `SchemaName`, `DisplayName`, `Description`, `RequiredLevel` (None, Recommended, ApplicationRequired), `IsAuditEnabled`, `SourceType: Formula` (types `String`, `Integer`, `Decimal`, `Boolean`, `DateTime`).
+Communs : `SchemaName`, `DisplayName`, `Description`, `RequiredLevel` (None, Recommended, ApplicationRequired ; défaut None), `IsAuditEnabled` (défaut true, false pour les lookups et colonnes formule), `SourceType: Formula` (types `String`, `Integer`, `Decimal`, `Boolean`, `DateTime` ; texte limité à 4000 par Dataverse).
 
-Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, OrganizationOwned), `HasActivities`, `HasNotes`, `ChangeTrackingEnabled`, `IsAuditEnabled`, `IsQuickCreateEnabled`, `EntityColor`, `PrimaryName` (obligatoire), `Keys`.
+Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, OrganizationOwned), `HasActivities`, `HasNotes`, `ChangeTrackingEnabled`, `IsAuditEnabled`, `IsQuickCreateEnabled`, `EntityColor` (tous à false ou vides par défaut), `PrimaryName` (obligatoire ; `RequiredLevel` par défaut ApplicationRequired, `MaxLength` 100), `Keys`.
 
 ## Périmètre
 
-- Fait : tables, colonnes des types ci-dessus (dont fichier, image et formule sans formule), choix locaux et globaux, lookups, clés alternatives, compléments de tables existantes, modifications non destructives.
-- Hors périmètre : relations N:N, changements de type et suppressions, formules des colonnes formule, formulaires et vues, colonnes calculées et cumuls, libellés multilingues.
+- Fait : tables, colonnes des types ci-dessus (dont fichier, image et formule sans formule), choix locaux et globaux, lookups, clés alternatives, compléments de tables existantes, modifications non destructives, libellés multilingues, pull.
+- Hors périmètre : relations N:N, changements de type et suppressions par `apply`, formules des colonnes formule, formulaires et vues, colonnes calculées et cumuls.
 
 ## Points d'attention
 
-- Création lente : de 1 à 30 s par élément (une table avec une quinzaine de colonnes : ~1 min 30).
+- Création lente : de 1 à 45 s par élément (une table avec une quinzaine de colonnes : ~1 min 30).
+- À la création d'une table, Dataverse ignore la longueur et le niveau requis du nom principal, `HasNotes` et `HasActivities` : `apply` les applique juste après, par une relecture.
 - L'index d'une clé alternative est construit en tâche de fond : `apply` rend la main avant ; un échec apparaît au `plan` suivant.
 - Tables standards complétées (`contact`…) : ajoutées à la solution sans leurs sous-composants, avec seulement les colonnes créées.
 - Proxy d'entreprise qui inspecte le TLS : Node utilise aussi les certificats du système.
 - Profil pac lu directement dans `%LOCALAPPDATA%\Microsoft\PowerAppsCLI\authprofiles_v2.json` (`pac auth who` peut prendre 30 s) ; format non documenté, repli sur `pac auth who` s'il change.
 - Détails de l'API et pièges : `reference/docs/dataverse-web-api.md`.
-- Profil pac lu directement dans `%LOCALAPPDATA%\Microsoft\PowerAppsCLIuthprofiles_v2.json` (`pac auth who` peut prendre 30 s) ; format non documenté, repli sur `pac auth who` s'il change.
-- Détails de l'API et pièges : `reference/docs/dataverse-web-api.md`.
-- Divergence YAML / modifications faites dans le maker : détectée par `plan`, et ramenée au YAML par `apply` pour les propriétés modifiables (le YAML est la source de vérité).
-- Nom principal : Dataverse ignore `MaxLength` à la création de la table (850) ; le `plan` suivant propose de l'appliquer.
-- `HasNotes: true` n'est pas pris en compte à la création de la table ; le `plan` suivant l'active.

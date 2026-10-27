@@ -1,7 +1,8 @@
 # Schéma des specs de tables Dataverse (tables/*.yaml), lu par le validateur tables-schema et par l'éditeur.
 # Noms et valeurs repris de la Web API Dataverse v9.2 ($metadata : EntityMetadata, *AttributeMetadata,
 # OneToManyRelationshipMetadata, EntityKeyMetadata, OptionSetMetadata), avec des raccourcis développés par pp :
-#   - libellés en texte simple (DisplayName: Projet) au lieu d'objets Label ;
+#   - libellés en texte simple (DisplayName: Projet, langue de base) ou par code de langue
+#     (DisplayName: { fr: Projet, en: Project }) au lieu d'objets Label ;
 #   - SchemaName sans préfixe : celui du publisher de la solution est ajouté ;
 #   - AttributeType au lieu de @odata.type (MultiSelectPicklist en plus des AttributeTypeCode) ;
 #   - RequiredLevel, IsAuditEnabled, FormatName, DateTimeBehavior en valeur simple au lieu de { Value } ;
@@ -28,8 +29,14 @@ $defs:
     pattern: ^[A-Za-z][A-Za-z0-9_]*$
     maxLength: 50
   Label:
-    type: string
-    minLength: 1
+    description: Texte dans la langue de base de l'organisation, ou dictionnaire par code de langue (fr, en, pt-BR… voir docs/tables.md)
+    oneOf:
+      - type: string
+        minLength: 1
+      - type: object
+        minProperties: 1
+        propertyNames: { pattern: '^([a-z]{2}(-[A-Za-z]{2,4})?|[0-9]+)$' }
+        additionalProperties: { type: string, minLength: 1 }
   RequiredLevel:
     enum: [None, Recommended, ApplicationRequired]
 

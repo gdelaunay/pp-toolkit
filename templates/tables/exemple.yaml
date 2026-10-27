@@ -9,6 +9,7 @@ GlobalOptionSets:
 
 Tables:
   - SchemaName: Projet
+    # Libellé en texte simple (langue de base), ou par langue : { fr: Projet, en: Project }
     DisplayName: Projet
     DisplayCollectionName: Projets
     Description: Projets suivis par l'équipe

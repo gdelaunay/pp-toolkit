@@ -50,6 +50,12 @@
     "save": "all"
   },
   {
+    "label": "PP: Tables pull (récupère l'env dans le YAML)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "tables", "pull"],
+    "save": "all"
+  },
+  {
     "label": "PP: Solution Checker",
     "command": "node",
     "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "check"],

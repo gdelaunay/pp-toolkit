@@ -54,7 +54,7 @@ node .pp/cli/pp.mjs init
 | `pack` | `validate`, repack des canvas, puis `out/<solution>.zip`. `--file` limite au composant concerné |
 | `push` | `pack`, puis import et publish sur `--env` |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
-| `tables [apply]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation |
+| `tables [apply\|pull]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution, ou (`pull`) récupère l'environnement dans le YAML ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation, `--force` pour un pull sur des YAML non commités |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
 Toute erreur de validation bloque `pack`, `push`, `check` et `tables`.
@@ -63,7 +63,7 @@ Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s
 
 ## Tables Dataverse
 
-`pp tables` crée et met à jour les tables de la solution depuis des specs YAML (`tables/*.yaml`). Utilisation, format et règles d'écriture : [docs/tables.md](docs/tables.md).
+`pp tables` crée et met à jour les tables de la solution depuis des specs YAML (`tables/*.yaml`), et `pp tables pull` y récupère les modifications faites dans le maker. Utilisation, format et règles d'écriture : [docs/tables.md](docs/tables.md).
 
 ## Structure
 

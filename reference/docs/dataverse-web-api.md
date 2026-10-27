@@ -1,6 +1,6 @@
 # Web API Dataverse : métadonnées (pp tables)
 
-Ce que `core/dataverse.mjs` et `core/tables.mjs` utilisent, et comment ça a été vérifié.
+Ce que `core/dataverse.mjs`, `core/tables.mjs` et `core/tables-pull.mjs` utilisent, et comment ça a été vérifié.
 
 ## Source et méthode
 
@@ -13,6 +13,7 @@ Ce que `core/dataverse.mjs` et `core/tables.mjs` utilisent, et comment ça a ét
   Chercher `<EntityType Name="StringAttributeMetadata"`, `<EnumType Name="CascadeType"`, etc.
 - Comportement **vérifié par des créations réelles** dans `PpTestPush` (env Développement) : tous les types de colonnes, choix local et global, lookups, clé, colonne sur `contact`, puis relecture des métadonnées créées et `pp pull`.
 - v1.2, **vérifié de même** : modifications de table, de colonnes (dont nom principal et colonne de `contact`), de choix global ; ajout, renommage et couleur d'options ; libellé Oui ; colonnes fichier, image et formule (texte, entier, décimal, booléen, date) ; puis `plan` vide.
+- v1.3, **vérifié de même** : pull après des modifications faites par l'API comme dans le maker (colonne renommée et allongée, colonne ajoutée et supprimée, option ajoutée, option globale renommée), génération de la spec d'une table, création d'une table complétée dans la foulée, puis `plan` et `pull` vides. Libellés multilingues testés avec une seule langue installée (1033) : comparaison et refus d'une langue non installée, pas de vrai libellé en deux langues.
 
 ## Authentification
 
@@ -28,7 +29,8 @@ Base : `https://<org>/api/data/v9.2/`. En-tête `MSCRM.SolutionUniqueName: <solu
 |---|---|
 | Préfixes du publisher | `GET solutions?$filter=uniquename eq 'X'&$expand=publisherid($select=customizationprefix,customizationoptionvalueprefix)` |
 | Langue de base | `GET organizations?$select=languagecode` |
-| Table existante + colonnes + clés | `GET EntityDefinitions(LogicalName='x')?$select=...&$expand=Attributes($select=LogicalName,AttributeTypeName,IsCustomAttribute,AttributeOf),Keys(...)` (404 si absente) |
+| Langues installées | `GET RetrieveProvisionedLanguages()` |
+| Table existante + colonnes + clés + lookups | `GET EntityDefinitions(LogicalName='x')?$select=...&$expand=Attributes($select=LogicalName,SchemaName,AttributeTypeName,IsCustomAttribute,AttributeOf),Keys(...),ManyToOneRelationships(...)` (404 si absente) |
 | Détail des colonnes d'un type | `GET EntityDefinitions(LogicalName='x')/Attributes/Microsoft.Dynamics.CRM.StringAttributeMetadata` (`$expand=OptionSet` pour les choix et booléens) |
 | Choix global existant | `GET GlobalOptionSetDefinitions(Name='x')` |
 | Créer un choix global | `POST GlobalOptionSetDefinitions` (`OptionSetMetadata`, `IsGlobal: true`) |
@@ -55,5 +57,8 @@ Base : `https://<org>/api/data/v9.2/`. En-tête `MSCRM.SolutionUniqueName: <solu
 - Modification : `PUT` remplace toute la définition (une propriété absente revient à son défaut) : on relit la définition complète, on change les propriétés voulues, on renvoie le tout, sans `OptionSet` ni `GlobalOptionSet` développés. En-tête `MSCRM.MergeLabels: true` pour garder les libellés des autres langues.
 - Colonne formule : `SourceType: 3` sans `FormulaDefinition` est accepté (texte, entier, décimal, booléen, date) ; `IsValidForCreate` vaut alors false.
 - Colonne image : crée aussi `<colonne>id` (sans `AttributeOf`).
-- Création d'une table : `MaxLength` du nom principal ignoré (850), `HasNotes: true` ignoré ; les deux passent ensuite par un `PUT`.
+- Création d'une table : `MaxLength` (850) et `RequiredLevel` (None) du nom principal ignorés, `HasNotes: true` ignoré ; corrigés par un `PUT` juste après.
+- Défauts réels : `IsAuditEnabled` true sur une colonne, false sur une table, un lookup ou une colonne formule ; colonne formule texte à 4000 de long ; image : `CanStoreFullImage` false, la première image devient `IsPrimaryImage`.
+- Colonne image : elle a elle-même `AttributeOf` (vers `<colonne>id`), à l'inverse des autres colonnes liées (`_timestamp`, `_url`).
+- Cascade `Merge` : forcée à `Cascade` vers certaines tables (`account`), gardée vers une table personnalisée.
 - Durées observées : 1 à 2 s par colonne (24 s pour une colonne fichier), 8 à 30 s par table ou relation, ~1 s par option, 1 à 11 s par modification.
