@@ -32,29 +32,45 @@ node .pp/cli/pp.mjs init
 
 ## Commandes
 
-`node cli/pp.mjs <commande> [--env dev] [--solution X] [--file f] [--root dir]`
+`node cli/pp.mjs <commande> [--env dev] [--solution X] [--file f] [--root dir] [--yes]`
 
 | Commande | Effet |
 |---|---|
 | `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore` et `.zed/` et propose un `pull` |
-| `status` | Profil pac, solution et environnement ciblés |
+| `status` | Profil pac, compte az, solution et environnement ciblés |
 | `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |
 | `pack` | `validate`, repack des canvas, puis `out/<solution>.zip`. `--file` limite au composant concerné |
 | `push` | `pack`, puis import et publish sur `--env` |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
+| `tables [apply]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée tables, colonnes, choix, lookups et clés dans la solution. `--yes` sans confirmation |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
-Toute erreur de validation bloque `pack`, `push` et `check`.
+Toute erreur de validation bloque `pack`, `push`, `check` et `tables`.
+
+Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables` fait de même pour `az login` (dans le tenant du profil pac).
+
+## Tables Dataverse
+
+Specs dans `tables/*.yaml`, au format de `reference/schemas/tables.schema.yaml` : noms de la Web API Dataverse, avec des raccourcis (libellés en texte, préfixe du publisher ajouté). Exemple complet : `templates/tables/exemple.yaml`. Conception : `docs/tables-dataverse.md`.
+
+```
+pp tables          # plan : ce qui serait créé, écarts avec l'existant
+pp tables apply    # création dans l'environnement, rattachée à la solution, puis publication
+pp pull            # ramène les tables dans solutions/
+```
+
+Création et ajout seulement : un élément existant n'est jamais modifié ni supprimé. Relançable sans risque.
 
 ## Structure
 
 ```
 cli/          point d'entrée et commandes
-core/         config projet, appels pac, solution
+core/         config projet, appels pac, connexions, Web API Dataverse, solution, tables
 components/   transformations par type de composant (canvas-app)
 validators/   validateurs, découverts automatiquement
-reference/    schéma pa.yaml v3.0, doc pac et pièges
+reference/    schémas pa.yaml v3.0 et tables, doc pac et pièges
+templates/    fichiers copiés dans les projets, exemple de specs de tables
 ```
 
 **Validateur** : `validators/<id>/index.mjs` exporte `{ id, description, match(file), run(files, ctx) }` et renvoie des diagnostics `{ file, line, col?, severity, message, rule? }`, affichés au format `fichier:ligne:col: error: message [id/règle]`.
@@ -63,4 +79,4 @@ reference/    schéma pa.yaml v3.0, doc pac et pièges
 
 ## Zed
 
-`.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`). `.zed/settings.json` associe le schéma pa.yaml aux fichiers `*.pa.yaml`.
+`.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`). `.zed/settings.json` associe le schéma pa.yaml aux fichiers `*.pa.yaml` et le schéma des tables à `tables/*.yaml`.

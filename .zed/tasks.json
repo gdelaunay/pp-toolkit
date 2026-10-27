@@ -38,6 +38,18 @@
     "save": "all"
   },
   {
+    "label": "PP: Tables plan (tables/*.yaml → ce qui serait créé)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "tables", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Tables apply (création dans l'env et la solution)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "tables", "apply"],
+    "save": "all"
+  },
+  {
     "label": "PP: Solution Checker",
     "command": "node",
     "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "check"],

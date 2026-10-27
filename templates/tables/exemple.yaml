@@ -1,0 +1,52 @@
+# Exemple de specs pour `pp tables` : à copier dans tables/ à la racine du projet.
+# Format : reference/schemas/tables.schema.yaml (noms de la Web API Dataverse, avec raccourcis).
+# Les SchemaName sont sans préfixe : celui du publisher de la solution est ajouté (ex. pptst_Projet).
+
+GlobalOptionSets:
+  - Name: Categorie
+    DisplayName: Catégorie
+    Options: [Interne, Externe]
+
+Tables:
+  - SchemaName: Projet
+    DisplayName: Projet
+    DisplayCollectionName: Projets
+    Description: Projets suivis par l'équipe
+    HasNotes: true
+    PrimaryName: { SchemaName: Nom, DisplayName: Nom, MaxLength: 200 }
+    Attributes:
+      - { SchemaName: Code, AttributeType: String, DisplayName: Code, MaxLength: 20, RequiredLevel: ApplicationRequired }
+      - { SchemaName: Courriel, AttributeType: String, DisplayName: Courriel du responsable, FormatName: Email }
+      - { SchemaName: Notes, AttributeType: Memo, DisplayName: Notes }
+      - { SchemaName: Priorite, AttributeType: Integer, DisplayName: Priorité, MinValue: 1, MaxValue: 5 }
+      - { SchemaName: Avancement, AttributeType: Decimal, DisplayName: Avancement (%), Precision: 1, MinValue: 0, MaxValue: 100 }
+      - { SchemaName: Budget, AttributeType: Money, DisplayName: Budget, Precision: 2 }
+      - { SchemaName: DateDebut, AttributeType: DateTime, DisplayName: Date de début, Format: DateOnly, DateTimeBehavior: DateOnly }
+      - { SchemaName: Echeance, AttributeType: DateTime, DisplayName: Échéance }
+      - { SchemaName: Actif, AttributeType: Boolean, DisplayName: Actif, DefaultValue: true }
+      - SchemaName: Statut
+        AttributeType: Picklist
+        DisplayName: Statut
+        Options:
+          - Brouillon
+          - Actif
+          - { Label: Clos, Color: '#808080' }
+      - { SchemaName: Tags, AttributeType: MultiSelectPicklist, DisplayName: Tags, Options: [Interne, Client, Urgent] }
+      - { SchemaName: Categorie, AttributeType: Picklist, DisplayName: Catégorie, GlobalOptionSet: Categorie }
+      - { SchemaName: Client, AttributeType: Lookup, DisplayName: Client, Targets: [account] }
+    Keys:
+      - { SchemaName: CleCode, DisplayName: Code unique, KeyAttributes: [Code] }
+
+  - SchemaName: Tache
+    DisplayName: Tâche
+    DisplayCollectionName: Tâches
+    OwnershipType: OrganizationOwned
+    PrimaryName: { SchemaName: Titre, DisplayName: Titre }
+    Attributes:
+      # Cible définie dans ce YAML : désignée par son SchemaName sans préfixe
+      - { SchemaName: Projet, AttributeType: Lookup, DisplayName: Projet, Targets: [Projet], CascadeConfiguration: { Delete: Cascade } }
+
+  # Table existante : LogicalName, et seulement des colonnes ou des clés
+  - LogicalName: contact
+    Attributes:
+      - { SchemaName: Referent, AttributeType: Boolean, DisplayName: Référent projet }
