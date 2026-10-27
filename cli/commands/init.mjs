@@ -2,6 +2,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { styleText } from 'node:util';
 import { pac, pacOutput } from '../../core/pac.mjs';
@@ -84,6 +85,13 @@ function writeZed(root) {
   }
 }
 
+// pac est indispensable ; az ne sert qu'à la création de tables
+function checkPrerequisites() {
+  const has = (cmd) => spawnSync(`${cmd} --version`, { shell: true, stdio: 'ignore' }).status === 0;
+  if (!has('pac')) throw new Error('pac introuvable : installer Power Platform CLI (https://aka.ms/PowerAppsCLI)');
+  if (!has('az')) console.log(styleText('yellow', 'az introuvable : requis pour la création de tables (https://aka.ms/installazurecli)'));
+}
+
 export default async function init(_project, { args }) {
   const root = resolve(args[0] ?? '.');
   const configFile = join(root, CONFIG_FILE);
@@ -97,6 +105,7 @@ export default async function init(_project, { args }) {
     }
     mkdirSync(root, { recursive: true });
 
+    checkPrerequisites();
     await chooseProfile();
     const envUrl = await chooseEnvironment();
     const solution = await chooseSolution(root, envUrl);

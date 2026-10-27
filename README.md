@@ -2,6 +2,14 @@
 
 CLI `pp` pour développer des solutions Power Platform en local : orchestration de `pac`, validation statique des sources et référentiel technique (schémas, doc `pac`).
 
+## Prérequis
+
+- Node.js 22+
+- [Power Platform CLI](https://aka.ms/PowerAppsCLI) (`pac`)
+- [Azure CLI](https://aka.ms/installazurecli) (`az`, connecté via `az login`) : création de tables uniquement
+
+`pp init` vérifie leur présence.
+
 ## Installation
 
 Dans le repo du projet de solution :
