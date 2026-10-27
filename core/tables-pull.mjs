@@ -5,8 +5,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Document, parseDocument } from 'yaml';
 import {
-  CASCADE_DEFAULTS, SOURCE_TYPES, TABLE_PROPS, YAML_TYPES, booleanDefaults, columnProps, customColumns, defaultRelationship,
-  envLabel, envOptions, envValue, labelMap, matchOptions, naming, readEnvironment, readTable, resolveSpecs, specFiles, yamlLabel,
+  CASCADE_DEFAULTS, SOURCE_TYPES, TABLE_PROPS, YAML_TYPES, booleanDefaults, columnProps, customColumns, defaultManyToMany, defaultRelationship,
+  envLabel, envOptions, envValue, labelMap, manyToManyOwners, matchOptions, naming, ownedManyToMany, readEnvironment, readTable, resolveSpecs,
+  specFiles, yamlLabel,
 } from './tables.mjs';
 import { schemaErrors } from '../validators/tables-schema/index.mjs';
 
@@ -104,6 +105,16 @@ function desiredParts(table, ctx, n, warnings) {
   return { columns, keys, unlabeled, building };
 }
 
+// Relations N:N rattachées à la table (voir ownedManyToMany), sous la forme du YAML, par nom logique
+function desiredManyToMany(table, ctx, n, scope) {
+  return new Map(ownedManyToMany(table, scope.inModel, scope.owners, n.ours).map((r) => {
+    const other = r.Entity1LogicalName === table.LogicalName ? r.Entity2LogicalName : r.Entity1LogicalName;
+    const spec = { Target: n.ours(other) ? n.bare(other) : other };
+    if (r.SchemaName.toLowerCase() !== defaultManyToMany(ctx.prefix, table.LogicalName, other).toLowerCase()) spec.SchemaName = n.bare(r.SchemaName);
+    return [r.SchemaName.toLowerCase(), spec];
+  }));
+}
+
 function desiredTable(table, ctx, n) {
   // Table standard ou d'un autre publisher : complétée par LogicalName (colonnes et clés seulement)
   if (!table.IsCustomEntity || !n.ours(table.LogicalName)) return { LogicalName: table.LogicalName };
@@ -139,7 +150,8 @@ function writer(doc, file, ctx, n, report) {
     // Dataverse renvoie les colonnes d'une clé dans l'ordre alphabétique : l'ordre du YAML est gardé
     if (key === 'KeyAttributes') return json(a.map(ref).sort()) === json(b.map(ref).sort());
     if (key === 'Targets') return json(a.map(ref)) === json(b.map(ref));
-    if (key === 'GlobalOptionSet' || key === 'RelationshipSchemaName') return ref(a) === ref(b);
+    if (key === 'Target') return ref(a) === ref(b);
+    if (['GlobalOptionSet', 'RelationshipSchemaName', 'SchemaName'].includes(key)) return ref(a) === ref(b);
     return json(a) === json(b);
   }
   const show = (key, v) => {
@@ -223,10 +235,11 @@ function writer(doc, file, ctx, n, report) {
 }
 
 // Met à jour le nœud d'une table du YAML d'après l'environnement
-function pullTable(w, target, table, ctx, n, warnings) {
+// scope : { inModel, owners } pour rattacher les relations N:N, model : table résolue du YAML
+function pullTable(w, target, table, ctx, n, warnings, scope, model) {
   const where = table.LogicalName;
   const desired = desiredTable(table, ctx, n);
-  w.map(target, desired, { defaults: defaultsOf(TABLE_PROPS), skip: ['SchemaName', 'LogicalName', 'PrimaryName', 'Attributes', 'Keys'] }, where);
+  w.map(target, desired, { defaults: defaultsOf(TABLE_PROPS), skip: ['SchemaName', 'LogicalName', 'PrimaryName', 'Attributes', 'Keys', 'ManyToMany'] }, where);
   if (desired.PrimaryName) {
     const primary = target.get('PrimaryName', true);
     if (primary) w.map(primary, desired.PrimaryName, { defaults: { MaxLength: 100, RequiredLevel: 'ApplicationRequired', AutoNumberFormat: null }, skip: ['SchemaName'] }, `${where} (nom principal)`);
@@ -255,12 +268,24 @@ function pullTable(w, target, table, ctx, n, warnings) {
     }
     w.map(item, wanted, { skip: ['SchemaName', ...(unlabeled.has(id) ? ['DisplayName'] : [])] }, `${where}.${wanted.SchemaName}`);
   }, `${where} (clés)`);
+  // Une relation du YAML est identifiée par son nom résolu (donné, ou par défaut d'après la cible)
+  const relId = (m) => model.manyToMany.find((r) => r.spec.Target === m.Target && r.spec.SchemaName === m.SchemaName)?.schemaName.toLowerCase();
+  w.list(target, 'ManyToMany', desiredManyToMany(table, ctx, n, scope), relId, (item, wanted) => {
+    const id = relId(w.js(item));
+    w.map(item, wanted, { defaults: { SchemaName: n.bare(id) } }, `${where} (N:N ${id})`);
+  }, `${where} (relations N:N)`);
 }
 
 // Spec complète d'une table absente du YAML, pour un nouveau fichier
-function newTableSpec(table, ctx, n, warnings) {
+function newTableSpec(table, ctx, n, warnings, scope) {
   const { columns, keys } = desiredParts(table, ctx, n, warnings);
-  return clean({ ...desiredTable(table, ctx, n), Attributes: columns.size ? [...columns.values()] : undefined, Keys: keys.size ? [...keys.values()] : undefined });
+  const relations = [...desiredManyToMany(table, ctx, n, scope).values()];
+  return clean({
+    ...desiredTable(table, ctx, n),
+    Attributes: columns.size ? [...columns.values()] : undefined,
+    Keys: keys.size ? [...keys.values()] : undefined,
+    ManyToMany: relations.length ? relations : undefined,
+  });
 }
 
 // Style des specs : { a: b } mais [a, b]. La lib yaml n'a qu'une option pour les deux : on retire après coup
@@ -306,6 +331,8 @@ export async function pull(dv, project, ctx, { requested = [] } = {}) {
   const env = await readEnvironment(dv, model);
   const writers = new Map([...docs].map(([file, doc]) => [file, writer(doc, file, ctx, n, report)]));
   const removed = [];
+  const owners = manyToManyOwners(model);
+  const inModel = (name) => model.tables.some((t) => t.logicalName === name);
 
   for (const set of model.optionSets) {
     const doc = docs.get(set.source.file);
@@ -334,7 +361,7 @@ export async function pull(dv, project, ctx, { requested = [] } = {}) {
       }
       continue;
     }
-    pullTable(writers.get(table.source.file), target, current, ctx, n, warnings);
+    pullTable(writers.get(table.source.file), target, current, ctx, n, warnings, { inModel, owners }, table);
   }
   for (const [doc, key, target] of removed) {
     const seq = doc.get(key, true);
@@ -350,9 +377,9 @@ export async function pull(dv, project, ctx, { requested = [] } = {}) {
     if (!table) throw new Error(`Table '${name}' introuvable dans l'environnement.`);
     const file = join(project.paths.tables, `${n.bare(table.LogicalName)}.yaml`);
     if (existsSync(file)) throw new Error(`${file} existe déjà : ajoute la table à ce fichier à la main, ou renomme-le.`);
-    const doc = new Document({ Tables: [newTableSpec(table, ctx, n, warnings)] });
+    const doc = new Document({ Tables: [newTableSpec(table, ctx, n, warnings, { inModel: (name) => name === table.LogicalName || inModel(name), owners })] });
     const spec = doc.getIn(['Tables', 0], true);
-    for (const key of ['Attributes', 'Keys']) for (const item of spec.get(key, true)?.items ?? []) item.flow = true;
+    for (const key of ['Attributes', 'Keys', 'ManyToMany']) for (const item of spec.get(key, true)?.items ?? []) item.flow = true;
     if (spec.get('PrimaryName', true)) spec.get('PrimaryName', true).flow = true;
     doc.commentBefore = ` Généré par pp tables pull depuis l'environnement (table ${table.LogicalName}).`;
     docs.set(file, doc);

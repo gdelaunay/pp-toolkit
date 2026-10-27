@@ -28,6 +28,7 @@ function checkModel(files) {
   const diagnostics = [];
   const tables = new Map();
   const optionSets = new Map();
+  const relations = new Set();
 
   for (const { file, doc, lineCounter, data } of files) {
     const report = (path, message, severity = 'error') =>
@@ -57,6 +58,12 @@ function checkModel(files) {
           report(`${path}/DateTimeBehavior`, 'DateTimeBehavior DateOnly impose Format: DateOnly');
         }
         if (attr.Options) checkOptions(attr.Options, `${path}/Options`, report);
+      });
+
+      table.ManyToMany?.forEach((rel, i) => {
+        const id = key(rel.SchemaName ?? `${name}_${rel.Target}`);
+        if (relations.has(id)) report(`/Tables/${t}/ManyToMany/${i}`, `Relation N:N '${rel.SchemaName ?? `${name} ↔ ${rel.Target}`}' déjà définie`);
+        relations.add(id);
       });
 
       table.Keys?.forEach((k, i) => k.KeyAttributes.forEach((col, c) => {

@@ -43,6 +43,10 @@ Tables:
       - { SchemaName: Libelle, AttributeType: String, DisplayName: Libellé complet, SourceType: Formula }
     Keys:
       - { SchemaName: CleCode, DisplayName: Code unique, KeyAttributes: [Code] }
+    # Relations N:N : nommées <préfixe>_<table>_<cible> par défaut (ex. pptst_projet_contact)
+    ManyToMany:
+      - { Target: contact }
+      - { Target: Projet, SchemaName: Projet_Lie }
 
   - SchemaName: Tache
     DisplayName: Tâche
@@ -53,7 +57,7 @@ Tables:
       # Cible définie dans ce YAML : désignée par son SchemaName sans préfixe
       - { SchemaName: Projet, AttributeType: Lookup, DisplayName: Projet, Targets: [Projet], CascadeConfiguration: { Delete: Cascade } }
 
-  # Table existante : LogicalName, et seulement des colonnes ou des clés
+  # Table existante : LogicalName, et seulement des colonnes, des clés ou des relations N:N
   - LogicalName: contact
     Attributes:
       - { SchemaName: Referent, AttributeType: Boolean, DisplayName: Référent projet }

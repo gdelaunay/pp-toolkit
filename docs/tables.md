@@ -17,7 +17,7 @@ pp pull                  # ramène les tables (XML) dans solutions/, avec le res
 Règles d'écriture (pour un humain comme pour un LLM) :
 - noms sans préfixe (`Projet`, pas `pptst_Projet`) ; une table d'un autre publisher se complète par `LogicalName`, comme une table standard ;
 - `SchemaName` pour une table décrite dans le YAML, `LogicalName` pour compléter une table qui n'en vient pas (`account`, `contact`) ;
-- une référence (`Targets` d'un lookup, `GlobalOptionSet`, `KeyAttributes`) reprend le nom donné dans le YAML, ou le nom logique d'un élément existant (`account`) ;
+- une référence (`Targets` d'un lookup, `Target` d'une relation N:N, `GlobalOptionSet`, `KeyAttributes`) reprend le nom donné dans le YAML, ou le nom logique d'un élément existant (`account`) ;
 - une propriété absente vaut son défaut (tableau des types) : le YAML décrit l'état complet de la table ;
 - options d'un choix existant reconnues par leur libellé : pour en renommer une, donner sa `Value` (visible dans le maker) ;
 - `pp tables` pour vérifier avant `pp tables apply`.
@@ -42,8 +42,9 @@ Un écart entre le YAML et l'environnement peut venir des deux côtés ; rien ne
 Le pull modifie les YAML sur place : commentaires, ordre et mise en forme sont gardés, seules les valeurs qui diffèrent changent.
 
 - Valeur différente : remplacée. Valeur revenue au défaut : retirée (une valeur par défaut déjà écrite est gardée).
-- Colonne, option ou clé ajoutée dans le maker : ajoutée en fin de liste. Seules les colonnes et clés au préfixe du publisher sont prises en compte.
-- Table, colonne, option ou clé supprimée dans l'environnement : retirée du YAML (`-` dans l'affichage), après confirmation.
+- Colonne, option, clé ou relation N:N ajoutée dans le maker : ajoutée en fin de liste. Seuls les éléments au préfixe du publisher sont pris en compte.
+- Relation N:N : écrite sur la table qui la déclare déjà, sinon sur `Entity1` si cette table est dans le YAML, sinon sur l'autre.
+- Table, colonne, option, clé ou relation N:N supprimée dans l'environnement : retirée du YAML (`-` dans l'affichage), après confirmation.
 - Libellés : texte simple si seule la langue de base est renseignée, dictionnaire par langue sinon.
 - Colonnes ignorées, avec un avertissement : types non gérés (client, propriétaire…), colonnes calculées et cumuls.
 - La cascade `Merge` des lookups n'est pas récupérée : Dataverse impose `Cascade` vers certaines tables (`account`…).
@@ -103,12 +104,12 @@ Code : `core/tables.mjs` (modèle, propriétés et défauts, plan), `core/tables
 ## Commandes
 
 - **`pp tables`** (ou `pp tables plan`) : valide les YAML, lit le publisher de la solution (préfixe, préfixe d'options), la langue de base et les langues installées, interroge l'environnement et affiche ce qui serait créé (`+`) ou modifié (`~`, avec l'ancienne et la nouvelle valeur).
-  - Avertissements : écart non applicable (type, format, comportement de date, propriétaire, formule ou non, réglages d'image), réduction pouvant invalider des données (longueur, bornes, précision : appliquée quand même), option ou colonne personnalisée présente dans l'environnement mais absente du YAML, colonne standard décrite dans le YAML, index de clé en échec.
-  - Erreurs bloquantes : table existante (`LogicalName`) introuvable, cible de lookup ou choix global introuvable, langue inconnue ou non installée.
+  - Avertissements : écart non applicable (type, format, comportement de date, propriétaire, formule ou non, réglages d'image), réduction pouvant invalider des données (longueur, bornes, précision : appliquée quand même), option ou colonne personnalisée présente dans l'environnement mais absente du YAML, colonne standard décrite dans le YAML, index de clé en échec, relation N:N absente du YAML ou reliant d'autres tables que celles du YAML.
+  - Erreurs bloquantes : table existante (`LogicalName`) introuvable, cible de lookup ou de relation N:N, ou choix global introuvable, langue inconnue ou non installée.
 - **`pp tables apply`** : même plan, confirmation (`--yes` pour s'en passer, obligatoire hors terminal), puis une ligne par élément avec sa durée, puis `PublishXml` des tables et choix touchés. En cas d'échec, on s'arrête ; une relance ignore ce qui a déjà été fait.
 - **`pp tables pull [table…]`** : voir plus haut. Affiche chaque changement du YAML, demande confirmation s'il y a des retraits, écrit les fichiers, puis les valide.
 
-Ordre d'exécution de `apply` : choix globaux → tables (avec colonne nom principal) → colonnes → lookups (relations 1:N) → clés alternatives → modifications de l'existant.
+Ordre d'exécution de `apply` : choix globaux → tables (avec colonne nom principal) → colonnes → lookups (relations 1:N) → relations N:N → clés alternatives → modifications de l'existant.
 
 ## Modifications
 
@@ -120,6 +121,7 @@ Une propriété absente du YAML vaut son défaut : elle est comparée à ce déf
 | Colonne personnalisée (et nom principal) | `DisplayName`, `Description`, `RequiredLevel`, `IsAuditEnabled`, `MaxLength`, `AutoNumberFormat`, `MinValue`, `MaxValue`, `Precision`, `DefaultValue` (booléen), `DefaultFormValue` (choix) | type, `FormatName`, `Format`, `DateTimeBehavior`, `PrecisionSource`, colonne formule ou non, réglages des fichiers et images |
 | Colonne standard (`contact.firstname`…) | rien | toute colonne décrite |
 | Lookup | comme une colonne | `CascadeConfiguration` : appliquée à la création seulement, ni modifiée ni signalée ensuite (le pull la récupère) |
+| Relation N:N | rien (création seulement) | tables reliées différentes de celles du YAML |
 | Choix global | `DisplayName`, `Description`, options | options absentes du YAML |
 | Options (choix local, global, Oui / Non) | ajout, libellé, description, couleur | options absentes du YAML (jamais supprimées) |
 
@@ -127,7 +129,7 @@ Options : une option existante est reconnue par sa `Value` si elle est donnée d
 
 ## Format YAML
 
-Noms de propriétés et valeurs de la Web API (`EntityMetadata`, `*AttributeMetadata`, `OneToManyRelationshipMetadata`, `EntityKeyMetadata`, `OptionSetMetadata`, vérifiés dans le `$metadata` v9.2), avec des raccourcis développés par pp :
+Noms de propriétés et valeurs de la Web API (`EntityMetadata`, `*AttributeMetadata`, `OneToManyRelationshipMetadata`, `ManyToManyRelationshipMetadata`, `EntityKeyMetadata`, `OptionSetMetadata`, vérifiés dans le `$metadata` v9.2), avec des raccourcis développés par pp :
 
 | Raccourci | Envoyé à l'API |
 |---|---|
@@ -140,12 +142,13 @@ Noms de propriétés et valeurs de la Web API (`EntityMetadata`, `*AttributeMeta
 | `GlobalOptionSet: Categorie` | liaison au choix global (du YAML ou existant) |
 | `TrueOption` / `FalseOption` (Boolean) | `BooleanOptionSetMetadata` (défaut Oui/Non, ou Yes/No) |
 | `AttributeType: Lookup` + `Targets` | relation 1:N générée (`RelationshipSchemaName` et `CascadeConfiguration` optionnels) |
-| `LogicalName: account` (au lieu de `SchemaName`) | table existante : on n'y ajoute que des colonnes et des clés |
+| `ManyToMany: [{ Target: contact }]` | relation N:N, `Entity1` = la table, `Entity2` = la cible, table d'intersection du même nom (`SchemaName` optionnel) |
+| `LogicalName: account` (au lieu de `SchemaName`) | table existante : on n'y ajoute que des colonnes, des clés et des relations N:N |
 | `SourceType: Formula` | `SourceType: 3` : colonne formule, créée sans formule (à saisir dans le maker) |
 
 Les références (`Targets`, `GlobalOptionSet`, `KeyAttributes`) visent d'abord un élément du YAML, par son nom sans préfixe ; sinon un nom logique existant.
 
-Relations générées : nommées `<préfixe>_<table>_<colonne>_<cible>` (ex. `pptst_pptache_projet_ppprojet`), `RelationshipSchemaName` pour forcer un autre nom.
+Relations générées : nommées `<préfixe>_<table>_<colonne>_<cible>` (ex. `pptst_pptache_projet_ppprojet`), `RelationshipSchemaName` pour forcer un autre nom. Relations N:N : `<préfixe>_<table>_<cible>` (ex. `pptst_projet_contact`), `SchemaName` pour forcer un autre nom ; une relation existante est reconnue par son nom, quel que soit le côté qui la déclare.
 
 ## Types de colonnes
 
@@ -165,12 +168,12 @@ Relations générées : nommées `<préfixe>_<table>_<colonne>_<cible>` (ex. `pp
 
 Communs : `SchemaName`, `DisplayName`, `Description`, `RequiredLevel` (None, Recommended, ApplicationRequired ; défaut None), `IsAuditEnabled` (défaut true, false pour les lookups et colonnes formule), `SourceType: Formula` (types `String`, `Integer`, `Decimal`, `Boolean`, `DateTime` ; texte limité à 4000 par Dataverse).
 
-Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, OrganizationOwned), `HasActivities`, `HasNotes`, `ChangeTrackingEnabled`, `IsAuditEnabled`, `IsQuickCreateEnabled`, `EntityColor` (tous à false ou vides par défaut), `PrimaryName` (obligatoire ; `RequiredLevel` par défaut ApplicationRequired, `MaxLength` 100), `Keys`.
+Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, OrganizationOwned), `HasActivities`, `HasNotes`, `ChangeTrackingEnabled`, `IsAuditEnabled`, `IsQuickCreateEnabled`, `EntityColor` (tous à false ou vides par défaut), `PrimaryName` (obligatoire ; `RequiredLevel` par défaut ApplicationRequired, `MaxLength` 100), `Keys`, `ManyToMany`.
 
 ## Périmètre
 
-- Fait : tables, colonnes des types ci-dessus (dont fichier, image et formule sans formule), choix locaux et globaux, lookups, clés alternatives, compléments de tables existantes, modifications non destructives, libellés multilingues, pull.
-- Hors périmètre : relations N:N, changements de type et suppressions par `apply`, formules des colonnes formule, formulaires et vues, colonnes calculées et cumuls.
+- Fait : tables, colonnes des types ci-dessus (dont fichier, image et formule sans formule), choix locaux et globaux, lookups, relations N:N, clés alternatives, compléments de tables existantes, modifications non destructives, libellés multilingues, pull.
+- Hors périmètre : réglages des relations N:N (menus associés, libellés), changements de type et suppressions par `apply`, formules des colonnes formule, formulaires et vues, colonnes calculées et cumuls.
 
 ## Points d'attention
 

@@ -1,6 +1,6 @@
 # Schéma des specs de tables Dataverse (tables/*.yaml), lu par le validateur tables-schema et par l'éditeur.
 # Noms et valeurs repris de la Web API Dataverse v9.2 ($metadata : EntityMetadata, *AttributeMetadata,
-# OneToManyRelationshipMetadata, EntityKeyMetadata, OptionSetMetadata), avec des raccourcis développés par pp :
+# OneToManyRelationshipMetadata, ManyToManyRelationshipMetadata, EntityKeyMetadata, OptionSetMetadata), avec des raccourcis développés par pp :
 #   - libellés en texte simple (DisplayName: Projet, langue de base) ou par code de langue
 #     (DisplayName: { fr: Projet, en: Project }) au lieu d'objets Label ;
 #   - SchemaName sans préfixe : celui du publisher de la solution est ajouté ;
@@ -8,6 +8,7 @@
 #   - RequiredLevel, IsAuditEnabled, FormatName, DateTimeBehavior en valeur simple au lieu de { Value } ;
 #   - Options (liste de libellés) au lieu d'un OptionSet, valeurs générées avec le préfixe d'option du publisher ;
 #   - Lookup : Targets + options de relation, la relation 1:N est générée ;
+#   - ManyToMany : Target, la relation N:N et sa table d'intersection sont générées ;
 #   - SourceType: Formula au lieu de 3 (colonne formule, créée sans formule).
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://pp-toolkit/tables.schema.yaml
@@ -94,7 +95,10 @@ $defs:
       Keys:
         type: array
         items: { $ref: '#/$defs/Key' }
-    # Table existante : seulement des colonnes et des clés
+      ManyToMany:
+        type: array
+        items: { $ref: '#/$defs/ManyToMany' }
+    # Table existante : seulement des colonnes, des clés et des relations N:N
     if: { required: [LogicalName] }
     then:
       properties:
@@ -141,6 +145,19 @@ $defs:
         minItems: 1
         maxItems: 16
         items: { type: string }
+
+  ManyToMany:
+    description: Relation N:N (ManyToManyRelationshipMetadata), la table d'intersection porte son nom
+    type: object
+    additionalProperties: false
+    required: [Target]
+    properties:
+      Target: { type: string, description: 'Autre table (SchemaName d''une table du YAML, ou nom logique existant, ex. contact ; la table elle-même est possible)' }
+      SchemaName:
+        description: 'Défaut : <préfixe>_<table>_<cible>'
+        type: string
+        pattern: ^[A-Za-z][A-Za-z0-9_]*$
+        maxLength: 50
 
   Attribute:
     type: object

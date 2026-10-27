@@ -97,6 +97,10 @@ export function resolveSpecs(specs, { prefix }) {
       schemaName: withPrefix(spec.SchemaName),
       attributes: spec.KeyAttributes.map((c) => columns.get(c.toLowerCase()) ?? c.toLowerCase()),
     }));
+    table.manyToMany = (table.spec.ManyToMany ?? []).map((spec) => {
+      const target = findTable(spec.Target)?.logicalName ?? spec.Target.toLowerCase();
+      return { spec, target, schemaName: spec.SchemaName ? withPrefix(spec.SchemaName) : defaultManyToMany(prefix, table.logicalName, target) };
+    });
   }
   return { tables, optionSets };
 }
@@ -104,6 +108,12 @@ export function resolveSpecs(specs, { prefix }) {
 export function defaultRelationship(prefix, table, column, target) {
   const { bare } = naming(prefix);
   return `${prefix}_${bare(table)}_${bare(column)}_${bare(target)}`;
+}
+
+// Nom par défaut d'une relation N:N, comme dans le maker : <préfixe>_<table>_<cible>
+export function defaultManyToMany(prefix, table, target) {
+  const { bare } = naming(prefix);
+  return `${prefix}_${bare(table)}_${bare(target)}`;
 }
 
 // --- Libellés ---
@@ -356,6 +366,17 @@ export function tableBody(table, ctx) {
   });
 }
 
+// La table d'intersection prend le nom de la relation, comme dans le maker
+export function manyToManyBody(table, rel) {
+  return {
+    '@odata.type': `${CRM}ManyToManyRelationshipMetadata`,
+    SchemaName: rel.schemaName,
+    Entity1LogicalName: table.logicalName,
+    Entity2LogicalName: rel.target,
+    IntersectEntityName: rel.schemaName.toLowerCase(),
+  };
+}
+
 export function keyBody(key, ctx) {
   return { SchemaName: key.schemaName, DisplayName: label(key.spec.DisplayName, ctx), KeyAttributes: key.attributes };
 }
@@ -367,12 +388,13 @@ const entityPath = (logicalName) => `EntityDefinitions(LogicalName=${quote(logic
 const castName = (type) => `${CRM}${type}AttributeMetadata`;
 
 // Une table, avec le détail de ses colonnes (une requête par type : MaxLength, bornes, options… n'existent
-// que sur le type dérivé), ses clés et ses lookups. undefined si elle n'existe pas.
+// que sur le type dérivé), ses clés, ses lookups et ses relations N:N. undefined si elle n'existe pas.
 export async function readTable(dv, logicalName, yamlTypes = []) {
   const found = await dv.find(`${entityPath(logicalName)}?$select=LogicalName,SchemaName,IsCustomEntity,PrimaryNameAttribute,${TABLE_PROPS.map((p) => p.name).join(',')}`
     + '&$expand=Attributes($select=LogicalName,SchemaName,AttributeTypeName,IsCustomAttribute,AttributeOf)'
     + ',Keys($select=LogicalName,SchemaName,DisplayName,KeyAttributes,EntityKeyIndexStatus)'
-    + ',ManyToOneRelationships($select=SchemaName,ReferencingAttribute,ReferencedEntity,CascadeConfiguration)');
+    + ',ManyToOneRelationships($select=SchemaName,ReferencingAttribute,ReferencedEntity,CascadeConfiguration)'
+    + ',ManyToManyRelationships($select=SchemaName,Entity1LogicalName,Entity2LogicalName)');
   if (!found) return undefined;
   found.details = new Map();
   const envTypes = found.Attributes.filter((a) => a.IsCustomAttribute).map((a) => YAML_TYPES[a.AttributeTypeName?.Value]);
@@ -412,6 +434,19 @@ export function customColumns(table) {
     && !(a.LogicalName.endsWith('id') && typeOf.get(a.LogicalName.slice(0, -2)) === 'ImageType'));
 }
 
+// Relations N:N personnalisées vues depuis une table, rattachées à une seule table du YAML :
+// celle qui la déclare déjà, sinon Entity1 si elle est dans le YAML, sinon Entity2
+export function ownedManyToMany(table, inModel, declaredBy, ours) {
+  return (table.ManyToManyRelationships ?? []).filter((r) => {
+    if (!ours(r.SchemaName)) return false;
+    const owner = declaredBy.get(r.SchemaName.toLowerCase())
+      ?? (inModel(r.Entity1LogicalName) ? r.Entity1LogicalName : r.Entity2LogicalName);
+    return owner === table.LogicalName;
+  });
+}
+
+export const manyToManyOwners = (model) => new Map(model.tables.flatMap((t) => t.manyToMany.map((r) => [r.schemaName.toLowerCase(), t.logicalName])));
+
 async function tableExists(dv, env, logicalName) {
   if (env.tables.has(logicalName)) return true;
   return !!(await dv.find(`${entityPath(logicalName)}?$select=LogicalName`));
@@ -443,7 +478,7 @@ function compare(spec, current, props, ctx) {
 
 // Corps du PUT : la définition actuelle complète, avec les propriétés modifiées
 function updatedBody(current, changes, type) {
-  const { '@odata.context': _, OptionSet, GlobalOptionSet, Attributes, Keys, ManyToOneRelationships, details, ...body } = current;
+  const { '@odata.context': _, OptionSet, GlobalOptionSet, Attributes, Keys, ManyToOneRelationships, ManyToManyRelationships, details, ...body } = current;
   body['@odata.type'] = type;
   for (const c of changes) {
     if (c.kind === 'label') body[c.name] = { LocalizedLabels: Object.entries(c.value).map(([id, text]) => ({ Label: text, LanguageCode: Number(id) })) };
@@ -582,13 +617,13 @@ async function completeTable(d, table, ctx) {
 
 // --- Plan ---
 
-// Étapes dans l'ordre : choix globaux, tables, colonnes, lookups, clés, puis modifications de l'existant.
+// Étapes dans l'ordre : choix globaux, tables, colonnes, lookups, relations N:N, clés, puis modifications de l'existant.
 // Chaque étape : { kind, op (+ création, ~ modification), label, table?, optionSet?, run(dv) }.
 // Les écarts non applicables vont dans warnings, les blocages dans errors.
 // Une propriété absente du YAML vaut son défaut : le YAML décrit l'état complet (sauf les libellés absents, jamais effacés).
 export async function plan(dv, model, ctx) {
   const env = await readEnvironment(dv, model);
-  const steps = { optionSet: [], table: [], attribute: [], lookup: [], key: [], update: [] };
+  const steps = { optionSet: [], table: [], attribute: [], lookup: [], manyToMany: [], key: [], update: [] };
   const warnings = [];
   const errors = [];
   const post = (path, body) => (d) => d.post(path, body, { solution: ctx.solution });
@@ -697,6 +732,30 @@ export async function plan(dv, model, ctx) {
       }
     }
 
+    // Relations N:N : reconnues par leur nom, quelle que soit la table où l'environnement les voit
+    for (const rel of table.manyToMany) {
+      const label = `${rel.schemaName.toLowerCase()} (${table.logicalName} ↔ ${rel.target})`;
+      const found = await dv.find(`RelationshipDefinitions(SchemaName=${quote(rel.schemaName)})/${CRM}ManyToManyRelationshipMetadata?$select=SchemaName,Entity1LogicalName,Entity2LogicalName`);
+      if (found) {
+        const sides = [found.Entity1LogicalName, found.Entity2LogicalName].sort().join(' ↔ ');
+        if (sides !== [table.logicalName, rel.target].sort().join(' ↔ ')) warnings.push(`${label} : relie ${sides} dans l'environnement (non modifiée).`);
+        continue;
+      }
+      const known = model.tables.some((t) => t.logicalName === rel.target && (t.isNew || env.tables.has(t.logicalName)));
+      if (!known && !(await tableExists(dv, env, rel.target))) {
+        errors.push(`${label} : table cible '${rel.target}' introuvable.`);
+        continue;
+      }
+      steps.manyToMany.push({ kind: 'relation N:N', op: '+', table: table.logicalName, related: rel.target, label, run: post('RelationshipDefinitions', manyToManyBody(table, rel)) });
+    }
+    if (existing) {
+      const owners = manyToManyOwners(model);
+      const inModel = (name) => model.tables.some((t) => t.logicalName === name);
+      for (const r of ownedManyToMany(existing, inModel, owners, ours)) {
+        if (!owners.has(r.SchemaName.toLowerCase())) warnings.push(`${table.logicalName} : relation N:N ${r.SchemaName.toLowerCase()} présente dans l'environnement, absente du YAML.`);
+      }
+    }
+
     const keys = new Map((existing?.Keys ?? []).map((k) => [k.LogicalName, k]));
     for (const key of table.keys) {
       const found = keys.get(key.schemaName.toLowerCase());
@@ -714,7 +773,7 @@ export async function plan(dv, model, ctx) {
     errors,
     // Pour la publication : tables et choix globaux concernés par au moins une étape
     touched: {
-      tables: [...new Set(all.map((s) => s.table).filter(Boolean))],
+      tables: [...new Set(all.flatMap((s) => [s.table, s.related]).filter(Boolean))],
       optionSets: [...new Set(all.map((s) => s.optionSet).filter(Boolean))],
     },
   };
