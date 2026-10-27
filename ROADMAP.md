@@ -1,0 +1,26 @@
+# Roadmap
+
+## État actuel
+
+- Cycle complet pull → validate → pack → push / check opérationnel.
+- Composants : canvas apps uniquement.
+- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0).
+- Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/` ignorés par Git).
+
+## Prochaines étapes
+
+- **Sous-module + `pp init`** : intégrer l'outil en `.pp/` dans chaque repo de solution et y générer `.zed/`, `.gitignore`, `pp.config.json` (futur `templates/project/`).
+- **Autres composants** : flows, PCF. Les sources déjà lisibles (flows en JSON, tables en XML) ne demandent que des validateurs.
+
+## Pistes
+
+- **Validateur Power Fx** via le moteur open source Microsoft (.NET), lancé depuis un `index.mjs` qui renvoie des diagnostics JSON.
+- **Parseurs partagés** entre validateurs (Power Fx, expressions Power Automate), quand plusieurs en auront besoin.
+- **Composants modèles** réutilisables (futur `templates/components/`).
+- **Référentiel enrichi** avec la doc Microsoft, utilisable par les devs comme par l'IA. Base : `_upstream/canvas-apps/references/` (ControlGuide : enums, propriétés divergentes, versions ; dépannage Layout, GridLayout, Power Fx ; table d'erreurs de YamlSyntax). Manque la liste des propriétés par contrôle.
+- **Validateur QA pa.yaml** : règles mécaniques de `QAChecks.md` (checks 2 à 31) que le compilateur ne voit pas (`=` manquant, enum nu, `Variant` absent, `FillPortions`, `AccessibleLabel`…).
+- **`pp init` via `pac solution init`** (publisher, préfixe) pour démarrer une solution sans `clone`.
+- **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
+- **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).
+- Écarté : le serveur MCP `canvas-authoring` (dépend d'une session Studio ouverte).
+- **Raccourcis Zed** : pas de boutons possibles dans la barre d'outils ; documenter des bindings `task::Spawn` dans le `keymap.json` utilisateur.
