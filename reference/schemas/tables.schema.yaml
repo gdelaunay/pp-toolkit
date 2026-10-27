@@ -1,0 +1,225 @@
+# Schéma des specs de tables Dataverse (tables/*.yaml), lu par le validateur tables-schema et par l'éditeur.
+# Noms et valeurs repris de la Web API Dataverse v9.2 ($metadata : EntityMetadata, *AttributeMetadata,
+# OneToManyRelationshipMetadata, EntityKeyMetadata, OptionSetMetadata), avec des raccourcis développés par pp :
+#   - libellés en texte simple (DisplayName: Projet) au lieu d'objets Label ;
+#   - SchemaName sans préfixe : celui du publisher de la solution est ajouté ;
+#   - AttributeType au lieu de @odata.type (MultiSelectPicklist en plus des AttributeTypeCode) ;
+#   - RequiredLevel, IsAuditEnabled, FormatName, DateTimeBehavior en valeur simple au lieu de { Value } ;
+#   - Options (liste de libellés) au lieu d'un OptionSet, valeurs générées avec le préfixe d'option du publisher ;
+#   - Lookup : Targets + options de relation, la relation 1:N est générée.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://pp-toolkit/tables.schema.yaml
+title: Specs de tables Dataverse (pp tables)
+type: object
+additionalProperties: false
+properties:
+  GlobalOptionSets:
+    type: array
+    items: { $ref: '#/$defs/GlobalOptionSet' }
+  Tables:
+    type: array
+    items: { $ref: '#/$defs/Table' }
+
+$defs:
+  Name:
+    description: Nom de schéma sans préfixe (le préfixe du publisher est ajouté), ou déjà préfixé
+    type: string
+    pattern: ^[A-Za-z][A-Za-z0-9_]*$
+    maxLength: 50
+  Label:
+    type: string
+    minLength: 1
+  RequiredLevel:
+    enum: [None, Recommended, ApplicationRequired]
+
+  Option:
+    oneOf:
+      - $ref: '#/$defs/Label'
+      - type: object
+        additionalProperties: false
+        required: [Label]
+        properties:
+          Label: { $ref: '#/$defs/Label' }
+          Value: { type: integer, description: Défaut = préfixe d'option du publisher × 10000 + rang }
+          Description: { $ref: '#/$defs/Label' }
+          Color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+  Options:
+    type: array
+    minItems: 1
+    items: { $ref: '#/$defs/Option' }
+
+  GlobalOptionSet:
+    type: object
+    additionalProperties: false
+    required: [Name, DisplayName, Options]
+    properties:
+      Name: { $ref: '#/$defs/Name' }
+      DisplayName: { $ref: '#/$defs/Label' }
+      Description: { $ref: '#/$defs/Label' }
+      Options: { $ref: '#/$defs/Options' }
+
+  Table:
+    type: object
+    description: Nouvelle table (SchemaName) ou table existante à compléter (LogicalName, ex. account)
+    properties:
+      SchemaName: { $ref: '#/$defs/Name' }
+      LogicalName: { type: string, pattern: '^[a-z][a-z0-9_]*$' }
+      DisplayName: { $ref: '#/$defs/Label' }
+      DisplayCollectionName: { $ref: '#/$defs/Label' }
+      Description: { $ref: '#/$defs/Label' }
+      OwnershipType: { enum: [UserOwned, OrganizationOwned], default: UserOwned }
+      HasActivities: { type: boolean, default: false }
+      HasNotes: { type: boolean, default: false }
+      ChangeTrackingEnabled: { type: boolean }
+      IsAuditEnabled: { type: boolean }
+      IsQuickCreateEnabled: { type: boolean }
+      EntityColor: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+      PrimaryName: { $ref: '#/$defs/PrimaryName' }
+      Attributes:
+        type: array
+        items: { $ref: '#/$defs/Attribute' }
+      Keys:
+        type: array
+        items: { $ref: '#/$defs/Key' }
+    # Table existante : seulement des colonnes et des clés
+    if: { required: [LogicalName] }
+    then:
+      properties:
+        SchemaName: false
+        DisplayName: false
+        DisplayCollectionName: false
+        Description: false
+        OwnershipType: false
+        HasActivities: false
+        HasNotes: false
+        ChangeTrackingEnabled: false
+        IsAuditEnabled: false
+        IsQuickCreateEnabled: false
+        EntityColor: false
+        PrimaryName: false
+    else:
+      required: [SchemaName, DisplayName, DisplayCollectionName, PrimaryName]
+    unevaluatedProperties: false
+
+  PrimaryName:
+    description: Colonne nom principal (texte), créée avec la table
+    type: object
+    additionalProperties: false
+    required: [SchemaName, DisplayName]
+    properties:
+      SchemaName: { $ref: '#/$defs/Name' }
+      DisplayName: { $ref: '#/$defs/Label' }
+      Description: { $ref: '#/$defs/Label' }
+      MaxLength: { type: integer, minimum: 1, maximum: 4000, default: 100 }
+      RequiredLevel: { $ref: '#/$defs/RequiredLevel' }
+
+  Key:
+    description: Clé alternative (EntityKeyMetadata)
+    type: object
+    additionalProperties: false
+    required: [SchemaName, DisplayName, KeyAttributes]
+    properties:
+      SchemaName: { $ref: '#/$defs/Name' }
+      DisplayName: { $ref: '#/$defs/Label' }
+      KeyAttributes:
+        description: SchemaName des colonnes de la table (ou noms logiques existants)
+        type: array
+        minItems: 1
+        maxItems: 16
+        items: { type: string }
+
+  Attribute:
+    type: object
+    required: [SchemaName, AttributeType, DisplayName]
+    properties:
+      SchemaName: { $ref: '#/$defs/Name' }
+      AttributeType:
+        enum: [String, Memo, Integer, Decimal, Double, Money, DateTime, Boolean, Picklist, MultiSelectPicklist, Lookup]
+      DisplayName: { $ref: '#/$defs/Label' }
+      Description: { $ref: '#/$defs/Label' }
+      RequiredLevel: { $ref: '#/$defs/RequiredLevel' }
+      IsAuditEnabled: { type: boolean }
+    allOf:
+      - if: { properties: { AttributeType: { const: String } } }
+        then:
+          properties:
+            MaxLength: { type: integer, minimum: 1, maximum: 4000, default: 100 }
+            FormatName: { enum: [Text, Email, Url, Phone, TextArea, TickerSymbol, Json, RichText], default: Text }
+      - if: { properties: { AttributeType: { const: Memo } } }
+        then:
+          properties:
+            MaxLength: { type: integer, minimum: 1, maximum: 1048576, default: 2000 }
+            FormatName: { enum: [Text, TextArea, Email, Json, RichText], default: TextArea }
+      - if: { properties: { AttributeType: { const: Integer } } }
+        then:
+          properties:
+            MinValue: { type: integer, minimum: -2147483648, maximum: 2147483647 }
+            MaxValue: { type: integer, minimum: -2147483648, maximum: 2147483647 }
+            Format: { enum: [None, Duration, TimeZone, Language, Locale], default: None }
+      - if: { properties: { AttributeType: { const: Decimal } } }
+        then:
+          properties:
+            MinValue: { type: number, minimum: -100000000000, maximum: 100000000000 }
+            MaxValue: { type: number, minimum: -100000000000, maximum: 100000000000 }
+            Precision: { type: integer, minimum: 0, maximum: 10, default: 2 }
+      - if: { properties: { AttributeType: { const: Double } } }
+        then:
+          properties:
+            MinValue: { type: number, minimum: -100000000000, maximum: 100000000000 }
+            MaxValue: { type: number, minimum: -100000000000, maximum: 100000000000 }
+            Precision: { type: integer, minimum: 0, maximum: 5, default: 2 }
+      - if: { properties: { AttributeType: { const: Money } } }
+        then:
+          properties:
+            MinValue: { type: number, minimum: -922337203685477, maximum: 922337203685477 }
+            MaxValue: { type: number, minimum: -922337203685477, maximum: 922337203685477 }
+            Precision: { type: integer, minimum: 0, maximum: 4 }
+            PrecisionSource:
+              description: 0 = Precision, 1 = précision de tarification de l'organisation, 2 = précision de la devise (défaut, ou 0 si Precision est donné)
+              enum: [0, 1, 2]
+      - if: { properties: { AttributeType: { const: DateTime } } }
+        then:
+          properties:
+            Format: { enum: [DateOnly, DateAndTime], default: DateAndTime }
+            DateTimeBehavior: { enum: [UserLocal, DateOnly, TimeZoneIndependent], default: UserLocal }
+      - if: { properties: { AttributeType: { const: Boolean } } }
+        then:
+          properties:
+            TrueOption: { $ref: '#/$defs/Label', description: 'Défaut : Oui (Yes hors français)' }
+            FalseOption: { $ref: '#/$defs/Label', description: 'Défaut : Non (No hors français)' }
+            DefaultValue: { type: boolean, default: false }
+      - if: { properties: { AttributeType: { enum: [Picklist, MultiSelectPicklist] } } }
+        then:
+          properties:
+            Options: { $ref: '#/$defs/Options' }
+            GlobalOptionSet: { type: string, description: Name d'un GlobalOptionSets du YAML, ou nom d'un choix global existant }
+            DefaultFormValue: { type: integer }
+          if: { required: [GlobalOptionSet] }
+          then: { properties: { Options: false } }
+          else: { required: [Options] }
+      - if: { properties: { AttributeType: { const: Lookup } } }
+        then:
+          required: [Targets]
+          properties:
+            Targets:
+              description: Table cible (SchemaName d'une table du YAML, ou nom logique existant, ex. account)
+              type: array
+              minItems: 1
+              maxItems: 1
+              items: { type: string }
+            RelationshipSchemaName: { $ref: '#/$defs/Name' }
+            CascadeConfiguration:
+              description: 'Défauts : Delete RemoveLink, le reste NoCascade'
+              type: object
+              additionalProperties: false
+              properties:
+                Assign: { $ref: '#/$defs/CascadeType' }
+                Delete: { enum: [Cascade, RemoveLink, Restrict] }
+                Merge: { $ref: '#/$defs/CascadeType' }
+                Reparent: { $ref: '#/$defs/CascadeType' }
+                Share: { $ref: '#/$defs/CascadeType' }
+                Unshare: { $ref: '#/$defs/CascadeType' }
+    unevaluatedProperties: false
+
+  CascadeType:
+    enum: [NoCascade, Cascade, Active, UserOwned]

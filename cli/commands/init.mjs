@@ -50,20 +50,18 @@ async function chooseSolution(root, envUrl) {
   return { name, isNew: true };
 }
 
-// Tasks Zed et schéma pa.yaml de cet outil : chemins relatifs si l'outil est le sous-module .pp/ du projet, absolus sinon
+// Tasks Zed et schémas YAML de cet outil : chemins relatifs si l'outil est le sous-module .pp/ du projet, absolus sinon
 function writeZed(root) {
   const zed = join(root, '.zed');
   mkdirSync(zed, { recursive: true });
   const pp = join(root, '.pp');
   const isSubmodule = existsSync(pp) && relative(realpathSync.native(pp), realpathSync.native(toolRoot)) === '';
   const cli = isSubmodule ? '$ZED_WORKTREE_ROOT/.pp/cli/pp.mjs' : join(toolRoot, 'cli', 'pp.mjs').replace(/\\/g, '/');
-  const schema = isSubmodule
-    ? './.pp/reference/schemas/pa.schema.yaml'
-    : pathToFileURL(join(toolRoot, 'reference', 'schemas', 'pa.schema.yaml')).href;
+  const schemas = isSubmodule ? './.pp/reference/schemas/' : pathToFileURL(join(toolRoot, 'reference', 'schemas')).href + '/';
   for (const file of readdirSync(join(toolRoot, '.zed'))) {
     const content = readFileSync(join(toolRoot, '.zed', file), 'utf8')
       .replaceAll('$ZED_WORKTREE_ROOT/cli/pp.mjs', cli)
-      .replaceAll('./reference/schemas/pa.schema.yaml', schema);
+      .replaceAll('./reference/schemas/', schemas);
     writeFileSync(join(zed, file), content);
   }
 }

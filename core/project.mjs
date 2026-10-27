@@ -41,6 +41,7 @@ export function loadProject({ root: explicitRoot, env = 'dev', solution } = {}) 
       solutions: join(root, 'solutions'),
       solution: join(root, 'solutions', solutionName),
       apps: join(root, 'apps'),
+      tables: join(root, 'tables'),
       out: join(root, 'out'),
     },
   };

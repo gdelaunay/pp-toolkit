@@ -33,14 +33,17 @@ export function checkYaml(file, validate) {
 
   const data = doc.toJS() ?? {};
   if (validate(data)) return { diagnostics: [], doc, lineCounter, data };
-  const diagnostics = validate.errors.map((e) => {
+  // Les échecs de if/then font doublon avec l'erreur précise qui les cause
+  const diagnostics = validate.errors.filter((e) => e.keyword !== 'if').map((e) => {
     const extra = e.params?.additionalProperty ?? e.params?.unevaluatedProperty;
     return {
       file,
       line: lineOf(doc, lineCounter, e.instancePath),
       severity: 'error',
       rule: 'schema',
-      message: `${e.instancePath || '/'} ${e.message}${extra ? ` (${extra})` : ''}`,
+      message: e.keyword === 'false schema'
+        ? `${e.instancePath} : propriété non autorisée ici`
+        : `${e.instancePath || '/'} ${e.message}${extra ? ` (${extra})` : ''}`,
     };
   });
   return { diagnostics, doc, lineCounter };
