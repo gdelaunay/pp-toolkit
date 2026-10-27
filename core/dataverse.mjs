@@ -1,5 +1,10 @@
 // Client minimal de la Web API Dataverse, authentifié par un jeton az
+import tls from 'node:tls';
 import { azToken } from './auth.mjs';
+
+// Certificats du système en plus de ceux de Node : un proxy d'entreprise qui inspecte le TLS
+// présente une autorité interne connue de Windows mais pas de Node (erreur SELF_SIGNED_CERT_IN_CHAIN)
+tls.setDefaultCACertificates?.([...tls.getCACertificates('default'), ...tls.getCACertificates('system')]);
 
 export class DataverseError extends Error {
   constructor(status, message) {
