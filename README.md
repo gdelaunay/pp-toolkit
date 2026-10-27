@@ -2,8 +2,6 @@
 
 CLI `pp` pour développer des solutions Power Platform en local : orchestration de `pac`, validation statique des sources et référentiel technique (schémas, doc `pac`).
 
-Ce repo est l'outil, pas un projet : il s'ajoute en sous-module `.pp/` dans chaque repo de solution. Il sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/` ignorés par Git). Suite prévue : [ROADMAP.md](ROADMAP.md).
-
 ## Installation
 
 Dans le repo du projet de solution :
@@ -14,9 +12,7 @@ cd .pp && npm install && cd ..
 node .pp/cli/pp.mjs init
 ```
 
-Les tasks Zed générées pointent alors vers `.pp/` en relatif : elles marchent pour quiconque clone le projet (`git clone --recurse-submodules`). Lancé depuis un autre emplacement, `init` utilise des chemins absolus vers l'outil.
-
-`init` pose les questions et génère `pp.config.json` (on peut aussi copier `pp.config.example.json` à la main) :
+`init` génère `pp.config.json` :
 
 ```json
 {
@@ -25,8 +21,6 @@ Les tasks Zed générées pointent alors vers `.pp/` en relatif : elles marchent
   "checkerGeo": "France"
 }
 ```
-
-`pp` cherche `pp.config.json` en remontant depuis le dossier courant, ou utilise `--root`.
 
 ## Commandes
 
