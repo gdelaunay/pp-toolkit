@@ -38,3 +38,30 @@ Screens:
             Tooltip: =Text(Navigate("Accueil")) // attendu
             Width: |-
               =Len(gRec.b)
+      - galTaches:
+          Control: Gallery
+          Variant: Vertical
+          Properties:
+            Items: =Filter('Tâches pp', Projet.Nom = "x")
+          Children:
+            - lblTache:
+                Control: Label
+                Properties:
+                  Text: =ThisItem.Projet.Nom
+                  Tooltip: =First(ThisItem.Projet.'Tâches pp').Projet.Nom
+                  Size: =CountRows(ThisItem.Projet.'Tâches pp')
+                  Visible: =ThisItem.Projet.Actif
+                  Width: =Len(ThisItem.Projet.Inconnu) # attendu
+                  Height: =Len(First(ThisItem.Projet.'Tâches pp').Projet.Inconnu) # attendu
+                  OnSelect: |-
+                    =Patch('Tâches pp', ThisItem, {Projet: LookUp('Projets pp', Nom = "x")});
+                    Patch('Tâches pp', ThisItem, {Projet: ThisItem.Projet});
+                    Set(gTache, ThisItem);
+                    Set(gTache, First('Tâches pp'));
+                    RemoveIf(colTaches, Fait);
+                    UpdateIf(colTaches, !Fait, {Fait: true});
+                    Notify(lblTache, NotificationType.Error); // attendu
+                    UpdateContext("x"); // attendu
+                    Launch("https://x", {id: 1});
+                    SaveData(colTaches, "taches");
+                    Notify(ThisItem.Projet.Nom, NotificationType.Information, 3000)

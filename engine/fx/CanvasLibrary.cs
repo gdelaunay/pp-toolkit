@@ -15,63 +15,65 @@ static class CanvasLibrary
 {
     enum Ret { Bool, Text, Number, DateTime, Untyped, UntypedTable, UserRecord, RowOfArg0, ChoicesOfArg0, SameAsArg0 }
 
-    // Nom, arité min et max (-1 : illimitée), retour, fonction de comportement
-    static readonly (string Name, int Min, int Max, Ret Ret, bool Behavior)[] Functions =
+    // Nom, arité min et max (-1 : illimitée), retour, fonction de comportement, arguments attendus.
+    // Arguments, un caractère par position (le dernier vaut pour les suivants) :
+    //   C contrôle ou écran, R record, T table, S valeur simple (texte, nombre, booléen, date, enum : pas de record ni de table),
+    //   L condition ou valeur évaluée par ligne de la table du 1er argument (comme Filter), * non vérifié
+    static readonly (string Name, int Min, int Max, Ret Ret, bool Behavior, string Args)[] Functions =
     [
-        ("Back", 0, 2, Ret.Bool, true),
-        ("Navigate", 1, 3, Ret.Bool, true),
-        ("Notify", 1, 3, Ret.Bool, true),
-        ("Launch", 1, -1, Ret.Bool, true),
-        ("Reset", 1, 1, Ret.Bool, true),
-        ("Select", 1, 3, Ret.Bool, true),
-        ("SetFocus", 1, 1, Ret.Bool, true),
-        ("SubmitForm", 1, 1, Ret.Bool, true),
-        ("ResetForm", 1, 1, Ret.Bool, true),
-        ("NewForm", 1, 1, Ret.Bool, true),
-        ("EditForm", 1, 1, Ret.Bool, true),
-        ("ViewForm", 1, 1, Ret.Bool, true),
-        ("Exit", 0, 1, Ret.Bool, true),
-        ("Download", 1, 1, Ret.Bool, true),
-        ("Copy", 1, 1, Ret.Bool, true),
-        ("LoadData", 2, 3, Ret.Bool, true),
-        ("SaveData", 2, 2, Ret.Bool, true),
-        ("ClearData", 0, 1, Ret.Bool, true),
-        ("Revert", 1, 2, Ret.Bool, true),
-        ("UpdateContext", 1, 1, Ret.Bool, true),
-        ("Print", 0, 0, Ret.Bool, true),
-        ("Concurrent", 1, -1, Ret.Bool, true),
-        ("Disable", 1, 1, Ret.Bool, true),
-        ("Enable", 1, 1, Ret.Bool, true),
-        ("RemoveIf", 2, -1, Ret.Bool, true),
-        ("UpdateIf", 2, -1, Ret.Bool, true),
-        ("Update", 3, 4, Ret.Bool, true),
-        ("Relate", 2, 2, Ret.Bool, true),
-        ("Unrelate", 2, 2, Ret.Bool, true),
-        ("RequestHide", 0, 0, Ret.Bool, true),
-        ("Param", 1, 1, Ret.Text, false),
-        ("User", 0, 0, Ret.UserRecord, false),
-        ("Errors", 1, 2, Ret.UntypedTable, false),
-        ("DataSourceInfo", 2, 3, Ret.Untyped, false),
-        ("RecordInfo", 2, 2, Ret.Bool, false),
-        ("Validate", 1, 3, Ret.Text, false),
-        ("Choices", 1, 2, Ret.ChoicesOfArg0, false),
-        ("Defaults", 1, 1, Ret.RowOfArg0, false),
-        ("ParseJSON", 1, 2, Ret.Untyped, false),
-        ("JSON", 1, 2, Ret.Text, false),
-        ("IsMatch", 2, 3, Ret.Bool, false),
-        ("Match", 2, 3, Ret.Untyped, false),
-        ("MatchAll", 2, 3, Ret.UntypedTable, false),
-        ("UTCNow", 0, 0, Ret.DateTime, false),
-        ("UTCToday", 0, 0, Ret.DateTime, false),
-        ("IsUTCToday", 1, 1, Ret.Bool, false),
-        ("IsType", 2, 2, Ret.Bool, false),
-        ("GroupBy", 3, -1, Ret.UntypedTable, false),
-        ("Ungroup", 2, 2, Ret.UntypedTable, false),
-        ("PDF", 1, 2, Ret.Untyped, false),
-        ("EncodeHTML", 1, 1, Ret.Text, false),
-        ("Hash", 1, 2, Ret.Text, false),
+        ("Back", 0, 2, Ret.Bool, true, "S"),
+        ("Navigate", 1, 3, Ret.Bool, true, "CSR"),
+        ("Notify", 1, 3, Ret.Bool, true, "S"),
+        ("Launch", 1, -1, Ret.Bool, true, "S*"),
+        ("Reset", 1, 1, Ret.Bool, true, "C"),
+        ("Select", 1, 3, Ret.Bool, true, "C*"),
+        ("SetFocus", 1, 1, Ret.Bool, true, "C"),
+        ("SubmitForm", 1, 1, Ret.Bool, true, "C"),
+        ("ResetForm", 1, 1, Ret.Bool, true, "C"),
+        ("NewForm", 1, 1, Ret.Bool, true, "C"),
+        ("EditForm", 1, 1, Ret.Bool, true, "C"),
+        ("ViewForm", 1, 1, Ret.Bool, true, "C"),
+        ("Exit", 0, 1, Ret.Bool, true, "S"),
+        ("Download", 1, 1, Ret.Bool, true, "S"),
+        ("Copy", 1, 1, Ret.Bool, true, "S"),
+        ("LoadData", 2, 3, Ret.Bool, true, "TS"),
+        ("SaveData", 2, 2, Ret.Bool, true, "TS"),
+        ("ClearData", 0, 1, Ret.Bool, true, "S"),
+        ("Revert", 1, 2, Ret.Bool, true, "TR"),
+        ("UpdateContext", 1, 1, Ret.Bool, true, "R"),
+        ("Print", 0, 0, Ret.Bool, true, "*"),
+        ("Concurrent", 1, -1, Ret.Bool, true, "*"),
+        ("Disable", 1, 1, Ret.Bool, true, "S"),
+        ("Enable", 1, 1, Ret.Bool, true, "S"),
+        ("RemoveIf", 2, -1, Ret.Bool, true, "TL"),
+        ("UpdateIf", 2, -1, Ret.Bool, true, "TL"),
+        ("Update", 3, 4, Ret.Bool, true, "TRRS"),
+        ("Relate", 2, 2, Ret.Bool, true, "TR"),
+        ("Unrelate", 2, 2, Ret.Bool, true, "TR"),
+        ("RequestHide", 0, 0, Ret.Bool, true, "*"),
+        ("Param", 1, 1, Ret.Text, false, "S"),
+        ("User", 0, 0, Ret.UserRecord, false, "*"),
+        ("Errors", 1, 2, Ret.UntypedTable, false, "TR"),
+        ("DataSourceInfo", 2, 3, Ret.Untyped, false, "TSS"),
+        ("RecordInfo", 2, 2, Ret.Bool, false, "RS"),
+        ("Validate", 1, 3, Ret.Text, false, "T*"),
+        ("Choices", 1, 2, Ret.ChoicesOfArg0, false, "*"),
+        ("Defaults", 1, 1, Ret.RowOfArg0, false, "T"),
+        ("ParseJSON", 1, 2, Ret.Untyped, false, "S*"),
+        ("JSON", 1, 2, Ret.Text, false, "*S"),
+        ("IsMatch", 2, 3, Ret.Bool, false, "S"),
+        ("Match", 2, 3, Ret.Untyped, false, "S"),
+        ("MatchAll", 2, 3, Ret.UntypedTable, false, "S"),
+        ("UTCNow", 0, 0, Ret.DateTime, false, "*"),
+        ("UTCToday", 0, 0, Ret.DateTime, false, "*"),
+        ("IsUTCToday", 1, 1, Ret.Bool, false, "S"),
+        ("IsType", 2, 2, Ret.Bool, false, "*"),
+        ("GroupBy", 3, -1, Ret.UntypedTable, false, "T*"),
+        ("Ungroup", 2, 2, Ret.UntypedTable, false, "T*"),
+        ("PDF", 1, 2, Ret.Untyped, false, "C*"),
+        ("EncodeHTML", 1, 1, Ret.Text, false, "S"),
+        ("Hash", 1, 2, Ret.Text, false, "S"),
     ];
-
     // Espaces de noms de fonctions canvas non modélisés (Calendar.MonthsLong()…) : appels non vérifiés.
     // Connecteurs (Office365Users…) : ignorés seulement s'ils sont des sources de l'app (sources opaques)
     public static readonly HashSet<string> Namespaces = new(StringComparer.Ordinal) { "Calendar", "Clock", "Host", "Location", "Teams" };
@@ -99,7 +101,7 @@ static class CanvasLibrary
         var known = new HashSet<string>(engine.SupportedFunctions.FunctionNames);
         known.UnionWith(new RecalcEngine(config).GetAllFunctionNames());
         foreach (var f in Functions.Where(f => !known.Contains(f.Name)))
-            config.AddFunction(new CanvasFunction(f.Name, f.Min, f.Max, f.Ret, f.Behavior));
+            config.AddFunction(new CanvasFunction(f.Name, f.Min, f.Max, f.Ret, f.Behavior, f.Args));
     }
 
     public static readonly RecordType UserRecord = RecordType.Empty()
@@ -121,12 +123,18 @@ static class CanvasLibrary
     {
         readonly Ret _ret;
         readonly bool _behavior;
+        readonly string _args;
 
-        public CanvasFunction(string name, int min, int max, Ret ret, bool behavior)
-            : base(name, (_) => name, behavior ? FunctionCategories.Behavior : FunctionCategories.Information, StaticType(ret), 0, min, max < 0 ? int.MaxValue : max)
+        public CanvasFunction(string name, int min, int max, Ret ret, bool behavior, string args)
+            : base(name, (_) => name, behavior ? FunctionCategories.Behavior : FunctionCategories.Information, StaticType(ret),
+                args.Contains('L') ? -2 : 0, min, max < 0 ? int.MaxValue : max, args.Contains('L') ? [DType.EmptyTable] : [])
         {
             _ret = ret;
             _behavior = behavior;
+            _args = args;
+            // Arguments évalués par ligne : les colonnes de la table du 1er argument sont en portée
+            if (args.Contains('L'))
+                ScopeInfo = new FunctionScopeInfo(this, usesAllFieldsInScope: true, supportsAsyncLambdas: true, acceptsLiteralPredicates: false);
         }
 
         public override bool IsSelfContained => !_behavior;
@@ -144,21 +152,30 @@ static class CanvasLibrary
             _ => DType.UntypedObject,
         };
 
-        // Premier argument : un contrôle ou un écran (record), d'après compile_canvas (Navigate("Ecran2"), Reset(5) refusés)
-        static readonly HashSet<string> ControlFirst = ["Navigate", "Reset", "SetFocus", "Select", "SubmitForm", "ResetForm", "NewForm", "EditForm", "ViewForm"];
+        char Expected(int i) => _args[Math.Min(i, _args.Length - 1)];
 
-        static bool Loose(DType t) => t.IsError || t.Kind is DKind.UntypedObject or DKind.Deferred or DKind.Unknown;
+        static bool Loose(DType t) => t.IsError || t.Kind is DKind.UntypedObject or DKind.Deferred or DKind.Unknown or DKind.ObjNull;
 
-        // Arguments vérifiés seulement là où Studio a été confirmé (compile_canvas) ; type de retour selon le premier argument
+        static bool Fits(char expected, DType t) => Loose(t) || expected switch
+        {
+            'C' or 'R' => t.IsRecord,
+            'T' => t.IsTable,
+            'S' => !t.IsRecord && !t.IsTable,
+            _ => true,
+        };
+
+        // Contrôle, record, table ou valeur simple selon la position (Navigate("Ecran2"), Reset(5), Notify(lblX) refusés par Studio) ;
+        // type de retour selon le premier argument
         public override bool CheckTypes(CheckTypesContext context, TexlNode[] args, DType[] argTypes, IErrorContainer errors, out DType returnType, out Dictionary<TexlNode, DType> nodeToCoercedTypeMap)
         {
             nodeToCoercedTypeMap = null!;
             returnType = ReturnType;
             var arg0 = argTypes.Length > 0 ? argTypes[0] : DType.Invalid;
             var ok = true;
-            if (ControlFirst.Contains(Name) && argTypes.Length > 0 && !arg0.IsRecord && !Loose(arg0))
+            for (var i = 0; i < argTypes.Length; i++)
             {
-                errors.EnsureError(DocumentErrorSeverity.Severe, args[0], TexlStrings.ErrBadType);
+                if (Fits(Expected(i), argTypes[i])) continue;
+                errors.EnsureError(DocumentErrorSeverity.Severe, args[i], TexlStrings.ErrBadType);
                 ok = false;
             }
             // Navigate(écran, transition) : la transition est un enum texte, pas un nombre ni un booléen

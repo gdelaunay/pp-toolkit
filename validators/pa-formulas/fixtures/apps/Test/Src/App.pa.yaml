@@ -5,6 +5,13 @@ App:
       fxSeuil = 10;
       fxFaux = 1 + "a" + Inconnu; // attendu
       fxDouble(x: Number): Number = x * 2;
+      fxNomComplet(p: Personne): Text = p.Prenom & " " & p.Nom;
+      fxTitre(t: Text): Text = Upper(t) & lblInconnu.Text; // attendu
+      fxMauvaisRetour(n: Number): Number = {a: n}; // attendu
+      fxInconnuParam(p: Personne): Text = p.Age; // attendu
+      fxAction(n: Number): Void = { Set(gCompteur, n); Notify("ok") };
+      Personne := Type({Prenom: Text, Nom: Text});
+      fxPersonne = fxNomComplet({Prenom: "a", Nom: "b"});
     OnStart: |-
       =Set(gCompteur, 0);
       Set(gUtilisateur, User());

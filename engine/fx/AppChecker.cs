@@ -5,6 +5,7 @@ using System.Globalization;
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Core.Binding;
 using Microsoft.PowerFx.Core.Functions;
+using Microsoft.PowerFx.Core.Parser;
 using Microsoft.PowerFx.Core.Types;
 using Microsoft.PowerFx.Core.Utils;
 using Microsoft.PowerFx.Syntax;
@@ -85,22 +86,33 @@ sealed class AppChecker
         return Verify();
     }
 
-    // Fonctions utilisateur de App.Formulas (Nom(x: Number): Number = …) : signatures déclarées, corps non vérifiés
+    // Fonctions utilisateur de App.Formulas (Nom(x: Number): Number = …), déclarées avant toute vérification
+    readonly List<(string Rule, UDF Syntax, UserDefinedFunction Function)> _udfs = [];
+
+    // Types utilisateur (Personne := Type({Nom: Text})) puis fonctions utilisateur de App.Formulas
     void AddUserFunctions()
     {
         foreach (var (_, rule) in Rules().Where(r => r.Rule.Property == "Formulas"))
         {
-            var options = new ParserOptions { NumberIsFloat = true, Culture = EnUs, AllowEqualOnlyNamedFormulas = true };
-            var parsed = UserDefinitions.Parse(rule.Text, options, Features.PowerFxV1);
+            var parsed = ParseFormulas(rule);
+            if (parsed.DefinedTypes.Any())
+            {
+                var types = DefinedTypeResolver.ResolveTypes(parsed.DefinedTypes, ReadOnlySymbolTable.Compose(_config.SymbolTable, ReadOnlySymbolTable.PrimitiveTypesTableInstance), out _);
+                _config.SymbolTable.AddTypes(types);
+            }
             if (!parsed.UDFs.Any()) continue;
             _engine.Current = null;
-            var functions = UserDefinedFunction.CreateFunctions(parsed.UDFs, _engine.CreateResolver(), out _);
+            var functions = UserDefinedFunction.CreateFunctions(parsed.UDFs.Where(u => u.IsParseValid), _engine.CreateResolver(), out _);
             foreach (var udf in functions)
             {
-                try { _config.SymbolTable.AddFunction(udf); } catch (Exception) { }
+                try { _config.SymbolTable.AddFunction(udf); } catch (Exception) { continue; }
+                if (parsed.UDFs.FirstOrDefault(u => u.Ident.Name.Value == udf.Name) is { } syntax) _udfs.Add((rule.Id, syntax, udf));
             }
         }
     }
+
+    static ParseUserDefinitionResult ParseFormulas(Rule rule) => UserDefinitions.Parse(rule.Text,
+        new ParserOptions { NumberIsFloat = true, Culture = EnUs, AllowEqualOnlyNamedFormulas = true, AllowsSideEffects = true }, Features.PowerFxV1);
 
     // ---- Symboles ----
 
@@ -206,8 +218,7 @@ sealed class AppChecker
     // App.Formulas : formules nommées (Nom = expression;), avec leur position dans le texte
     static List<(string Name, string Text, int Offset)> NamedFormulaTexts(Rule rule, out IEnumerable<Microsoft.PowerFx.Core.Errors.TexlError> errors)
     {
-        var options = new ParserOptions { NumberIsFloat = true, Culture = EnUs, AllowEqualOnlyNamedFormulas = true };
-        var parsed = UserDefinitions.Parse(rule.Text, options, Features.PowerFxV1);
+        var parsed = ParseFormulas(rule);
         errors = parsed.Errors ?? [];
         return parsed.NamedFormulas.Select(nf =>
         {
@@ -375,6 +386,8 @@ sealed class AppChecker
             if (error.MessageKey == "ErrIncompatibleTypesForEquality_Left_Right"
                 && args.Any(a => a == "Text") && args.Any(a => a.StartsWith("OptionSetValue")))
                 continue;
+            // Ligne de galerie passée à Patch(T, ThisItem, …) : IsSelected n'est pas une colonne de la table, Studio l'ignore
+            if (error.MessageKey == "ErrColDNE_Name" && args is ["IsSelected", ..]) continue;
             // Booléen dans un choix Oui/Non (Patch(…, {Actif: true})) : accepté par Studio
             if (error.MessageKey == "ErrTypeError_Arg_Expected_Found" && args.Count >= 3 && args[2] == "Boolean"
                 && _booleanSets.Any(s => args[1].Contains($"({s})")))
@@ -402,18 +415,34 @@ sealed class AppChecker
         return fuzzy.Select(n => n.GetCompleteSpan()).ToList();
     }
 
-    // App.Formulas : formules nommées vérifiées une à une ; fonctions et types utilisateur non vérifiés
+    // App.Formulas : formules nommées et corps des fonctions utilisateur (paramètres en portée, type de retour attendu)
     IEnumerable<Diagnostic> NamedFormulas(Element e, Rule rule, ReadOnlySymbolTable globals)
     {
         var formulas = NamedFormulaTexts(rule, out var errors);
         foreach (var error in errors)
             yield return new Diagnostic(rule.Id, error.TextSpan.Min, error.TextSpan.Lim, "error", error.MessageKey, error.ShortMessage ?? error.ToString());
         foreach (var (_, text, offset) in formulas)
+            foreach (var d in Sub(e, rule, text, offset, false, globals, null)) yield return d;
+
+        foreach (var (_, syntax, fn) in _udfs.Where(u => u.Rule == rule.Id))
         {
-            var sub = rule with { Text = text, Expected = null };
-            var check = Check(e, sub, text, Options(false), globals, null, out _);
-            foreach (var d in Report(sub, check, false, offset)) yield return d with { Rule = rule.Id };
+            var span = syntax.Body.GetCompleteSpan();
+            var parameters = new SymbolTable { DebugName = fn.Name };
+            foreach (var arg in syntax.Args.OrderBy(a => a.ArgIndex))
+                TryAdd(parameters, arg.NameIdent.Name.Value, FormulaType.Build(fn.ParamTypes[arg.ArgIndex]));
+            var scope = ReadOnlySymbolTable.Compose(parameters, globals);
+            var returns = fn.ReturnType.Kind == DKind.Void ? null : FormulaType.Build(fn.ReturnType);
+            foreach (var d in Sub(e, rule, rule.Text[span.Min..span.Lim], span.Min, syntax.IsImperative, scope, returns)) yield return d;
         }
+    }
+
+    IEnumerable<Diagnostic> Sub(Element e, Rule rule, string text, int offset, bool behavior, ReadOnlySymbolTable globals, FormulaType? expected)
+    {
+        var sub = rule with { Text = text, Expected = null };
+        CheckResult check;
+        try { check = Check(e, sub, text, Options(behavior), globals, expected, out _); }
+        catch (Exception) { yield break; }
+        foreach (var d in Report(sub, check, false, offset)) yield return d with { Rule = rule.Id };
     }
 
     sealed class NodeCollector : IdentityTexlVisitor

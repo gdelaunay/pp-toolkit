@@ -62,13 +62,24 @@ static class Types
         bool IExternalOptionSet.CanCoerceFromBackingKind => true;
     }
 
-    // Tables Dataverse : un niveau de lookup et de relation 1-N (colonnes simples de la table liée), noms d'affichage.
+    // Niveaux de lookups et de relations suivis (Tâche.Projet.Client.Nom : 2 niveaux). Types construits à l'avance :
+    // les types paresseux font boucler Patch (PowerFx 1.8.1)
+    const int LinkDepth = 4;
+
+    // Tables Dataverse, noms d'affichage. Lookups et relations 1-N jusqu'à LinkDepth niveaux.
     // Lien vers une table absente de l'app ou polymorphe : record ou table vide (Studio refuse tout accès à ses champs)
     public static Dictionary<string, TableType> DataSources(IEnumerable<DataSource> sources, IReadOnlyDictionary<string, OptionSet> optionSets)
     {
         var cds = sources.Where(s => s.Kind == "cds" && s.Columns != null).ToList();
-        var flat = cds.ToDictionary(s => s.LogicalName ?? s.Name, s => Record(s.Columns!, optionSets, null), StringComparer.OrdinalIgnoreCase);
-        return cds.ToDictionary(s => s.Name, s => Record(s.Columns!, optionSets, flat).ToTable());
+        // Records de chaque table par profondeur, partagés : un niveau référence ceux du niveau inférieur
+        Dictionary<string, RecordType>? linked = null;
+        for (var depth = 0; depth <= LinkDepth; depth++)
+        {
+            var level = new Dictionary<string, RecordType>(StringComparer.OrdinalIgnoreCase);
+            foreach (var s in cds) level.TryAdd(s.LogicalName ?? s.Name, Record(s.Columns!, optionSets, linked));
+            linked = level;
+        }
+        return cds.ToDictionary(s => s.Name, s => linked![s.LogicalName ?? s.Name].ToTable());
     }
 
     static RecordType Record(List<Column> columns, IReadOnlyDictionary<string, OptionSet> optionSets, Dictionary<string, RecordType>? linked)
@@ -77,7 +88,7 @@ static class Types
         var used = new HashSet<string>(StringComparer.Ordinal);
         foreach (var c in columns)
         {
-            FormulaType? type = c.Type switch
+            FormulaType type = c.Type switch
             {
                 "Text" => FormulaType.String,
                 "Number" => FormulaType.Number,
@@ -89,15 +100,18 @@ static class Types
                 "File" => RecordType.Empty().Add("FileName", FormulaType.String).Add("Value", FormulaType.Hyperlink),
                 "Choice" when c.OptionSet != null && optionSets.TryGetValue(c.OptionSet, out var os) => os.FormulaType,
                 "Choices" when c.OptionSet != null && optionSets.TryGetValue(c.OptionSet, out var os) => TableType.Empty().Add("Value", os.FormulaType),
-                "Lookup" or "Relation" when linked == null => null,
+                // Dernier niveau : vide, que le niveau supérieur (plus détaillé) satisfait dans Patch, Set…
+                "Lookup" when linked == null => RecordType.Empty(),
+                "Relation" when linked == null => TableType.Empty(),
                 "Lookup" => c.Targets is [var target] && linked!.TryGetValue(target, out var r) ? r : RecordType.Empty(),
                 "Relation" => c.Targets is [var target] && linked!.TryGetValue(target, out var r) ? r.ToTable() : TableType.Empty(),
                 _ => Opaque,
             };
-            if (type == null || !DName.IsValidDName(c.Name) || !used.Add(c.Name)) continue;
+            if (!DName.IsValidDName(c.Name) || !used.Add(c.Name)) continue;
             var display = c.Display != null && c.Display != c.Name && DName.IsValidDName(c.Display) && used.Add(c.Display) ? c.Display : null;
             record = record.Add(c.Name, type, display);
         }
         return record;
     }
 }
+

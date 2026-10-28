@@ -87,10 +87,14 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 - `Collect` de types incompatibles dans une même collection.
 - `Patch` : colonne inexistante, valeur du mauvais type (texte dans une colonne Devise ou un choix).
 - Premier argument non contrôle et non écran pour `Navigate`, `Reset`, `SetFocus`, `Select` et les fonctions de formulaire ; transition numérique ou booléenne dans `Navigate`.
+- Arguments des fonctions canvas : contrôle, record, table ou valeur simple attendus selon la position (`Notify(lblX)`, `UpdateContext("x")`, `Defaults(5)`, `SaveData("x", "n")`). Signatures dans `CanvasLibrary.Functions`.
 - Accès à un champ d'un lookup vers une table absente de l'app (`Client` → account) ou polymorphe (`Owner`).
+- Colonne inconnue au bout d'une chaîne de lookups et de relations (`ThisItem.Projet.Client.Inconnu`), jusqu'à 4 niveaux.
 - Relation 1-N employée comme valeur simple (table dans une propriété Text).
 - Appel d'un connecteur absent de l'app.
 - Erreurs dans les formules nommées de `App.Formulas`.
+- Fonctions utilisateur : appel avec de mauvais arguments, erreur dans le corps (paramètres en portée), corps incompatible avec le type de retour. Fonctions impératives (`Nom(): Void = { … }`) vérifiées comme des propriétés d'action.
+- Types utilisateur (`Personne := Type({Nom: Text})`) : champ inconnu, record incompatible.
 
 ### Accepté, comme dans Studio
 
@@ -98,12 +102,13 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 - Valeur d'un autre enum dans une propriété d'enum (`Align: =DisplayMode.Edit`).
 - `Set` successifs d'une variable avec des records aux champs différents (union des champs).
 - Colonnes supplémentaires dans `Collect`.
-- `Filter` avec plusieurs conditions.
+- `Filter` avec plusieurs conditions ; colonnes de la table en portée dans `RemoveIf` et `UpdateIf`.
+- `Patch(T, ThisItem, …)` dans une galerie (la ligne porte `IsSelected`, absent de la table).
+- Valeurs simples entre elles dans les arguments des fonctions canvas (`Notify(123)`, `Launch(1)`) : seuls les records et tables y sont refusés.
 - Choix Oui/Non employé comme booléen (`Visible: =ThisItem.Actif`, `Filter(T, Actif)`, `Patch(…, {Actif: true})`) ou comparé à sa valeur (`'Actif (Projets pp)'.'Actif (oui)'`).
 - Choix comparé à un texte (`Statut = "Actif"` ; avertissement dans Studio, non signalé ici).
 - `Table.Colonne`.
 - Nom logique d'une colonne (`ThisItem.pptst_nom`).
-- `Notify(123, "x")`, `Launch(1)`.
 
 ### Non signalé
 
@@ -125,9 +130,9 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 
 ## Limites
 
-- Arguments des fonctions canvas : seuls ceux listés plus haut sont vérifiés.
-- Fonctions utilisateur : signatures vérifiées aux appels, corps non vérifiés. Types utilisateur non gérés.
-- Lookups et relations : un niveau (`ThisItem.Projet.Nom`, pas `ThisItem.Projet.Client.Nom`).
+- Arguments des fonctions canvas : nature vérifiée (contrôle, record, table, valeur simple), pas le type précis ni le contrôle attendu (`Reset` d'un bouton non signalé). `GroupBy` et `Ungroup` non typés.
+- Lookups et relations : 4 niveaux. Les types sont construits à l'avance (les types paresseux du moteur font boucler `Patch`) ; au-delà, champ inconnu signalé à tort.
+- Vérifiés seulement par le test de non-régression, pas encore contre `compile_canvas` : corps des fonctions utilisateur, types utilisateur, arguments des fonctions canvas, lookups sur plusieurs niveaux.
 - Composants et PCF non typés.
 - Sources hors Dataverse non typées.
 - Une table n'est connue que si elle figure dans le `.msapr` de l'app. Ses colonnes sont celles enregistrées à l'ajout de la source ou au dernier rafraîchissement dans Studio.
