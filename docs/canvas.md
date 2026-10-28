@@ -29,6 +29,10 @@ apps/<App>/
 
 Les diagnostics s'affichent au format `fichier:ligne:col: error: message [validateur/règle]`, cliquable dans Zed. Ils ont été vérifiés contre le compilateur de Studio (`compile_canvas`, serveur MCP `canvas-authoring`, qui exige une session Studio ouverte). Écarts connus : section Limites de [powerfx.md](powerfx.md).
 
+### Schéma pa.yaml corrigé
+
+`reference/schemas/pa.schema.yaml` est le schéma publié par Microsoft, avec une correction : pour les propriétés personnalisées de composant de type `InputFunction` et `OutputFunction`, le schéma publié exige `ReturnType`, alors que Studio exige `DataType` et refuse `ReturnType` (« The keyword 'DataType' is required », « The schema keyword 'ReturnType' is not known or allowed in this context », relevé par `compile_canvas` le 28/10/2026). `Action` et `Event` gardent `ReturnType`, accepté par Studio. Les blocs corrigés sont commentés `pp-toolkit` dans le schéma ; à reporter si le schéma est remplacé par une nouvelle version.
+
 ## Sources de données Dataverse
 
 `apps/<App>/datasources.yaml` déclare les tables de l'app. `pp apps sync` les écrit dans le `.msapr` (`References/DataSources.json`) comme Studio le ferait. `pa-formulas` les voit tout de suite, hors ligne ; `pp pack` / `pp push` les envoient. Studio accepte ces entrées et ne les réécrit pas à l'enregistrement (vérifié sur dev-gd).

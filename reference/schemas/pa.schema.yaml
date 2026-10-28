@@ -390,26 +390,28 @@ definitions:
           properties:
             PropertyKind: { const: "InputFunction" }
         then:
-          required: [ReturnType]
+          # pp-toolkit : DataType et non ReturnType (schéma Microsoft contredit par compile_canvas, voir docs/canvas.md)
+          required: [DataType]
           additionalProperties: false
           properties:
             PropertyKind: true
             DisplayName: true
             Description: true
-            ReturnType: { $ref: "#/definitions/pfx-function-return-type" }
+            DataType: { $ref: "#/definitions/pfx-function-return-type" }
             Default: true
             Parameters: { $ref: "#/definitions/pfx-function-parameters" }
       - if:
           properties:
             PropertyKind: { const: "OutputFunction" }
         then:
-          required: [ReturnType]
+          # pp-toolkit : DataType et non ReturnType (schéma Microsoft contredit par compile_canvas, voir docs/canvas.md)
+          required: [DataType]
           additionalProperties: false
           properties:
             PropertyKind: true
             DisplayName: true
             Description: true
-            ReturnType: { $ref: "#/definitions/pfx-function-return-type" }
+            DataType: { $ref: "#/definitions/pfx-function-return-type" }
             Parameters: { $ref: "#/definitions/pfx-function-parameters" }
       - if:
           properties:
