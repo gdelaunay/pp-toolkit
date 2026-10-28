@@ -59,12 +59,27 @@ Screens:
             Titre: =lblTitre.Text
             Montant: =Len(carte1.Resume)
             OnValider: =Notify(carte1.Formater(3))
+            Calculer: =X + 1
+            OnChoix: =Notify(Text(Code + 1)); Set(varCode, Code & "")
             Width: =carte1.Inexistant # attendu
             Visible: =carte1.Titre = "a"
+      - carte2:
+          Control: CanvasComponent
+          ComponentName: cmpCarte
+          Properties:
+            Calculer: =X + Len(Y) # attendu
+      # Fonction d'entrée et événement : appelables seulement depuis le composant
+      - lblCarteHors:
+          Control: Label
+          Properties:
+            Width: =carte1.Calculer(2) # attendu
+            OnSelect: =carte1.OnChoix(2) # attendu
       - lblCarte:
           Control: Label
           Properties:
             Text: =carte1.Resume
+            Tooltip: =carte1.Enregistrer("a") # attendu
+            OnSelect: =carte1.Enregistrer("a"); carte1.Enregistrer(Msg) # attendu
             Width: =carte1.Montant + 1
             Height: =carte1.Titre.Inconnu # attendu
             Visible: =Len(carte1.Titre) > 0

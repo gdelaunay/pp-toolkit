@@ -37,7 +37,7 @@ Les diagnostics s'affichent au format `fichier:ligne:col: error: message [valida
 
 ### Schéma pa.yaml corrigé
 
-`reference/schemas/pa.schema.yaml` est le schéma publié par Microsoft, avec une correction : pour les propriétés personnalisées de composant de type `InputFunction` et `OutputFunction`, le schéma publié exige `ReturnType`, alors que Studio exige `DataType` et refuse `ReturnType` (« The keyword 'DataType' is required », « The schema keyword 'ReturnType' is not known or allowed in this context », relevé par `compile_canvas` le 28/10/2026). `Action` et `Event` gardent `ReturnType`, accepté par Studio. Les blocs corrigés sont commentés `pp-toolkit` dans le schéma ; à reporter si le schéma est remplacé par une nouvelle version.
+`reference/schemas/pa.schema.yaml` est le schéma publié par Microsoft, avec une correction : pour les propriétés personnalisées de composant de type `InputFunction` et `OutputFunction`, le schéma publié exige `ReturnType`, alors que Studio exige `DataType` et refuse `ReturnType` (« The keyword 'DataType' is required », « The schema keyword 'ReturnType' is not known or allowed in this context », relevé par `compile_canvas` le 28/10/2026). `Action` et `Event` gardent `ReturnType`, accepté par Studio. Studio écrit aussi `DisplayName` et `Description` sur chaque propriété personnalisée, et `Description` et `Default` sur chaque paramètre : sans eux, `compile_canvas` échoue sur une propriété nouvelle (« An unexpected error occurred »). Les blocs corrigés sont commentés `pp-toolkit` dans le schéma ; à reporter si le schéma est remplacé par une nouvelle version.
 
 ## Sources de données Dataverse
 

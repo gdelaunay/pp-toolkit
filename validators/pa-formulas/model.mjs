@@ -50,9 +50,12 @@ function parameters(prop) {
     name: keyOf(p), type: COMPONENT_TYPES[p.value?.get?.('DataType')] ?? 'Untyped' })));
 }
 
-// Composants locaux (ComponentDefinitions) : propriétés lisibles, entrées des instances et de la définition, fonctions de sortie
-// (OutputFunction : Comp.Fn(x) typé, corps vérifié avec ses paramètres). Fonctions d'entrée, actions, événements à paramètres :
-// formules non vérifiées (type Function), appels Comp.Fn(x) tolérés (AppChecker)
+// Composants locaux (ComponentDefinitions) : propriétés lisibles, entrées des instances et de la définition, fonctions
+// (Comp.Fn(x) typé, corps vérifié avec ses paramètres en portée). Où se trouve le corps et d'où la fonction s'appelle (relevé par compile_canvas) :
+//   OutputFunction : corps dans la définition, appel depuis l'app et le composant
+//   Action : corps (comportement) dans la définition, appel (comportement) depuis l'app
+//   InputFunction : corps sur l'instance, appel depuis le composant
+//   Event : corps (comportement) sur l'instance, appel (comportement) depuis le composant
 function componentDefinitions(files) {
   const components = new Map();
   for (const file of files) {
@@ -70,25 +73,26 @@ function componentDefinitions(files) {
         const prop = keyOf(p);
         const kind = p.value?.get?.('PropertyKind');
         const type = COMPONENT_TYPES[p.value?.get?.('DataType')] ?? 'Untyped';
-        const params = !!p.value?.get?.('Parameters');
+        const params = parameters(p);
+        const returns = COMPONENT_TYPES[p.value?.get?.('ReturnType')] ?? 'Untyped';
         if (kind === 'Input') {
           props[prop] = type;
           instanceInputs[prop] = { type };
         } else if (kind === 'Output') {
           props[prop] = type;
           definitionInputs[prop] = { type };
-        } else if (kind === 'Event') {
-          instanceInputs[prop] = { type: params ? 'Function' : 'Behavior' };
-          functions[prop] = null;
-        } else if (kind === 'InputFunction') {
-          instanceInputs[prop] = { type: 'Function' };
-          functions[prop] = null;
         } else if (kind === 'OutputFunction') {
-          functions[prop] = { returns: type, params: parameters(p) };
-          definitionInputs[prop] = { type, params: functions[prop].params };
-        } else {
-          definitionInputs[prop] = { type: 'Function' };
-          functions[prop] = null;
+          functions[prop] = { returns: type, params, scope: 'all' };
+          definitionInputs[prop] = { type, params };
+        } else if (kind === 'Action') {
+          functions[prop] = { returns, params, behavior: true, scope: 'instance' };
+          definitionInputs[prop] = { type: 'Behavior', params };
+        } else if (kind === 'InputFunction') {
+          functions[prop] = { returns: type, params, scope: 'definition' };
+          instanceInputs[prop] = { type, params };
+        } else if (kind === 'Event') {
+          functions[prop] = { returns, params, behavior: true, scope: 'definition' };
+          instanceInputs[prop] = { type: 'Behavior', params };
         }
       }
       components.set(keyOf(pair), { props, instanceInputs, definitionInputs, functions });
@@ -190,8 +194,6 @@ export class AppModel {
       const node = pair.value;
       if (!isScalar(node) || typeof node.value !== 'string' || !node.value.startsWith('=')) continue;
       const def = inputs?.[property];
-      // Propriété fonction d'un composant (paramètres hors portée) : non vérifiée
-      if (def?.type === 'Function') continue;
       // Propriété hors catalogue (signalée par pa-controls) : formule vérifiée sans type attendu.
       // Propriétés d'action : Behavior pour App et Screen ; le catalogue des contrôles type les On… en Boolean
       const behavior = def?.type === 'Behavior' || /^On[A-Z]/.test(property);
@@ -199,7 +201,7 @@ export class AppModel {
       const id = String(this.rules.size);
       this.rules.set(id, { file: ctx.file, owner: element.name, property, text, node, lineCounter: ctx.lineCounter,
         starts: lineStarts(ctx.source, node, node.value) });
-      // Corps d'une fonction de sortie : ses paramètres en portée
+      // Corps d'une fonction de composant : ses paramètres en portée
       const params = def?.params && Object.fromEntries(def.params.map((p) => [p.name, p.type]));
       element.rules.push({ id, property, text, behavior, expected: unknownControl || behavior || !def ? null : typeOf(def), params });
     }

@@ -20,7 +20,6 @@
 
 Moteur Power Fx, à compléter :
 - **Power Fx 1.0** : comparer `compile_canvas` et `pa-formulas` sur une app avec `powerfxv1` (valeurs vides, conversions record/table, comparaisons de types différents), puis trancher son activation dans le modèle.
-- **Composants locaux** : `InputFunction`, actions et événements à paramètres.
 - **Variantes de galerie** : le catalogue n'en a que 3 (filtrées par le MCP). Les extraire d'une app contenant tous les types de galerie, fournie par Goulwen.
 
 ## Power Automate

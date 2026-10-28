@@ -88,25 +88,26 @@ sealed class AppChecker
         return Verify();
     }
 
-    // Fonctions de sortie des composants, dans l'espace de noms de la définition et de chaque instance (Comp.Fn(x))
+    // Fonctions des composants, dans l'espace de noms de la définition et/ou de chaque instance (Comp.Fn(x)) selon leur Scope :
+    // hors de cet espace, l'appel est une fonction inconnue
     void AddComponentFunctions()
     {
         foreach (var e in _model.Elements)
             foreach (var (name, fn) in e.Functions ?? [])
             {
-                if (fn == null) continue;
+                if (fn == null || fn.Scope != "all" && fn.Scope != (e.Kind == "component" ? "definition" : "instance")) continue;
                 var parameters = fn.Params.Select(p => Types.Property(p.Type, _enums)._type).ToArray();
-                try { _config.AddFunction(new ComponentFunction(e.Name, name, Types.Property(fn.Returns, _enums)._type, parameters)); }
+                try { _config.AddFunction(new ComponentFunction(e.Name, name, Types.Property(fn.Returns, _enums)._type, parameters, fn.Behavior)); }
                 catch (Exception) { }
             }
     }
 
     // Arguments vérifiés et convertis comme pour une fonction standard (Text et Boolean acceptés pour Number, vérifié par compile_canvas)
-    sealed class ComponentFunction(string component, string name, DType returns, DType[] parameters)
+    sealed class ComponentFunction(string component, string name, DType returns, DType[] parameters, bool behavior)
         : BuiltinFunction(new DPath().Append(new DName(component)), name, name, (_) => name, FunctionCategories.Behavior,
             returns, 0, parameters.Length, parameters.Length, parameters)
     {
-        public override bool IsSelfContained => true;
+        public override bool IsSelfContained => !behavior;
 
         public override IEnumerable<TexlStrings.StringGetter[]> GetSignatures()
         {
@@ -448,10 +449,6 @@ sealed class AppChecker
         }
     }
 
-    // Fonction d'entrée, action ou événement d'un composant (Comp.Fn(x)) : non modélisés, appels tolérés
-    bool IsOpaqueFunction(string component, string function) =>
-        _elements.TryGetValue(component, out var e) && e.Functions?.TryGetValue(function, out var fn) == true && fn == null;
-
     // Noeuds dont le type n'est pas connu (sources opaques, champs non typés, ligne inconnue) : erreurs qui les touchent ignorées
     List<Span> FuzzySpans(TexlNode root, TexlBinding binding, bool unknownRow)
     {
@@ -465,8 +462,7 @@ sealed class AppChecker
                 || (node is FirstNameNode f && (_opaque.Contains(f.Ident.Name.Value) || (unknownRow && type.IsError)))
                 || (node is DottedNameNode d && fuzzy.Contains(d.Left))
                 || (node is CallNode c && !c.Head.Namespace.IsRoot
-                    && (CanvasLibrary.Namespaces.Contains(c.Head.Namespace.Name.Value) || _opaque.Contains(c.Head.Namespace.Name.Value)
-                        || IsOpaqueFunction(c.Head.Namespace.Name.Value, c.Head.Name.Value)));
+                    && (CanvasLibrary.Namespaces.Contains(c.Head.Namespace.Name.Value) || _opaque.Contains(c.Head.Namespace.Name.Value)));
             if (isFuzzy) fuzzy.Add(node);
         }
         return fuzzy.Select(n => n.GetCompleteSpan()).ToList();

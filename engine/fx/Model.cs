@@ -35,9 +35,9 @@ record Element(
     List<Rule>? Rules,
     Dictionary<string, ComponentFunction?>? Functions);
 
-// Fonction d'un composant (Comp.Fn(x)) : type de retour et paramètres, tous obligatoires. null : fonction non modélisée
-// (entrée, action, événement), ses appels sont tolérés.
-record ComponentFunction(string Returns, List<Parameter> Params);
+// Fonction d'un composant (Comp.Fn(x)) : type de retour et paramètres, tous obligatoires. Behavior : action ou événement
+// (appel réservé aux propriétés d'action). Scope : appelable sur la définition (definition), les instances (instance) ou les deux (all).
+record ComponentFunction(string Returns, List<Parameter> Params, bool Behavior = false, string Scope = "all");
 record Parameter(string Name, string Type);
 
 // Formule d'une propriété. Expected : type attendu (vide : non vérifié). Behavior : propriété d'action (OnSelect…).

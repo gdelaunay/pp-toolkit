@@ -29,7 +29,31 @@ ComponentDefinitions:
         PropertyKind: Event
         ReturnType: Boolean
         Default: =true
+      Calculer:
+        PropertyKind: InputFunction
+        DataType: Number
+        Default: =X * 2
+        Parameters:
+          - X:
+              DataType: Number
+              Default: =0
+      Enregistrer:
+        PropertyKind: Action
+        ReturnType: Boolean
+        Parameters:
+          - Msg:
+              DataType: Text
+              Default: =""
+      OnChoix:
+        PropertyKind: Event
+        ReturnType: Boolean
+        Default: =true
+        Parameters:
+          - Code:
+              DataType: Number
+              Default: =0
     Properties:
+      Enregistrer: =Notify(Msg & "!"); true
       Width: =300
       Height: =100
       Resume: =cmpCarte.Titre & " " & Text(cmpCarte.Montant)
@@ -47,4 +71,12 @@ ComponentDefinitions:
           Properties:
             Text: =cmpCarte.Formater(cmpCarte.Montant)
             Width: =cmpCarte.Titre * 2
-            OnSelect: =cmpCarte.OnValider()
+            OnSelect: |-
+              =cmpCarte.OnValider(); cmpCarte.OnChoix(cmpCarte.Calculer(1))
+      - btnCarteFx:
+          Control: Classic/Button
+          Properties:
+            Text: =Text(cmpCarte.Calculer(3)) & Len(cmpCarte.Calculer("a"))
+            Width: =cmpCarte.Calculer() # attendu
+            Height: =If(cmpCarte.OnChoix(1), 1, 2) # attendu
+            OnSelect: =cmpCarte.OnChoix("x", 2) # attendu
