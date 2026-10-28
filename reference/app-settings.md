@@ -34,7 +34,7 @@ Correspondance entre l'écran **Paramètres** de Power Apps Studio et les fichie
 
 Comportements de Studio :
 - En **Réactif**, Orientation et les deux verrouillages sont grisés mais gardent leur valeur. Repasser en **Fixe** réactive « Verrouiller le rapport hauteur/largeur ».
-- Changer l'**orientation** dans Studio redimensionne tous les contrôles (facteur 640/1136) et l'aller-retour ne restaure pas la géométrie : chaque bascule réduit encore positions, tailles, polices. `pp apps sync` ne touche qu'à `Properties.json` : les contrôles ne bougent pas.
+- Changer l'**orientation** dans Studio redimensionne tous les contrôles (facteur 640/1136) et l'aller-retour ne restaure pas la géométrie : chaque bascule réduit encore positions, tailles, polices. `pp apps sync` ne touche pas aux contrôles.
 - Aucune liste de tailles d'écran n'est proposée (app téléphone).
 - Le `meta.xml` de la solution répète l'affichage dans `Tags` : `primaryDeviceWidth`, `primaryDeviceHeight`, `showStatusBar`, et `supportsPortrait` / `supportsLandscape` (les deux à `"true"` sans verrouillage de l'orientation, sinon seule l'orientation courante). Studio ne les recalcule qu'à l'enregistrement ; `pp apps sync` les écrit aussi.
 
@@ -118,6 +118,6 @@ Rien d'enregistré dans l'app : environnement, « Version de création » (3.261
 ## Comportements de Studio à connaître
 
 - Certaines bascules (variables d'environnement, App.OnStart, co-écriture, gestion des erreurs, types définis par l'utilisateur) ouvrent « Enregistrer et actualiser » : l'app est enregistrée et rechargée.
-- Studio garde les réglages écrits hors Studio (`pp apps sync`, `pp push`) : vérifié sur 28 réglages, après un vrai enregistrement dans Studio.
+- Studio garde les réglages écrits hors Studio (`pp apps sync`, `pp push`), y compris après un enregistrement.
 - Publier sans rien modifier ne réenregistre pas l'app (Enregistrer reste grisé) : la version importée par pac est publiée telle quelle.
 - Studio refuse certaines bascules tant qu'une autre option est active : « Nouveau moteur d'analyse » (voir plus haut), « Propriétés du composant amélioré » tant qu'un composant en utilise.

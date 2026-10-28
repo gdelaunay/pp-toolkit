@@ -90,17 +90,17 @@ Flags:                        # indicateurs absents de l'écran, par leur clé d
   powerfxv1: false
 ```
 
-Liste complète, libellés Studio, clés, défauts, et réglages vérifiés ou déduits : [reference/app-settings.md](../reference/app-settings.md).
+Liste complète (libellés Studio, clés, défauts) : [reference/app-settings.md](../reference/app-settings.md).
 
 - **Mises à jour** : la valeur est celle de l'indicateur, pas celle du bouton. Les libellés « Désactiver… » (onglet Mis hors service) sont inversés : `DelayLoadScreens: true` correspond à « Désactiver le chargement retardé » sur Désactivé.
 - **Orientation** : `pp apps sync` permute largeur et hauteur sans toucher aux contrôles. Studio, lui, réduit tous les contrôles à chaque changement d'orientation, sans les restaurer au retour.
 - **Dépendances** : `Updates.NewAnalysisEngine: false` exige `ModernControls` et `UserDefinedTypes` à false (Studio refuse sinon) ; `pa-settings` le signale et `pp apps sync` refuse d'écrire.
 - **Hors connexion** (`General.Offline`) : seul l'indicateur est écrit. Studio, lui, ajoute à l'activation un écran avec un bouton de synchronisation.
 - **Non gérés** : nom, icône et couleurs (`PublishInfo.json`, `meta.xml`), co-écriture (`meta.xml` de la solution).
-- **Vérification dans Studio** : toutes les correspondances ont été vérifiées sauf « Propriétés du composant amélioré ». Studio garde les réglages écrits hors Studio. Après `pp push`, publier sans rien modifier ne réenregistre pas l'app : la version de pac est publiée telle quelle.
+- **Après `pp push`** : Studio garde les réglages écrits hors Studio. Publier sans rien modifier ne réenregistre pas l'app : la version de pac est publiée telle quelle.
 - **Modèle** : `templates/apps/canvas/settings.yaml`, copié et appliqué par `pp apps new` : disposition réactive, limite de lignes à 2000, contrôles modernes. Power Fx 1.0 (`powerfxv1`) n'est pas activé : il change la sémantique de certaines formules.
 
-Code : `core/canvas-settings.mjs` (catalogue des réglages). Relevé par allers-retours Studio : changer un réglage, publier (l'export prend la version publiée), `pp pull`, comparer `Properties.json` avant et après.
+Code : `core/canvas-settings.mjs` (catalogue des réglages).
 
 ## Limites
 
