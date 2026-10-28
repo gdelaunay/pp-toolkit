@@ -21,11 +21,13 @@ Options :
   --solution <nom>   remplace la solution de pp.config.json
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
   --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
-  --yes              pas de confirmation (pp tables apply, pp tables pull)
+  --yes              pas de confirmation (pp tables apply, pp tables pull, pp apps sync)
 
 pp init [dossier]    prépare un projet (défaut : dossier courant)
 pp tables [plan|apply]   applique tables/*.yaml à l'environnement (défaut : plan)
-pp tables pull [table…]  récupère l'environnement dans tables/*.yaml (tables nommées : nouveau fichier)`;
+pp tables pull [table…]  récupère l'environnement dans tables/*.yaml (tables nommées : nouveau fichier)
+pp apps sync [App…]      écrit dans le .msapr les tables de apps/<App>/datasources.yaml (défaut : toutes les apps qui en ont un)
+pp apps add-table <App> <table…>   ajoute des tables à datasources.yaml, puis synchronise l'app`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -40,7 +42,7 @@ const { values, positionals } = parseArgs({
 });
 
 // Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer
-const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables']);
+const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'apps']);
 
 const [name, ...rest] = positionals;
 if (values.help || !name) {

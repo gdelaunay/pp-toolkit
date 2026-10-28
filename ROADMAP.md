@@ -34,7 +34,10 @@ Ce qu'il manque, dans l'ordre :
 3. **Typage Power Fx** : fait en première version, validateur `pa-formulas`. Moteur `engine/fx/` (.NET, `Microsoft.PowerFx.Core` + couche « Studio » reconstruite : contrôles typés, `Self`/`Parent`/`ThisItem`, variables globales, de contexte et collections inférées, formules nommées, tables Dataverse de `DataSources.json` par noms d'affichage, choix, fonctions canvas). Compilé à la demande par `engine/fx/index.mjs`. Ce qui n'est pas modélisé (connecteurs, composants, champs non typés) est ignoré plutôt que signalé. Test : `node validators/pa-formulas/test.mjs`. Doc : `docs/powerfx.md`.
    - Comparé à `compile_canvas` (TestComposants, avec Dataverse) : mêmes erreurs, écarts assumés listés dans la doc.
    - **À faire** : corps des fonctions utilisateur et types utilisateur ; composants ; autres signatures des fonctions canvas ; lookups sur plusieurs niveaux.
-4. **Sources de données hors Studio** : ajouter une table Dataverse à l'app en écrivant son entrée dans le `.msapr`, pour boucler `tables/*.yaml` → Dataverse → app → validation hors ligne sans publication. Passation : `docs/handoff-datasources.md`.
+4. **Sources de données hors Studio** : fait, `pp apps add-table` / `pp apps sync` d'après `apps/<App>/datasources.yaml`, entrées écrites dans le `.msapr` comme Studio (test d'or : `node scripts/canvas-datasources-test.mjs`). Vérifié sur dev-gd : table vue et typée par Studio, formule qui l'utilise compilée. Doc : `docs/canvas-datasources.md`.
+   - Studio ne réécrit pas les entrées à l'enregistrement (pull + diff : seul l'ordre des clés des vues change). `pp pull` garde `datasources.yaml`.
+   - **À faire** : actions liées aux tables (WADL de Contacts).
+   - `pa-formulas` n'a pas signalé `Reset(b6)` sur un bouton (Studio : « contrôle réinitialisable attendu »). Les contrôles réinitialisables ne sont pas modélisés.
 
 Étapes suivantes :
 - **Validation croisée** : tables faites, `pa-datasources` (table Dataverse personnalisée d'une app absente de `tables/*.yaml`, lue dans `apps/<App>/app.msapr`). Les colonnes des formules relèvent du typage Power Fx : `DataSources.json` embarque les métadonnées des tables, utilisables pour lui fournir les types.
@@ -46,6 +49,8 @@ Ce qu'il manque, dans l'ordre :
 Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs.
 
 ## En suspens
+
+- **Colonnes formule sans formule : la solution ne se réimporte plus.** `pp tables apply` crée les colonnes `SourceType: Formula` sans formule. L'environnement exporte ces colonnes sans définition, puis `pac solution import` les refuse (`Error while importing Formula fields name pptst_fxbooleen`) : **tout `pp push` de la solution échoue**, quoi qu'on ait modifié. Constaté le 28/10/2026 sur dev-gd (`pptst_ppprojet` : `pptst_fxbooleen`, `pptst_fxdecimal`, `pptst_fxentier`, `pptst_fxtexte`). Contournement ponctuel : retirer ces colonnes de `solutions/…/Entity.xml` avant le pack (un import non géré ne supprime rien). À faire : écrire la formule depuis le YAML (`FormulaDefinition`), ou refuser une colonne formule sans formule dans `tables-schema`, ou au minimum avertir dans `pp tables plan`.
 
 - **Tables, non testé** : propositions de login à la volée (`az logout` puis `pp tables`).
 - **Éditeurs (publishers)** : `pp init` demande nom et préfixe en texte libre. À gérer : lister ceux de l'environnement, en choisir un, ou en créer un.

@@ -1,7 +1,8 @@
 // Canvas apps : binaire .msapp dans la solution  <->  sources .pa.yaml dans apps/<App>/
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, sep } from 'node:path';
 import { styleText } from 'node:util';
+import { DECLARATION } from '../core/canvas-datasources.mjs';
 import { walk } from '../core/fs.mjs';
 import { pac } from '../core/pac.mjs';
 import { solutionSrc } from '../core/solution.mjs';
@@ -27,7 +28,11 @@ export default {
   async afterPull(project) {
     for (const msapp of msapps(project)) {
       const dest = join(project.paths.apps, appName(msapp));
+      // L'unpack vide le dossier : la déclaration des sources de données (fichier du toolkit) est remise ensuite
+      const declaration = join(dest, DECLARATION);
+      const kept = existsSync(declaration) ? readFileSync(declaration) : undefined;
       await pac('canvas', 'unpack', '--msapp', msapp, '--sources', dest, '--layout', 'SourceCode', '--overwrite');
+      if (kept) writeFileSync(declaration, kept);
     }
   },
 

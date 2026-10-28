@@ -7,6 +7,7 @@ import { confirm } from '../../core/prompt.mjs';
 import { plan, publish, readSpecs, resolveSpecs, solutionContext, specFiles } from '../../core/tables.mjs';
 import { pull } from '../../core/tables-pull.mjs';
 import { validate } from '../../validators/index.mjs';
+import { refreshApps } from './apps.mjs';
 
 const seconds = (start) => `${((Date.now() - start) / 1000).toFixed(1)} s`;
 const mark = (op) => styleText({ '+': 'green', '~': 'cyan', '-': 'red' }[op], op);
@@ -47,7 +48,7 @@ function show({ steps, warnings, errors }) {
   }
 }
 
-async function apply(dv, { steps, touched }, { yes }) {
+async function apply(project, dv, { steps, touched }, { yes }) {
   if (!yes) {
     if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
     if (!(await confirm('\nAppliquer ces changements ?', 'n'))) return;
@@ -106,5 +107,5 @@ export default async function tables(project, { args, yes }) {
   const { dv, result } = await prepare(project);
   show(result);
   if (result.errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
-  if (action === 'apply' && result.steps.length) await apply(dv, result, { yes });
+  if (action === 'apply' && result.steps.length) await apply(project, dv, result, { yes });
 }
