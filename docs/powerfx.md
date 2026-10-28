@@ -57,6 +57,12 @@ Toute l'app est chargée, car une formule peut référencer les contrôles des a
 
 Syntaxe en-US (virgule entre les arguments, comme les `.pa.yaml` exportés), messages en français.
 
+### Version du langage : Power Fx 1.0
+
+Le moteur applique les règles de **Power Fx 1.0** (`Features.PowerFxV1`, `engine/fx/AppChecker.cs`) : typage plus strict, gestion des valeurs vides et conversions entre enregistrements et tables de la version stabilisée du langage. Les canvas apps, elles, tournent par défaut en mode compatibilité (règles antérieures) : Power Fx 1.0 est un réglage de l'app, l'indicateur `powerfxv1` de `AppPreviewFlagsMap`, sans libellé dans l'écran Paramètres de Studio (réglable par `Flags: powerfxv1: true` dans `settings.yaml`, voir [canvas.md](canvas.md#réglages-de-lapp)).
+
+Les apps actuelles, et celles de `pp apps new`, ont `powerfxv1` à false : le validateur vérifie donc avec des règles un peu plus strictes que celles de l'app. Aucun écart n'est apparu dans les comparaisons avec `compile_canvas`, mais l'écart entre les deux jeux de règles n'a pas été étudié. Activer `powerfxv1` dans le modèle alignerait les nouvelles apps sur le moteur ; à faire après comparaison de `compile_canvas` et `pa-formulas` sur une app en Power Fx 1.0 avec des formules sensibles (valeurs vides, conversions record/table, comparaisons de types différents).
+
 ### Positions
 
 Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou bloc `|-`) : ligne et colonne pointent sur l'erreur.
