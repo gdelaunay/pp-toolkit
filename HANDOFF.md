@@ -31,6 +31,14 @@ Comme pour les sources de données : pour chaque réglage, le changer dans Studi
 
 App de test : « Essai Nouvelle App » (`pptst_essainouvelleapp_a6cb1`, dev-gd, solution PpTestPush), avec le composant `cmpCompteur`. Son `.msapr` publié actuel sert de point de départ du diff.
 
+## Démarrage proposé
+
+Premier lot à demander à Goulwen sur « Essai Nouvelle App » (onglet Studio rafraîchi avant) :
+1. Paramètres > Affichage : décocher « Mettre à l'échelle », « Verrouiller les proportions » ; cocher « Verrouiller l'orientation ».
+2. Paramètres > Général : limite de lignes des requêtes non délégables à 2000.
+3. Paramètres > Mises à jour : basculer 2 ou 3 options, en notant leur libellé exact (captures des écrans Paramètres bienvenues).
+4. Enregistrer, publier ; puis `pp pull` et diff : chaque libellé Studio relié à sa clé, début de `reference/app-settings`.
+
 ## Pièges
 
 - **`compile_canvas` écrit dans la session de coédition**, même en cas d'erreur : après des tests d'erreurs, relancer `compile_canvas` sur les sources propres (ou ne pas enregistrer dans Studio).
