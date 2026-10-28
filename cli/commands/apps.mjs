@@ -1,11 +1,15 @@
 // pp apps [sync|add-table] : tables Dataverse des canvas apps, déclarées dans apps/<App>/datasources.yaml et écrites
 // dans le .msapr comme Studio le ferait. Ensuite, pp pack / pp push ; pa-formulas les voit dès l'écriture.
-import { existsSync, readdirSync } from 'node:fs';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { styleText } from 'node:util';
 import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSources, removeTable, tableEntries, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
 import { connect } from '../../core/dataverse.mjs';
+import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
+import { solutionSrc } from '../../core/solution.mjs';
+import { readZipEntry, writeZipEntry } from '../../core/zip.mjs';
 
 function appDirs(project) {
   if (!existsSync(project.paths.apps)) return [];
@@ -102,9 +106,68 @@ export async function refreshApps(project, tables) {
   }
 }
 
-export default async function apps(project, { args, yes }) {
+// Valeurs propres au format, d'après deux apps vides créées dans Studio (tablette : celles du modèle)
+const FORMATS = {
+  tablette: { width: 1366, height: 768, orientation: 'landscape', appType: 'DesktopOrTablet', formFactor: 'Tablet', minScreen: 320, breakpoints: '[600, 900, 1200]' },
+  telephone: { width: 640, height: 1136, orientation: 'portrait', appType: 'Phone', formFactor: 'Phone', minScreen: 640, breakpoints: '[1200, 1800, 2400]' },
+};
+
+// Nouvelle app vide d'après templates/apps/canvas/ : sources dans apps/<nom>/, déclaration et .msapp dans la solution du projet
+async function create(project, [displayName], { format = 'tablette' }) {
+  if (!displayName) throw new Error('Usage : pp apps new <Nom> [--format tablette|telephone]');
+  const f = FORMATS[format];
+  if (!f) throw new Error(`Format inconnu : ${format} (${Object.keys(FORMATS).join(' ou ')})`);
+  const template = join(import.meta.dirname, '../../templates/apps/canvas');
+  const src = solutionSrc(project);
+  const solutionXml = join(src, 'Other', 'Solution.xml');
+  const xml = readFileSync(solutionXml, 'utf8');
+  const prefix = xml.match(/<CustomizationPrefix>([^<]+)</)?.[1];
+  if (!prefix) throw new Error(`${relative(project.root, solutionXml)} : préfixe de l'éditeur introuvable`);
+  const slug = displayName.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+  if (!slug) throw new Error(`Nom invalide : ${displayName}`);
+  const taken = appDirs(project).map((d) => basename(d).toLowerCase()).filter((n) => n.startsWith(`${prefix}_${slug}_`));
+  if (taken.length) throw new Error(`Une app ${displayName} existe déjà : apps/${taken[0]}`);
+  const name = `${prefix}_${slug}_${randomBytes(3).toString('hex').slice(0, 5)}`;
+
+  // Sources : Src/*.pa.yaml et .msapr (nom, identifiant, format)
+  const dir = join(project.paths.apps, name);
+  cpSync(join(template, 'Src'), join(dir, 'Src'), { recursive: true });
+  const msapr = join(dir, `${name}_DocumentUri.msapr`);
+  copyFileSync(join(template, 'app.msapr'), msapr);
+  const id = randomUUID();
+  const properties = JSON.parse(readZipEntry(msapr, 'Properties.json'));
+  Object.assign(properties, { Name: displayName, Id: id, FileID: id, DocumentLayoutWidth: f.width, DocumentLayoutHeight: f.height, DocumentLayoutOrientation: f.orientation, DocumentAppType: f.appType });
+  writeZipEntry(msapr, 'Properties.json', Buffer.from(JSON.stringify(properties, null, 2)));
+  const publish = JSON.parse(readZipEntry(msapr, 'PublishInfo.json'));
+  writeZipEntry(msapr, 'PublishInfo.json', Buffer.from(JSON.stringify({ ...publish, AppName: displayName })));
+  const app = JSON.parse(readZipEntry(msapr, 'Controls/1.json'));
+  const rules = { MinScreenHeight: String(f.minScreen), MinScreenWidth: String(f.minScreen), SizeBreakpoints: f.breakpoints };
+  for (const rule of app.TopParent.Rules) if (rule.Property in rules) rule.InvariantScript = rules[rule.Property];
+  writeZipEntry(msapr, 'Controls/1.json', Buffer.from(JSON.stringify(app, null, 2)));
+
+  // Solution : déclaration, image, identités, composant racine, puis .msapp packé depuis les sources
+  const apps = join(src, 'CanvasApps');
+  mkdirSync(apps, { recursive: true });
+  const meta = readFileSync(join(template, 'app.meta.xml'), 'utf8')
+    .replaceAll('{{name}}', name)
+    .replace('{{displayName}}', displayName.replace(/&/g, '&amp;').replace(/</g, '&lt;'))
+    .replace('{{version}}', new Date().toISOString().replace(/\.\d+Z$/, 'Z'))
+    .replace(/<Tags>(.*)<\/Tags>/, (_, tags) => `<Tags>${JSON.stringify({ ...JSON.parse(tags), primaryDeviceWidth: String(f.width), primaryDeviceHeight: String(f.height), primaryFormFactor: f.formFactor })}</Tags>`);
+  writeFileSync(join(apps, `${name}.meta.xml`), meta);
+  copyFileSync(join(template, 'BackgroundImageUri'), join(apps, `${name}_BackgroundImageUri`));
+  const identities = { __Version: '0.1', App: randomUUID(), Test_7F478737223C4B69: randomUUID(), Host: randomUUID(), Screen1: randomUUID() };
+  writeFileSync(join(apps, `${name}_AdditionalUris0_identity.json`), JSON.stringify(identities));
+  const root = `<RootComponent type="300" schemaName="${name}" behavior="0" />`;
+  writeFileSync(solutionXml, xml.replace(/(\s*)<\/RootComponents>/, (m, indent) => `${indent}  ${root}${m}`));
+  await pac('canvas', 'pack', '--sources', dir, '--msapp', join(apps, `${name}_DocumentUri.msapp`), '--layout', 'SourceCode', '--overwrite');
+
+  console.log(styleText('green', `\nApp ${displayName} créée (${format}) : apps/${name}/`) + '\n`pp push`, puis ouvrir l\'app dans Studio et l\'enregistrer (exigence de pac pour une app packée depuis le YAML), puis `pp pull`.');
+}
+
+export default async function apps(project, { args, yes, format }) {
   const [action = 'sync', ...rest] = args;
   if (action === 'sync') return sync(project, rest, { yes });
   if (action === 'add-table') return addTables(project, rest, { yes });
-  throw new Error(`Action inconnue : ${action} (sync ou add-table)`);
+  if (action === 'new') return create(project, rest, { format });
+  throw new Error(`Action inconnue : ${action} (sync, add-table ou new)`);
 }

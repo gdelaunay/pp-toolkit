@@ -27,7 +27,8 @@ pp init [dossier]    prépare un projet (défaut : dossier courant)
 pp tables [plan|apply]   applique tables/*.yaml à l'environnement (défaut : plan)
 pp tables pull [table…]  récupère l'environnement dans tables/*.yaml (tables nommées : nouveau fichier)
 pp apps sync [App…]      écrit dans le .msapr les tables de apps/<App>/datasources.yaml (défaut : toutes les apps qui en ont un)
-pp apps add-table <App> <table…>   ajoute des tables à datasources.yaml, puis synchronise l'app`;
+pp apps add-table <App> <table…>   ajoute des tables à datasources.yaml, puis synchronise l'app
+pp apps new <Nom> [--format tablette|telephone]   crée une app vide dans la solution (défaut : tablette)`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -37,6 +38,7 @@ const { values, positionals } = parseArgs({
     file: { type: 'string' },
     root: { type: 'string' },
     yes: { type: 'boolean' },
+    format: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
   },
 });

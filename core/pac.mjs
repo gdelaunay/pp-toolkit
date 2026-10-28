@@ -43,7 +43,8 @@ export function pac(...args) {
   return new Promise((resolve, reject) => {
     child.on('error', (e) => reject(new Error(`pac introuvable ou non lançable : ${e.message}`)));
     child.on('close', (code) => {
-      if (code !== 0 || failed) reject(new Error(`pac a échoué (code ${code})`));
+      if (code !== 0) reject(new Error(`pac a échoué (code ${code})`));
+      else if (failed) reject(new Error('pac a échoué (erreur ci-dessus, malgré un code de sortie 0)'));
       else resolve();
     });
   });

@@ -47,6 +47,7 @@ Tables:
 | Commande | Effet |
 |---|---|
 | `pp apps add-table <App> <table…>` | ajoute les tables à `datasources.yaml` (créé au besoin avec les tables déjà dans l'app), puis synchronise |
+| `pp apps new <Nom> [--format tablette\|telephone]` | crée une app vide d'après `templates/apps/canvas/` (un seul modèle, le format change taille, orientation et points de rupture) : sources dans `apps/<préfixe>_<nom>_<5 hexa>/`, déclaration et `.msapp` dans la solution du projet. Ensuite `pp push`, ouvrir et enregistrer dans Studio, `pp pull` |
 | `pp apps sync [App…]` | régénère toutes les tables déclarées (défaut : toutes les apps qui ont un `datasources.yaml`) ; tables de l'app absentes du fichier : retirées après confirmation (`--yes`) |
 | `pp tables apply` | après publication, régénère les tables modifiées dans les apps qui les utilisent |
 

@@ -28,7 +28,33 @@ function enumLiteral(text) {
   return m && { name: m[1] ?? m[2], member: m[3] };
 }
 
-function checker(file, doc, lineCounter) {
+// Propriétés de base d'une instance de composant, acceptées par Studio (OnSelect refusé)
+const COMPONENT_BASE = ['X', 'Y', 'Width', 'Height', 'Visible', 'Fill'];
+
+// Composants locaux de chaque app (dossier Src) : propriétés des instances, en écriture (entrées) ou en lecture seule (sorties)
+function componentsOf(files) {
+  const byApp = new Map();
+  for (const file of files) {
+    const app = file.replace(/[\\/]Src[\\/].*$/, '');
+    if (!byApp.has(app)) byApp.set(app, new Map());
+    let doc;
+    try { ({ doc } = parseYaml(file)); } catch { continue; }
+    const defs = !doc.errors.length && isMap(doc.contents) ? doc.contents.get('ComponentDefinitions', true) : undefined;
+    for (const pair of isMap(defs) ? defs.items : []) {
+      const inputs = Object.fromEntries(COMPONENT_BASE.map((p) => [p, {}]));
+      const outputs = {};
+      const custom = pair.value?.get?.('CustomProperties', true);
+      for (const p of isMap(custom) ? custom.items : []) {
+        const kind = p.value?.get?.('PropertyKind');
+        (kind === 'Output' || kind === 'OutputFunction' ? outputs : inputs)[String(p.key?.value ?? p.key)] = {};
+      }
+      byApp.get(app).set(String(pair.key?.value ?? pair.key), { inputs, outputs });
+    }
+  }
+  return (file) => byApp.get(file.replace(/[\\/]Src[\\/].*$/, '')) ?? new Map();
+}
+
+function checker(file, doc, lineCounter, components = new Map()) {
   const diagnostics = [];
   const lineOfNode = (node) => (node?.range ? lineCounter.linePos(node.range[0]).line : 1);
   const report = (node, rule, message, severity = 'error') => diagnostics.push({ file, line: lineOfNode(node), severity, rule, message });
@@ -65,6 +91,15 @@ function checker(file, doc, lineCounter) {
     const typeName = String(type.value).replace(/@.*$/, '');
     const children = node.get('Children', true);
     if (UNCHECKED.has(typeName.toLowerCase())) return;
+    // Instance d'un composant local : propriétés d'après sa définition (bibliothèque de composants : non vérifiée)
+    if (typeName === 'CanvasComponent') {
+      if (node.get('ComponentLibraryUniqueName')) return;
+      const componentName = String(node.get('ComponentName') ?? '');
+      const component = components.get(componentName);
+      if (!component) report(type.node, 'component', `${where} : composant '${componentName}' introuvable dans l'app`, 'warning');
+      else checkProperties(where, node.get('Properties', true), component);
+      return;
+    }
     const control = loadCatalog().controls.get(typeName.toLowerCase());
     if (!control) {
       report(type.node, 'control', `${where} : contrôle '${typeName}' inconnu du catalogue`, 'warning');
@@ -138,6 +173,9 @@ function checker(file, doc, lineCounter) {
         checkProperties(name, pair.value?.get?.('Properties', true), Screen);
         checkChildren(pair.value?.get?.('Children', true), null);
       }
+      // Contrôles d'une définition de composant, vérifiés comme ceux d'un écran
+      const definitions = isMap(root) ? root.get('ComponentDefinitions', true) : undefined;
+      for (const pair of pairs(definitions)) checkChildren(pair.value?.get?.('Children', true), null);
       return diagnostics;
     },
   };
@@ -148,11 +186,12 @@ export default {
   description: 'Sources canvas : contrôles, variantes, propriétés, enums et imbrication d\'après reference/controls/',
   match: (file) => file.endsWith('.pa.yaml'),
   run(files) {
+    const components = componentsOf(files);
     return files.flatMap((file) => {
       const { doc, lineCounter } = parseYaml(file);
       // Erreurs de syntaxe : signalées par pa-yaml-schema
       if (doc.errors.length) return [];
-      return checker(file, doc, lineCounter).run();
+      return checker(file, doc, lineCounter, components(file)).run();
     });
   },
 };
