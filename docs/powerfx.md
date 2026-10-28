@@ -38,7 +38,7 @@ Toute l'app est chargée, car une formule peut référencer les contrôles des a
 
 - **Éléments** (App, écrans, contrôles) : type, parent, écran, propriétés lisibles et leur type (catalogue `reference/controls/`), texte des formules.
 - **Portée `ThisItem`** : galerie englobante (lignes de `Items`) ou formulaire englobant (lignes de `DataSource`).
-- **Sources** (`app.msapr` → `References/DataSources.json`, écrit par Studio ; format : `docs/handoff-datasources.md`) :
+- **Sources** (`app.msapr` → `References/DataSources.json`, écrit par Studio ; format : [canvas.md](canvas.md#format-corecanvas-datasourcesmjs)) :
   - tables Dataverse (`NativeCDSDataSourceInfo`) : colonnes des métadonnées embarquées, noms d'affichage de Studio (`NativeCDSDataSourceInfoNameMapping`), lookups (nom de navigation), relations 1-N, colonnes image et fichier ;
   - choix (`OptionSetInfo`) : nom dans les formules (« Statut (Projets pp) » ; choix global : son nom d'affichage), valeurs, choix Oui/Non ;
   - autres sources (connecteurs, Excel…) et thèmes (`ModernThemes.json`) : noms connus, non typés.

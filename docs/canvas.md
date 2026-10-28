@@ -1,0 +1,72 @@
+# Canvas apps
+
+Les canvas apps se développent en local dans `apps/<App>/` : sources `.pa.yaml`, validation sans Studio, ajout de tables Dataverse, puis pack et push dans la solution.
+
+```
+apps/<App>/
+  Src/*.pa.yaml       écrans, App, composants (pa.yaml v3.0), décompressés par pp pull
+  <App>.msapr         reste de l'app : sources de données, thèmes, ressources (zip)
+  datasources.yaml    tables Dataverse de l'app (facultatif, voir plus bas)
+```
+
+## Cycle de travail
+
+1. `pp pull` : exporte la solution et décompresse chaque `.msapp` dans `apps/<App>/` (`pac canvas unpack`, layout SourceCode). `datasources.yaml` est conservé.
+2. Modifier les `.pa.yaml`, et si besoin les tables de l'app (`pp apps add-table`).
+3. `pp validate` : validateurs ci-dessous. `--file <fichier>` limite la validation à l'app qui contient ce fichier.
+4. `pp pack` ou `pp push` : validation, repack des apps (`pac canvas pack`), puis pack de la solution et, pour `push`, import et publication. Une erreur de validation bloque.
+5. Ouvrir l'app modifiée dans Studio (exigence de pac pour une app packée depuis le YAML), l'enregistrer, puis `pp pull`.
+
+## Validateurs
+
+| Validateur | Fichiers | Vérifie |
+|---|---|---|
+| `pa-yaml-schema` | `*.pa.yaml` | syntaxe YAML, schéma officiel pa.yaml v3.0 (remplace `pac canvas validate`, retiré) |
+| `pa-controls` | `*.pa.yaml` | d'après le catalogue `reference/controls/` (contrôles, App, écrans) : contrôle connu, `Variant` et `Layout`, propriété inconnue ou en lecture seule, valeur d'enum littérale, imbrication. En avertissement : propriété acceptée par Studio mais sans effet (conteneur, autre variante) |
+| `pa-qa` | `*.pa.yaml` | avertissements de `QAChecks.md` décidables sur le YAML : mise en page (tailles, défilement, FillPortions, galeries), accessibilité (`AccessibleLabel`), contraste |
+| `pa-formulas` | `Src/*.pa.yaml` | typage Power Fx des formules : noms, colonnes, choix, types attendus, fonctions d'action. Moteur `engine/fx/` (SDK .NET 10). Doc : [powerfx.md](powerfx.md) |
+| `pa-datasources` | `apps/<App>/*.msapr` | tables personnalisées de l'app décrites dans `tables/*.yaml` (avertissement) ; tables de `datasources.yaml` présentes dans le `.msapr` (erreur sinon : `pp apps sync`) |
+
+Les diagnostics s'affichent au format `fichier:ligne:col: error: message [validateur/règle]`, cliquable dans Zed. Ils ont été vérifiés contre le compilateur de Studio (`compile_canvas`, serveur MCP `canvas-authoring`, qui exige une session Studio ouverte). Écarts connus : section Limites de [powerfx.md](powerfx.md).
+
+## Sources de données Dataverse
+
+`apps/<App>/datasources.yaml` déclare les tables de l'app. `pp apps sync` les écrit dans le `.msapr` (`References/DataSources.json`) comme Studio le ferait. `pa-formulas` les voit tout de suite, hors ligne ; `pp pack` / `pp push` les envoient. Studio accepte ces entrées et ne les réécrit pas à l'enregistrement (vérifié sur dev-gd).
+
+```yaml
+# apps/<App>/datasources.yaml
+Tables:
+  - pptst_ppprojet
+  - contact
+```
+
+| Commande | Effet |
+|---|---|
+| `pp apps add-table <App> <table…>` | ajoute les tables à `datasources.yaml` (créé au besoin avec les tables déjà dans l'app), puis synchronise |
+| `pp apps sync [App…]` | régénère toutes les tables déclarées (défaut : toutes les apps qui ont un `datasources.yaml`) ; tables de l'app absentes du fichier : retirées après confirmation (`--yes`) |
+| `pp tables apply` | après publication, régénère les tables modifiées dans les apps qui les utilisent |
+
+`<App>` est le nom du dossier dans `apps/`, les tables sont désignées par leur nom logique.
+
+### Format (`core/canvas-datasources.mjs`)
+
+Relevé sur une app où Studio a ajouté trois tables : `validators/pa-formulas/fixtures/apps/Test/Test.msapr`. Test d'or en ligne : `node scripts/canvas-datasources-test.mjs`. Il compare les entrées générées au fixture, sans tenir compte de l'ordre des relations (variable côté serveur) ni des dérives connues de l'environnement après un import de solution.
+
+- **`NativeCDSDataSourceInfo`** : `TableDefinition` contient les réponses brutes de la Web API **v9.0**, conservées en texte. Les requêtes sont celles de Studio : métadonnées de la table, six types de choix, vues (`statecode eq 0`, types 0/1/2/64, sans `queryapi`), vue publique par défaut, formulaires.
+- **`NativeCDSDataSourceInfoNameMapping`** : noms utilisables dans les formules.
+  - Colonnes : les colonnes dérivées (`AttributeOf`) sont exclues, sauf l'image. Sont aussi exclues les colonnes illisibles et les identifiants d'adresse.
+  - Recherches : nom de navigation. Une recherche polymorphe (propriétaire, client) devient `_<colonne>_value`.
+  - Relations 1-N et N-N : libellé de l'autre table.
+  - `{Attachments}` si la table a des notes. Libellés en double : suffixés « (clé) ».
+  - Tables cibles exclues : tables privées et `activityparty`, `processstage`, `sla`, `slakpiinstance`, `socialactivity`, `socialprofile`.
+- **`OptionSetInfo`** : une entrée par choix, `Name` = nom du jeu d'options. Un choix global partagé par plusieurs tables a une seule entrée, avec une référence par table.
+- **`ViewInfo`** : suffixe « (Affichages) », libellé de Studio en français.
+
+Le `.msapr` est réécrit par `core/zip.mjs`, sans dépendance : seule l'entrée `DataSources.json` change, les autres sont recopiées telles quelles.
+
+## Limites
+
+- Actions liées à une table (`WadlMetadata`, `ApiId`, `CdsActionInfo`, présents sur Contacts) : non générées. Elles ne sont pas appelables depuis l'app tant que la table n'a pas été ajoutée par Studio.
+- Sources de données : Dataverse de l'environnement courant uniquement (`default.cds`). Les connecteurs et les autres environnements exigent une référence de connexion.
+- Composants : ni catalogués ni typés.
+- Une colonne formule créée sans formule par `pp tables apply` empêche de réimporter la solution, donc tout `pp push` (voir ROADMAP.md, En suspens).

@@ -9,7 +9,7 @@ mon-projet/            repo Git du projet
   .pp/                 ce toolkit (sous-module)
   pp.config.json       solution et environnements, écrit par pp init
   solutions/<nom>/     sources de la solution, extraites par pp pull
-  apps/<nom>/          canvas apps décompressées
+  apps/<nom>/          canvas apps décompressées (+ datasources.yaml)
   tables/*.yaml        specs des tables (pp tables)
 ```
 
@@ -63,15 +63,21 @@ pp init
 | `push` | `pack`, puis import et publish sur `--env` |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
 | `tables [apply\|pull]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution, ou (`pull`) récupère l'environnement dans le YAML ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation |
+| `apps [sync\|add-table]` | Écrit dans le `.msapr` des canvas apps les tables Dataverse de `apps/<App>/datasources.yaml` ; `add-table <App> <table…>` en ajoute ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
 Toute erreur de validation bloque `pack`, `push`, `check` et `tables`.
 
-Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables` fait de même pour `az login` (dans le tenant du profil pac).
+Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables` et `apps` font de même pour `az login` (dans le tenant du profil pac).
 
-## Tables Dataverse
+## Documentation des modules
 
-`pp tables` crée et met à jour les tables de la solution depuis des specs YAML (`tables/*.yaml`), et `pp tables pull` y récupère les modifications faites dans le maker. Utilisation, format et règles d'écriture : [docs/tables.md](docs/tables.md).
+| Module | Doc |
+|---|---|
+| Canvas apps : cycle de travail, validateurs, tables Dataverse des apps | [docs/canvas.md](docs/canvas.md) |
+| Formules Power Fx : validateur `pa-formulas`, moteur `engine/fx/` | [docs/powerfx.md](docs/powerfx.md) |
+| Tables Dataverse : specs `tables/*.yaml`, `pp tables` | [docs/tables.md](docs/tables.md) |
+| État et suite du projet | [ROADMAP.md](ROADMAP.md) |
 
 ## Structure
 

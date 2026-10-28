@@ -10,7 +10,7 @@ import { readZipEntry } from '../core/zip.mjs';
 
 const fixture = join(import.meta.dirname, '..', 'validators', 'pa-formulas', 'fixtures', 'apps', 'Test', 'Test.msapr');
 const expected = JSON.parse(readZipEntry(fixture, 'References/DataSources.json').toString('utf8')).DataSources;
-// Propres à Contacts (actions liées à la table, WADL) : non générés, voir docs/canvas-datasources.md
+// Propres à Contacts (actions liées à la table, WADL) : non générés, voir docs/canvas.md
 const NOT_GENERATED = new Set(['WadlMetadata', 'ApiId', 'CdsActionInfo']);
 
 // Le serveur renvoie les relations dans un ordre variable : tableaux de métadonnées triés par MetadataId
