@@ -1,9 +1,9 @@
 // Réglages des canvas apps (msapp/Properties.json du .msapr) : avec apps/<App>/settings.yaml, chaque réglage déclaré doit
 // avoir sa valeur dans le .msapr (sinon `pp apps sync`, ou Studio l'a changé : à reporter dans settings.yaml).
-// Sans fichier : disposition fixe alors que l'app a des conteneurs AutoLayout (mis à l'échelle au lieu de s'adapter).
+// Dépendances entre réglages refusées par Studio (moteur d'analyse). Disposition fixe alors que l'app a des conteneurs AutoLayout (mis à l'échelle au lieu de s'adapter).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { autoLayoutFiles, declaredSettings, readProperties, settingsDiff, SETTINGS } from '../../core/canvas-settings.mjs';
+import { autoLayoutFiles, declaredSettings, dependencyErrors, readProperties, resolve, settingsDiff, SETTINGS } from '../../core/canvas-settings.mjs';
 
 // Ligne du réglage dans settings.yaml (1 si introuvable)
 function lineOf(file, name) {
@@ -25,6 +25,9 @@ function diagnostics(msapr) {
     file, line: lineOf(file, name), severity: 'error', rule: 'sync',
     message: `${section}.${name} : ${JSON.stringify(to)} déclaré, ${JSON.stringify(from)} dans le .msapr (\`pp apps sync\`, ou reporter dans ${SETTINGS} la valeur choisie dans Studio)`,
   }));
+  for (const message of dependencyErrors(resolve(properties, declared ?? []))) {
+    result.push({ file: declared ? file : msapr, line: declared ? lineOf(file, 'NewAnalysisEngine') : 1, severity: 'error', rule: 'dependency', message });
+  }
   const containers = properties.DocumentLayoutScaleToFit ? autoLayoutFiles(dir) : [];
   if (containers.length) {
     result.push({
@@ -37,7 +40,7 @@ function diagnostics(msapr) {
 
 export default {
   id: 'pa-settings',
-  description: 'Réglages des canvas apps : settings.yaml appliqué au .msapr, disposition cohérente avec les conteneurs',
+  description: 'Réglages des canvas apps : settings.yaml appliqué au .msapr, dépendances, disposition cohérente avec les conteneurs',
   match: (file) => /[\\/]apps[\\/][^\\/]+[\\/][^\\/]+\.msapr$/.test(file),
   run: (files) => files.flatMap(diagnostics),
 };

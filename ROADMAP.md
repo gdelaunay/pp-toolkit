@@ -49,13 +49,6 @@ Ce qu'il manque, dans l'ordre :
 - **`pac power-fx run` comme référence du moteur** : il évalue du Power Fx connecté à Dataverse (tables par noms d'affichage), sans contexte canvas. Utile pour comparer `engine/fx/` sur les fonctions pures (erreurs, types, résultats). Pas de wrapper `pp fx` prévu : preview, environ 10 s de connexion, séparateurs selon la langue (`;` et `;;` en français), sortie UTF-16.
 - **Module de tests** : créer et lancer des tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée dans l'environnement. Captures d'écran (`Screenshot`, vidéo, ou Playwright via les fonctions `Preview`) pour vérifier le rendu, par l'IA ou un humain.
 
-## Réglages des canvas apps
-
-Fait : `settings.yaml`, `pp apps sync`, `pa-settings`, modèle (voir `docs/canvas.md`). Reste :
-- Vérifier par bascule les correspondances déduites de `reference/app-settings.md` (« Vérifié : non »), et trouver la clé du « Nouveau moteur d'analyse » et du mode hors connexion.
-- Confirmer que Studio garde les réglages écrits par `pp apps sync` (aller-retour `pp push`, enregistrer et publier, `pp pull`).
-- `powerfxv1` dans le modèle : à étudier (changements de sémantique).
-
 ## Power Automate
 
 Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs.

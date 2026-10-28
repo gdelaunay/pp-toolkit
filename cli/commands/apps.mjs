@@ -5,7 +5,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync,
 import { basename, join, relative } from 'node:path';
 import { styleText } from 'node:util';
 import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSources, removeTable, tableEntries, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
-import { applySettings, declaredSettings, SETTINGS } from '../../core/canvas-settings.mjs';
+import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
 import { connect } from '../../core/dataverse.mjs';
 import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
@@ -67,13 +67,20 @@ async function syncApp(project, ctx, dir, { yes, refresh }) {
   writeSources(msapr, sources);
 }
 
-// Écrit settings.yaml dans le .msapr ; affiche les réglages changés
-function syncSettings(dir) {
+// Écrit settings.yaml dans le .msapr, et l'affichage dans les Tags du meta.xml de la solution ; affiche les réglages changés
+function syncSettings(project, dir) {
   const declared = declaredSettings(dir);
   if (!declared) return;
-  const changes = applySettings(msaprOf(dir), declared);
+  const msapr = msaprOf(dir);
+  const changes = applySettings(msapr, declared);
   for (const c of changes) console.log(`${styleText('cyan', '~')} ${c.section}.${c.name} : ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)}`);
   if (!changes.length) console.log(styleText('gray', `${SETTINGS} : réglages à jour`));
+  const meta = join(solutionSrc(project), 'CanvasApps', `${basename(dir)}.meta.xml`);
+  const updated = existsSync(meta) && updateTags(readFileSync(meta, 'utf8'), readProperties(msapr));
+  if (updated) {
+    writeFileSync(meta, updated);
+    console.log(`${styleText('cyan', '~')} ${relative(project.root, meta)} : Tags d'affichage`);
+  }
 }
 
 async function sync(project, names, options) {
@@ -87,7 +94,7 @@ async function sync(project, names, options) {
   for (const dir of dirs) {
     if (existsSync(join(dir, DECLARATION))) await syncApp(project, ctx, dir, options);
     else console.log(styleText('bold', `\n${relative(project.root, dir)}`));
-    syncSettings(dir);
+    syncSettings(project, dir);
   }
   console.log(styleText('green', '\n.msapr à jour.') + ' `pp pack` ou `pp push` pour les envoyer.');
 }

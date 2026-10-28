@@ -73,7 +73,7 @@ Le `.msapr` est réécrit par `core/zip.mjs`, sans dépendance : seule l'entrée
 
 ## Réglages de l'app
 
-`apps/<App>/settings.yaml` fixe des réglages de l'écran Paramètres de Studio. `pp apps sync` les écrit dans `msapp/Properties.json` du `.msapr` ; seuls les réglages listés sont imposés, les autres gardent la valeur de l'app. `pa-settings` signale une valeur du `.msapr` différente du fichier : après `pp pull`, c'est un réglage changé dans Studio, à reporter dans `settings.yaml` ou à écraser par `pp apps sync`.
+`apps/<App>/settings.yaml` fixe des réglages de l'écran Paramètres de Studio. `pp apps sync` les écrit dans `msapp/Properties.json` du `.msapr` (et `Header.json` pour le moteur d'analyse), et reporte l'affichage dans les `Tags` du `meta.xml` de la solution ; seuls les réglages listés sont imposés, les autres gardent la valeur de l'app. `pa-settings` signale une valeur du `.msapr` différente du fichier : après `pp pull`, c'est un réglage changé dans Studio, à reporter dans `settings.yaml` ou à écraser par `pp apps sync`.
 
 ```yaml
 # apps/<App>/settings.yaml
@@ -94,7 +94,10 @@ Liste complète, libellés Studio, clés, défauts, et réglages vérifiés ou d
 
 - **Mises à jour** : la valeur est celle de l'indicateur, pas celle du bouton. Les libellés « Désactiver… » (onglet Mis hors service) sont inversés : `DelayLoadScreens: true` correspond à « Désactiver le chargement retardé » sur Désactivé.
 - **Orientation** : `pp apps sync` permute largeur et hauteur sans toucher aux contrôles. Studio, lui, réduit tous les contrôles à chaque changement d'orientation, sans les restaurer au retour.
-- **Non gérés** : nom, icône et couleurs (`PublishInfo.json`, `meta.xml`), co-écriture (`meta.xml` de la solution), mode hors connexion (Studio ajoute un écran à l'activation).
+- **Dépendances** : `Updates.NewAnalysisEngine: false` exige `ModernControls` et `UserDefinedTypes` à false (Studio refuse sinon) ; `pa-settings` le signale et `pp apps sync` refuse d'écrire.
+- **Hors connexion** (`General.Offline`) : seul l'indicateur est écrit. Studio, lui, ajoute à l'activation un écran avec un bouton de synchronisation.
+- **Non gérés** : nom, icône et couleurs (`PublishInfo.json`, `meta.xml`), co-écriture (`meta.xml` de la solution).
+- **Vérification dans Studio** : toutes les correspondances ont été vérifiées sauf « Propriétés du composant amélioré ». Studio garde les réglages écrits hors Studio. Après `pp push`, publier sans rien modifier ne réenregistre pas l'app : la version de pac est publiée telle quelle.
 - **Modèle** : `templates/apps/canvas/settings.yaml`, copié et appliqué par `pp apps new` : disposition réactive, limite de lignes à 2000, contrôles modernes. Power Fx 1.0 (`powerfxv1`) n'est pas activé : il change la sémantique de certaines formules.
 
 Code : `core/canvas-settings.mjs` (catalogue des réglages). Relevé par allers-retours Studio : changer un réglage, publier (l'export prend la version publiée), `pp pull`, comparer `Properties.json` avant et après.
