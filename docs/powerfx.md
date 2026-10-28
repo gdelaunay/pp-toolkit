@@ -124,7 +124,7 @@ Une erreur qui touche un élément non modélisé n'est pas signalée, pour évi
 
 - champ non typé (records et tables du catalogue sans structure) ;
 - source non Dataverse, connecteur ajouté à l'app ;
-- composant, contrôle hors catalogue ;
+- composant de bibliothèque, partie non typée d'un composant local (voir Limites), contrôle hors catalogue ;
 - variable dont le type n'a pas pu être inféré ;
 - ligne de galerie dont `Items` n'a pas pu être typé.
 
@@ -138,7 +138,7 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 
 ## Limites
 
-- Arguments des fonctions canvas : nature vérifiée (contrôle, record, table, valeur simple), pas le type précis ni le contrôle attendu (`Reset` d'un bouton non signalé). `GroupBy` et `Ungroup` non typés.
+- Arguments des fonctions canvas : nature vérifiée (contrôle, record, table, valeur simple), pas le type précis. `GroupBy` et `Ungroup` non typés.
 - Lookups et relations : 4 niveaux. Les types sont construits à l'avance (les types paresseux du moteur font boucler `Patch`) ; au-delà, champ inconnu signalé à tort.
 - Composants locaux : propriétés Input/Output typées (Text, Number, Boolean, DateAndTime, Color, Currency, Image ; les autres non typées). Fonctions d'entrée (`InputFunction`), actions et événements à paramètres non vérifiés, leurs appels tolérés. Accès à l'app depuis un composant (`AccessAppScope`) non contrôlé.
 - Composants de bibliothèque et PCF non typés.

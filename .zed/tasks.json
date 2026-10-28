@@ -56,6 +56,12 @@
     "save": "all"
   },
   {
+    "label": "PP: Apps sync (datasources.yaml et settings.yaml → .msapr)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "apps", "sync"],
+    "save": "all"
+  },
+  {
     "label": "PP: Solution Checker",
     "command": "node",
     "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "check"],

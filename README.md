@@ -9,7 +9,7 @@ mon-projet/            repo Git du projet
   .pp/                 ce toolkit (sous-module)
   pp.config.json       solution et environnements, écrit par pp init
   solutions/<nom>/     sources de la solution, extraites par pp pull
-  apps/<nom>/          canvas apps décompressées (+ datasources.yaml)
+  apps/<nom>/          canvas apps décompressées (+ datasources.yaml, settings.yaml)
   tables/*.yaml        specs des tables (pp tables)
 ```
 
@@ -17,7 +17,8 @@ mon-projet/            repo Git du projet
 
 - Node.js 22+
 - [Power Platform CLI](https://aka.ms/PowerAppsCLI) (`pac`)
-- [Azure CLI](https://aka.ms/installazurecli) (`az`, connecté via `az login`) : création de tables uniquement
+- [Azure CLI](https://aka.ms/installazurecli) (`az`) : `pp tables` et tables des canvas apps
+- [SDK .NET 10](https://dotnet.microsoft.com/download) : validation des formules Power Fx
 
 `pp init` vérifie leur présence.
 
@@ -63,7 +64,7 @@ pp init
 | `push` | `pack`, puis import et publish sur `--env` |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
 | `tables [apply\|pull]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution, ou (`pull`) récupère l'environnement dans le YAML ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation |
-| `apps [sync\|add-table]` | Écrit dans le `.msapr` des canvas apps les tables Dataverse de `apps/<App>/datasources.yaml` ; `add-table <App> <table…>` en ajoute ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
+| `apps [sync\|add-table\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml` et les réglages de `settings.yaml`, `add-table <App> <table…>` ajoute des tables, `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
 Toute erreur de validation bloque `pack`, `push`, `check` et `tables`.
@@ -86,8 +87,10 @@ cli/          point d'entrée et commandes
 core/         config projet, appels pac, connexions, Web API Dataverse, solution, tables
 components/   transformations par type de composant (canvas-app)
 validators/   validateurs, découverts automatiquement
-reference/    schémas pa.yaml v3.0 et tables, doc pac et pièges
-templates/    fichiers copiés dans les projets, exemple de specs de tables
+engine/fx/    moteur de typage Power Fx (.NET)
+reference/    schémas pa.yaml v3.0 et tables, catalogue des contrôles, réglages des apps, doc pac et Web API
+templates/    fichiers copiés dans les projets : modèle de canvas app, exemple de specs de tables
+scripts/      extraction du catalogue des contrôles, tests en ligne
 _upstream/    sources externes, non versionnées
 ```
 
