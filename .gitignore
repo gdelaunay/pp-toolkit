@@ -2,6 +2,7 @@
 # Dans un repo de solution, ces trois entrées sont au contraire versionnées.
 apps/
 solutions/
+/tables/
 pp.config.json
 # Apps de test des validateurs : versionnées
 !/validators/*/fixtures/apps/
