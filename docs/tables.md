@@ -172,7 +172,15 @@ Communs : `SchemaName`, `DisplayName`, `Description`, `RequiredLevel` (None, Rec
 
 `Formula` contient la formule Power Fx, modifiable ensuite comme toute propriété. Les colonnes formule sont créées après les autres colonnes et les lookups, qu'elles peuvent lire.
 
-- **Validation** : par Dataverse, à l'apply (syntaxe, noms, type du résultat, fonctions et types d'argument permis dans une colonne formule). Une erreur arrête l'apply sur cette colonne, avec le message de Dataverse (ex. « Use the Text function to convert numbers to text »). Pas de vérification locale : les colonnes formule n'acceptent qu'un sous-ensemble de Power Fx, avec leurs propres règles (pas de `Text()` sur une date ni sur un choix, par exemple), que le moteur canvas (`engine/fx/`) ne reproduit pas.
+- **Validation locale** : par `pp tables plan` / `apply`, avant tout envoi, pour les formules nouvelles ou modifiées (moteur `engine/fx/`, SDK .NET requis comme pour [powerfx.md](powerfx.md)). Une erreur bloque le plan. Colonnes typées d'après l'environnement et le YAML : table de la formule et tables liées (deux niveaux de lookup ; lookups polymorphes non typés). Règles de la doc Microsoft ([colonnes formule](https://learn.microsoft.com/power-apps/maker/data-platform/formula-columns), [types](https://learn.microsoft.com/power-apps/maker/data-platform/formula-column-data-types), [fonctions](https://learn.microsoft.com/power-platform/power-fx/formula-reference-formula-columns)) :
+  - typage Power Fx (noms, types d'argument), type du résultat comparé à `AttributeType` (résultat Float refusé pour `Decimal`) ;
+  - fonctions limitées à la liste de la doc ;
+  - pas de nombre, de date, de choix ni de booléen converti en texte (`&`, interpolation, fonctions texte, `Text`) ; `Text(nombre)` sans format, format sur un texte, « . » ou « , » dans le format refusés ; `Text(Value(choix), "0")` permis ;
+  - dates : heure locale de l'utilisateur seulement avec heure locale (comparaisons, `DateDiff`) ; pas d'argument StartOfWeek à `WeekNum` et `Weekday` ;
+  - colonnes monétaires par `Decimal(colonne)`, sauf d'une table liée et `_base` (refusées) ; colonnes Email, TextArea, TickerSymbol, Url, Language, Duration, TimeZone refusées ;
+  - 1 000 caractères, littéraux dans ±100 000 000 000, ni auto-référence ni référence circulaire (même table).
+
+  Dataverse revalide à l'apply : une erreur arrête l'apply sur cette colonne, avec son message. Test hors ligne : `node scripts/formula-columns-test.mjs`.
 - **Forme stockée** : Dataverse accepte les noms d'affichage (`'Nom' & 'Client'.'Account Name'`) mais stocke les noms logiques, lookups par leur propriété de navigation (`pptst_nom & pptst_Client.name`). `apply` signale une formule stockée sous une autre forme que celle du YAML : la reporter (ou `pp tables pull`), sinon le plan suivant verrait un écart. Écrire directement la forme stockée.
 - Le type du résultat ne peut pas changer (refusé par Dataverse). Une colonne simple ne devient pas colonne formule, ni l'inverse (signalé seulement).
 - `pull` récupère la formule ; une colonne formule sans formule (créée avant `Formula`) est ignorée, avec un message. Sans formule, la solution ne se réimporte plus (`Error while importing Formula fields`) : écrire `Formula` dans le YAML puis `pp tables apply`.

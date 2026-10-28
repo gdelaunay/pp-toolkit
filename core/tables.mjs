@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { checkFormulas } from './formula-columns.mjs';
 import { languageCode, lcid } from './languages.mjs';
 
 const CRM = 'Microsoft.Dynamics.CRM.';
@@ -791,6 +792,11 @@ export async function plan(dv, model, ctx) {
       steps.key.push({ kind: 'clé', op: '+', table: table.logicalName, label: `${table.logicalName}.${key.schemaName.toLowerCase()} (${key.attributes.join(', ')})`, run: post(`${path}/Keys`, keyBody(key, ctx)) });
     }
   }
+
+  // Formules nouvelles ou modifiées : vérifiées avant l'envoi (règles de la doc des colonnes formule)
+  const formulas = await checkFormulas(dv, model, env, ctx);
+  errors.push(...formulas.errors);
+  warnings.push(...formulas.warnings);
 
   const all = Object.values(steps).flat();
   return {
