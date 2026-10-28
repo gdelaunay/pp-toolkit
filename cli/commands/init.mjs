@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { styleText } from 'node:util';
 import { checkTools, currentPacAccount } from '../../core/auth.mjs';
 import { pac, pacOutput } from '../../core/pac.mjs';
+import { connect } from '../../core/dataverse.mjs';
 import { ask, choose, closePrompt } from '../../core/prompt.mjs';
 import { CONFIG_FILE, loadProject, readConfig } from '../../core/project.mjs';
 import pull from './pull.mjs';
@@ -44,10 +45,38 @@ async function chooseSolution(root, envUrl) {
   if (solution !== NEW) return { name: solution.SolutionUniqueName, isNew: false };
 
   const name = await ask('Nom unique de la solution');
-  const publisher = await ask('Nom de l\'éditeur');
-  const prefix = await ask('Préfixe de l\'éditeur');
-  await pac('solution', 'init', '--publisher-name', publisher, '--publisher-prefix', prefix, '--outputDirectory', join(root, 'solutions', name));
+  const { publisher, prefix, optionPrefix } = await choosePublisher(envUrl);
+  const dir = join(root, 'solutions', name);
+  await pac('solution', 'init', '--publisher-name', publisher, '--publisher-prefix', prefix, '--outputDirectory', dir);
+  // pac tire au hasard le préfixe des valeurs de choix : on reprend celui de l'éditeur de l'environnement
+  const solutionXml = join(dir, 'src', 'Other', 'Solution.xml');
+  writeFileSync(solutionXml, readFileSync(solutionXml, 'utf8')
+    .replace(/(<CustomizationOptionValuePrefix>)\d+/, `$1${optionPrefix}`));
   return { name, isNew: true };
+}
+
+// Éditeur de la nouvelle solution : un de l'environnement, ou créé dans l'environnement (Web API, jeton az)
+async function choosePublisher(envUrl) {
+  title('Éditeur');
+  const dv = await connect({ envUrl, tenant: currentPacAccount()?.tenant });
+  const publishers = (await dv.get('publishers?$select=uniquename,friendlyname,customizationprefix,customizationoptionvalueprefix&$filter=isreadonly eq false&$orderby=friendlyname')).value
+    .filter((p) => p.customizationprefix); // Sans préfixe : éditeurs Microsoft
+  const NEW = { friendlyname: 'Nouvel éditeur' };
+  const chosen = await choose('Numéro', [NEW, ...publishers],
+    (p) => (p === NEW ? p.friendlyname : `${p.friendlyname}  ${styleText('gray', `${p.uniquename}, préfixe ${p.customizationprefix}`)}`));
+  if (chosen !== NEW) return { publisher: chosen.uniquename, prefix: chosen.customizationprefix, optionPrefix: chosen.customizationoptionvalueprefix };
+
+  const friendlyname = await ask('Nom de l\'éditeur');
+  const uniquename = await ask('Nom unique', friendlyname.normalize('NFD').replace(/[^A-Za-z0-9]/g, ''));
+  let prefix;
+  while (!/^[a-z][a-z0-9]{1,7}$/.test(prefix = (await ask('Préfixe (2 à 8 caractères, minuscules et chiffres)')).toLowerCase()) || prefix.startsWith('mscrm')) {
+    console.log('Préfixe invalide.');
+  }
+  // Préfixe des valeurs de choix : 10000 à 99999, comme le maker
+  const customizationoptionvalueprefix = 10000 + Math.floor(Math.random() * 90000);
+  await dv.post('publishers', { uniquename, friendlyname, customizationprefix: prefix, customizationoptionvalueprefix });
+  console.log(`Éditeur ${uniquename} créé dans l'environnement.`);
+  return { publisher: uniquename, prefix, optionPrefix: customizationoptionvalueprefix };
 }
 
 // Tasks Zed et schémas YAML de cet outil : chemins relatifs si l'outil est le sous-module .pp/ du projet, absolus sinon

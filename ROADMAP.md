@@ -8,7 +8,7 @@
   - `pp apps new` (app vide depuis le modèle, tablette ou téléphone), `pp apps add-table` / `sync` (tables Dataverse et réglages de l'app écrits dans le `.msapr`).
 - Tables Dataverse : `pp tables` / `apply` / `pull` depuis `tables/*.yaml`, validateur `tables-schema` ([docs/tables.md](docs/tables.md)).
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
-- Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
+- Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution et éditeur existants ou nouveaux, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/`, `tables/` ignorés par Git).
 
 ## Prochaines étapes
@@ -28,11 +28,6 @@ Moteur Power Fx, à compléter :
 Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs.
 
 - **Création de flows** (`pp flows new <Nom>`) : depuis des modèles (`templates/flows/` : déclencheur manuel, planifié, sur une table Dataverse), JSON écrit dans `Workflows/` de la solution et déclaré dans `customizations.xml`, puis `pp push`. Difficulté : les références de connexion, sans lesquelles le flow importé ne s'active pas.
-
-## En suspens
-
-- **Tables, non testé** : propositions de login à la volée (`az logout` puis `pp tables`).
-- **Éditeurs (publishers)** : `pp init` demande nom et préfixe en texte libre. À gérer : lister ceux de l'environnement, en choisir un, ou en créer un.
 
 ## Pistes
 

@@ -37,7 +37,7 @@ pp init
 
 `npm link` rend la commande `pp` globale (une fois par machine). Elle pointe vers le dernier `.pp` lié : relancer `npm link` dans le `.pp` du projet en cours si plusieurs projets ont des versions différentes.
 
-`init` génère `pp.config.json` :
+`init` demande le profil pac, l'environnement et la solution (existante, ou nouvelle avec un éditeur de l'environnement ou créé à la volée, ce qui demande `az`), puis génère `pp.config.json` :
 
 ```json
 {
