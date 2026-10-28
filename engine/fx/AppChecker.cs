@@ -424,7 +424,11 @@ sealed class AppChecker
             if (error.MessageKey == "ErrTypeError_Arg_Expected_Found" && args.Count >= 3 && args[2] == "Boolean"
                 && _booleanSets.Any(s => args[1].Contains($"({s})")))
                 continue;
-            yield return new Diagnostic(rule.Id, (span?.Min ?? 0) + offset, (span?.Lim ?? rule.Text.Length) + offset, "error", error.MessageKey, error.Message);
+            // Comparaison de valeurs simples de types différents (1 = "1") : erreur en Power Fx 1.0, avertissement en mode compatibilité
+            // (vérifié par compile_canvas) ; records et tables restent en erreur
+            var severity = !_model.PowerFxV1 && error.MessageKey == "ErrIncompatibleTypesForEquality_Left_Right"
+                && !args.Any(a => a is "Record" or "Table") ? "warning" : "error";
+            yield return new Diagnostic(rule.Id, (span?.Min ?? 0) + offset, (span?.Lim ?? rule.Text.Length) + offset, severity, error.MessageKey, error.Message);
         }
     }
 

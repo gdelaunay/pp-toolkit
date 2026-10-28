@@ -19,7 +19,8 @@ record AppModel(
     Dictionary<string, List<string>>? Enums,
     List<DataSource>? DataSources,
     Dictionary<string, List<string>>? OptionSets,
-    List<string>? BooleanOptionSets);
+    List<string>? BooleanOptionSets,
+    bool PowerFxV1 = false);
 
 // App, écran ou contrôle. Props : propriétés lisibles (entrées et sorties) et leur type du catalogue
 // (Text, Number, Boolean, Color, Enum:<nom>, Record, Table…). Control null : type inconnu ou non décrit (composant).

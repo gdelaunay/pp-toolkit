@@ -6,6 +6,7 @@ import { isMap, isSeq, isScalar } from 'yaml';
 import { parseYaml } from '../../core/yaml-schema.mjs';
 import { walk } from '../../core/fs.mjs';
 import { readZipEntry } from '../../core/zip.mjs';
+import { readProperties } from '../../core/canvas-settings.mjs';
 import { loadCatalog } from '../pa-controls/index.mjs';
 
 // Propriétés de l'App lisibles hors catalogue (App.Width…)
@@ -117,6 +118,7 @@ export class AppModel {
     for (const file of files) model.addFile(file);
     model.collectEnums();
     model.dataSources = dataSources(appDir);
+    model.powerFxV1 = powerFxV1(appDir);
     return model;
   }
 
@@ -225,7 +227,7 @@ export class AppModel {
   toJSON() {
     const enums = Object.fromEntries(Object.entries(this.enums).map(([k, v]) => [k, [...v]]));
     return { elements: this.elements, enums, dataSources: this.dataSources.sources, optionSets: this.dataSources.optionSets,
-      booleanOptionSets: this.dataSources.booleanOptionSets };
+      booleanOptionSets: this.dataSources.booleanOptionSets, powerFxV1: this.powerFxV1 };
   }
 
   // Position (ligne, colonne) dans le fichier d'un décalage dans le texte de la formule
@@ -286,6 +288,16 @@ function optionSetInfos(dataSources) {
     for (const r of refs) byColumn.set(`${r.OptionSetReferenceEntityName}|${r.OptionSetReferenceColumnName}`, s.DisplayName);
   }
   return { byColumn, sets };
+}
+
+// Version du langage de l'app : Power Fx 1.0 si l'indicateur powerfxv1 est activé, sinon mode compatibilité (défaut de Studio)
+function powerFxV1(appDir) {
+  const msapr = readdirSync(appDir).find((f) => f.endsWith('.msapr'));
+  try {
+    return msapr ? readProperties(join(appDir, msapr)).AppPreviewFlagsMap?.powerfxv1 === true : false;
+  } catch {
+    return false;
+  }
 }
 
 // Sources de données de l'app (app.msapr → References/DataSources.json, au format écrit par Studio)
