@@ -39,8 +39,9 @@ Tables:
       - { SchemaName: Client, AttributeType: Lookup, DisplayName: Client, Targets: [account] }
       - { SchemaName: Contrat, AttributeType: File, DisplayName: Contrat signé, MaxSizeInKB: 10240 }
       - { SchemaName: Logo, AttributeType: Image, DisplayName: Logo }
-      # Colonne formule : créée sans formule, à saisir ensuite dans le maker
-      - { SchemaName: Libelle, AttributeType: String, DisplayName: Libellé complet, SourceType: Formula }
+      # Colonne formule (Power Fx, validée par Dataverse) : noms logiques avec le préfixe (ici pptst),
+      # lookup par sa propriété de navigation (pptst_Client)
+      - { SchemaName: Libelle, AttributeType: String, DisplayName: Libellé complet, Formula: 'pptst_code & " - " & pptst_Client.name' }
     Keys:
       - { SchemaName: CleCode, DisplayName: Code unique, KeyAttributes: [Code] }
     # Relations N:N : nommées <préfixe>_<table>_<cible> par défaut (ex. pptst_projet_contact)

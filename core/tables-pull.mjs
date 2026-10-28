@@ -24,7 +24,10 @@ function desiredColumn(detail, table, ctx, n) {
   if (!type) return { skip: `type ${detail.AttributeTypeName?.Value} non géré` };
   if (detail.SourceType === 1 || detail.SourceType === 2) return { skip: `colonne ${detail.SourceType === 1 ? 'calculée' : 'cumul'} non gérée` };
   const spec = { SchemaName: n.bare(detail.SchemaName), AttributeType: type, DisplayName: yamlLabel(envLabel(detail.DisplayName), ctx) };
-  if (detail.SourceType === SOURCE_TYPES.Formula) spec.SourceType = 'Formula';
+  if (detail.SourceType === SOURCE_TYPES.Formula) {
+    if (!detail.FormulaDefinition) return { skip: 'colonne formule sans formule (à saisir dans le maker, ou Formula à écrire dans le YAML)' };
+    spec.Formula = detail.FormulaDefinition;
+  }
   if (type === 'Money') {
     if (detail.PrecisionSource === 0) spec.Precision = detail.Precision;
     if (detail.PrecisionSource === 1) spec.PrecisionSource = 1;

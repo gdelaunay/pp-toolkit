@@ -58,13 +58,15 @@ async function apply(project, dv, { steps, touched }, { yes }) {
   for (const [i, step] of steps.entries()) {
     const start = Date.now();
     process.stdout.write(`[${i + 1}/${steps.length}] ${step.kind} ${step.label}… `);
+    let result;
     try {
-      await step.run(dv);
+      result = await step.run(dv);
     } catch (e) {
       console.log(styleText('red', 'échec'));
       throw new Error(`${e.message}\nLes éléments déjà créés le restent : corrige puis relance \`pp tables apply\`, ils seront ignorés.`);
     }
     console.log(styleText('green', `✓ ${seconds(start)}`));
+    if (result?.note) console.log(`  ${styleText('yellow', '!')} ${result.note}`);
   }
   process.stdout.write('Publication… ');
   const start = Date.now();

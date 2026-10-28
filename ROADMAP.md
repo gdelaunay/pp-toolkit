@@ -5,7 +5,7 @@
 - Cycle complet pull → validate → pack → push / check opérationnel.
 - Composants : canvas apps uniquement.
 - Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `pa-controls` (contrôles, variantes, propriétés, enums, imbrication, d'après `reference/controls/`), `pa-qa` (pièges de mise en page et d'accessibilité de `QAChecks.md`), `pa-datasources` (tables des apps décrites dans `tables/`), `pa-formulas` (typage Power Fx des formules, moteur `engine/fx/`), `tables-schema` (specs de tables).
-- Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule sans formule, numérotation automatique), choix locaux et globaux, lookups, relations N:N et clés depuis `tables/*.yaml`, applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées), et `pp tables pull` récupère dans le YAML les modifications faites dans le maker. Libellés multilingues. Web API + jeton `az`. Doc : `docs/tables.md`.
+- Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule, numérotation automatique), choix locaux et globaux, lookups, relations N:N et clés depuis `tables/*.yaml`, applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées), et `pp tables pull` récupère dans le YAML les modifications faites dans le maker. Libellés multilingues. Web API + jeton `az`. Doc : `docs/tables.md`.
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/` ignorés par Git).
@@ -43,6 +43,7 @@ Ce qu'il manque, dans l'ordre :
 
 Étapes suivantes :
 - **Validation croisée** : tables faites, `pa-datasources` (table Dataverse personnalisée d'une app absente de `tables/*.yaml`, lue dans `apps/<App>/app.msapr`). Les colonnes des formules relèvent du typage Power Fx : `DataSources.json` embarque les métadonnées des tables, utilisables pour lui fournir les types.
+- **Validateur des colonnes formule** : typage Power Fx local des `Formula` de `tables/*.yaml`, avant l'apply (aujourd'hui seul Dataverse les valide, à l'apply). Moteur `engine/fx/` avec un profil « colonne formule » : sous-ensemble de fonctions permis, restrictions d'arguments (pas de `Text()` sur une date ni un choix…), colonnes de la table et des lookups (navigation) typées d'après le YAML et l'environnement, type du résultat comparé à `AttributeType`. Règles à relever contre Dataverse (PUT de `FormulaDefinition`, messages d'erreur). Doc de départ : `docs/tables.md`, Colonnes formule.
 - **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
 - **Module de tests** : créer et lancer des tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée dans l'environnement. Captures d'écran (`Screenshot`, vidéo, ou Playwright via les fonctions `Preview`) pour vérifier le rendu, par l'IA ou un humain.
 
@@ -51,8 +52,6 @@ Ce qu'il manque, dans l'ordre :
 Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs.
 
 ## En suspens
-
-- **Colonnes formule sans formule : la solution ne se réimporte plus.** `pp tables apply` crée les colonnes `SourceType: Formula` sans formule. L'environnement exporte ces colonnes sans définition, puis `pac solution import` les refuse (`Error while importing Formula fields name pptst_fxbooleen`) : **tout `pp push` de la solution échoue**, quoi qu'on ait modifié. Constaté le 28/10/2026 sur dev-gd (`pptst_ppprojet` : `pptst_fxbooleen`, `pptst_fxdecimal`, `pptst_fxentier`, `pptst_fxtexte`). Contournement ponctuel : retirer ces colonnes de `solutions/…/Entity.xml` avant le pack (un import non géré ne supprime rien). À faire : écrire la formule depuis le YAML (`FormulaDefinition`), ou refuser une colonne formule sans formule dans `tables-schema`, ou au minimum avertir dans `pp tables plan`.
 
 - **Tables, non testé** : propositions de login à la volée (`az logout` puis `pp tables`).
 - **Éditeurs (publishers)** : `pp init` demande nom et préfixe en texte libre. À gérer : lister ceux de l'environnement, en choisir un, ou en créer un.
@@ -70,6 +69,6 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 - **`pp diff`** : comparer la solution entre deux environnements, ou avec Git.
 - **Variables d'environnement et références de connexion** : les déclarer et les vérifier. Prérequis de `pp release` (valeurs par environnement).
 - **Tables, modifications destructives** : mode explicite (`--destructive`, avec confirmation) pour supprimer une colonne, changer un type…
-- **Tables, logique** : règles métier, et formules des colonnes formule (créées aujourd'hui sans formule).
+- **Tables, logique** : règles métier.
 - **Contexte pour l'IA** : résumé du projet généré automatiquement (tables, apps, écrans, variables), lu par l'IA avant de coder. Rejoint `pp doc`.
 - Lointain : composants PCF, apps model-driven (sitemap, formulaires, vues), plugins .NET, ressources web.

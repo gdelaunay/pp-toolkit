@@ -69,4 +69,3 @@ Le `.msapr` est réécrit par `core/zip.mjs`, sans dépendance : seule l'entrée
 - Actions liées à une table (`WadlMetadata`, `ApiId`, `CdsActionInfo`, présents sur Contacts) : non générées. Elles ne sont pas appelables depuis l'app tant que la table n'a pas été ajoutée par Studio.
 - Sources de données : Dataverse de l'environnement courant uniquement (`default.cds`). Les connecteurs et les autres environnements exigent une référence de connexion.
 - Composants : ni catalogués ni typés.
-- Une colonne formule créée sans formule par `pp tables apply` empêche de réimporter la solution, donc tout `pp push` (voir ROADMAP.md, En suspens).

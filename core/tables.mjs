@@ -161,7 +161,7 @@ const showLabel = (map) => {
 };
 
 // --- Propriétés comparées (plan) et récupérées (pull) ---
-// kind : label, managed ({ Value }), plain. default : valeur quand la propriété est absente du YAML
+// kind : label, managed ({ Value }), plain. env : nom dans la Web API, s'il diffère. default : valeur quand la propriété est absente du YAML
 // (sans default : pas comparée si absente). fixed : écart signalé, jamais appliqué.
 // loss : sens qui peut invalider des données existantes. enableOnly : activation seulement.
 
@@ -199,17 +199,20 @@ const COLUMN_TYPES = {
   Lookup: [],
 };
 
+// Formule Power Fx d'une colonne formule, telle que Dataverse la stocke (noms logiques)
+const FORMULA = prop('Formula', 'plain', { env: 'FormulaDefinition' });
+
 // Défauts constatés dans Dataverse : audit désactivé sur les lookups et les colonnes formule,
 // longueur d'une colonne formule texte imposée (4000)
 export function columnProps(spec, { isPrimary } = {}) {
-  const props = [...COLUMN_COMMON, ...COLUMN_TYPES[spec.AttributeType]];
+  const props = [...COLUMN_COMMON, ...COLUMN_TYPES[spec.AttributeType], ...(spec.Formula ? [FORMULA] : [])];
   return props
-    .filter((p) => !(spec.SourceType && p.name === 'MaxLength'))
+    .filter((p) => !(spec.Formula && p.name === 'MaxLength'))
     // Nom principal : seules les propriétés de PrimaryName (schéma) sont comparées
     .filter((p) => !(isPrimary && ['IsAuditEnabled', 'FormatName'].includes(p.name)))
     .map((p) => {
       if (isPrimary && p.name === 'RequiredLevel') return { ...p, default: 'ApplicationRequired' };
-      if (p.name === 'IsAuditEnabled' && (spec.AttributeType === 'Lookup' || spec.SourceType)) return { ...p, default: false };
+      if (p.name === 'IsAuditEnabled' && (spec.AttributeType === 'Lookup' || spec.Formula)) return { ...p, default: false };
       if (spec.AttributeType === 'Money' && p.name === 'PrecisionSource') return { ...p, default: spec.Precision === undefined ? 2 : 0 };
       return p;
     });
@@ -229,12 +232,12 @@ export const TABLE_PROPS = [
 ];
 
 // Valeur actuelle dans l'environnement, sous la forme du YAML (libellés : { <LCID>: texte })
-export function envValue(current, { name, kind }) {
-  const value = current?.[name];
+export function envValue(current, { name, kind, env }) {
+  const value = current?.[env ?? name];
   if (kind === 'label') return envLabel(value);
   if (kind === 'managed') return value?.Value;
   if (name === 'DefaultFormValue') return value === -1 ? null : value ?? null;
-  if (name === 'EntityColor' || name === 'AutoNumberFormat') return value || null;
+  if (name === 'EntityColor' || name === 'AutoNumberFormat' || name === 'Formula') return value || null;
   return value;
 }
 
@@ -274,8 +277,9 @@ function commonAttribute(spec, schemaName, ctx) {
     Description: label(spec.Description, ctx),
     RequiredLevel: managed(spec.RequiredLevel ?? 'None'),
     IsAuditEnabled: managed(spec.IsAuditEnabled),
-    // Colonne formule créée sans formule : elle se saisit ensuite dans le maker
-    SourceType: spec.SourceType && SOURCE_TYPES[spec.SourceType],
+    // Colonne formule : la formule est validée par Dataverse (syntaxe, noms, type du résultat)
+    SourceType: spec.Formula && SOURCE_TYPES.Formula,
+    FormulaDefinition: spec.Formula,
   };
 }
 
@@ -483,7 +487,7 @@ function updatedBody(current, changes, type) {
   for (const c of changes) {
     if (c.kind === 'label') body[c.name] = { LocalizedLabels: Object.entries(c.value).map(([id, text]) => ({ Label: text, LanguageCode: Number(id) })) };
     else if (c.kind === 'managed') body[c.name] = { ...current[c.name], Value: c.value };
-    else body[c.name] = c.value === null && c.name === 'DefaultFormValue' ? -1 : c.value;
+    else body[c.env ?? c.name] = c.value === null && c.name === 'DefaultFormValue' ? -1 : c.value;
   }
   return body;
 }
@@ -558,17 +562,21 @@ function updateColumn(table, attr, current, ctx, warnings) {
   const name = `${table.logicalName}.${attr.logicalName}`;
   const owner = { table: table.logicalName };
   const steps = [];
-  const { changes, fixed } = compare(spec, current, columnProps(spec, attr), ctx);
-  for (const [p, now, wanted] of fixed) warnings.push(`${name} : ${p} ${show(now)} dans l'environnement, ${show(wanted)} dans le YAML (non modifié).`);
   const formula = current.SourceType === SOURCE_TYPES.Formula;
-  if (formula !== !!spec.SourceType) warnings.push(`${name} : ${formula ? 'colonne formule' : 'colonne simple'} dans l'environnement (non modifiée).`);
+  // Une colonne simple ne devient pas colonne formule : sa formule n'est pas comparée
+  const { changes, fixed } = compare(formula ? spec : { ...spec, Formula: undefined }, current, columnProps(spec, attr), ctx);
+  for (const [p, now, wanted] of fixed) warnings.push(`${name} : ${p} ${show(now)} dans l'environnement, ${show(wanted)} dans le YAML (non modifié).`);
+  if (formula !== !!spec.Formula) warnings.push(`${name} : ${formula ? 'colonne formule' : 'colonne simple'} dans l'environnement, ${formula ? 'sans' : 'avec'} Formula dans le YAML (non modifiée).`);
 
   for (const c of changes.filter((c) => c.loss)) warnings.push(`${name} : ${c.name} ${c.from} → ${c.to}, perte de données possible.`);
   if (changes.length) {
     const path = `${entityPath(table.logicalName)}/Attributes(LogicalName=${quote(attr.logicalName)})`;
     steps.push({
       kind: 'colonne', op: '~', ...owner, label: `${name} : ${describe(changes)}`,
-      run: (d) => d.put(path, updatedBody(current, changes, castName(spec.AttributeType)), { solution: ctx.solution }),
+      run: async (d) => {
+        await d.put(path, updatedBody(current, changes, castName(spec.AttributeType)), { solution: ctx.solution });
+        if (changes.some((c) => c.name === 'Formula')) return storedFormula(d, table, attr);
+      },
     });
   }
 
@@ -586,6 +594,13 @@ function updateColumn(table, attr, current, ctx, warnings) {
     steps.push(...optionSteps({ inserts: [], updates }, target, name, ctx, owner));
   }
   return steps;
+}
+
+// Dataverse réécrit la formule (noms d'affichage → noms logiques) : sans report dans le YAML, le plan suivant verrait un écart
+async function storedFormula(d, table, attr) {
+  const path = `${entityPath(table.logicalName)}/Attributes(LogicalName=${quote(attr.logicalName)})/${castName(attr.spec.AttributeType)}?$select=FormulaDefinition`;
+  const { FormulaDefinition } = await d.get(path);
+  if (FormulaDefinition !== attr.spec.Formula) return { note: `formule stockée sous la forme ${FormulaDefinition} : à reporter dans le YAML (ou \`pp tables pull\`)` };
 }
 
 // Une table tout juste créée n'est pas toujours lisible tout de suite (« does not exist ») : relecture répétée,
@@ -617,13 +632,14 @@ async function completeTable(d, table, ctx) {
 
 // --- Plan ---
 
-// Étapes dans l'ordre : choix globaux, tables, colonnes, lookups, relations N:N, clés, puis modifications de l'existant.
+// Étapes dans l'ordre : choix globaux, tables, colonnes, lookups, colonnes formule (elles peuvent lire les précédentes),
+// relations N:N, clés, puis modifications de l'existant.
 // Chaque étape : { kind, op (+ création, ~ modification), label, table?, optionSet?, run(dv) }.
 // Les écarts non applicables vont dans warnings, les blocages dans errors.
 // Une propriété absente du YAML vaut son défaut : le YAML décrit l'état complet (sauf les libellés absents, jamais effacés).
 export async function plan(dv, model, ctx) {
   const env = await readEnvironment(dv, model);
-  const steps = { optionSet: [], table: [], attribute: [], lookup: [], manyToMany: [], key: [], update: [] };
+  const steps = { optionSet: [], table: [], attribute: [], lookup: [], formula: [], manyToMany: [], key: [], update: [] };
   const warnings = [];
   const errors = [];
   const post = (path, body) => (d) => d.post(path, body, { solution: ctx.solution });
@@ -695,7 +711,7 @@ export async function plan(dv, model, ctx) {
         continue;
       }
       if (attr.isPrimary) continue;
-      const label = `${name} (${type}${attr.spec.SourceType ? ', formule' : ''})`;
+      const label = `${name} (${type}${attr.spec.Formula ? ', formule' : ''})`;
       if (type === 'Lookup') {
         const known = model.tables.some((t) => t.logicalName === attr.target && (t.isNew || env.tables.has(t.logicalName)));
         if (!known && !(await tableExists(dv, env, attr.target))) {
@@ -711,6 +727,16 @@ export async function plan(dv, model, ctx) {
       }
       // Libellés : erreur immédiate si une langue est inconnue ou non installée
       const body = attributeBody(attr, ctx);
+      if (attr.spec.Formula) {
+        steps.formula.push({
+          kind: 'colonne', op: '+', table: table.logicalName, label: `${label} : ${attr.spec.Formula}`,
+          run: async (d) => {
+            await d.post(`${path}/Attributes`, body, { solution: ctx.solution });
+            return storedFormula(d, table, attr);
+          },
+        });
+        continue;
+      }
       steps.attribute.push({
         kind: 'colonne',
         op: '+',

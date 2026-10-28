@@ -9,7 +9,7 @@
 #   - Options (liste de libellés) au lieu d'un OptionSet, valeurs générées avec le préfixe d'option du publisher ;
 #   - Lookup : Targets + options de relation, la relation 1:N est générée ;
 #   - ManyToMany : Target, la relation N:N et sa table d'intersection sont générées ;
-#   - SourceType: Formula au lieu de 3 (colonne formule, créée sans formule).
+#   - Formula (formule Power Fx) au lieu de SourceType 3 + FormulaDefinition.
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://pp-toolkit/tables.schema.yaml
 title: Specs de tables Dataverse (pp tables)
@@ -170,11 +170,12 @@ $defs:
       Description: { $ref: '#/$defs/Label' }
       RequiredLevel: { $ref: '#/$defs/RequiredLevel' }
       IsAuditEnabled: { type: boolean }
-      SourceType:
-        description: Colonne formule, créée sans formule (à saisir ensuite dans le maker)
-        const: Formula
+      Formula:
+        description: Colonne formule (Power Fx), validée par Dataverse à l'apply. Noms logiques des colonnes, comme Dataverse les stocke
+        type: string
+        minLength: 1
     allOf:
-      - if: { required: [SourceType] }
+      - if: { required: [Formula] }
         then:
           properties:
             AttributeType: { enum: [String, Integer, Decimal, Boolean, DateTime] }

@@ -144,7 +144,7 @@ Noms de propriétés et valeurs de la Web API (`EntityMetadata`, `*AttributeMeta
 | `AttributeType: Lookup` + `Targets` | relation 1:N générée (`RelationshipSchemaName` et `CascadeConfiguration` optionnels) |
 | `ManyToMany: [{ Target: contact }]` | relation N:N, `Entity1` = la table, `Entity2` = la cible, table d'intersection du même nom (`SchemaName` optionnel) |
 | `LogicalName: account` (au lieu de `SchemaName`) | table existante : on n'y ajoute que des colonnes, des clés et des relations N:N |
-| `SourceType: Formula` | `SourceType: 3` : colonne formule, créée sans formule (à saisir dans le maker) |
+| `Formula: pptst_nom & "!"` | `SourceType: 3` + `FormulaDefinition` : colonne formule (Power Fx) |
 
 Les références (`Targets`, `GlobalOptionSet`, `KeyAttributes`) visent d'abord un élément du YAML, par son nom sans préfixe ; sinon un nom logique existant.
 
@@ -166,14 +166,24 @@ Relations générées : nommées `<préfixe>_<table>_<colonne>_<cible>` (ex. `pp
 | `File` | `MaxSizeInKB` | 32768 (32 Mo) |
 | `Image` | `MaxSizeInKB`, `CanStoreFullImage`, `IsPrimaryImage` | 10240, false ; la première image de la table devient l'image principale |
 
-Communs : `SchemaName`, `DisplayName`, `Description`, `RequiredLevel` (None, Recommended, ApplicationRequired ; défaut None), `IsAuditEnabled` (défaut true, false pour les lookups et colonnes formule), `SourceType: Formula` (types `String`, `Integer`, `Decimal`, `Boolean`, `DateTime` ; texte limité à 4000 par Dataverse).
+Communs : `SchemaName`, `DisplayName`, `Description`, `RequiredLevel` (None, Recommended, ApplicationRequired ; défaut None), `IsAuditEnabled` (défaut true, false pour les lookups et colonnes formule), `Formula` (types `String`, `Integer`, `Decimal`, `Boolean`, `DateTime` ; texte limité à 4000 par Dataverse).
+
+## Colonnes formule
+
+`Formula` contient la formule Power Fx, modifiable ensuite comme toute propriété. Les colonnes formule sont créées après les autres colonnes et les lookups, qu'elles peuvent lire.
+
+- **Validation** : par Dataverse, à l'apply (syntaxe, noms, type du résultat, fonctions et types d'argument permis dans une colonne formule). Une erreur arrête l'apply sur cette colonne, avec le message de Dataverse (ex. « Use the Text function to convert numbers to text »). Pas de vérification locale : les colonnes formule n'acceptent qu'un sous-ensemble de Power Fx, avec leurs propres règles (pas de `Text()` sur une date ni sur un choix, par exemple), que le moteur canvas (`engine/fx/`) ne reproduit pas.
+- **Forme stockée** : Dataverse accepte les noms d'affichage (`'Nom' & 'Client'.'Account Name'`) mais stocke les noms logiques, lookups par leur propriété de navigation (`pptst_nom & pptst_Client.name`). `apply` signale une formule stockée sous une autre forme que celle du YAML : la reporter (ou `pp tables pull`), sinon le plan suivant verrait un écart. Écrire directement la forme stockée.
+- Le type du résultat ne peut pas changer (refusé par Dataverse). Une colonne simple ne devient pas colonne formule, ni l'inverse (signalé seulement).
+- `pull` récupère la formule ; une colonne formule sans formule (créée avant `Formula`) est ignorée, avec un message. Sans formule, la solution ne se réimporte plus (`Error while importing Formula fields`) : écrire `Formula` dans le YAML puis `pp tables apply`.
+- Dans la solution, les formules sont dans `Entities/<table>/Formulas/<table>-FormulaDefinitions.yaml`.
 
 Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, OrganizationOwned), `HasActivities`, `HasNotes`, `ChangeTrackingEnabled`, `IsAuditEnabled`, `IsQuickCreateEnabled`, `EntityColor` (tous à false ou vides par défaut), `PrimaryName` (obligatoire ; `RequiredLevel` par défaut ApplicationRequired, `MaxLength` 100), `Keys`, `ManyToMany`.
 
 ## Périmètre
 
-- Fait : tables, colonnes des types ci-dessus (dont fichier, image et formule sans formule), choix locaux et globaux, lookups, relations N:N, clés alternatives, compléments de tables existantes, modifications non destructives, libellés multilingues, pull.
-- Hors périmètre : réglages des relations N:N (menus associés, libellés), changements de type et suppressions par `apply`, formules des colonnes formule, formulaires et vues, colonnes calculées et cumuls.
+- Fait : tables, colonnes des types ci-dessus (dont fichier, image et formule), choix locaux et globaux, lookups, relations N:N, clés alternatives, compléments de tables existantes, modifications non destructives, libellés multilingues, pull.
+- Hors périmètre : réglages des relations N:N (menus associés, libellés), changements de type et suppressions par `apply`, formulaires et vues, colonnes calculées et cumuls.
 
 ## Points d'attention
 
