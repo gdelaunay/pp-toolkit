@@ -122,6 +122,8 @@ export function declaredSettings(appDir) {
       const setting = section === FLAGS ? flag(name) : CATALOG[section][name];
       if (!setting) fail(`réglage inconnu '${section}.${name}' (voir reference/app-settings.md)`);
       checkValue(`${section}.${name}`, setting, value, fail);
+      // Power Fx 1.0 : non proposé par Studio, et une app poussée avec l'indicateur ne s'ouvre plus dans Studio (relevé le 28/10/2026)
+      if (section === FLAGS && name === 'powerfxv1' && value === true) fail('Flags.powerfxv1 : true refusé (Studio ne propose pas Power Fx 1.0, et une app poussée avec cet indicateur ne s’ouvre plus)');
       result.push({ section, name, value, setting });
     }
   }

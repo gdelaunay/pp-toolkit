@@ -101,7 +101,7 @@ Liste complète (libellés Studio, clés, défauts) : [reference/app-settings.md
 - **Hors connexion** (`General.Offline`) : seul l'indicateur est écrit. Studio, lui, ajoute à l'activation un écran avec un bouton de synchronisation.
 - **Non gérés** : nom, icône et couleurs (`PublishInfo.json`, `meta.xml`), co-écriture (`meta.xml` de la solution).
 - **Après `pp push`** : Studio garde les réglages écrits hors Studio. Publier sans rien modifier ne réenregistre pas l'app : la version de pac est publiée telle quelle.
-- **Modèle** : `templates/apps/canvas/settings.yaml`, copié et appliqué par `pp apps new` : disposition réactive, limite de lignes à 2000, contrôles modernes, `App.OnStart` désactivé (démarrage par `App.StartScreen` et les formules nommées de `App.Formulas` ; actions de lancement dans `OnVisible` du premier écran, avec un garde puisqu'il se relance à chaque affichage). Power Fx 1.0 (`powerfxv1`) n'est pas activé : il change la sémantique de certaines formules.
+- **Modèle** : `templates/apps/canvas/settings.yaml`, copié et appliqué par `pp apps new` : disposition réactive, limite de lignes à 2000, contrôles modernes, `App.OnStart` désactivé (démarrage par `App.StartScreen` et les formules nommées de `App.Formulas` ; actions de lancement dans `OnVisible` du premier écran, avec un garde puisqu'il se relance à chaque affichage). Power Fx 1.0 (`powerfxv1`) n'est pas activé, et `settings.yaml` le refuse : Studio ne le propose pas et une app poussée avec l'indicateur ne s'ouvre plus correctement.
 
 Code : `core/canvas-settings.mjs` (catalogue des réglages).
 

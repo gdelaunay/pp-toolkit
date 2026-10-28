@@ -19,7 +19,7 @@
 4. **Module de tests** : tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée. Captures d'écran (`Screenshot`, vidéo, ou Playwright via les fonctions `Preview`) pour vérifier le rendu, par l'IA ou un humain.
 
 Moteur Power Fx, à compléter :
-- **Power Fx 1.0** : activer `powerfxv1` dans une app créée et enregistrée dans Studio (pas poussée depuis le YAML), comparer `compile_canvas` et `pa-formulas`, puis trancher son activation dans le modèle. Vérifier aussi que `pp apps sync` + `pp push` d'un `powerfxv1` ne casse pas l'app. Mode compatibilité : `CountRows({a:1})` (record pour une table) non signalé.
+- **Mode compatibilité** : `CountRows({a:1})` (record pour une table) non signalé.
 
 ## Power Automate
 
