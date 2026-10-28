@@ -15,7 +15,7 @@ apps/<App>/
 2. Modifier les `.pa.yaml`, et si besoin les tables de l'app (`pp apps add-table`).
 3. `pp validate` : validateurs ci-dessous. `--file <fichier>` limite la validation à l'app qui contient ce fichier.
 4. `pp pack` ou `pp push` : validation, repack des apps (`pac canvas pack`), puis pack de la solution et, pour `push`, import et publication. Une erreur de validation bloque.
-5. Ouvrir l'app modifiée dans Studio (exigence de pac pour une app packée depuis le YAML), l'enregistrer, puis `pp pull`.
+5. Ouvrir l'app modifiée dans Studio (exigence de pac pour une app packée depuis le YAML), l'enregistrer et la publier (l'export de la solution prend la version publiée), puis `pp pull`.
 
 ## Validateurs
 

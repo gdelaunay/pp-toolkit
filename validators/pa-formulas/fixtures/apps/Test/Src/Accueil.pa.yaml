@@ -68,3 +68,14 @@ Screens:
             Width: =carte1.Montant + 1
             Height: =carte1.Titre.Inconnu # attendu
             Visible: =Len(carte1.Titre) > 0
+      # Fonction de sortie (OutputFunction) : arité, types des arguments, type de retour, d'après compile_canvas
+      - lblFonctions:
+          Control: Label
+          Properties:
+            Text: =carte1.Formater("12") & carte1.Formater(true)
+            Width: =carte1.Formater() # attendu
+            Height: =carte1.Formater({x:1}) # attendu
+            X: =carte1.Formater(1, 2) # attendu
+            Y: =carte1.Inconnue(3) # attendu
+            Size: =carte1.Formater(1).x # attendu
+            Visible: =Len(carte1.Formater(1)) > 0

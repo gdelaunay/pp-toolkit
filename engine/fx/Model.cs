@@ -32,10 +32,17 @@ record Element(
     string? ItemScope,
     string? Items,
     Dictionary<string, string>? Props,
-    List<Rule>? Rules);
+    List<Rule>? Rules,
+    Dictionary<string, ComponentFunction?>? Functions);
+
+// Fonction d'un composant (Comp.Fn(x)) : type de retour et paramètres, tous obligatoires. null : fonction non modélisée
+// (entrée, action, événement), ses appels sont tolérés.
+record ComponentFunction(string Returns, List<Parameter> Params);
+record Parameter(string Name, string Type);
 
 // Formule d'une propriété. Expected : type attendu (vide : non vérifié). Behavior : propriété d'action (OnSelect…).
-record Rule(string Id, string Property, string Text, bool Behavior, string? Expected);
+// Params : paramètres en portée (corps d'une fonction de composant).
+record Rule(string Id, string Property, string Text, bool Behavior, string? Expected, Dictionary<string, string>? Params = null);
 
 // Source de données : table Dataverse typée (columns) ou source opaque (connecteur, Excel…)
 record DataSource(string Name, string Kind, string? LogicalName, List<Column>? Columns);

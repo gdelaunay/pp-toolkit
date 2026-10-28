@@ -19,6 +19,12 @@ ComponentDefinitions:
         Parameters:
           - Valeur:
               DataType: Number
+      Verifier:
+        PropertyKind: OutputFunction
+        DataType: Boolean
+        Parameters:
+          - Seuil:
+              DataType: Number
       OnValider:
         PropertyKind: Event
         ReturnType: Boolean
@@ -28,6 +34,7 @@ ComponentDefinitions:
       Height: =100
       Resume: =cmpCarte.Titre & " " & Text(cmpCarte.Montant)
       Formater: =Text(Valeur, "0.00")
+      Verifier: =cmpCarte.Montant > Seuil && Inconnu # attendu
     Children:
       - lblCarteTitre:
           Control: Label

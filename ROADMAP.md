@@ -12,7 +12,7 @@
 
 ## Prochaines étapes
 
-- **Moteur de validation canvas** : points 1 à 4 faits (voir ci-dessous). Reste : arguments des fonctions de composant (point 3), actions des tables (point 4).
+- **Moteur de validation canvas** : points 1 à 4 faits (voir ci-dessous). Reste : actions des tables (point 4).
 - **Validateur des colonnes formule**, puis **module de tests** (Test Engine) : voir « Étapes suivantes ».
 
 ## Moteur de validation canvas
@@ -37,7 +37,7 @@ Ce qu'il manque, dans l'ordre :
    - Ajoutés et comparés à `compile_canvas` (mêmes erreurs) : corps des fonctions utilisateur, types utilisateur, arguments des fonctions canvas (contrôle, record, table ou valeur simple), `RemoveIf`/`UpdateIf` évalués par ligne, `Patch(T, ThisItem, …)`, lookups et relations sur 4 niveaux.
    - `Reset` d'un contrôle non réinitialisable : fait, vérifié par `compile_canvas` sur les 113 contrôles du catalogue (43 réinitialisables ; le catalogue donne à tort une propriété `Reset` à `Classic/Icon`).
    - Composants locaux : propriétés Input/Output typées, définition vérifiée comme un écran. Comparé à `compile_canvas` (composant créé dans Studio, plus d'erreur 500) : mêmes erreurs pour les noms inconnus (définition et instance) et, via `pa-controls`, les propriétés d'instance (inconnue, sortie en écriture, `OnSelect` refusé ; X, Y, Width, Height, Visible, Fill acceptés).
-   - **À faire** : nombre et types des arguments d'une `OutputFunction` (`Comp.Fn("a", 2)` : Studio signale, nous non, fonction non typée).
+   - Fonctions de sortie (`OutputFunction`) typées : arité, arguments, retour, corps avec ses paramètres. Comparé à `compile_canvas` : mêmes erreurs. Restent non modélisés : `InputFunction`, actions, événements à paramètres.
    - `pa.schema.yaml` corrigé : `InputFunction` et `OutputFunction` prennent `DataType` et non `ReturnType`, comme l'exige Studio (schéma Microsoft en retard, voir `docs/canvas.md`).
 4. **Sources de données hors Studio** : fait, `pp apps add-table` / `pp apps sync` d'après `apps/<App>/datasources.yaml`, entrées écrites dans le `.msapr` comme Studio (test d'or : `node scripts/canvas-datasources-test.mjs`). Vérifié sur dev-gd : table vue et typée par Studio, formule qui l'utilise compilée. Doc : `docs/canvas.md`.
    - Studio ne réécrit pas les entrées à l'enregistrement (pull + diff : seul l'ordre des clés des vues change). `pp pull` garde `datasources.yaml`.

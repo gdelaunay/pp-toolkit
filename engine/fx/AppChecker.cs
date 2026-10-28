@@ -5,6 +5,7 @@ using System.Globalization;
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Core.Binding;
 using Microsoft.PowerFx.Core.Functions;
+using Microsoft.PowerFx.Core.Localization;
 using Microsoft.PowerFx.Core.Parser;
 using Microsoft.PowerFx.Core.Types;
 using Microsoft.PowerFx.Core.Utils;
@@ -80,10 +81,37 @@ sealed class AppChecker
 
     public List<Diagnostic> Run()
     {
+        AddComponentFunctions();
         AddUserFunctions();
         for (var pass = 0; pass < MaxPasses; pass++)
             if (!Infer()) break;
         return Verify();
+    }
+
+    // Fonctions de sortie des composants, dans l'espace de noms de la définition et de chaque instance (Comp.Fn(x))
+    void AddComponentFunctions()
+    {
+        foreach (var e in _model.Elements)
+            foreach (var (name, fn) in e.Functions ?? [])
+            {
+                if (fn == null) continue;
+                var parameters = fn.Params.Select(p => Types.Property(p.Type, _enums)._type).ToArray();
+                try { _config.AddFunction(new ComponentFunction(e.Name, name, Types.Property(fn.Returns, _enums)._type, parameters)); }
+                catch (Exception) { }
+            }
+    }
+
+    // Arguments vérifiés et convertis comme pour une fonction standard (Text et Boolean acceptés pour Number, vérifié par compile_canvas)
+    sealed class ComponentFunction(string component, string name, DType returns, DType[] parameters)
+        : BuiltinFunction(new DPath().Append(new DName(component)), name, name, (_) => name, FunctionCategories.Behavior,
+            returns, 0, parameters.Length, parameters.Length, parameters)
+    {
+        public override bool IsSelfContained => true;
+
+        public override IEnumerable<TexlStrings.StringGetter[]> GetSignatures()
+        {
+            yield return parameters.Select(_ => (TexlStrings.StringGetter)(_ => name)).ToArray();
+        }
     }
 
     // Fonctions utilisateur de App.Formulas (Nom(x: Number): Number = …), déclarées avant toute vérification
@@ -166,6 +194,8 @@ sealed class AppChecker
     {
         var local = new SymbolTable { DebugName = "rule" };
         var tables = new List<ReadOnlySymbolTable> { local };
+
+        foreach (var (name, type) in rule.Params ?? []) TryAdd(local, name, Types.Property(type, _enums));
 
         var unknownRow = false;
         var scope = e.ItemScope;
@@ -418,9 +448,9 @@ sealed class AppChecker
         }
     }
 
-    // Définition ou instance de composant : ses fonctions, actions et événements (Comp.Fn(x)) ne sont pas modélisés
-    bool IsComponent(string name) =>
-        _elements.TryGetValue(name, out var e) && (e.Kind == "component" || e.Control == "CanvasComponent");
+    // Fonction d'entrée, action ou événement d'un composant (Comp.Fn(x)) : non modélisés, appels tolérés
+    bool IsOpaqueFunction(string component, string function) =>
+        _elements.TryGetValue(component, out var e) && e.Functions?.TryGetValue(function, out var fn) == true && fn == null;
 
     // Noeuds dont le type n'est pas connu (sources opaques, champs non typés, ligne inconnue) : erreurs qui les touchent ignorées
     List<Span> FuzzySpans(TexlNode root, TexlBinding binding, bool unknownRow)
@@ -436,7 +466,7 @@ sealed class AppChecker
                 || (node is DottedNameNode d && fuzzy.Contains(d.Left))
                 || (node is CallNode c && !c.Head.Namespace.IsRoot
                     && (CanvasLibrary.Namespaces.Contains(c.Head.Namespace.Name.Value) || _opaque.Contains(c.Head.Namespace.Name.Value)
-                        || IsComponent(c.Head.Namespace.Name.Value)));
+                        || IsOpaqueFunction(c.Head.Namespace.Name.Value, c.Head.Name.Value)));
             if (isFuzzy) fuzzy.Add(node);
         }
         return fuzzy.Select(n => n.GetCompleteSpan()).ToList();

@@ -161,7 +161,7 @@ async function create(project, [displayName], { format = 'tablette' }) {
   writeFileSync(solutionXml, xml.replace(/(\s*)<\/RootComponents>/, (m, indent) => `${indent}  ${root}${m}`));
   await pac('canvas', 'pack', '--sources', dir, '--msapp', join(apps, `${name}_DocumentUri.msapp`), '--layout', 'SourceCode', '--overwrite');
 
-  console.log(styleText('green', `\nApp ${displayName} créée (${format}) : apps/${name}/`) + '\n`pp push`, puis ouvrir l\'app dans Studio et l\'enregistrer (exigence de pac pour une app packée depuis le YAML), puis `pp pull`.');
+  console.log(styleText('green', `\nApp ${displayName} créée (${format}) : apps/${name}/`) + '\n`pp push`, puis ouvrir l\'app dans Studio, l\'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML), puis `pp pull`.');
 }
 
 export default async function apps(project, { args, yes, format }) {

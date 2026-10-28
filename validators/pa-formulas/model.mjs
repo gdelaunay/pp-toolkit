@@ -43,8 +43,16 @@ const COMPONENT_TYPES = { Text: 'Text', Number: 'Number', Currency: 'Number', Bo
 // Propriétés de tout composant (instance et définition)
 const COMPONENT_BASE = { X: 'Number', Y: 'Number', Width: 'Number', Height: 'Number', Visible: 'Boolean', Fill: 'Color' };
 
-// Composants locaux (ComponentDefinitions) : propriétés lisibles, entrées des instances et de la définition.
-// Fonctions, actions, événements à paramètres : formules non vérifiées (type Function), appels Comp.Fn(x) tolérés (AppChecker)
+// Paramètres d'une propriété fonction : [{ name, type }] (Default ne rend pas le paramètre optionnel, vérifié par compile_canvas)
+function parameters(prop) {
+  const seq = prop.value?.get?.('Parameters', true);
+  return (isSeq(seq) ? seq.items : []).flatMap((item) => pairs(item).map((p) => ({
+    name: keyOf(p), type: COMPONENT_TYPES[p.value?.get?.('DataType')] ?? 'Untyped' })));
+}
+
+// Composants locaux (ComponentDefinitions) : propriétés lisibles, entrées des instances et de la définition, fonctions de sortie
+// (OutputFunction : Comp.Fn(x) typé, corps vérifié avec ses paramètres). Fonctions d'entrée, actions, événements à paramètres :
+// formules non vérifiées (type Function), appels Comp.Fn(x) tolérés (AppChecker)
 function componentDefinitions(files) {
   const components = new Map();
   for (const file of files) {
@@ -57,6 +65,7 @@ function componentDefinitions(files) {
       const props = { ...COMPONENT_BASE };
       const instanceInputs = Object.fromEntries(Object.entries(COMPONENT_BASE).map(([k, type]) => [k, { type }]));
       const definitionInputs = { Width: { type: 'Number' }, Height: { type: 'Number' }, Fill: { type: 'Color' }, OnReset: { type: 'Behavior' } };
+      const functions = {};
       for (const p of pairs(def.get('CustomProperties', true))) {
         const prop = keyOf(p);
         const kind = p.value?.get?.('PropertyKind');
@@ -70,13 +79,19 @@ function componentDefinitions(files) {
           definitionInputs[prop] = { type };
         } else if (kind === 'Event') {
           instanceInputs[prop] = { type: params ? 'Function' : 'Behavior' };
+          functions[prop] = null;
         } else if (kind === 'InputFunction') {
           instanceInputs[prop] = { type: 'Function' };
+          functions[prop] = null;
+        } else if (kind === 'OutputFunction') {
+          functions[prop] = { returns: type, params: parameters(p) };
+          definitionInputs[prop] = { type, params: functions[prop].params };
         } else {
           definitionInputs[prop] = { type: 'Function' };
+          functions[prop] = null;
         }
       }
-      components.set(keyOf(pair), { props, instanceInputs, definitionInputs });
+      components.set(keyOf(pair), { props, instanceInputs, definitionInputs, functions });
     }
   }
   return components;
@@ -126,7 +141,7 @@ export class AppModel {
       const def = this.components.get(name);
       if (!def) continue;
       this.add(ctx, { name, kind: 'component', control: 'Component', parent: null, screen: name, itemScope: null, items: null,
-        props: def.props }, pair.value?.get?.('Properties', true), def.definitionInputs);
+        props: def.props, functions: def.functions }, pair.value?.get?.('Properties', true), def.definitionInputs);
       this.children(ctx, pair.value?.get?.('Children', true), { name, screen: name, scope: null, control: null, variant: null });
     }
   }
@@ -148,7 +163,7 @@ export class AppModel {
       ? this.components.get(String(node.get('ComponentName') ?? '')) : null;
     if (component) {
       this.add(ctx, { name, kind: 'control', control: 'CanvasComponent', parent: parent.name, screen: parent.screen,
-        itemScope: parent.scope, items: null, props: component.props }, node.get('Properties', true), component.instanceInputs);
+        itemScope: parent.scope, items: null, props: component.props, functions: component.functions }, node.get('Properties', true), component.instanceInputs);
       return;
     }
     if (control) {
@@ -184,7 +199,9 @@ export class AppModel {
       const id = String(this.rules.size);
       this.rules.set(id, { file: ctx.file, owner: element.name, property, text, node, lineCounter: ctx.lineCounter,
         starts: lineStarts(ctx.source, node, node.value) });
-      element.rules.push({ id, property, text, behavior, expected: unknownControl || behavior || !def ? null : typeOf(def) });
+      // Corps d'une fonction de sortie : ses paramètres en portée
+      const params = def?.params && Object.fromEntries(def.params.map((p) => [p.name, p.type]));
+      element.rules.push({ id, property, text, behavior, expected: unknownControl || behavior || !def ? null : typeOf(def), params });
     }
     this.elements.push(element);
   }
