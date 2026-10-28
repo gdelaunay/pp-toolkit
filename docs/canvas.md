@@ -50,7 +50,7 @@ Tables:
 |---|---|
 | `pp apps add-table <App> <table…>` | ajoute les tables à `datasources.yaml` (créé au besoin avec les tables déjà dans l'app), puis synchronise |
 | `pp apps new <Nom> [--format tablette\|telephone]` | crée une app vide d'après `templates/apps/canvas/` (un seul modèle, le format change taille, orientation et points de rupture ; réglages par défaut du modèle, voir Réglages de l'app) : sources dans `apps/<préfixe>_<nom>_<5 hexa>/`, déclaration et `.msapp` dans la solution du projet. Ensuite `pp push`, ouvrir et enregistrer dans Studio, `pp pull` |
-| `pp apps sync [App…]` | régénère toutes les tables déclarées et écrit les réglages de `settings.yaml` (défaut : toutes les apps qui ont l'un des deux fichiers) ; tables de l'app absentes du fichier : retirées après confirmation (`--yes`) |
+| `pp apps sync [App…] [--refresh]` | génère les tables déclarées absentes de l'app et écrit les réglages de `settings.yaml` (défaut : toutes les apps qui ont l'un des deux fichiers) ; tables de l'app absentes du fichier : retirées après confirmation (`--yes`). Les tables déjà présentes ne sont pas régénérées (hors ligne s'il n'y a rien à générer) : `--refresh` relit leur schéma dans l'environnement |
 | `pp tables apply` | après publication, régénère les tables modifiées dans les apps qui les utilisent |
 
 `<App>` est le nom du dossier dans `apps/`, les tables sont désignées par leur nom logique.

@@ -24,20 +24,25 @@ function appDir(project, name) {
   return dir;
 }
 
-// Connexion v9.0, catalogue des tables chargé une fois pour toutes les apps
-async function session(project) {
-  console.log(styleText('gray', `\nConnexion à ${project.envUrl}…`));
-  const dv = await connect(project, { version: '9.0' });
-  return { dv, catalog: await entityCatalog(dv) };
+// Connexion v9.0 et catalogue des tables, établis au premier appel puis partagés entre les apps (aucun appel : hors ligne)
+function session(project) {
+  let pending;
+  return () => pending ??= (async () => {
+    console.log(styleText('gray', `Connexion à ${project.envUrl}…`));
+    const dv = await connect(project, { version: '9.0' });
+    return { dv, catalog: await entityCatalog(dv) };
+  })();
 }
 
-async function generate({ dv, catalog }, table) {
+async function generate(ctx, table) {
+  const { dv, catalog } = await ctx();
   if (!catalog.has(table)) throw new Error(`Table inconnue dans l'environnement : ${table}`);
   return tableEntries(dv, table, catalog);
 }
 
-// Met le .msapr en accord avec datasources.yaml : tables déclarées (re)générées, tables non déclarées retirées après confirmation
-async function syncApp(project, ctx, dir, { yes }) {
+// Met le .msapr en accord avec datasources.yaml : tables déclarées absentes générées (toutes avec refresh), tables non
+// déclarées retirées après confirmation. Les tables présentes ne sont pas régénérées : pp tables apply le fait quand elles changent
+async function syncApp(project, ctx, dir, { yes, refresh }) {
   const msapr = msaprOf(dir);
   const declared = declaredTables(dir);
   let sources = readSources(msapr);
@@ -50,8 +55,10 @@ async function syncApp(project, ctx, dir, { yes }) {
     if (ok) for (const t of removed) sources = removeTable(sources, t.logicalName);
     else console.log(styleText('yellow', `Tables gardées : ajoute-les à ${DECLARATION} pour ne plus voir ce message${process.stdin.isTTY ? '' : ', ou relance avec --yes pour les retirer'}.`));
   }
-  const present = new Set(tablesIn(sources).map((t) => t.logicalName));
-  for (const table of declared) {
+  const present = new Set(tablesIn(sources).map((t) => t.logicalName.toLowerCase()));
+  const kept = refresh ? [] : declared.filter((t) => present.has(t));
+  if (kept.length) console.log(styleText('gray', `= ${kept.join(', ')} : déjà dans l'app, non régénérée(s) (--refresh pour relire leur schéma)`));
+  for (const table of declared.filter((t) => !kept.includes(t))) {
     process.stdout.write(`${present.has(table) ? styleText('cyan', '~') : styleText('green', '+')} ${table}… `);
     const entries = await generate(ctx, table);
     sources = addTable(sources, entries);
@@ -76,8 +83,7 @@ async function sync(project, names, options) {
   for (const dir of dirs) {
     if (!managed(dir)) throw new Error(`${relative(project.root, dir)} : ni ${DECLARATION} ni ${SETTINGS}`);
   }
-  // Connexion seulement pour les sources de données
-  const ctx = dirs.some((d) => existsSync(join(d, DECLARATION))) ? await session(project) : undefined;
+  const ctx = session(project);
   for (const dir of dirs) {
     if (existsSync(join(dir, DECLARATION))) await syncApp(project, ctx, dir, options);
     else console.log(styleText('bold', `\n${relative(project.root, dir)}`));
@@ -92,8 +98,9 @@ async function addTables(project, [name, ...tables], options) {
   const dir = appDir(project, name);
   const declared = declaredTables(dir) ?? tablesIn(readSources(msaprOf(dir))).map((t) => t.logicalName.toLowerCase());
   const added = tables.map((t) => t.toLowerCase()).filter((t) => !declared.includes(t));
-  const ctx = await session(project);
-  for (const table of added) if (!ctx.catalog.has(table)) throw new Error(`Table inconnue dans l'environnement : ${table}`);
+  const ctx = session(project);
+  const { catalog } = await ctx();
+  for (const table of added) if (!catalog.has(table)) throw new Error(`Table inconnue dans l'environnement : ${table}`);
   writeDeclaration(dir, [...declared, ...added]);
   console.log(styleText('gray', `${relative(project.root, join(dir, DECLARATION))} : ${added.length ? `${added.join(', ')} ajoutée(s)` : 'déjà à jour'}`));
   await syncApp(project, ctx, dir, options);
@@ -113,7 +120,7 @@ export async function refreshApps(project, tables) {
     }
   });
   if (!targets.length) return;
-  const ctx = await session(project);
+  const ctx = session(project);
   for (const { dir, msapr, used } of targets) {
     let sources = readSources(msapr);
     for (const table of used) sources = addTable(sources, await generate(ctx, table));
@@ -183,9 +190,9 @@ async function create(project, [displayName], { format = 'tablette' }) {
   console.log(styleText('green', `\nApp ${displayName} créée (${format}) : apps/${name}/`) + '\n`pp push`, puis ouvrir l\'app dans Studio, l\'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML), puis `pp pull`.');
 }
 
-export default async function apps(project, { args, yes, format }) {
+export default async function apps(project, { args, yes, refresh, format }) {
   const [action = 'sync', ...rest] = args;
-  if (action === 'sync') return sync(project, rest, { yes });
+  if (action === 'sync') return sync(project, rest, { yes, refresh });
   if (action === 'add-table') return addTables(project, rest, { yes });
   if (action === 'new') return create(project, rest, { format });
   throw new Error(`Action inconnue : ${action} (sync, add-table ou new)`);
