@@ -9,7 +9,7 @@ mon-projet/            repo Git du projet
   .pp/                 ce toolkit (sous-module)
   pp.config.json       solution et environnements, écrit par pp init
   solutions/<nom>/     sources de la solution, extraites par pp pull
-  apps/<nom>/          canvas apps décompressées (+ datasources.yaml, settings.yaml)
+  apps/<nom>/          canvas apps décompressées (+ datasources.yaml, settings.yaml, tests/)
   tables/*.yaml        specs des tables (pp tables)
 ```
 
@@ -64,7 +64,7 @@ pp init
 | `push` | `pack`, puis import et publish sur `--env` |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
 | `tables [apply\|pull]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution, ou (`pull`) récupère l'environnement dans le YAML ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation |
-| `apps [sync\|add-table\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml` et les réglages de `settings.yaml`, `add-table <App> <table…>` ajoute des tables, `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
+| `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml`, les réglages de `settings.yaml` et les tests de `tests/`, `add-table <App> <table…>` ajoute des tables, `tests pull <App>` / `tests sync [App…]` extraient ou écrivent les tests Test Studio ([docs/tests.md](docs/tests.md)), `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
 Toute erreur de validation bloque `pack`, `push`, `check` et `tables`.
@@ -76,6 +76,7 @@ Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s
 | Module | Doc |
 |---|---|
 | Canvas apps : cycle de travail, validateurs, tables Dataverse des apps | [docs/canvas.md](docs/canvas.md) |
+| Tests Test Studio : `apps/<App>/tests/*.yaml`, `pp apps tests` | [docs/tests.md](docs/tests.md) |
 | Formules Power Fx : validateur `pa-formulas`, moteur `engine/fx/` | [docs/powerfx.md](docs/powerfx.md) |
 | Tables Dataverse : specs `tables/*.yaml`, `pp tables` | [docs/tables.md](docs/tables.md) |
 | État et suite du projet | [ROADMAP.md](ROADMAP.md) |

@@ -1,0 +1,86 @@
+# Tests Test Studio
+
+Les tests d'interface d'une canvas app s'écrivent en YAML dans le toolkit, puis sont injectés dans l'app sous forme de tests [Test Studio](https://learn.microsoft.com/power-apps/maker/canvas-apps/test-studio), jouables depuis Power Apps Studio ou un navigateur (play link). Test Engine (`pac test run`) est déprécié depuis avril 2026 et n'est pas utilisé.
+
+pa.yaml v3.0 interdit `AppTest`, `TestCase` et `TestSuite` : les tests ne peuvent vivre que dans le `.msapr` (`msapp/AppTests/<id>.json`). Le toolkit les déclare donc dans des fichiers YAML propres, à côté des sources :
+
+```
+apps/<App>/
+  tests/
+    _app.yaml        propriétés globales des tests (facultatif)
+    <suite>.yaml     une suite de tests par fichier
+```
+
+## Format
+
+Une suite par fichier, d'après la hiérarchie de Test Studio : suite → cas → étapes (une formule Power Fx par étape). Noms repris de la doc Microsoft ([Working with Test Studio](https://learn.microsoft.com/power-apps/maker/canvas-apps/working-with-test-studio)) :
+
+```yaml
+# apps/<App>/tests/envoi-de-kudos.yaml
+Id: e89e005b-ba17-4de2-9088-679b2e189bc7   # GUID de la suite (play link) ; voir « Identifiants »
+Suite: Envoi de kudos
+Description: Vérifier la création d'un kudo   # facultatif
+Cases:
+  - Id: 71e1434a-17d8-4e2a-863e-ab613d93c381
+    Name: Créer un kudo
+    Description: Depuis l'écran d'accueil     # facultatif
+    Steps:
+      - Description: Destinataire              # facultative : Studio affiche la formule si elle est absente
+        Formula: SetProperty(txtDest.Text, "x@y.fr")
+      - Select(btnEnvoyer)                     # une étape peut être une formule seule
+      - Assert(CountRows(Kudos) = avant + 1, "un kudo créé")
+```
+
+Schéma : [reference/schemas/app-tests.schema.yaml](../reference/schemas/app-tests.schema.yaml) (associé aux fichiers dans Zed).
+
+Propriétés globales, dans `_app.yaml` (noms affichés dans Studio ; toutes facultatives) :
+
+```yaml
+# apps/<App>/tests/_app.yaml
+OnTestCaseStart: Navigate(Accueil); Set(avant, CountRows(Kudos))
+OnTestCaseComplete: Trace("case done")
+OnTestSuiteComplete: Trace("suite done")
+```
+
+Fonctions propres aux tests (doc : [Assert](https://learn.microsoft.com/power-platform/power-fx/reference/function-assert), [SetProperty](https://learn.microsoft.com/power-platform/power-fx/reference/function-setproperty), [Trace](https://learn.microsoft.com/power-platform/power-fx/reference/function-trace)) : `Assert(expr, msg?)`, `SetProperty(Ctrl.Prop, valeur)` (couples contrôle/propriété imposés par Studio), `Select`, `Trace`. Dans les étapes, les enregistrements `TestCaseInfo`, `TestCaseResult` et `TestSuiteResult` de la doc sont disponibles. Formules en Power Fx « invariant » : séparateur d'arguments anglo-saxon (virgule), comme dans les `.pa.yaml` — Studio traduit selon la locale à l'affichage.
+
+## Commandes
+
+| Commande | Effet |
+|---|---|
+| `pp apps tests pull <App>` | extrait les tests du `.msapr` dans `apps/<App>/tests/*.yaml` (tests créés ou modifiés dans Studio) |
+| `pp apps tests sync [App…]` | écrit `tests/*.yaml` dans le `.msapr` (défaut : toutes les apps qui ont un dossier `tests/`) |
+| `pp apps sync` | fait aussi la synchronisation des tests, avec les tables et les réglages |
+
+Ensuite `pp pack` / `pp push` comme d'habitude. **Pour que les tests soient jouables, l'app doit être publiée** : après `pp push`, publier dans Studio (ou jouer la version publiée existante). Test Studio s'ouvre depuis l'app en édition : Outils avancés → Ouvrir les tests ; le play link d'une suite ou d'un cas (Copier le lien de lecture) est stable et utilisable dans un navigateur ou un pipeline.
+
+Le validateur `pa-tests` vérifie le schéma des YAML, l'unicité des noms de suites et de cas et des GUID, et que le `.msapr` contient exactement les tests déclarés (erreur `sync` sinon : `pp apps sync` ou `pp apps tests pull`). Une erreur bloque `pack`, `push` et `check`.
+
+## Identifiants et stabilité
+
+- **Suites et cas** : identifiés dans l'app par un GUID, qui fait le play link (`__PATestSuiteId` / `__PATestCaseId`). `Id` dans le YAML le fixe ; absent, il est **dérivé du nom** (UUID v5 de l'Id de l'app et du nom) : même YAML sur deux machines = mêmes liens. Renommer une suite ou un cas sans `Id` explicite change son GUID ; `pp apps sync` écrit l'`Id` dérivé dans le fichier pour figer le lien.
+- **`ControlUniqueId`** : numérotation interne des contrôles du `.msapr`. Ceux des tests existants sont conservés, les nouveaux nœuds prennent la suite du dernier id des `Controls/*.json`.
+- **Fichier `AppTests/<id>.json`** : `<id>` = `ControlUniqueId` du nœud racine `AppTest` (relevé sur une app Studio : `2.json`). Créé à la première sync si l'app n'a pas de tests.
+
+## Format dans le `.msapr` (relevé)
+
+Relevé sur une app créée et publiée dans Studio (environnement dev-gd, app « PP Tests Studio ») : `reference/apptests/studio-sample.json`. Un seul fichier `msapp/AppTests/<id>.json`, arbre de contrôles :
+
+```
+AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplete, OnTestSuiteComplete)
+  └ TestSuite   (Name = GUID ; Rules : DisplayName, Description — littéraux Power Fx)
+      └ TestCase   (Name = GUID ; Rules : DisplayName, Description, Step1…StepN, TestStepsMetadata)
+```
+
+- `TestStepsMetadata` : littéral Power Fx contenant un JSON `[{Description, Rule: "StepN", ScreenId: null}]` — les descriptions affichées dans la grille de Test Studio. Studio recopie la formule comme description quand elle est laissée vide (en locale française, avec `;`) ; `pp apps tests pull` ne la répète pas dans le YAML.
+- Les noms internes des propriétés globales sont `OnTestStart`, `OnTestComplete`, `OnTestSuiteComplete` (pas de propriété par suite : le panneau « Tester » de Studio est global à l'app, malgré ce que dit la doc).
+- Studio écrit le fichier en CRLF, sans BOM, avec un ordre de `ControlPropertyState` qui lui est propre (reproduit pour des fichiers identiques octet pour octet).
+- Aller-retour vérifié hors ligne par `node scripts/canvas-tests-roundtrip.mjs` : pull → YAML → sync reproduit le sample octet pour octet ; `node scripts/pa-tests-validator-test.mjs` couvre le validateur.
+
+## Limites
+
+- **Exécution en local : non**. Microsoft ne documente aucun lanceur local non déprécié ; les tests se jouent dans Studio ou via le play link (app publiée). Piste documentée pour automatiser : ouvrir le play link avec Playwright ([guide Microsoft](https://learn.microsoft.com/power-platform/developer/playwright-samples/migration-guide)) et collecter les résultats via `OnTestCaseComplete`.
+- **Formules des étapes non typées** : `Assert`, `SetProperty`, `Trace`, `TestCaseInfo`… sont absents de `engine/fx/` ; `pa-formulas` ne valide pas encore les tests (contrairement aux écrans). Les noms de contrôles des formules ne sont pas vérifiés non plus.
+- Les tests ne sont pas extraits en pa.yaml et n'apparaissent pas dans les sources `Src/` : tout passe par le `.msapr`.
+
+Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur).

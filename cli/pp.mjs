@@ -27,8 +27,10 @@ Options :
 pp init [dossier]    prépare un projet (défaut : dossier courant)
 pp tables [plan|apply]   applique tables/*.yaml à l'environnement (défaut : plan)
 pp tables pull [table…]  récupère l'environnement dans tables/*.yaml (tables nommées : nouveau fichier)
-pp apps sync [App…]      écrit dans le .msapr les tables de datasources.yaml et les réglages de settings.yaml (défaut : toutes les apps qui en ont un)
+pp apps sync [App…]      écrit dans le .msapr les tables de datasources.yaml, les réglages de settings.yaml et les tests de tests/ (défaut : toutes les apps qui en ont un)
 pp apps add-table <App> <table…>   ajoute des tables à datasources.yaml, puis synchronise l'app
+pp apps tests pull <App>   extrait les tests Test Studio de l'app dans apps/<App>/tests/*.yaml
+pp apps tests sync [App…]   écrit tests/*.yaml dans le .msapr
 pp apps new <Nom> [--format tablette|telephone]   crée une app vide dans la solution (défaut : tablette)`;
 
 const { values, positionals } = parseArgs({
@@ -45,10 +47,12 @@ const { values, positionals } = parseArgs({
   },
 });
 
-// Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer
+// Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer.
+// `pp apps tests` est hors ligne (lecture/écriture du .msapr local) : pas de profil exigé.
 const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'apps']);
 
 const [name, ...rest] = positionals;
+const needsPac = online.has(name) && !(name === 'apps' && rest[0] === 'tests');
 if (values.help || !name) {
   console.log(usage);
   process.exit(name || values.help ? 0 : 1);
@@ -63,7 +67,7 @@ try {
   const { default: run } = await import(pathToFileURL(commandFile));
   // init crée le projet : il n'y en a pas encore à charger
   const project = name === 'init' ? undefined : loadProject(values);
-  if (online.has(name)) project.tenant = await ensurePac(project.config.pac);
+  if (needsPac) project.tenant = await ensurePac(project.config.pac);
   await run(project, { ...values, args: rest });
 } catch (e) {
   console.error(styleText('red', e.message));

@@ -1,11 +1,14 @@
-// pp apps [sync|add-table|new] : tables Dataverse (apps/<App>/datasources.yaml) et réglages (apps/<App>/settings.yaml)
-// des canvas apps, écrits dans le .msapr comme Studio le ferait. Ensuite, pp pack / pp push ; pa-formulas les voit dès l'écriture.
+// pp apps [sync|add-table|new|tests] : tables Dataverse (apps/<App>/datasources.yaml), réglages (apps/<App>/settings.yaml)
+// et tests Test Studio (apps/<App>/tests/*.yaml) des canvas apps, écrits dans le .msapr comme Studio le ferait.
+// Ensuite, pp pack / pp push ; pa-formulas les voit dès l'écriture.
 import { randomBytes, randomUUID } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { styleText } from 'node:util';
 import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSources, removeTable, tableEntries, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
 import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
+import { applyTests, declaredAppTests, declaredTests, persistSuiteId, readAppTests, suiteId, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
+import { appNamespace } from '../../core/canvas-tests.mjs';
 import { connect } from '../../core/dataverse.mjs';
 import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
@@ -68,8 +71,7 @@ async function syncApp(project, ctx, dir, { yes, refresh }) {
 }
 
 // Écrit settings.yaml dans le .msapr, et l'affichage dans les Tags du meta.xml de la solution ; affiche les réglages changés
-function syncSettings(project, dir) {
-  const declared = declaredSettings(dir);
+function syncSettings(project, dir) {  const declared = declaredSettings(dir);
   if (!declared) return;
   const msapr = msaprOf(dir);
   const changes = applySettings(msapr, declared);
@@ -83,18 +85,59 @@ function syncSettings(project, dir) {
   }
 }
 
-async function sync(project, names, options) {
-  const managed = (d) => existsSync(join(d, DECLARATION)) || existsSync(join(d, SETTINGS));
-  const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter(managed);
-  if (!dirs.length) throw new Error(`Aucune app avec ${DECLARATION} ou ${SETTINGS} : \`pp apps add-table <App> <table…>\` crée le premier.`);
+// Écrit tests/*.yaml dans le .msapr (msapp/AppTests/<id>.json) ; affiche les suites et cas ajoutés, retirés ou modifiés
+function syncTests(project, dir) {
+  const declared = declaredTests(dir);
+  if (!declared) return;
+  const msapr = msaprOf(dir);
+  const res = applyTests(msapr, declared, declaredAppTests(dir));
+  for (const line of res.changes) {
+    const mark = line.startsWith('+') ? 'green' : line.startsWith('-') ? 'red' : 'cyan';
+    console.log(styleText(mark, line.trimStart()[0]) + ' ' + line.trimStart().slice(1));
+  }
+  // GUID dérivés des noms : écrits dans le YAML pour que le play link ne bouge plus, même si la suite est renommée
+  for (const { file, suite } of declared) persistSuiteId(file, suiteId(appNamespace(msapr), suite));
+  console.log(res.changed
+    ? styleText('gray', `${TESTS_DIR}/ : ${res.changes.length || 'aucun'} changement(s) écrit(s) dans ${res.entry}`)
+    : styleText('gray', `${TESTS_DIR}/ : tests à jour`));
+}
+
+// pp apps tests pull <App> : extrait les tests du .msapr vers apps/<App>/tests/*.yaml
+function pullTests(project, [name]) {
+  if (!name) throw new Error('Usage : pp apps tests pull <App>');
+  const dir = appDir(project, name);
+  const msapr = msaprOf(dir);
+  if (!readAppTests(msapr)) throw new Error(`${name} : aucun test dans l'app (créés dans Studio, puis publiés)`);
+  const written = writeTestsYaml(dir, msapr);
+  for (const file of written) console.log(`${styleText('green', '+')} ${relative(project.root, file)}`);
+  console.log(styleText('green', `\nTests extraits dans ${relative(project.root, join(dir, TESTS_DIR))}/.`)
+    + ' `pp apps sync` les réécrit dans le .msapr à partir de ces fichiers.');
+}
+
+// pp apps tests sync [App…] : écrit tests/*.yaml dans le .msapr des apps concernées
+function syncTestsOnly(project, names) {
+  const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter((d) => existsSync(join(d, TESTS_DIR)));
+  if (!dirs.length) throw new Error(`Aucune app avec ${TESTS_DIR}/ : \`pp apps tests pull <App>\` extrait les tests créés dans Studio.`);
   for (const dir of dirs) {
-    if (!managed(dir)) throw new Error(`${relative(project.root, dir)} : ni ${DECLARATION} ni ${SETTINGS}`);
+    console.log(styleText('bold', `\n${relative(project.root, dir)}`));
+    syncTests(project, dir);
+  }
+  console.log(styleText('green', '\n.msapr à jour.') + ' `pp pack` ou `pp push` pour les envoyer.');
+}
+
+async function sync(project, names, options) {
+  const managed = (d) => existsSync(join(d, DECLARATION)) || existsSync(join(d, SETTINGS)) || existsSync(join(d, TESTS_DIR));
+  const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter(managed);
+  if (!dirs.length) throw new Error(`Aucune app avec ${DECLARATION}, ${SETTINGS} ou ${TESTS_DIR}/ : \`pp apps add-table <App> <table…>\` crée le premier.`);
+  for (const dir of dirs) {
+    if (!managed(dir)) throw new Error(`${relative(project.root, dir)} : ni ${DECLARATION}, ni ${SETTINGS}, ni ${TESTS_DIR}/`);
   }
   const ctx = session(project);
   for (const dir of dirs) {
     if (existsSync(join(dir, DECLARATION))) await syncApp(project, ctx, dir, options);
     else console.log(styleText('bold', `\n${relative(project.root, dir)}`));
     syncSettings(project, dir);
+    syncTests(project, dir);
   }
   console.log(styleText('green', '\n.msapr à jour.') + ' `pp pack` ou `pp push` pour les envoyer.');
 }
@@ -202,5 +245,11 @@ export default async function apps(project, { args, yes, refresh, format }) {
   if (action === 'sync') return sync(project, rest, { yes, refresh });
   if (action === 'add-table') return addTables(project, rest, { yes });
   if (action === 'new') return create(project, rest, { format });
-  throw new Error(`Action inconnue : ${action} (sync, add-table ou new)`);
+  if (action === 'tests') {
+    const [sub = 'sync', ...subRest] = rest;
+    if (sub === 'pull') return pullTests(project, subRest);
+    if (sub === 'sync') return syncTestsOnly(project, subRest);
+    throw new Error(`Action inconnue : pp apps tests ${sub} (pull ou sync)`);
+  }
+  throw new Error(`Action inconnue : ${action} (sync, add-table, new ou tests)`);
 }

@@ -1,4 +1,4 @@
-// Validation en direct : schéma officiel pa.yaml pour les sources canvas, schéma pp pour les specs de tables
+// Validation en direct : schéma officiel pa.yaml pour les sources canvas, schémas pp pour les specs de tables et les tests
 {
   "lsp": {
     "yaml-language-server": {
@@ -6,7 +6,8 @@
         "yaml": {
           "schemas": {
             "./reference/schemas/pa.schema.yaml": "*.pa.yaml",
-            "./reference/schemas/tables.schema.yaml": "tables/*.yaml"
+            "./reference/schemas/tables.schema.yaml": "tables/*.yaml",
+            "./reference/schemas/app-tests.schema.yaml": ["apps/*/tests/*.yaml", "!apps/*/tests/_app.yaml"]
           }
         }
       }

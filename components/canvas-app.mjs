@@ -1,9 +1,10 @@
 // Canvas apps : binaire .msapp dans la solution  <->  sources .pa.yaml dans apps/<App>/
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join, sep } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, sep } from 'node:path';
 import { styleText } from 'node:util';
 import { DECLARATION } from '../core/canvas-datasources.mjs';
 import { SETTINGS } from '../core/canvas-settings.mjs';
+import { TESTS_DIR } from '../core/canvas-tests.mjs';
 import { walk } from '../core/fs.mjs';
 import { pac } from '../core/pac.mjs';
 import { solutionSrc } from '../core/solution.mjs';
@@ -29,10 +30,18 @@ export default {
   async afterPull(project) {
     for (const msapp of msapps(project)) {
       const dest = join(project.paths.apps, appName(msapp));
-      // L'unpack vide le dossier : les fichiers du toolkit (sources de données, réglages) sont remis ensuite
+      // L'unpack vide le dossier : les fichiers du toolkit (sources de données, réglages, tests) sont remis ensuite
       const kept = [DECLARATION, SETTINGS].map((f) => join(dest, f)).filter((f) => existsSync(f)).map((f) => [f, readFileSync(f)]);
+      const tests = join(dest, TESTS_DIR);
+      const keptTests = existsSync(tests)
+        ? readdirSync(tests, { recursive: true }).map(String).filter((f) => f.endsWith('.yaml')).map((f) => [join(tests, f), readFileSync(join(tests, f))])
+        : [];
       await pac('canvas', 'unpack', '--msapp', msapp, '--sources', dest, '--layout', 'SourceCode', '--overwrite');
       for (const [f, content] of kept) writeFileSync(f, content);
+      for (const [f, content] of keptTests) {
+        mkdirSync(dirname(f), { recursive: true });
+        writeFileSync(f, content);
+      }
     }
   },
 

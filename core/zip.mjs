@@ -31,22 +31,42 @@ function entries(buf, file) {
   return list;
 }
 
+// Noms des entrées de l'archive, tels que stockés (séparateurs \ possibles)
+export function zipEntryNames(file) {
+  return entries(readFileSync(file), file).map((e) => e.name);
+}
+
+// Ajoute une entrée à l'archive (chemin exact, séparateurs /), ou remplace la première dont le chemin se termine par suffix
+export function upsertZipEntry(file, suffix, content) {
+  writeEntries(file, suffix, content, true);
+}
+
 // Remplace le contenu de la première entrée dont le chemin se termine par suffix (erreur si absente), archive réécrite.
 // Les autres entrées sont recopiées telles quelles ; en-têtes locaux reconstruits d'après le répertoire central.
 export function writeZipEntry(file, suffix, content) {
+  writeEntries(file, suffix, content, false);
+}
+
+function writeEntries(file, suffix, content, addIfMissing) {
   const buf = readFileSync(file);
   const list = entries(buf, file);
   const target = list.find((e) => normalize(e.name).endsWith(normalize(suffix)));
-  if (!target) throw new Error(`${file} : entrée ${suffix} absente`);
+  if (!target && !addIfMissing) throw new Error(`${file} : entrée ${suffix} absente`);
+  const added = { name: suffix, local: 0, size: 0, central: newCentral(suffix) };
+  if (!target) list.push(added);
+  const write = target ?? added;
 
   const parts = [];
   const centrals = [];
   let offset = 0;
   for (const e of list) {
-    const start = e.local + 30 + buf.readUInt16LE(e.local + 26) + buf.readUInt16LE(e.local + 28);
-    let data = buf.subarray(start, start + e.size);
+    let data = Buffer.alloc(0);
+    if (e.size > 0) {
+      const start = e.local + 30 + buf.readUInt16LE(e.local + 26) + buf.readUInt16LE(e.local + 28);
+      data = buf.subarray(start, start + e.size);
+    }
     const central = e.central;
-    if (e === target) {
+    if (e === write) {
       data = deflateRawSync(content);
       central.writeUInt16LE(8, 10);
       central.writeUInt32LE(crc32(content), 16);
@@ -73,6 +93,19 @@ export function writeZipEntry(file, suffix, content) {
   end.writeUInt32LE(directory.length, 12);
   end.writeUInt32LE(offset, 16);
   writeFileSync(file, Buffer.concat([...parts, directory, end]));
+}
+
+// En-tête central minimal pour une entrée ajoutée : deflate, version 20, date fixe
+function newCentral(name) {
+  const nameBuf = Buffer.from(name, 'utf8');
+  const central = Buffer.alloc(46 + nameBuf.length);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE(20, 6);
+  central.writeUInt16LE(8, 10);
+  central.writeUInt16LE(nameBuf.length, 28);
+  nameBuf.copy(central, 46);
+  return central;
 }
 
 // Contenu de la première entrée dont le chemin (séparateurs / ou \) se termine par suffix, undefined sinon

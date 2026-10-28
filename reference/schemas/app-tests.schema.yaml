@@ -1,0 +1,57 @@
+# Schéma des tests Test Studio des canvas apps (apps/<App>/tests/*.yaml), lu par le validateur pa-tests et par l'éditeur.
+# Une suite de tests par fichier ; les propriétés globales de l'app sont dans _app.yaml (schéma propre, non couvert ici).
+# Noms repris de Test Studio (Suite, Cas, Étapes) ; Id = GUID de la suite dans l'app, celui du play link
+# (https://apps.powerapps.com/play/<app>?__PATestSuiteId=<Id>). Il est dérivé du nom de la suite s'il est absent :
+# renommer une suite dans le YAML change son Id, et donc son play link.
+# Formules en Power Fx, séparateur d'arguments anglo-saxon (virgule), comme dans les .pa.yaml.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://pp-toolkit/app-tests.schema.yaml
+title: Tests Test Studio d'une canvas app (pp apps tests)
+type: object
+additionalProperties: false
+required: [Suite, Cases]
+properties:
+  Id:
+    description: GUID de la suite (play link) ; dérivé du nom de l'app et de Suite s'il est absent
+    type: string
+    pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  Suite:
+    description: Nom de la suite, affiché dans Test Studio
+    type: string
+    minLength: 1
+  Description:
+    type: string
+  Cases:
+    type: array
+    items: { $ref: '#/$defs/Case' }
+
+$defs:
+  Case:
+    type: object
+    additionalProperties: false
+    required: [Name, Steps]
+    properties:
+      Id:
+        description: GUID du cas (play link) ; dérivé du nom de l'app, de la suite et du nom du cas s'il est absent
+        type: string
+        pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      Name:
+        description: Nom du cas, affiché dans Test Studio
+        type: string
+        minLength: 1
+      Description:
+        type: string
+      Steps:
+        type: array
+        items: { $ref: '#/$defs/Step' }
+  Step:
+    description: Formule seule, ou formule et description affichée dans Test Studio
+    oneOf:
+      - type: string
+        minLength: 1
+      - type: object
+        additionalProperties: false
+        required: [Formula]
+        properties:
+          Description: { type: string, minLength: 1 }
+          Formula: { type: string, minLength: 1 }

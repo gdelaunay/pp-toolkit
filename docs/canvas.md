@@ -8,12 +8,13 @@ apps/<App>/
   <App>.msapr         reste de l'app : sources de données, thèmes, ressources (zip)
   datasources.yaml    tables Dataverse de l'app (facultatif, voir plus bas)
   settings.yaml       réglages de l'app, écran Paramètres de Studio (facultatif, voir plus bas)
+  tests/*.yaml        tests Test Studio (facultatif, docs/tests.md)
 ```
 
 ## Cycle de travail
 
-1. `pp pull` : exporte la solution et décompresse chaque `.msapp` dans `apps/<App>/` (`pac canvas unpack`, layout SourceCode). `datasources.yaml` et `settings.yaml` sont conservés.
-2. Modifier les `.pa.yaml`, et si besoin les tables de l'app (`pp apps add-table`) ou ses réglages (`settings.yaml`, puis `pp apps sync`).
+1. `pp pull` : exporte la solution et décompresse chaque `.msapp` dans `apps/<App>/` (`pac canvas unpack`, layout SourceCode). `datasources.yaml`, `settings.yaml` et `tests/` sont conservés.
+2. Modifier les `.pa.yaml`, et si besoin les tables de l'app (`pp apps add-table`), ses réglages (`settings.yaml`) ou ses tests (`tests/`, voir [tests.md](tests.md)), puis `pp apps sync`.
 3. `pp validate` : validateurs ci-dessous. `--file <fichier>` limite la validation à l'app qui contient ce fichier.
 4. `pp pack` ou `pp push` : validation, repack des apps (`pac canvas pack`), puis pack de la solution et, pour `push`, import et publication. Une erreur de validation bloque.
 5. Ouvrir l'app modifiée dans Studio (exigence de pac pour une app packée depuis le YAML), l'enregistrer et la publier (l'export de la solution prend la version publiée), puis `pp pull`.
@@ -32,6 +33,7 @@ apps/<App>/
 | `pa-formulas` | `Src/*.pa.yaml` | typage Power Fx des formules : noms, colonnes, choix, types attendus, fonctions d'action. Moteur `engine/fx/` (SDK .NET 10). Doc : [powerfx.md](powerfx.md) |
 | `pa-datasources` | `apps/<App>/*.msapr` | tables personnalisées de l'app décrites dans `tables/*.yaml` (avertissement) ; tables de `datasources.yaml` présentes dans le `.msapr` (erreur sinon : `pp apps sync`) |
 | `pa-settings` | `apps/<App>/*.msapr` | `settings.yaml` bien formé, et ses valeurs présentes dans le `.msapr` (erreur sinon : `pp apps sync`) ; disposition fixe avec des conteneurs AutoLayout (avertissement) |
+| `pa-tests` | `apps/<App>/tests/*.yaml`, `apps/<App>/*.msapr` | schéma des suites de tests, unicité des noms et des GUID, `.msapr` synchronisé avec le YAML ([docs/tests.md](tests.md)) |
 
 Les diagnostics s'affichent au format `fichier:ligne:col: error: message [validateur/règle]`, cliquable dans Zed. Ils ont été vérifiés contre le compilateur de Studio (`compile_canvas`, serveur MCP `canvas-authoring`, qui exige une session Studio ouverte). Écarts connus : section Limites de [powerfx.md](powerfx.md).
 
@@ -104,6 +106,10 @@ Liste complète (libellés Studio, clés, défauts) : [reference/app-settings.md
 - **Modèle** : `templates/apps/canvas/settings.yaml`, copié et appliqué par `pp apps new` : disposition réactive, limite de lignes à 2000, contrôles modernes, `App.OnStart` désactivé (démarrage par `App.StartScreen` et les formules nommées de `App.Formulas` ; actions de lancement dans `OnVisible` du premier écran, avec un garde puisqu'il se relance à chaque affichage). Power Fx 1.0 (`powerfxv1`) n'est pas activé, et `settings.yaml` le refuse : Studio ne le propose pas et une app poussée avec l'indicateur ne s'ouvre plus correctement.
 
 Code : `core/canvas-settings.mjs` (catalogue des réglages).
+
+## Tests Test Studio
+
+Les tests d'interface se déclarent dans `apps/<App>/tests/*.yaml` (une suite par fichier, propriétés globales dans `_app.yaml`) et sont écrits dans le `.msapr` par `pp apps sync` / `pp apps tests sync`, puis joués dans Studio ou via le play link. Tests créés dans Studio : `pp apps tests pull`. Format, commandes, identifiants et limites : [docs/tests.md](tests.md).
 
 ## Limites
 
