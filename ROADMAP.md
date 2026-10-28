@@ -14,9 +14,9 @@
 ## Prochaines étapes
 
 1. **Actions liées aux tables** dans les canvas apps (`WadlMetadata`, `CdsActionInfo` : WADL de Contacts), générées par `pp apps sync`.
-2. **Validateur des colonnes formule** : typage Power Fx local des `Formula` de `tables/*.yaml`, avant l'apply (aujourd'hui seul Dataverse les valide). Moteur `engine/fx/` avec un profil « colonne formule » : sous-ensemble de fonctions permis, restrictions d'arguments (pas de `Text()` sur une date ni un choix…), colonnes de la table et des lookups typées d'après le YAML et l'environnement, type du résultat comparé à `AttributeType`. Règles à relever contre Dataverse (PUT de `FormulaDefinition`, messages d'erreur).
-3. **Module de tests** : tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée. Captures d'écran (`Screenshot`, vidéo, ou Playwright via les fonctions `Preview`) pour vérifier le rendu, par l'IA ou un humain.
-4. **Bibliothèques de composants** : composant de solution à part entière, partagé entre apps. Pull (unpack, sources), validation, références dans les apps qui l'importent et mise à jour, typage des instances. À terme, utilisables comme modèles.
+2. **Bibliothèques de composants** : composant de solution à part entière, partagé entre apps. Pull (unpack, sources), validation, références dans les apps qui l'importent et mise à jour, typage des instances. À terme, utilisables comme modèles.
+3. **Validateur des colonnes formule** : typage Power Fx local des `Formula` de `tables/*.yaml`, avant l'apply (aujourd'hui seul Dataverse les valide). Moteur `engine/fx/` avec un profil « colonne formule » : sous-ensemble de fonctions permis, restrictions d'arguments (pas de `Text()` sur une date ni un choix…), colonnes de la table et des lookups typées d'après le YAML et l'environnement, type du résultat comparé à `AttributeType`. Règles à relever contre Dataverse (PUT de `FormulaDefinition`, messages d'erreur).
+4. **Module de tests** : tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée. Captures d'écran (`Screenshot`, vidéo, ou Playwright via les fonctions `Preview`) pour vérifier le rendu, par l'IA ou un humain.
 
 Moteur Power Fx, à compléter :
 - **Power Fx 1.0** : comparer `compile_canvas` et `pa-formulas` sur une app avec `powerfxv1` (valeurs vides, conversions record/table, comparaisons de types différents), puis trancher son activation dans le modèle.
@@ -36,7 +36,7 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 
 ## Pistes
 
-- **Modèles canvas** : plusieurs modèles d'app (`pp apps new --template`). Voir aussi `pac canvas create` (app générée depuis une table).
+- **Modèles** : plusieurs modèles au choix à la création, pour tous les types de composants réutilisables : canvas apps (`pp apps new --template`), composants, écrans, flows, tables… Le toolkit fournit le mécanisme, chaque dev y met ses propres modèles (une bibliothèque de composants peut en être un). Voir aussi `pac canvas create` (app générée depuis une table).
 - **Référence des contrôles générée** depuis `reference/controls/controls.json`, hiérarchisée pour qu'un dev ou un agent choisisse vite ses contrôles sans parcourir 3 000 propriétés (index par famille et par usage, modernes d'abord, puis une page par contrôle).
 - **Référentiel enrichi** avec la doc Microsoft, utilisable par les devs comme par l'IA. Base : `_upstream/canvas-apps/references/` (ControlGuide : enums, propriétés divergentes, versions ; dépannage Layout, GridLayout, Power Fx ; table d'erreurs de YamlSyntax).
 - **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.
