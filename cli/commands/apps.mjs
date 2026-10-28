@@ -1,10 +1,11 @@
-// pp apps [sync|add-table] : tables Dataverse des canvas apps, déclarées dans apps/<App>/datasources.yaml et écrites
-// dans le .msapr comme Studio le ferait. Ensuite, pp pack / pp push ; pa-formulas les voit dès l'écriture.
+// pp apps [sync|add-table|new] : tables Dataverse (apps/<App>/datasources.yaml) et réglages (apps/<App>/settings.yaml)
+// des canvas apps, écrits dans le .msapr comme Studio le ferait. Ensuite, pp pack / pp push ; pa-formulas les voit dès l'écriture.
 import { randomBytes, randomUUID } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { styleText } from 'node:util';
 import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSources, removeTable, tableEntries, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
+import { applySettings, declaredSettings, SETTINGS } from '../../core/canvas-settings.mjs';
 import { connect } from '../../core/dataverse.mjs';
 import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
@@ -59,15 +60,30 @@ async function syncApp(project, ctx, dir, { yes }) {
   writeSources(msapr, sources);
 }
 
+// Écrit settings.yaml dans le .msapr ; affiche les réglages changés
+function syncSettings(dir) {
+  const declared = declaredSettings(dir);
+  if (!declared) return;
+  const changes = applySettings(msaprOf(dir), declared);
+  for (const c of changes) console.log(`${styleText('cyan', '~')} ${c.section}.${c.name} : ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)}`);
+  if (!changes.length) console.log(styleText('gray', `${SETTINGS} : réglages à jour`));
+}
+
 async function sync(project, names, options) {
-  const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter((d) => existsSync(join(d, DECLARATION)));
-  if (!dirs.length) throw new Error(`Aucune app avec ${DECLARATION} : \`pp apps add-table <App> <table…>\` en crée un.`);
+  const managed = (d) => existsSync(join(d, DECLARATION)) || existsSync(join(d, SETTINGS));
+  const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter(managed);
+  if (!dirs.length) throw new Error(`Aucune app avec ${DECLARATION} ou ${SETTINGS} : \`pp apps add-table <App> <table…>\` crée le premier.`);
   for (const dir of dirs) {
-    if (!existsSync(join(dir, DECLARATION))) throw new Error(`${relative(project.root, dir)} : pas de ${DECLARATION} (\`pp apps add-table\` en crée un)`);
+    if (!managed(dir)) throw new Error(`${relative(project.root, dir)} : ni ${DECLARATION} ni ${SETTINGS}`);
   }
-  const ctx = await session(project);
-  for (const dir of dirs) await syncApp(project, ctx, dir, options);
-  console.log(styleText('green', '\nSources de données écrites dans le .msapr.') + ' `pp pack` ou `pp push` pour les envoyer.');
+  // Connexion seulement pour les sources de données
+  const ctx = dirs.some((d) => existsSync(join(d, DECLARATION))) ? await session(project) : undefined;
+  for (const dir of dirs) {
+    if (existsSync(join(dir, DECLARATION))) await syncApp(project, ctx, dir, options);
+    else console.log(styleText('bold', `\n${relative(project.root, dir)}`));
+    syncSettings(dir);
+  }
+  console.log(styleText('green', '\n.msapr à jour.') + ' `pp pack` ou `pp push` pour les envoyer.');
 }
 
 // Ajoute des tables à datasources.yaml (créé au besoin avec les tables déjà dans l'app), puis synchronise l'app
@@ -144,6 +160,9 @@ async function create(project, [displayName], { format = 'tablette' }) {
   const rules = { MinScreenHeight: String(f.minScreen), MinScreenWidth: String(f.minScreen), SizeBreakpoints: f.breakpoints };
   for (const rule of app.TopParent.Rules) if (rule.Property in rules) rule.InvariantScript = rules[rule.Property];
   writeZipEntry(msapr, 'Controls/1.json', Buffer.from(JSON.stringify(app, null, 2)));
+  // Réglages par défaut du modèle (settings.yaml), gardés dans l'app pour pp apps sync et pa-settings
+  copyFileSync(join(template, SETTINGS), join(dir, SETTINGS));
+  applySettings(msapr, declaredSettings(dir));
 
   // Solution : déclaration, image, identités, composant racine, puis .msapp packé depuis les sources
   const apps = join(src, 'CanvasApps');

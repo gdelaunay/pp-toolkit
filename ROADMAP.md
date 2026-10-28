@@ -51,11 +51,10 @@ Ce qu'il manque, dans l'ordre :
 
 ## Réglages des canvas apps
 
-Presque tous dans `Properties.json` du `.msapr` : `AppPreviewFlagsMap` (~85 indicateurs, les « Mises à jour » de Studio), affichage (`DocumentLayoutScaleToFit`, `MaintainAspectRatio`, `LockOrientation`, `ShowStatusBar`), limite de délégation (`DefaultConnectedDataSourceMaxGetRowsCount`). Le reste dans `meta.xml` (`Tags`) et `PublishInfo.json`.
-
-1. **Référence** `reference/app-settings` : libellé Studio, catégorie, défaut, effet de chaque réglage. Relevé par allers-retours Studio (changer un réglage, `pp pull`, diff).
-2. **`apps/<App>/settings.yaml`** (modèle de `datasources.yaml`) : réglages en noms lisibles, appliqués au `.msapr` par `pp apps sync`. Validation possible (ex. `ScaleToFit` activé avec des conteneurs responsive).
-3. **Réglages du modèle** `templates/apps/canvas/` (un `settings.yaml` par défaut, appliqué par `pp apps new`). Pistes : `ScaleToFit` à `false` (responsive), délégation à 2000 ; contrôles modernes et `powerfxv1` à trancher.
+Fait : `settings.yaml`, `pp apps sync`, `pa-settings`, modèle (voir `docs/canvas.md`). Reste :
+- Vérifier par bascule les correspondances déduites de `reference/app-settings.md` (« Vérifié : non »), et trouver la clé du « Nouveau moteur d'analyse » et du mode hors connexion.
+- Confirmer que Studio garde les réglages écrits par `pp apps sync` (aller-retour `pp push`, enregistrer et publier, `pp pull`).
+- `powerfxv1` dans le modèle : à étudier (changements de sémantique).
 
 ## Power Automate
 

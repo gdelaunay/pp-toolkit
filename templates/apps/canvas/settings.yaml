@@ -1,0 +1,7 @@
+# Réglages de l'app (Studio : Paramètres), écrits dans le .msapr par `pp apps sync`. Liste : reference/app-settings.md
+Display:
+  Layout: Responsive
+General:
+  DataRowLimit: 2000
+Updates:
+  ModernControls: true

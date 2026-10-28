@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, sep } from 'node:path';
 import { styleText } from 'node:util';
 import { DECLARATION } from '../core/canvas-datasources.mjs';
+import { SETTINGS } from '../core/canvas-settings.mjs';
 import { walk } from '../core/fs.mjs';
 import { pac } from '../core/pac.mjs';
 import { solutionSrc } from '../core/solution.mjs';
@@ -28,11 +29,10 @@ export default {
   async afterPull(project) {
     for (const msapp of msapps(project)) {
       const dest = join(project.paths.apps, appName(msapp));
-      // L'unpack vide le dossier : la déclaration des sources de données (fichier du toolkit) est remise ensuite
-      const declaration = join(dest, DECLARATION);
-      const kept = existsSync(declaration) ? readFileSync(declaration) : undefined;
+      // L'unpack vide le dossier : les fichiers du toolkit (sources de données, réglages) sont remis ensuite
+      const kept = [DECLARATION, SETTINGS].map((f) => join(dest, f)).filter((f) => existsSync(f)).map((f) => [f, readFileSync(f)]);
       await pac('canvas', 'unpack', '--msapp', msapp, '--sources', dest, '--layout', 'SourceCode', '--overwrite');
-      if (kept) writeFileSync(declaration, kept);
+      for (const [f, content] of kept) writeFileSync(f, content);
     }
   },
 

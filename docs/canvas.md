@@ -7,12 +7,13 @@ apps/<App>/
   Src/*.pa.yaml       écrans, App, composants (pa.yaml v3.0), décompressés par pp pull
   <App>.msapr         reste de l'app : sources de données, thèmes, ressources (zip)
   datasources.yaml    tables Dataverse de l'app (facultatif, voir plus bas)
+  settings.yaml       réglages de l'app, écran Paramètres de Studio (facultatif, voir plus bas)
 ```
 
 ## Cycle de travail
 
-1. `pp pull` : exporte la solution et décompresse chaque `.msapp` dans `apps/<App>/` (`pac canvas unpack`, layout SourceCode). `datasources.yaml` est conservé.
-2. Modifier les `.pa.yaml`, et si besoin les tables de l'app (`pp apps add-table`).
+1. `pp pull` : exporte la solution et décompresse chaque `.msapp` dans `apps/<App>/` (`pac canvas unpack`, layout SourceCode). `datasources.yaml` et `settings.yaml` sont conservés.
+2. Modifier les `.pa.yaml`, et si besoin les tables de l'app (`pp apps add-table`) ou ses réglages (`settings.yaml`, puis `pp apps sync`).
 3. `pp validate` : validateurs ci-dessous. `--file <fichier>` limite la validation à l'app qui contient ce fichier.
 4. `pp pack` ou `pp push` : validation, repack des apps (`pac canvas pack`), puis pack de la solution et, pour `push`, import et publication. Une erreur de validation bloque.
 5. Ouvrir l'app modifiée dans Studio (exigence de pac pour une app packée depuis le YAML), l'enregistrer et la publier (l'export de la solution prend la version publiée), puis `pp pull`.
@@ -26,6 +27,7 @@ apps/<App>/
 | `pa-qa` | `*.pa.yaml` | avertissements de `QAChecks.md` décidables sur le YAML : mise en page (tailles, défilement, FillPortions, galeries), accessibilité (`AccessibleLabel`), contraste |
 | `pa-formulas` | `Src/*.pa.yaml` | typage Power Fx des formules : noms, colonnes, choix, types attendus, fonctions d'action. Moteur `engine/fx/` (SDK .NET 10). Doc : [powerfx.md](powerfx.md) |
 | `pa-datasources` | `apps/<App>/*.msapr` | tables personnalisées de l'app décrites dans `tables/*.yaml` (avertissement) ; tables de `datasources.yaml` présentes dans le `.msapr` (erreur sinon : `pp apps sync`) |
+| `pa-settings` | `apps/<App>/*.msapr` | `settings.yaml` bien formé, et ses valeurs présentes dans le `.msapr` (erreur sinon : `pp apps sync`) ; disposition fixe avec des conteneurs AutoLayout (avertissement) |
 
 Les diagnostics s'affichent au format `fichier:ligne:col: error: message [validateur/règle]`, cliquable dans Zed. Ils ont été vérifiés contre le compilateur de Studio (`compile_canvas`, serveur MCP `canvas-authoring`, qui exige une session Studio ouverte). Écarts connus : section Limites de [powerfx.md](powerfx.md).
 
@@ -47,8 +49,8 @@ Tables:
 | Commande | Effet |
 |---|---|
 | `pp apps add-table <App> <table…>` | ajoute les tables à `datasources.yaml` (créé au besoin avec les tables déjà dans l'app), puis synchronise |
-| `pp apps new <Nom> [--format tablette\|telephone]` | crée une app vide d'après `templates/apps/canvas/` (un seul modèle, le format change taille, orientation et points de rupture) : sources dans `apps/<préfixe>_<nom>_<5 hexa>/`, déclaration et `.msapp` dans la solution du projet. Ensuite `pp push`, ouvrir et enregistrer dans Studio, `pp pull` |
-| `pp apps sync [App…]` | régénère toutes les tables déclarées (défaut : toutes les apps qui ont un `datasources.yaml`) ; tables de l'app absentes du fichier : retirées après confirmation (`--yes`) |
+| `pp apps new <Nom> [--format tablette\|telephone]` | crée une app vide d'après `templates/apps/canvas/` (un seul modèle, le format change taille, orientation et points de rupture ; réglages par défaut du modèle, voir Réglages de l'app) : sources dans `apps/<préfixe>_<nom>_<5 hexa>/`, déclaration et `.msapp` dans la solution du projet. Ensuite `pp push`, ouvrir et enregistrer dans Studio, `pp pull` |
+| `pp apps sync [App…]` | régénère toutes les tables déclarées et écrit les réglages de `settings.yaml` (défaut : toutes les apps qui ont l'un des deux fichiers) ; tables de l'app absentes du fichier : retirées après confirmation (`--yes`) |
 | `pp tables apply` | après publication, régénère les tables modifiées dans les apps qui les utilisent |
 
 `<App>` est le nom du dossier dans `apps/`, les tables sont désignées par leur nom logique.
@@ -68,6 +70,34 @@ Relevé sur une app où Studio a ajouté trois tables : `validators/pa-formulas/
 - **`ViewInfo`** : suffixe « (Affichages) », libellé de Studio en français.
 
 Le `.msapr` est réécrit par `core/zip.mjs`, sans dépendance : seule l'entrée `DataSources.json` change, les autres sont recopiées telles quelles.
+
+## Réglages de l'app
+
+`apps/<App>/settings.yaml` fixe des réglages de l'écran Paramètres de Studio. `pp apps sync` les écrit dans `msapp/Properties.json` du `.msapr` ; seuls les réglages listés sont imposés, les autres gardent la valeur de l'app. `pa-settings` signale une valeur du `.msapr` différente du fichier : après `pp pull`, c'est un réglage changé dans Studio, à reporter dans `settings.yaml` ou à écraser par `pp apps sync`.
+
+```yaml
+# apps/<App>/settings.yaml
+General:
+  DataRowLimit: 2000          # Limite de lignes de données (1 à 2000)
+  AppOnStart: true            # Activer la propriété App.OnStart
+Display:
+  Layout: Responsive          # Disposition de l'application : Responsive (Réactif) ou Fixed (Fixe)
+  Orientation: Portrait       # Portrait ou Landscape
+Updates:                      # onglet Mises à jour : valeur de l'indicateur
+  ModernControls: true        # Contrôles et thèmes modernes
+  DelayLoadScreens: true      # « Désactiver le chargement retardé » : Désactivé dans Studio = true
+Flags:                        # indicateurs absents de l'écran, par leur clé de AppPreviewFlagsMap
+  powerfxv1: false
+```
+
+Liste complète, libellés Studio, clés, défauts, et réglages vérifiés ou déduits : [reference/app-settings.md](../reference/app-settings.md).
+
+- **Mises à jour** : la valeur est celle de l'indicateur, pas celle du bouton. Les libellés « Désactiver… » (onglet Mis hors service) sont inversés : `DelayLoadScreens: true` correspond à « Désactiver le chargement retardé » sur Désactivé.
+- **Orientation** : `pp apps sync` permute largeur et hauteur sans toucher aux contrôles. Studio, lui, réduit tous les contrôles à chaque changement d'orientation, sans les restaurer au retour.
+- **Non gérés** : nom, icône et couleurs (`PublishInfo.json`, `meta.xml`), co-écriture (`meta.xml` de la solution), mode hors connexion (Studio ajoute un écran à l'activation).
+- **Modèle** : `templates/apps/canvas/settings.yaml`, copié et appliqué par `pp apps new` : disposition réactive, limite de lignes à 2000, contrôles modernes. Power Fx 1.0 (`powerfxv1`) n'est pas activé : il change la sémantique de certaines formules.
+
+Code : `core/canvas-settings.mjs` (catalogue des réglages). Relevé par allers-retours Studio : changer un réglage, publier (l'export prend la version publiée), `pp pull`, comparer `Properties.json` avant et après.
 
 ## Limites
 
