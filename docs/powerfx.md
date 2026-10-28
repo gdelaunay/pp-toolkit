@@ -132,7 +132,6 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 
 - Arguments des fonctions canvas : nature vérifiée (contrôle, record, table, valeur simple), pas le type précis ni le contrôle attendu (`Reset` d'un bouton non signalé). `GroupBy` et `Ungroup` non typés.
 - Lookups et relations : 4 niveaux. Les types sont construits à l'avance (les types paresseux du moteur font boucler `Patch`) ; au-delà, champ inconnu signalé à tort.
-- Vérifiés seulement par le test de non-régression, pas encore contre `compile_canvas` : corps des fonctions utilisateur, types utilisateur, arguments des fonctions canvas, lookups sur plusieurs niveaux.
 - Composants et PCF non typés.
 - Sources hors Dataverse non typées.
 - Une table n'est connue que si elle figure dans le `.msapr` de l'app. Ses colonnes sont celles enregistrées à l'ajout de la source ou au dernier rafraîchissement dans Studio.
