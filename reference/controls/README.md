@@ -12,7 +12,7 @@ Par contrôle : `family` (React = modernes, Classic, FluentV9, MixedReality), `v
 
 Version : la dernière proposée par Studio au moment de l'extraction (les sorties ne donnent pas de numéro de version). Descriptions dans la langue de Studio (français ici).
 
-Limites : `variant.filtered` signale une liste de variantes réduite par Microsoft à celles « attendues pour les agents » : d'autres variantes existent. Les composants (`Component`, `CodeComponent`) ne sont pas décrits : non vérifiés.
+Limites : `variant.filtered` signale une liste de variantes réduite par Microsoft à celles « attendues pour les agents » : d'autres variantes existent. Exception : la galerie, complétée par `controls-parse.mjs` avec les 14 variantes `BrowseLayout_…_ver5.0` relevées dans Studio (chaque type de galerie du menu Insérer et chacune de ses dispositions), qui reprennent les propriétés de leur variante de base (`Vertical`, `Horizontal`, `VariableHeight`) ; sa liste est complète. Les composants (`Component`, `CodeComponent`) ne sont pas décrits : non vérifiés.
 
 ## Régénérer
 

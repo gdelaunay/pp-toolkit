@@ -20,7 +20,6 @@
 
 Moteur Power Fx, à compléter :
 - **Power Fx 1.0** : vérifier les règles 1.0 contre Studio quand `compile_canvas` acceptera une app avec `powerfxv1` (aujourd'hui en échec), puis trancher son activation dans le modèle. Mode compatibilité : `CountRows({a:1})` (record pour une table) non signalé.
-- **Variantes de galerie** : le catalogue n'en a que 3 (filtrées par le MCP). Les extraire d'une app contenant tous les types de galerie, fournie par Goulwen.
 
 ## Power Automate
 

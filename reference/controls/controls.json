@@ -13043,9 +13043,22 @@
    "values": [
     "Horizontal",
     "VariableHeight",
-    "Vertical"
-   ],
-   "filtered": true
+    "Vertical",
+    "BrowseLayout_Vertical_OneTextVariant_ver5.0",
+    "BrowseLayout_Vertical_TwoTextVariant_ver5.0",
+    "BrowseLayout_Vertical_ThreeTextVariant_ver5.0",
+    "BrowseLayout_Vertical_OneTextOneImageVariant_ver5.0",
+    "BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0",
+    "BrowseLayout_Vertical_ThreeTextOneImageVariant_ver5.0",
+    "BrowseLayout_Vertical_OneImageTwoColumnVariant_ver5.0",
+    "BrowseLayout_Vertical_OneImageThreeColumnVariant_ver5.0",
+    "BrowseLayout_Vertical_TwoTextOneImageTwoColumnVariant_ver5.0",
+    "BrowseLayout_Vertical_TwoTextOneImageTwoColumnOverlayVariant_ver5.0",
+    "BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0",
+    "BrowseLayout_Horizontal_TwoTextOneImageOverlayVariant_ver5.0",
+    "BrowseLayout_Flexible_SocialFeed_ver5.0",
+    "BrowseLayout_Flexible_NewsFeed_ver5.0"
+   ]
   },
   "nesting": {
    "supports": true,
@@ -13312,6 +13325,902 @@
     "WrapCount": {
      "type": "Number",
      "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_OneTextVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_TwoTextVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_ThreeTextVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_OneTextOneImageVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_ThreeTextOneImageVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_OneImageTwoColumnVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_OneImageThreeColumnVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_TwoTextOneImageTwoColumnVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Vertical_TwoTextOneImageTwoColumnOverlayVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(280, Self.Width - 60), Min(280, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(320, Self.Width - 60), Min(320, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Horizontal_TwoTextOneImageOverlayVariant_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "If(Self.Layout = Layout.Horizontal, Min(320, Self.Width - 60), Min(320, Self.Height - 60))"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "WrapCount": {
+     "type": "Number",
+     "default": "1"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Flexible_SocialFeed_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "MaxTemplateSize": {
+     "type": "Number",
+     "default": "5000"
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "280"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
+    },
+    "X": {
+     "type": "Number",
+     "default": "0"
+    },
+    "Y": {
+     "type": "Number",
+     "default": "0"
+    }
+   },
+   "BrowseLayout_Flexible_NewsFeed_ver5.0": {
+    "AccessibleLabel": {
+     "type": "Text",
+     "default": "\"\""
+    },
+    "BorderColor": {
+     "type": "Color",
+     "default": "App.Theme.Colors.Darker40"
+    },
+    "BorderThickness": {
+     "type": "Number",
+     "default": "0"
+    },
+    "DelayItemLoading": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "Height": {
+     "type": "Number",
+     "default": "575"
+    },
+    "Items": {
+     "type": "Table",
+     "default": "CustomGallerySample"
+    },
+    "LoadingSpinner": {
+     "type": "Enum",
+     "default": "LoadingSpinner.Data",
+     "enum": "LoadingSpinner",
+     "values": [
+      "Controls",
+      "Data",
+      "None"
+     ]
+    },
+    "MaxTemplateSize": {
+     "type": "Number",
+     "default": "5000"
+    },
+    "ShowScrollbar": {
+     "type": "Boolean",
+     "default": "true"
+    },
+    "TemplatePadding": {
+     "type": "Number",
+     "default": "5"
+    },
+    "TemplateSize": {
+     "type": "Number",
+     "default": "280"
+    },
+    "Width": {
+     "type": "Number",
+     "default": "640"
     },
     "X": {
      "type": "Number",

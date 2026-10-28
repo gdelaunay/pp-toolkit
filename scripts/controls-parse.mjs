@@ -71,5 +71,25 @@ for (const file of readdirSync(join(root, 'raw')).filter((f) => f.endsWith('.md'
   const c = parseControl(readFileSync(join(root, 'raw', file), 'utf8'));
   controls[c.name] = c;
 }
+// Variantes de galerie filtrées par le MCP : relevées dans Studio (Insérer → galeries, puis chaque Disposition), avec les
+// propriétés de leur variante de base. Liste complète : la galerie n'est plus marquée filtered.
+const GALLERY_LAYOUTS = {
+  Vertical: ['OneTextVariant', 'TwoTextVariant', 'ThreeTextVariant', 'OneTextOneImageVariant', 'TwoTextOneImageVariant',
+    'ThreeTextOneImageVariant', 'OneImageTwoColumnVariant', 'OneImageThreeColumnVariant', 'TwoTextOneImageTwoColumnVariant',
+    'TwoTextOneImageTwoColumnOverlayVariant'],
+  Horizontal: ['TwoTextOneImageVariant', 'TwoTextOneImageOverlayVariant'],
+  VariableHeight: ['SocialFeed', 'NewsFeed'],
+};
+const gallery = controls.Gallery;
+for (const [base, layouts] of Object.entries(GALLERY_LAYOUTS)) {
+  const prefix = base === 'VariableHeight' ? 'Flexible' : base;
+  for (const layout of layouts) {
+    const name = `BrowseLayout_${prefix}_${layout}_ver5.0`;
+    gallery.variant.values.push(name);
+    gallery.variantInputs[name] = gallery.variantInputs[base];
+  }
+}
+delete gallery.variant.filtered;
+
 writeFileSync(join(root, 'controls.json'), JSON.stringify(controls, null, 1) + '\n');
 console.log(`${Object.keys(controls).length} contrôles → reference/controls/controls.json`);
