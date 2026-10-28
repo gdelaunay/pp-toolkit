@@ -12,8 +12,8 @@
 
 ## Prochaines étapes
 
-- **Moteur de validation canvas** : points 1 à 4 faits (voir ci-dessous). Reste : les « À faire » des points 3 et 4 (vérification Studio des derniers ajouts, composants, contrôles réinitialisables, actions des tables).
-- **Module de tests** (Test Engine) et **`pp fx`** : voir « Étapes suivantes ».
+- **Moteur de validation canvas** : points 1 à 4 faits (voir ci-dessous). Reste : composants à vérifier contre Studio (point 3), actions des tables (point 4).
+- **Validateur des colonnes formule**, puis **module de tests** (Test Engine) : voir « Étapes suivantes ».
 
 ## Moteur de validation canvas
 
@@ -35,18 +35,17 @@ Ce qu'il manque, dans l'ordre :
 3. **Typage Power Fx** : fait en première version, validateur `pa-formulas`. Moteur `engine/fx/` (.NET, `Microsoft.PowerFx.Core` + couche « Studio » reconstruite : contrôles typés, `Self`/`Parent`/`ThisItem`, variables globales, de contexte et collections inférées, formules nommées, tables Dataverse de `DataSources.json` par noms d'affichage, choix, fonctions canvas). Compilé à la demande par `engine/fx/index.mjs`. Ce qui n'est pas modélisé (connecteurs, composants, champs non typés) est ignoré plutôt que signalé. Test : `node validators/pa-formulas/test.mjs`. Doc : `docs/powerfx.md`.
    - Comparé à `compile_canvas` (TestComposants, avec Dataverse) : mêmes erreurs, écarts assumés listés dans la doc.
    - Ajoutés et comparés à `compile_canvas` (mêmes erreurs) : corps des fonctions utilisateur, types utilisateur, arguments des fonctions canvas (contrôle, record, table ou valeur simple), `RemoveIf`/`UpdateIf` évalués par ligne, `Patch(T, ThisItem, …)`, lookups et relations sur 4 niveaux.
-   - `Reset` d'un contrôle non réinitialisable : fait, liste relevée par `compile_canvas` (le catalogue donne à tort une propriété `Reset` à `Classic/Icon`).
+   - `Reset` d'un contrôle non réinitialisable : fait, vérifié par `compile_canvas` sur les 113 contrôles du catalogue (43 réinitialisables ; le catalogue donne à tort une propriété `Reset` à `Classic/Icon`).
    - Composants locaux : propriétés Input/Output typées, définition vérifiée comme un écran. **Non vérifié contre Studio** : `compile_canvas` renvoie une erreur 500 dès qu'un composant a une propriété personnalisée. À faire : créer un composant dans Studio, `pp pull`, comparer.
-   - `pa.schema.yaml` : pour une `OutputFunction`, Studio exige `DataType` et refuse `ReturnType`, à l'inverse du schéma local.
+   - `pa.schema.yaml` corrigé : `InputFunction` et `OutputFunction` prennent `DataType` et non `ReturnType`, comme l'exige Studio (schéma Microsoft en retard, voir `docs/canvas.md`).
 4. **Sources de données hors Studio** : fait, `pp apps add-table` / `pp apps sync` d'après `apps/<App>/datasources.yaml`, entrées écrites dans le `.msapr` comme Studio (test d'or : `node scripts/canvas-datasources-test.mjs`). Vérifié sur dev-gd : table vue et typée par Studio, formule qui l'utilise compilée. Doc : `docs/canvas.md`.
    - Studio ne réécrit pas les entrées à l'enregistrement (pull + diff : seul l'ordre des clés des vues change). `pp pull` garde `datasources.yaml`.
    - **À faire** : actions liées aux tables (WADL de Contacts).
-   - `pa-formulas` n'a pas signalé `Reset(b6)` sur un bouton (Studio : « contrôle réinitialisable attendu »). Les contrôles réinitialisables ne sont pas modélisés.
 
 Étapes suivantes :
 - **Validation croisée** : tables faites, `pa-datasources` (table Dataverse personnalisée d'une app absente de `tables/*.yaml`, lue dans `apps/<App>/app.msapr`). Les colonnes des formules relèvent du typage Power Fx : `DataSources.json` embarque les métadonnées des tables, utilisables pour lui fournir les types.
 - **Validateur des colonnes formule** : typage Power Fx local des `Formula` de `tables/*.yaml`, avant l'apply (aujourd'hui seul Dataverse les valide, à l'apply). Moteur `engine/fx/` avec un profil « colonne formule » : sous-ensemble de fonctions permis, restrictions d'arguments (pas de `Text()` sur une date ni un choix…), colonnes de la table et des lookups (navigation) typées d'après le YAML et l'environnement, type du résultat comparé à `AttributeType`. Règles à relever contre Dataverse (PUT de `FormulaDefinition`, messages d'erreur). Doc de départ : `docs/tables.md`, Colonnes formule.
-- **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
+- **`pac power-fx run` comme référence du moteur** : il évalue du Power Fx connecté à Dataverse (tables par noms d'affichage), sans contexte canvas. Utile pour comparer `engine/fx/` sur les fonctions pures (erreurs, types, résultats). Pas de wrapper `pp fx` prévu : preview, environ 10 s de connexion, séparateurs selon la langue (`;` et `;;` en français), sortie UTF-16.
 - **Module de tests** : créer et lancer des tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée dans l'environnement. Captures d'écran (`Screenshot`, vidéo, ou Playwright via les fonctions `Preview`) pour vérifier le rendu, par l'IA ou un humain.
 
 ## Power Automate
@@ -66,7 +65,7 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 - **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.
 - **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).
 - **Rôles de sécurité** : rôles et privilèges par table, déclarés en YAML, sur le modèle de `pp tables`.
-- **Données de référence** : `pp data push`, upsert depuis CSV/YAML sur les clés alternatives.
+- **Données** : petit outil, `pp data push` (upsert depuis CSV/YAML sur les clés alternatives) et, en même temps, la récupération des données (`pp data pull` ou requêtes). Utile pour déboguer et pour inspecter l'existant avant de générer des données de test. Technique à choisir : Web API Dataverse, `pac power-fx`…
 - **`pp doc`** : Markdown et diagramme ER (Mermaid) générés depuis `tables/*.yaml` et les apps.
 - **`pp diff`** : comparer la solution entre deux environnements, ou avec Git.
 - **Variables d'environnement et références de connexion** : les déclarer et les vérifier. Prérequis de `pp release` (valeurs par environnement).
