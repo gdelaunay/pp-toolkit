@@ -1,153 +1,165 @@
 # Validation des formules Power Fx
 
-`pp validate` vérifie les formules des canvas apps (`apps/<App>/Src/*.pa.yaml`) sans Studio : noms, colonnes des tables, types attendus par les propriétés, fonctions d'action mal placées. Validateur `pa-formulas`, moteur `engine/fx/`.
+Le validateur `pa-formulas` vérifie les formules des canvas apps (`apps/<App>/Src/*.pa.yaml`) sans Studio : noms, colonnes des tables, types attendus par les propriétés, fonctions d'action. Il s'appuie sur le moteur `engine/fx/`.
 
 ```
-pp validate                         # tout le projet
-pp validate apps/MonApp/Src/Accueil.pa.yaml
+pp validate                                   # tout le projet
+pp validate apps/MonApp/Src/Accueil.pa.yaml   # un fichier (l'app entière est chargée)
 ```
-
-Exemple de sortie :
 
 ```
 apps/MonApp/Src/Accueil.pa.yaml:16:17: error: lblTitre.X : Le nom n'est pas valide. « lblInconnu » n'est pas reconnu. [pa-formulas/ErrInvalidName]
 ```
 
-## Pourquoi un moteur à part
+Prérequis : SDK .NET 10. `dotnet` est cherché dans le PATH, `DOTNET_ROOT`, `%LOCALAPPDATA%\Microsoft\dotnet` puis `~/.dotnet`. Sans SDK, le validateur émet un avertissement et les autres validateurs s'exécutent normalement.
 
-Power Fx est open source (`microsoft/Power-Fx`, paquets NuGet `Microsoft.PowerFx.*`), mais ce qui est publié, c'est **le langage** : parseur, typage, fonctions génériques (`Filter`, `If`, `Text`…). Tout ce qui fait une canvas app est dans le code fermé de Studio :
+## Principe
 
-- les contrôles et leurs propriétés, `Self`, `Parent`, `ThisItem` ;
-- les fonctions canvas : `Navigate`, `Notify`, `SubmitForm`, `Choices`, `User()`… ;
-- les variables de contexte, les collections, les formules nommées ;
-- les sources Dataverse désignées par leurs noms d'affichage, les choix ;
-- les enums canvas : `ScreenTransition`, `DisplayMode`, `Align`…
+Le moteur open source de Microsoft (`Microsoft.PowerFx.Core`) fournit le langage : parseur, système de types, fonctions génériques. Ce qui est propre aux canvas apps relève de Studio et n'est pas publié :
 
-Le moteur open source applique même des règles plus strictes que Studio. Par exemple, il limite `Filter` à deux arguments. `engine/fx/` reconstruit donc cette couche « Studio » autour du langage.
+- contrôles et propriétés, `Self`, `Parent`, `ThisItem` ;
+- fonctions canvas (`Navigate`, `Notify`, `SubmitForm`, `Choices`, `User`…) ;
+- variables de contexte, collections, formules nommées ;
+- sources Dataverse (noms d'affichage, choix) ;
+- enums canvas (`ScreenTransition`, `DisplayMode`…).
 
-Le vrai compilateur (`compile_canvas` du MCP `canvas-authoring`) exige une session Studio ouverte. Il sert d'oracle pour vérifier ce moteur, pas de moteur.
+`engine/fx/` ajoute cette couche au moteur. Ses règles reproduisent le comportement du compilateur de Studio (`compile_canvas`, voir [Maintenance](#maintenance)), y compris quand Studio est plus permissif que le moteur open source.
 
-## Fonctionnement
+## Architecture
 
 ```
 *.pa.yaml + app.msapr ──► pa-formulas (Node) ──JSON──► engine/fx (.NET) ──JSON──► diagnostics
-                          modèle de l'app                typage Power Fx
+                          modèle de l'app                typage
 ```
 
-1. **Modèle** (`validators/pa-formulas/model.mjs`). Toute l'app est chargée, même si un seul fichier est demandé, car les formules d'un écran voient les contrôles des autres. Le modèle contient :
-   - chaque élément (App, écran, contrôle) : son type, son parent, son écran, ses propriétés lisibles et leur type (catalogue `reference/controls/`), le texte de ses formules ;
-   - la portée `ThisItem` : la galerie la plus proche (lignes de `Items`) ou le formulaire le plus proche (lignes de `DataSource`) ;
-   - les sources de `app.msapr` → `References/DataSources.json`, écrites par Studio à l'ajout d'une source (format détaillé dans `docs/handoff-datasources.md`) :
-     - tables Dataverse (`NativeCDSDataSourceInfo`) : colonnes tirées des métadonnées embarquées, noms d'affichage exacts de Studio (`NativeCDSDataSourceInfoNameMapping`), lookups nommés par leur propriété de navigation, relations 1-N, colonnes image et fichier ;
-     - choix (`OptionSetInfo`) : nom dans les formules (« Statut (Projets pp) », choix global par son nom d'affichage), valeurs, choix Oui/Non ;
-     - autres sources (connecteurs, Excel…) : noms connus, non typés ;
-     - thèmes de `ModernThemes.json` ;
-   - les enums du catalogue des contrôles.
-2. **Typage** (`engine/fx/`, `Microsoft.PowerFx.Core` 1.8.1) :
-   - Symboles : contrôles et écrans (records de leurs propriétés), `App`, tables, signaux (`Location`, `Connection`, `Host`…), enums, fonctions canvas.
-   - Inférence en plusieurs passes jusqu'à stabilité :
-     - `Set` → variables globales ;
-     - `UpdateContext`, et le 3e argument de `Navigate` → variables de contexte de l'écran ;
-     - `Collect` et `ClearCollect` → collections, avec l'union des colonnes ;
-     - `App.Formulas` → formules nommées ;
-     - `Items` et `DataSource` → `ThisItem`, `Selected`, `SelectedItems`, `AllItems`, `LastSubmit`.
-   - Vérification de chaque formule (`ThisItem.` obligatoire pour les colonnes de la ligne, comme dans Studio) :
-     - les propriétés `On…` sont des propriétés d'action : enchaînement par `;` permis ;
-     - ailleurs, une fonction d'action (`Navigate`, `Patch`…) est une erreur ;
-     - le type attendu est imposé pour Text, Number, Boolean, Color, DateTime et Date ;
-3. **Positions** : chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou bloc `|-`), donc ligne et colonne sont exactes et cliquables dans Zed.
+### Modèle de l'app (`validators/pa-formulas/model.mjs`)
 
-Le moteur se compile seul au premier `pp validate` puis à chaque modification de ses sources (`engine/fx/bin/out`, ignoré par Git). `dotnet` est cherché dans le PATH, puis dans `DOTNET_ROOT`, `%LOCALAPPDATA%\Microsoft\dotnet` et `~/.dotnet`. Sans SDK .NET, un avertissement est affiché et les autres validateurs tournent normalement.
+Toute l'app est chargée, car une formule peut référencer les contrôles des autres écrans. Seuls les fichiers demandés sont signalés.
+
+- **Éléments** (App, écrans, contrôles) : type, parent, écran, propriétés lisibles et leur type (catalogue `reference/controls/`), texte des formules.
+- **Portée `ThisItem`** : galerie englobante (lignes de `Items`) ou formulaire englobant (lignes de `DataSource`).
+- **Sources** (`app.msapr` → `References/DataSources.json`, écrit par Studio ; format : `docs/handoff-datasources.md`) :
+  - tables Dataverse (`NativeCDSDataSourceInfo`) : colonnes des métadonnées embarquées, noms d'affichage de Studio (`NativeCDSDataSourceInfoNameMapping`), lookups (nom de navigation), relations 1-N, colonnes image et fichier ;
+  - choix (`OptionSetInfo`) : nom dans les formules (« Statut (Projets pp) » ; choix global : son nom d'affichage), valeurs, choix Oui/Non ;
+  - autres sources (connecteurs, Excel…) et thèmes (`ModernThemes.json`) : noms connus, non typés.
+- **Enums** du catalogue des contrôles.
+
+### Typage (`engine/fx/`, `Microsoft.PowerFx.Core` 1.8.1)
+
+1. Symboles : contrôles et écrans (records de leurs propriétés), `App`, tables, signaux (`Location`, `Connection`, `Host`…), enums, fonctions canvas, fonctions utilisateur de `App.Formulas`.
+2. Inférence, en passes successives jusqu'à stabilité :
+   - `Set` → variables globales ;
+   - `UpdateContext` et 3e argument de `Navigate` → variables de contexte de l'écran ;
+   - `Collect`, `ClearCollect` → collections (union des colonnes) ;
+   - `App.Formulas` → formules nommées ;
+   - `Items`, `DataSource` → `ThisItem`, `Selected`, `SelectedItems`, `AllItems`, `LastSubmit`.
+3. Vérification de chaque formule, avec le type attendu par la propriété.
+
+Syntaxe en-US (virgule entre les arguments, comme les `.pa.yaml` exportés), messages en français.
+
+### Positions
+
+Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou bloc `|-`) : ligne et colonne pointent sur l'erreur.
 
 ### Fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `validators/pa-formulas/index.mjs` | Validateur : regroupe par app, lance le moteur, replace les diagnostics dans les fichiers |
+| `validators/pa-formulas/index.mjs` | Validateur : regroupement par app, appel du moteur, positions |
 | `validators/pa-formulas/model.mjs` | Modèle de l'app (YAML, catalogue, `app.msapr`) |
-| `validators/pa-formulas/test.mjs` | Test de non-régression sur `fixtures/apps/Test` |
-| `engine/fx/index.mjs` | Recherche de dotnet, compilation, appel |
+| `validators/pa-formulas/test.mjs` | Test de non-régression |
+| `engine/fx/index.mjs` | Recherche de dotnet, compilation à la demande (`engine/fx/bin/out`), appel |
 | `engine/fx/AppChecker.cs` | Symboles, inférence, vérification, filtrage des erreurs |
-| `engine/fx/CanvasEngine.cs` | Règles de Studio : `Self`/`Parent`, `Filter` à plusieurs conditions |
+| `engine/fx/CanvasEngine.cs` | `Self`/`Parent`, `Filter` à plusieurs conditions |
 | `engine/fx/CanvasLibrary.cs` | Fonctions canvas, enums canvas, signaux |
 | `engine/fx/Types.cs` | Types du catalogue et colonnes Dataverse → types Power Fx |
 | `engine/fx/Model.cs` | Format du JSON échangé |
 
-## Choix
+## Règles
 
-- **Pas de fausse erreur plutôt que l'exhaustivité.** Une erreur qui touche un élément non modélisé est ignorée. C'est le cas d'un champ non typé, d'une source opaque, d'un connecteur ajouté à l'app (`Office365Users.…` ; absent de l'app, c'est une erreur, comme dans Studio), d'un composant ou d'une ligne de galerie inconnue. Une variable dont le type n'a pas pu être inféré est déclarée « différée » : elle existe, mais ses usages ne sont pas vérifiés.
-- **Bruit retiré** :
-  - avertissements du moteur ;
-  - `Table.Colonne`, déprécié dans le moteur mais permis par Studio ;
-  - erreurs en cascade : `.` sur une valeur en erreur, comparaison avec Error ;
-  - « arguments non valides » quand l'erreur précise de l'argument est déjà signalée.
-- **Syntaxe en-US, messages en français.** Les `.pa.yaml` sont écrits en en-US (virgule pour séparer les arguments), comme Studio les exporte.
-- **Coercitions de Power Fx admises** : du texte dans une propriété Number n'est pas signalé. Confirmé par l'oracle : Studio fait de même.
-- **Accès aux internes du moteur** : `Krafs.Publicizer` rend accessibles `TexlFunction`, `DType` et le binder. C'est nécessaire pour déclarer les fonctions canvas et brancher `Self`/`Parent`. Contrepartie : une montée de version du moteur peut casser `CanvasEngine.cs` et `CanvasLibrary.cs`.
+### Erreurs signalées
 
-## État
+- Nom inconnu : contrôle, écran, variable, colonne, valeur d'enum ou de choix.
+- Colonne de la ligne sans `ThisItem.` dans une galerie (`Titre` au lieu de `ThisItem.Titre`).
+- Type incompatible avec la propriété : texte dans Color, table dans Number, record dans Text…
+- Fonction d'action (`Navigate`, `Set`, `Patch`…) hors d'une propriété d'action (`On…`).
+- Variable affectée par `Set` avec des types incompatibles (nombre puis texte).
+- `Collect` de types incompatibles dans une même collection.
+- `Patch` : colonne inexistante, valeur du mauvais type (texte dans une colonne Devise ou un choix).
+- Premier argument non contrôle et non écran pour `Navigate`, `Reset`, `SetFocus`, `Select` et les fonctions de formulaire ; transition numérique ou booléenne dans `Navigate`.
+- Accès à un champ d'un lookup vers une table absente de l'app (`Client` → account) ou polymorphe (`Owner`).
+- Relation 1-N employée comme valeur simple (table dans une propriété Text).
+- Appel d'un connecteur absent de l'app.
+- Erreurs dans les formules nommées de `App.Formulas`.
 
-Fait :
+### Accepté, comme dans Studio
 
-- noms inconnus (contrôles, écrans, variables, colonnes, enums), colonne sans `ThisItem.` dans une galerie ;
-- colonnes Dataverse par nom d'affichage ou logique, lookups et relations 1-N sur un niveau, choix (`Choices`, enums des choix, choix Oui/Non utilisables comme booléens), colonnes image et fichier ;
-- `Patch` : colonne inexistante, type de valeur incompatible ;
-- type attendu par la propriété ;
-- conflit de type entre deux `Set` de la même variable ;
-- fonction d'action hors d'une propriété d'action ;
-- formules nommées et appels des fonctions utilisateur de `App.Formulas` ;
-- premier argument des fonctions qui attendent un contrôle ou un écran (`Navigate`, `Reset`…).
+- Coercitions : texte, booléen ou date dans une propriété Number, nombre dans Text, choix dans Text.
+- Valeur d'un autre enum dans une propriété d'enum (`Align: =DisplayMode.Edit`).
+- `Set` successifs d'une variable avec des records aux champs différents (union des champs).
+- Colonnes supplémentaires dans `Collect`.
+- `Filter` avec plusieurs conditions.
+- Choix Oui/Non employé comme booléen (`Visible: =ThisItem.Actif`, `Filter(T, Actif)`, `Patch(…, {Actif: true})`) ou comparé à sa valeur (`'Actif (Projets pp)'.'Actif (oui)'`).
+- Choix comparé à un texte (`Statut = "Actif"` ; avertissement dans Studio, non signalé ici).
+- `Table.Colonne`.
+- Nom logique d'une colonne (`ThisItem.pptst_nom`).
+- `Notify(123, "x")`, `Launch(1)`.
 
-**Comparé à `compile_canvas`** (TestComposants, dev-gd, 28/10/2026), trois batteries de formules, dont une sur Dataverse (« Projets pp », « Tâches pp », « Contacts ») : mêmes erreurs, aux écarts assumés près (ci-dessous). Ce que l'oracle a établi :
+### Non signalé
 
-- colonnes implicites refusées dans une galerie : `ThisItem.Titre` obligatoire, `Titre` seul est une erreur ;
-- `Set` d'un record puis d'un autre record aux champs différents : accepté (union). `Set` d'un nombre puis d'un texte : erreur, que Studio place sur le **premier** `Set` et ce validateur sur le second ;
-- valeur d'un autre enum (`Align: =DisplayMode.Edit`) : acceptée ;
-- coercitions acceptées : texte, booléen ou date dans une propriété Number, nombre dans Text. Refusées : texte dans Color, table dans Number ;
-- arguments : `Navigate("Ecran2")`, `Navigate(Ecran2, 3)` et `Reset(5)` sont refusés, `Notify(123, "x")` et `Launch(1)` acceptés ;
-- fonctions utilisateur de `App.Formulas` (`fxDouble(x: Number): Number = x * 2;`) : utilisables partout ;
-- `Collect` de types incompatibles dans une même collection : erreur ; colonnes en plus : acceptées ;
-- connecteur absent de l'app (`Office365Users.MyProfileV2()`) : fonction inconnue ;
-- Dataverse :
-  - choix Oui/Non (`Actif`) : utilisable comme booléen (`Visible: =ThisItem.Actif`, `Filter(T, Actif)`, `Actif = true`, `Patch(…, {Actif: true})`), comme texte, et comparable à `'Actif (Projets pp)'.'Actif (oui)'` ;
-  - choix en propriété Text : accepté ; `Statut = "Actif"` : simple avertissement ; `Patch(…, {Statut: "Brouillon"})` : erreur ;
-  - lookup vers une table absente de l'app (`Client` → account, `'Created By'` → systemuser) ou polymorphe (`Owner`) : la colonne existe (`IsBlank` passe), mais tout accès à un champ est une erreur ;
-  - relation 1-N (`ThisItem.'Tâches pp'`) : table (`CountRows` passe, en Text c'est une erreur) ;
-  - image en propriété Image, `Contrat.FileName` (fichier) : acceptés ; nom logique (`ThisItem.pptst_nom`) : accepté ;
-  - `Patch` : colonne inexistante, texte dans une colonne Devise : erreurs.
+Une erreur qui touche un élément non modélisé n'est pas signalée, pour éviter les faux positifs :
 
-Écarts assumés :
+- champ non typé (records et tables du catalogue sans structure) ;
+- source non Dataverse, connecteur ajouté à l'app ;
+- composant, contrôle hors catalogue ;
+- variable dont le type n'a pas pu être inféré ;
+- ligne de galerie dont `Items` n'a pas pu être typé.
 
-- l'emplacement d'un conflit de `Set` (Studio : premier `Set` ; ici : celui qui contredit le premier type inféré) ;
-- `Patch` avec plusieurs colonnes fausses : seule la première est signalée ;
-- les erreurs restent à la formule près, pas toujours au même caractère que Studio.
+Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une autre erreur, et « arguments non valides » lorsque l'erreur de l'argument est signalée.
 
-Vérifié aussi par le test de non-régression (`node validators/pa-formulas/test.mjs [-v]`) : chaque ligne marquée `attendu` (commentaire `#` en YAML ou `//` en Power Fx) doit porter une erreur, et les autres lignes aucune. Le `.msapr` de l'app de test est une copie exacte de celui de TestComposants après ajout des trois tables dans Studio. Les dossiers `fixtures` sont exclus de `pp validate` (`core/fs.mjs`).
+### Différences avec Studio
+
+- Conflit de `Set` : Studio signale le premier `Set`, ce validateur le `Set` qui contredit le type inféré.
+- `Patch` avec plusieurs colonnes erronées : seule la première est signalée.
+- La colonne d'une erreur peut différer de celle de Studio ; la formule est la même.
 
 ## Limites
 
-- **Arguments des fonctions canvas peu vérifiés.** Sont contrôlés : le nombre d'arguments, le premier argument de `Navigate`, `Reset`, `SetFocus`, `Select` et des fonctions de formulaire (un contrôle ou un écran), la transition de `Navigate`. Le reste n'est pas contrôlé. Chaque signature ajoutée doit d'abord être confirmée par `compile_canvas`.
-- **Fonctions utilisateur** : signatures déclarées (appels typés), corps non vérifiés. Types utilisateur non gérés.
-- **`Patch` sur plusieurs colonnes fausses** : seule la première erreur est signalée.
-- **Composants et PCF** non typés.
-- **Lookups et relations** : un seul niveau (`ThisItem.Projet.Nom`, pas `ThisItem.Projet.Client.…`).
-- **Une table n'est connue que si elle est dans le `.msapr`**, donc ajoutée à l'app (dans Studio aujourd'hui ; hors ligne : `docs/handoff-datasources.md`). Après une modification de la table dans Dataverse, les métadonnées de l'app restent celles de l'ajout jusqu'à un rafraîchissement dans Studio.
-- **Sources hors Dataverse** (SharePoint, SQL, Excel, connecteurs) non typées.
-- **Délégation** non analysée (Studio en fait des avertissements).
+- Arguments des fonctions canvas : seuls ceux listés plus haut sont vérifiés.
+- Fonctions utilisateur : signatures vérifiées aux appels, corps non vérifiés. Types utilisateur non gérés.
+- Lookups et relations : un niveau (`ThisItem.Projet.Nom`, pas `ThisItem.Projet.Client.Nom`).
+- Composants et PCF non typés.
+- Sources hors Dataverse non typées.
+- Une table n'est connue que si elle figure dans le `.msapr` de l'app. Ses colonnes sont celles enregistrées à l'ajout de la source ou au dernier rafraîchissement dans Studio.
+- Délégation non analysée.
 
-## Suite
+Évolutions prévues : `ROADMAP.md`.
 
-1. **Ajouter les tables Dataverse à l'app hors Studio** : `docs/handoff-datasources.md`. C'est ce qui boucle le cycle `tables/*.yaml` → Dataverse → app → validation hors ligne.
-2. Autres signatures des fonctions canvas, chacune confirmée par l'oracle.
-3. Corps des fonctions utilisateur, types utilisateur.
-4. Lookups sur plusieurs niveaux (types paresseux).
+## Maintenance
 
-## Oracle
+### Test de non-régression
 
-Pour confirmer une règle : écrire les formules dans un dossier (`App.pa.yaml` + écrans), lancer `compile_canvas` du MCP `canvas-authoring` (connecté à TestComposants sur dev-gd), puis `pa-formulas` sur le même dossier placé sous `apps/<Nom>/Src`, avec le `.msapr` de l'app à côté. **Attention** : `compile_canvas` écrit dans la session de coédition, même avec des erreurs, et ce qui y est écrit peut finir enregistré dans l'app. N'utiliser qu'une app de test.
+```
+node validators/pa-formulas/test.mjs [-v]
+```
 
-## Pièges
+App de test : `validators/pa-formulas/fixtures/apps/Test`. Chaque ligne marquée `attendu` (commentaire `#` en YAML, `//` en Power Fx) doit porter au moins une erreur, les autres aucune. Le `.msapr` est celui d'une app réelle avec trois tables Dataverse (`Projets pp`, `Tâches pp`, `Contacts`). Les dossiers `fixtures` sont exclus de `pp validate`.
 
-- PowerShell 5 : `Get-Content` sans `-Encoding utf8` lit en ANSI, et `Set-Content -Encoding utf8` ajoute un BOM. Résultat : accents abîmés. Modifier les fichiers avec un éditeur ou l'outil d'édition.
-- pa.yaml : `: ` est interdit dans un scalaire simple (`=UpdateContext({a: 1})`). Utiliser un bloc `|-` dont la première ligne commence par `=`.
-- Le catalogue des contrôles type les `On…` en Boolean. Les propriétés d'action sont donc reconnues à leur nom.
+### Vérification contre Studio
+
+Toute règle ajoutée se vérifie avec `compile_canvas` (MCP `canvas-authoring`, app ouverte dans Studio avec coédition) :
+
+1. écrire les formules de test dans un dossier `apps/<Nom>/Src` (`App.pa.yaml` et écrans), avec le `.msapr` de l'app à côté ;
+2. lancer `compile_canvas` sur `Src` et `pa-formulas` sur les mêmes fichiers ;
+3. comparer les erreurs, propriété par propriété.
+
+`compile_canvas` écrit dans la session de coédition, même en cas d'erreur : n'utiliser qu'une app de test (TestComposants sur dev-gd).
+
+### Montée de version du moteur
+
+`Krafs.Publicizer` donne accès aux membres internes de `Microsoft.PowerFx.Core` (`TexlFunction`, `DType`, binder), nécessaires aux fonctions canvas, à `Self`/`Parent` et à `Filter`. Après une mise à jour du paquet, vérifier `CanvasEngine.cs` (dérivé de `FilterFunction`), `CanvasLibrary.cs` et `Types.cs`, puis relancer le test de non-régression.
+
+### Notes
+
+- Le catalogue des contrôles type les propriétés `On…` en Boolean : les propriétés d'action sont reconnues à leur nom.
+- En pa.yaml, `: ` est interdit dans un scalaire simple (`=UpdateContext({a: 1})`) : utiliser un bloc `|-` dont la première ligne commence par `=`.
