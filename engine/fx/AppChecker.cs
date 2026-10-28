@@ -352,6 +352,7 @@ sealed class AppChecker
             }
             // Enums : Studio accepte une valeur d'un autre enum (vérifié par compile_canvas), rien à contrôler
             diagnostics.AddRange(Report(rule, check, unknownRow, 0));
+            if (rule.Behavior) diagnostics.AddRange(NotResettable(rule, check));
         }
         return diagnostics;
     }
@@ -396,6 +397,26 @@ sealed class AppChecker
         }
     }
 
+    // Contrôles que Studio refuse dans Reset (relevé par compile_canvas ; le catalogue donne une propriété Reset à Classic/Icon,
+    // refusé quand même). Contrôles non relevés : non signalés
+    static readonly HashSet<string> NotResettableControls = ["Classic/Button", "Label", "Classic/Icon", "Image", "Rectangle", "HtmlViewer",
+        "ModernButton", "ModernText", "ModernLink", "ModernBadge", "GroupContainer", "Form"];
+
+    IEnumerable<Diagnostic> NotResettable(Rule rule, CheckResult check)
+    {
+        foreach (var call in Calls(check.Parse.Root))
+        {
+            if (call.Head.Name.Value != "Reset" || call.Args.ChildNodes is not [FirstNameNode target]) continue;
+            if (!_elements.TryGetValue(target.Ident.Name.Value, out var el) || el.Control == null || !NotResettableControls.Contains(el.Control)) continue;
+            var span = target.GetCompleteSpan();
+            yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrNotResettable", $"La fonction attend un contrôle réinitialisable comme entrée ({el.Control} ne l'est pas).");
+        }
+    }
+
+    // Définition ou instance de composant : ses fonctions, actions et événements (Comp.Fn(x)) ne sont pas modélisés
+    bool IsComponent(string name) =>
+        _elements.TryGetValue(name, out var e) && (e.Kind == "component" || e.Control == "CanvasComponent");
+
     // Noeuds dont le type n'est pas connu (sources opaques, champs non typés, ligne inconnue) : erreurs qui les touchent ignorées
     List<Span> FuzzySpans(TexlNode root, TexlBinding binding, bool unknownRow)
     {
@@ -409,7 +430,8 @@ sealed class AppChecker
                 || (node is FirstNameNode f && (_opaque.Contains(f.Ident.Name.Value) || (unknownRow && type.IsError)))
                 || (node is DottedNameNode d && fuzzy.Contains(d.Left))
                 || (node is CallNode c && !c.Head.Namespace.IsRoot
-                    && (CanvasLibrary.Namespaces.Contains(c.Head.Namespace.Name.Value) || _opaque.Contains(c.Head.Namespace.Name.Value)));
+                    && (CanvasLibrary.Namespaces.Contains(c.Head.Namespace.Name.Value) || _opaque.Contains(c.Head.Namespace.Name.Value)
+                        || IsComponent(c.Head.Namespace.Name.Value)));
             if (isFuzzy) fuzzy.Add(node);
         }
         return fuzzy.Select(n => n.GetCompleteSpan()).ToList();

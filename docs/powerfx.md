@@ -88,6 +88,8 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 - `Patch` : colonne inexistante, valeur du mauvais type (texte dans une colonne Devise ou un choix).
 - Premier argument non contrôle et non écran pour `Navigate`, `Reset`, `SetFocus`, `Select` et les fonctions de formulaire ; transition numérique ou booléenne dans `Navigate`.
 - Arguments des fonctions canvas : contrôle, record, table ou valeur simple attendus selon la position (`Notify(lblX)`, `UpdateContext("x")`, `Defaults(5)`, `SaveData("x", "n")`). Signatures dans `CanvasLibrary.Functions`.
+- `Reset` d'un contrôle non réinitialisable (bouton, label, icône, image, formulaire, conteneur…, liste relevée par `compile_canvas` dans `AppChecker.NotResettableControls` ; contrôles non relevés : non signalés).
+- Composants locaux (`ComponentDefinitions`) : propriété inconnue d'une instance ou de la définition (`carte1.Inexistant`, `cmpCarte.Inconnu`), type des propriétés Input/Output (`DataType`). Non vérifié contre Studio (voir Limites).
 - Accès à un champ d'un lookup vers une table absente de l'app (`Client` → account) ou polymorphe (`Owner`).
 - Colonne inconnue au bout d'une chaîne de lookups et de relations (`ThisItem.Projet.Client.Inconnu`), jusqu'à 4 niveaux.
 - Relation 1-N employée comme valeur simple (table dans une propriété Text).
@@ -132,7 +134,8 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 
 - Arguments des fonctions canvas : nature vérifiée (contrôle, record, table, valeur simple), pas le type précis ni le contrôle attendu (`Reset` d'un bouton non signalé). `GroupBy` et `Ungroup` non typés.
 - Lookups et relations : 4 niveaux. Les types sont construits à l'avance (les types paresseux du moteur font boucler `Patch`) ; au-delà, champ inconnu signalé à tort.
-- Composants et PCF non typés.
+- Composants locaux : propriétés Input/Output typées (Text, Number, Boolean, DateAndTime, Color, Currency, Image ; les autres non typées). Fonctions, actions et événements à paramètres non vérifiés, leurs appels (`carte1.Formater(3)`) tolérés. Accès à l'app depuis un composant (`AccessAppScope`) non contrôlé. Non vérifié contre Studio : `compile_canvas` échoue (erreur 500) dès qu'un composant a une propriété personnalisée.
+- Composants de bibliothèque et PCF non typés.
 - Sources hors Dataverse non typées.
 - Une table n'est connue que si elle figure dans le `.msapr` de l'app. Ses colonnes sont celles enregistrées à l'ajout de la source ou au dernier rafraîchissement dans Studio.
 - Délégation non analysée.

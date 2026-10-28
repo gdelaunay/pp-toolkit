@@ -52,3 +52,19 @@ Screens:
             Text: =cmbStatut.Selected.Value
             Visible: =CountRows(colTaches) > 0 && First(colTaches).Fait
             Size: =Sum(colTaches, Pas) # attendu
+      - carte1:
+          Control: CanvasComponent
+          ComponentName: cmpCarte
+          Properties:
+            Titre: =lblTitre.Text
+            Montant: =Len(carte1.Resume)
+            OnValider: =Notify(carte1.Formater(3))
+            Width: =carte1.Inexistant # attendu
+            Visible: =carte1.Titre = "a"
+      - lblCarte:
+          Control: Label
+          Properties:
+            Text: =carte1.Resume
+            Width: =carte1.Montant + 1
+            Height: =carte1.Titre.Inconnu # attendu
+            Visible: =Len(carte1.Titre) > 0

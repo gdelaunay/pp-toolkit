@@ -1,0 +1,43 @@
+ComponentDefinitions:
+  cmpCarte:
+    DefinitionType: CanvasComponent
+    CustomProperties:
+      Titre:
+        PropertyKind: Input
+        DataType: Text
+        Default: ="Titre"
+      Montant:
+        PropertyKind: Input
+        DataType: Number
+        Default: =0
+      Resume:
+        PropertyKind: Output
+        DataType: Text
+      Formater:
+        PropertyKind: OutputFunction
+        DataType: Text
+        Parameters:
+          - Valeur:
+              DataType: Number
+      OnValider:
+        PropertyKind: Event
+        ReturnType: Boolean
+        Default: =true
+    Properties:
+      Width: =300
+      Height: =100
+      Resume: =cmpCarte.Titre & " " & Text(cmpCarte.Montant)
+      Formater: =Text(Valeur, "0.00")
+    Children:
+      - lblCarteTitre:
+          Control: Label
+          Properties:
+            Text: =cmpCarte.Titre
+            Width: =Parent.Width
+            Height: =cmpCarte.Inconnu # attendu
+      - btnCarte:
+          Control: Classic/Button
+          Properties:
+            Text: =cmpCarte.Formater(cmpCarte.Montant)
+            Width: =cmpCarte.Titre * 2
+            OnSelect: =cmpCarte.OnValider()

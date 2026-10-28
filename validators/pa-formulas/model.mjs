@@ -37,6 +37,51 @@ function lineStarts(source, node, text) {
   return starts;
 }
 
+// DataType des propriétés personnalisées → type du catalogue (Screen, Record, Table, média : non typés)
+const COMPONENT_TYPES = { Text: 'Text', Number: 'Number', Currency: 'Number', Boolean: 'Boolean', DateAndTime: 'DateTime', Color: 'Color', Image: 'Image' };
+
+// Propriétés de tout composant (instance et définition)
+const COMPONENT_BASE = { X: 'Number', Y: 'Number', Width: 'Number', Height: 'Number', Visible: 'Boolean', Fill: 'Color' };
+
+// Composants locaux (ComponentDefinitions) : propriétés lisibles, entrées des instances et de la définition.
+// Fonctions, actions, événements à paramètres : formules non vérifiées (type Function), appels Comp.Fn(x) tolérés (AppChecker)
+function componentDefinitions(files) {
+  const components = new Map();
+  for (const file of files) {
+    let doc;
+    try { ({ doc } = parseYaml(file)); } catch { continue; }
+    if (doc.errors.length || !isMap(doc.contents)) continue;
+    for (const pair of pairs(doc.contents.get('ComponentDefinitions', true))) {
+      const def = pair.value;
+      if (!isMap(def) || def.get('DefinitionType') !== 'CanvasComponent') continue;
+      const props = { ...COMPONENT_BASE };
+      const instanceInputs = Object.fromEntries(Object.entries(COMPONENT_BASE).map(([k, type]) => [k, { type }]));
+      const definitionInputs = { Width: { type: 'Number' }, Height: { type: 'Number' }, Fill: { type: 'Color' }, OnReset: { type: 'Behavior' } };
+      for (const p of pairs(def.get('CustomProperties', true))) {
+        const prop = keyOf(p);
+        const kind = p.value?.get?.('PropertyKind');
+        const type = COMPONENT_TYPES[p.value?.get?.('DataType')] ?? 'Untyped';
+        const params = !!p.value?.get?.('Parameters');
+        if (kind === 'Input') {
+          props[prop] = type;
+          instanceInputs[prop] = { type };
+        } else if (kind === 'Output') {
+          props[prop] = type;
+          definitionInputs[prop] = { type };
+        } else if (kind === 'Event') {
+          instanceInputs[prop] = { type: params ? 'Function' : 'Behavior' };
+        } else if (kind === 'InputFunction') {
+          instanceInputs[prop] = { type: 'Function' };
+        } else {
+          definitionInputs[prop] = { type: 'Function' };
+        }
+      }
+      components.set(keyOf(pair), { props, instanceInputs, definitionInputs });
+    }
+  }
+  return components;
+}
+
 export class AppModel {
   constructor(appDir) {
     this.appDir = appDir;
@@ -49,6 +94,7 @@ export class AppModel {
   static load(appDir) {
     const model = new AppModel(appDir);
     const files = walk(join(appDir, 'Src')).filter((f) => f.endsWith('.pa.yaml'));
+    model.components = componentDefinitions(files);
     for (const file of files) model.addFile(file);
     model.collectEnums();
     model.dataSources = dataSources(appDir);
@@ -74,6 +120,15 @@ export class AppModel {
         props: readable(Screen.inputs, Screen.outputs) }, pair.value?.get?.('Properties', true), Screen.inputs);
       this.children(ctx, pair.value?.get?.('Children', true), { name, screen: name, scope: null, control: null, variant: null });
     }
+    // Définition d'un composant : vérifiée comme un écran ; ses propriétés personnalisées (Comp.Prop) sont celles de l'élément
+    for (const pair of pairs(root.get('ComponentDefinitions', true))) {
+      const name = keyOf(pair);
+      const def = this.components.get(name);
+      if (!def) continue;
+      this.add(ctx, { name, kind: 'component', control: 'Component', parent: null, screen: name, itemScope: null, items: null,
+        props: def.props }, pair.value?.get?.('Properties', true), def.definitionInputs);
+      this.children(ctx, pair.value?.get?.('Children', true), { name, screen: name, scope: null, control: null, variant: null });
+    }
   }
 
   children(ctx, seq, parent) {
@@ -88,6 +143,14 @@ export class AppModel {
     const variant = node.get('Variant');
     let props = {};
     let inputs = {};
+    // Instance d'un composant local typable (sans propriété fonction) ; sinon (bibliothèque, fonctions) : opaque
+    const component = typeName === 'CanvasComponent' && !node.get('ComponentLibraryUniqueName')
+      ? this.components.get(String(node.get('ComponentName') ?? '')) : null;
+    if (component) {
+      this.add(ctx, { name, kind: 'control', control: 'CanvasComponent', parent: parent.name, screen: parent.screen,
+        itemScope: parent.scope, items: null, props: component.props }, node.get('Properties', true), component.instanceInputs);
+      return;
+    }
     if (control) {
       const inGroup = parent.control?.name === 'GroupContainer';
       const container = inGroup && parent.variant === 'AutoLayout' ? control.autoLayoutInputs
@@ -112,6 +175,8 @@ export class AppModel {
       const node = pair.value;
       if (!isScalar(node) || typeof node.value !== 'string' || !node.value.startsWith('=')) continue;
       const def = inputs?.[property];
+      // Propriété fonction d'un composant (paramètres hors portée) : non vérifiée
+      if (def?.type === 'Function') continue;
       // Propriété hors catalogue (signalée par pa-controls) : formule vérifiée sans type attendu.
       // Propriétés d'action : Behavior pour App et Screen ; le catalogue des contrôles type les On… en Boolean
       const behavior = def?.type === 'Behavior' || /^On[A-Z]/.test(property);

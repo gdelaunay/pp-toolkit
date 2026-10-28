@@ -62,6 +62,8 @@ Screens:
                     UpdateIf(colTaches, !Fait, {Fait: true});
                     Notify(lblTache, NotificationType.Error); // attendu
                     UpdateContext("x"); // attendu
+                    Reset(btnOracle); // attendu
+                    Reset(galTaches);
                     Launch("https://x", {id: 1});
                     SaveData(colTaches, "taches");
                     Notify(ThisItem.Projet.Nom, NotificationType.Information, 3000)
