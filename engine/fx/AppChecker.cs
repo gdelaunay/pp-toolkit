@@ -397,17 +397,22 @@ sealed class AppChecker
         }
     }
 
-    // Contrôles que Studio refuse dans Reset (relevé par compile_canvas ; le catalogue donne une propriété Reset à Classic/Icon,
-    // refusé quand même). Contrôles non relevés : non signalés
-    static readonly HashSet<string> NotResettableControls = ["Classic/Button", "Label", "Classic/Icon", "Image", "Rectangle", "HtmlViewer",
-        "ModernButton", "ModernText", "ModernLink", "ModernBadge", "GroupContainer", "Form"];
+    // Contrôles acceptés par Reset : relevé par compile_canvas sur les 113 contrôles du catalogue (le catalogue donne à tort
+    // une propriété Reset à Classic/Icon). Tout autre contrôle du catalogue est refusé ; composants et contrôles hors catalogue : non signalés
+    static readonly HashSet<string> ResettableControls = ["AddMedia", "Attachments", "Audio", "BarcodeScanner", "BusinessCardReader",
+        "Classic/CheckBox", "Classic/ComboBox", "Classic/DatePicker", "Classic/DropDown", "Classic/Radio", "Classic/Slider", "Classic/TextInput",
+        "Classic/Toggle", "FluidGrid", "FormProcessor", "Gallery", "ListBox", "Lookup", "Microphone", "ModernAttachments", "ModernCheckbox",
+        "ModernCombobox", "ModernDataGrid", "ModernDatePicker", "ModernDropdown", "ModernNumberInput", "ModernRadio", "ModernRating",
+        "ModernSlider", "ModernTabList", "ModernTextInput", "ModernToggle", "ObjectDetector", "PenInput", "PowerBI", "Rating",
+        "ReceiptProcessor", "RichTextEditor", "SpinButton", "Switch", "TextRecognizer", "Timer", "Video"];
 
     IEnumerable<Diagnostic> NotResettable(Rule rule, CheckResult check)
     {
         foreach (var call in Calls(check.Parse.Root))
         {
             if (call.Head.Name.Value != "Reset" || call.Args.ChildNodes is not [FirstNameNode target]) continue;
-            if (!_elements.TryGetValue(target.Ident.Name.Value, out var el) || el.Control == null || !NotResettableControls.Contains(el.Control)) continue;
+            if (!_elements.TryGetValue(target.Ident.Name.Value, out var el) || el.Kind != "control" || el.Control is null or "CanvasComponent"
+                || ResettableControls.Contains(el.Control)) continue;
             var span = target.GetCompleteSpan();
             yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrNotResettable", $"La fonction attend un contrôle réinitialisable comme entrée ({el.Control} ne l'est pas).");
         }

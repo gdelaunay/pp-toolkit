@@ -88,7 +88,7 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 - `Patch` : colonne inexistante, valeur du mauvais type (texte dans une colonne Devise ou un choix).
 - Premier argument non contrôle et non écran pour `Navigate`, `Reset`, `SetFocus`, `Select` et les fonctions de formulaire ; transition numérique ou booléenne dans `Navigate`.
 - Arguments des fonctions canvas : contrôle, record, table ou valeur simple attendus selon la position (`Notify(lblX)`, `UpdateContext("x")`, `Defaults(5)`, `SaveData("x", "n")`). Signatures dans `CanvasLibrary.Functions`.
-- `Reset` d'un contrôle non réinitialisable (bouton, label, icône, image, formulaire, conteneur…, liste relevée par `compile_canvas` dans `AppChecker.NotResettableControls` ; contrôles non relevés : non signalés).
+- `Reset` d'un contrôle non réinitialisable (bouton, label, icône, image, formulaire, conteneur…). Contrôles acceptés relevés par `compile_canvas` sur les 113 contrôles du catalogue (`AppChecker.ResettableControls`) ; composants et contrôles hors catalogue non signalés.
 - Composants locaux (`ComponentDefinitions`) : propriété inconnue d'une instance ou de la définition (`carte1.Inexistant`, `cmpCarte.Inconnu`), type des propriétés Input/Output (`DataType`). Non vérifié contre Studio (voir Limites).
 - Accès à un champ d'un lookup vers une table absente de l'app (`Client` → account) ou polymorphe (`Owner`).
 - Colonne inconnue au bout d'une chaîne de lookups et de relations (`ThisItem.Projet.Client.Inconnu`), jusqu'à 4 niveaux.
