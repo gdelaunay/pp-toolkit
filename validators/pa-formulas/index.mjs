@@ -24,15 +24,15 @@ export default {
       try {
         model = AppModel.load(appDir);
       } catch (e) {
-        diagnostics.push({ file: targets[0], line: 1, severity: 'warning', rule: 'model', message: `app non analysée : ${e.message}` });
+        diagnostics.push({ file: targets[0], line: 1, severity: 'error', rule: 'model', message: `app non analysée : ${e.message}` });
         continue;
       }
       let results;
       try {
         results = checkApp(model.toJSON());
       } catch (e) {
-        // Pas de SDK .NET, moteur en échec : avertissement unique, les autres validateurs continuent
-        diagnostics.push({ file: targets[0], line: 1, severity: 'warning', rule: 'engine', message: e.message });
+        // Pas de SDK .NET, moteur en échec : formules non vérifiées, erreur bloquante ; les autres validateurs continuent
+        diagnostics.push({ file: targets[0], line: 1, severity: 'error', rule: 'engine', message: e.message });
         continue;
       }
       for (const d of results) {

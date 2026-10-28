@@ -11,7 +11,7 @@ pp validate apps/MonApp/Src/Accueil.pa.yaml   # un fichier (l'app entière est c
 apps/MonApp/Src/Accueil.pa.yaml:16:17: error: lblTitre.X : Le nom n'est pas valide. « lblInconnu » n'est pas reconnu. [pa-formulas/ErrInvalidName]
 ```
 
-Prérequis : SDK .NET 10. `dotnet` est cherché dans le PATH, `DOTNET_ROOT`, `%LOCALAPPDATA%\Microsoft\dotnet` puis `~/.dotnet`. Sans SDK, le validateur émet un avertissement et les autres validateurs s'exécutent normalement.
+Prérequis : SDK .NET 10. `dotnet` est cherché dans le PATH, `DOTNET_ROOT`, `%LOCALAPPDATA%\Microsoft\dotnet` puis `~/.dotnet`. Sans SDK, ou si le moteur ne compile pas, le validateur émet une erreur par app (formules non vérifiées : pack et push bloqués) et les autres validateurs s'exécutent normalement.
 
 ## Principe
 
