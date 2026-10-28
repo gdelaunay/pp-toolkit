@@ -12,7 +12,8 @@
 
 ## Prochaines étapes
 
-- **Moteur de validation canvas** : voir ci-dessous, en commençant par les propriétés par contrôle.
+- **Moteur de validation canvas** : points 1 à 4 faits (voir ci-dessous). Reste : les « À faire » des points 3 et 4 (fonctions utilisateur, composants, lookups multi-niveaux, contrôles réinitialisables, actions des tables).
+- **Module de tests** (Test Engine) et **`pp fx`** : voir « Étapes suivantes ».
 
 ## Moteur de validation canvas
 
