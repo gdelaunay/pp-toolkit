@@ -3,5 +3,6 @@ Display:
   Layout: Responsive
 General:
   DataRowLimit: 2000
+  AppOnStart: false   # App.StartScreen, formules nommées (App.Formulas), actions dans OnVisible du premier écran
 Updates:
   ModernControls: true
