@@ -61,7 +61,7 @@ Syntaxe en-US (virgule entre les arguments, comme les `.pa.yaml` exportés), mes
 
 Le moteur applique les règles de **Power Fx 1.0** (`Features.PowerFxV1`, `engine/fx/AppChecker.cs`) : typage plus strict, gestion des valeurs vides et conversions entre enregistrements et tables de la version stabilisée du langage. Les canvas apps, elles, tournent par défaut en mode compatibilité (règles antérieures) : Power Fx 1.0 est un réglage de l'app, l'indicateur `powerfxv1` de `AppPreviewFlagsMap`, sans libellé dans l'écran Paramètres de Studio (refusé dans `settings.yaml`, voir ci-dessous).
 
-Le validateur suit l'indicateur de l'app (lu dans le `.msapr`) : en mode compatibilité, une comparaison de valeurs simples de types différents (`1 = "1"`, `true = 1`, date et texte, couleur et texte) est un avertissement, comme dans Studio ; en Power Fx 1.0, une erreur. Comparé à `compile_canvas` sur 34 formules sensibles (valeurs vides, conversions record/table, comparaisons) en mode compatibilité : mêmes résultats, sauf `CountRows({a:1})` (record pour une table), refusé par Studio, accepté ici. Power Fx 1.0 n'est pas proposé par Studio (aucun réglage dans Paramètres → Mises à jour), et les deux apps de test passées en `powerfxv1` par le `.msapr` ne s'ouvraient plus correctement dans Studio : `settings.yaml` refuse donc `Flags.powerfxv1: true`, et les apps restent en mode compatibilité, celui que le validateur reproduit.
+Le validateur suit l'indicateur de l'app (lu dans le `.msapr`) : en mode compatibilité, une comparaison de valeurs simples de types différents (`1 = "1"`, `true = 1`, date et texte, couleur et texte) est un avertissement, comme dans Studio ; en Power Fx 1.0, une erreur. Comparé à `compile_canvas` sur 34 formules sensibles (valeurs vides, conversions record/table, comparaisons) en mode compatibilité : mêmes résultats. Power Fx 1.0 n'est pas proposé par Studio (aucun réglage dans Paramètres → Mises à jour), et les deux apps de test passées en `powerfxv1` par le `.msapr` ne s'ouvraient plus correctement dans Studio : `settings.yaml` refuse donc `Flags.powerfxv1: true`, et les apps restent en mode compatibilité, celui que le validateur reproduit.
 
 ### Positions
 
@@ -99,6 +99,7 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 - Accès à un champ d'un lookup vers une table absente de l'app (`Client` → account) ou polymorphe (`Owner`).
 - Colonne inconnue au bout d'une chaîne de lookups et de relations (`ThisItem.Projet.Client.Inconnu`), jusqu'à 4 niveaux.
 - Relation 1-N employée comme valeur simple (table dans une propriété Text).
+- Record passé là où une table est attendue (`CountRows({a:1})`).
 - Appel d'un connecteur absent de l'app.
 - Erreurs dans les formules nommées de `App.Formulas`.
 - Fonctions utilisateur : appel avec de mauvais arguments, erreur dans le corps (paramètres en portée), corps incompatible avec le type de retour. Fonctions impératives (`Nom(): Void = { … }`) vérifiées comme des propriétés d'action.
