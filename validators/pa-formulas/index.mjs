@@ -1,0 +1,50 @@
+// Formules des sources canvas (*.pa.yaml), typées par le moteur Power Fx open source (engine/fx, .NET) :
+// noms (contrôles, variables, sources, colonnes), types attendus par les propriétés, fonctions de comportement
+// hors propriétés d'action, arguments. L'app entière est chargée (symboles de tous les écrans) ; seuls les fichiers
+// demandés sont signalés. Ce qui n'est pas modélisé (connecteurs, composants, champs non typés) n'est pas signalé.
+import { checkApp } from '../../engine/fx/index.mjs';
+import { AppModel } from './model.mjs';
+
+// Dossier de l'app : apps/<App>/
+function appDirOf(file) {
+  const m = file.match(/^(.*[\\/]apps[\\/][^\\/]+)[\\/]/);
+  return m?.[1] ?? null;
+}
+
+export default {
+  id: 'pa-formulas',
+  description: 'Formules Power Fx des canvas apps : noms, colonnes et types (moteur open source Microsoft)',
+  match: (file) => file.endsWith('.pa.yaml') && appDirOf(file) !== null && !file.endsWith('_EditorState.pa.yaml'),
+  run(files) {
+    const byApp = Map.groupBy(files, appDirOf);
+    const diagnostics = [];
+    for (const [appDir, targets] of byApp) {
+      const wanted = new Set(targets);
+      let model;
+      try {
+        model = AppModel.load(appDir);
+      } catch (e) {
+        diagnostics.push({ file: targets[0], line: 1, severity: 'warning', rule: 'model', message: `app non analysée : ${e.message}` });
+        continue;
+      }
+      let results;
+      try {
+        results = checkApp(model.toJSON());
+      } catch (e) {
+        // Pas de SDK .NET, moteur en échec : avertissement unique, les autres validateurs continuent
+        diagnostics.push({ file: targets[0], line: 1, severity: 'warning', rule: 'engine', message: e.message });
+        continue;
+      }
+      for (const d of results) {
+        const rule = model.rules.get(d.rule);
+        if (!rule || !wanted.has(rule.file)) continue;
+        const { file, line, col } = model.position(d.rule, d.start);
+        diagnostics.push({
+          file, line, col, severity: d.severity === 'warning' ? 'warning' : 'error', rule: d.code,
+          message: `${rule.owner}.${rule.property} : ${d.message}`,
+        });
+      }
+    }
+    return diagnostics;
+  },
+};

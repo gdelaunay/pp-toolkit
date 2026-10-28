@@ -1,0 +1,54 @@
+Screens:
+  Accueil:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      OnVisible: |-
+        =UpdateContext({locMode: "liste", locNombre: 3})
+    Children:
+      - lblTitre:
+          Control: Label
+          Properties:
+            Text: ="Bonjour " & gUtilisateur.FullName
+            Color: =Color.Red
+            Width: =Parent.Width - 20
+            Height: =Len("hauteur") * 10
+            Visible: =locMode = "liste"
+            X: =lblInconnu.X # attendu
+      - btnValider:
+          Control: Classic/Button
+          Properties:
+            Text: =If(locNombre > 2, "Plusieurs", "Un")
+            OnSelect: |-
+              =Set(gCompteur, gCompteur + 1);
+              Navigate(Detail, ScreenTransition.Fade, {locProjet: galProjets.Selected});
+              Notify("Validé", NotificationType.Success)
+            DisplayMode: =If(gCompteur > 5, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =Navigate(Detail) # attendu
+            Tooltip: =Office365Users.MyProfileV2().displayName # attendu : connecteur absent de l'app
+            Size: =Len(Self.Text)
+      - galProjets:
+          Control: Gallery
+          Variant: Vertical
+          Properties:
+            Items: =Filter('Projets pp', Budget > fxSeuil, Actif)
+          Children:
+            - lblNom:
+                Control: Label
+                Properties:
+                  Text: =ThisItem.Nom & " - " & Text(ThisItem.'Date de début', "dd/mm/yyyy")
+                  Color: =If(ThisItem.IsSelected, Color.Blue, ThisItem.Budget > 1000, Color.Green, Color.Black)
+                  Visible: =ThisItem.Inexistant # attendu
+                  Tooltip: =ThisItem.Client.'Full Name' # attendu : Client cible account, absente de l'app
+                  Width: =Len(Nom) # attendu : Studio exige ThisItem.
+                  Y: |-
+                    ={a: ThisItem.Nom} // attendu
+      - cmbStatut:
+          Control: Classic/ComboBox
+          Properties:
+            Items: =Choices('Projets pp'.Statut)
+      - lblStatut:
+          Control: Label
+          Properties:
+            Text: =cmbStatut.Selected.Value
+            Visible: =CountRows(colTaches) > 0 && First(colTaches).Fait
+            Size: =Sum(colTaches, Pas) # attendu

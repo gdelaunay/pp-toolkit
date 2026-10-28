@@ -4,7 +4,7 @@
 
 - Cycle complet pull → validate → pack → push / check opérationnel.
 - Composants : canvas apps uniquement.
-- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `pa-controls` (contrôles, variantes, propriétés, enums, imbrication, d'après `reference/controls/`), `pa-qa` (pièges de mise en page et d'accessibilité de `QAChecks.md`), `pa-datasources` (tables des apps décrites dans `tables/`), `tables-schema` (specs de tables).
+- Validateurs : `pa-yaml-schema` (syntaxe YAML + schéma officiel v3.0), `pa-controls` (contrôles, variantes, propriétés, enums, imbrication, d'après `reference/controls/`), `pa-qa` (pièges de mise en page et d'accessibilité de `QAChecks.md`), `pa-datasources` (tables des apps décrites dans `tables/`), `pa-formulas` (typage Power Fx des formules, moteur `engine/fx/`), `tables-schema` (specs de tables).
 - Tables Dataverse : `pp tables` / `pp tables apply` crée tables, colonnes (dont fichier, image, formule sans formule, numérotation automatique), choix locaux et globaux, lookups, relations N:N et clés depuis `tables/*.yaml`, applique les modifications non destructives (libellés, longueurs, bornes, niveau requis, options ajoutées ou renommées), et `pp tables pull` récupère dans le YAML les modifications faites dans le maker. Libellés multilingues. Web API + jeton `az`. Doc : `docs/tables.md`.
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
@@ -31,12 +31,15 @@ Ce qu'il manque, dans l'ordre :
    - **Écran et App** : `reference/controls/app-screen.json`, noms vérifiés par `compile_canvas`, types et descriptions de la doc officielle. Plus tard : composants (non vérifiés aujourd'hui), formules nommées et fonctions définies par l'utilisateur.
    - Le validateur couvre les `QACHK` d'enum et de `Variant` du point 2.
 2. **Validateur QA** : fait, `pa-qa` (avertissements). Checks de `QAChecks.md` décidables sur le YAML : taille minimale des conteneurs, piège du défilement, hauteur par défaut, conflit FillPortions / taille, galerie positionnée en absolu, largeur fixe, `ItemDisplayText` constant, `AccessibleLabel`, racine sans défilement, contraste (fond sans couleur de texte, texte clair sur surface claire), carte et badge sans contenu, grille incomplète, ancêtre en lecture seule, galerie à 0 ligne. Déjà couverts : `=` manquant (schéma), clé dupliquée (YAML), enum et `Variant` (`pa-controls`). Laissés à l'IA (jugement ou style) : 1, 7, 8, 10, 12, 19, 24, 26 à 28, et 32 à 44.
-3. **Typage Power Fx** : moteur open source Microsoft (.NET), lancé depuis un `index.mjs` qui renvoie des diagnostics JSON, avec les types des tables et des contrôles.
+3. **Typage Power Fx** : fait en première version, validateur `pa-formulas`. Moteur `engine/fx/` (.NET, `Microsoft.PowerFx.Core` + couche « Studio » reconstruite : contrôles typés, `Self`/`Parent`/`ThisItem`, variables globales, de contexte et collections inférées, formules nommées, tables Dataverse de `DataSources.json` par noms d'affichage, choix, fonctions canvas). Compilé à la demande par `engine/fx/index.mjs`. Ce qui n'est pas modélisé (connecteurs, composants, champs non typés) est ignoré plutôt que signalé. Test : `node validators/pa-formulas/test.mjs`. Doc : `docs/powerfx.md`.
+   - Comparé à `compile_canvas` (TestComposants, avec Dataverse) : mêmes erreurs, écarts assumés listés dans la doc.
+   - **À faire** : corps des fonctions utilisateur et types utilisateur ; composants ; autres signatures des fonctions canvas ; lookups sur plusieurs niveaux.
+4. **Sources de données hors Studio** : ajouter une table Dataverse à l'app en écrivant son entrée dans le `.msapr`, pour boucler `tables/*.yaml` → Dataverse → app → validation hors ligne sans publication. Passation : `docs/handoff-datasources.md`.
 
 Étapes suivantes :
 - **Validation croisée** : tables faites, `pa-datasources` (table Dataverse personnalisée d'une app absente de `tables/*.yaml`, lue dans `apps/<App>/app.msapr`). Les colonnes des formules relèvent du typage Power Fx : `DataSources.json` embarque les métadonnées des tables, utilisables pour lui fournir les types.
 - **`pp fx`** : tests de formules Power Fx hors app via `pac power-fx run`.
-- **Module de tests** : créer et lancer des tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée dans l'environnement.
+- **Module de tests** : créer et lancer des tests d'interface avec Power Apps Test Engine (`pac test run`). Scénarios en YAML (étapes en Power Fx : `Select`, `Assert`…), exécutés dans un navigateur sur l'app publiée dans l'environnement. Captures d'écran (`Screenshot`, vidéo, ou Playwright via les fonctions `Preview`) pour vérifier le rendu, par l'IA ou un humain.
 
 ## Power Automate
 

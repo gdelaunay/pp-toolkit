@@ -1,0 +1,40 @@
+Screens:
+  Detail:
+    Properties:
+      OnVisible: =Set(gCompteur, "texte") # attendu
+    Children:
+      - lblProjet:
+          Control: Label
+          Properties:
+            Text: =locProjet.Nom
+            Visible: =locMode = "liste" # attendu
+      - frmProjet:
+          Control: Form
+          Layout: Vertical
+          Properties:
+            DataSource: ='Projets pp'
+            Item: =galProjets.Selected
+          Children:
+            - crdNom:
+                Control: TypedDataCard
+                Variant: ClassicTextualEdit
+                Properties:
+                  DataField: ="pptst_nom"
+                  Default: =ThisItem.Nom
+                  Update: =Self.Default
+      - btnEnregistrer:
+          Control: Classic/Button
+          Properties:
+            OnSelect: =SubmitForm(frmProjet); Back()
+            Text: =frmProjet.LastSubmit.Nom
+            Visible: =IsBlank(gProjet.Inconnu) # attendu
+            Fill: |-
+              =Patch('Tâches pp', Defaults('Tâches pp'), {Titre: "x"}) // attendu
+      - btnOracle:
+          Control: Classic/Button
+          Properties:
+            OnSelect: =Navigate(Accueil, 3) // attendu
+            Text: =If(Reset(5), "a") // attendu
+            Tooltip: =Text(Navigate("Accueil")) // attendu
+            Width: |-
+              =Len(gRec.b)

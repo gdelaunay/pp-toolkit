@@ -11,7 +11,7 @@ const dir = join(import.meta.dirname, '../../reference/controls');
 const UNCHECKED = new Set(['component', 'codecomponent']);
 
 let catalog;
-function loadCatalog() {
+export function loadCatalog() {
   if (catalog) return catalog;
   const controls = JSON.parse(readFileSync(join(dir, 'controls.json'), 'utf8'));
   const { App, Screen } = JSON.parse(readFileSync(join(dir, 'app-screen.json'), 'utf8'));

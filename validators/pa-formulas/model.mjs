@@ -1,0 +1,269 @@
+// Modèle d'une canvas app pour le moteur Power Fx (engine/fx/Model.cs) : éléments (App, écrans, contrôles) avec
+// leurs propriétés typées d'après reference/controls/, formules, sources de données de app.msapr, enums du catalogue.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { isMap, isSeq, isScalar } from 'yaml';
+import { parseYaml } from '../../core/yaml-schema.mjs';
+import { walk } from '../../core/fs.mjs';
+import { readZipEntry } from '../../core/zip.mjs';
+import { loadCatalog } from '../pa-controls/index.mjs';
+
+// Propriétés de l'App lisibles hors catalogue (App.Width…)
+const APP_OUTPUTS = { Width: 'Number', Height: 'Number', Size: 'Number', DesignWidth: 'Number', DesignHeight: 'Number', Theme: 'Record' };
+
+const keyOf = (pair) => String(pair.key?.value ?? pair.key);
+const pairs = (map) => (isMap(map) ? map.items : []);
+
+// Type d'une propriété pour le moteur : nom du catalogue, Enum:<nom> pour un enum
+const typeOf = (def) => (def?.type === 'Enum' && def.enum ? `Enum:${def.enum}` : def?.type ?? 'Untyped');
+
+function readable(...maps) {
+  const props = {};
+  for (const map of maps) for (const [name, def] of Object.entries(map ?? {})) if (def.type !== 'Behavior' && def.type !== 'Formulas' && !/^On[A-Z]/.test(name)) props[name] ??= typeOf(def);
+  return props;
+}
+
+// Position dans le fichier source de chaque ligne de la formule : texte de la valeur retrouvé ligne à ligne dans la source
+function lineStarts(source, node, text) {
+  const [from, to] = node.range;
+  const raw = source.slice(from, to);
+  const starts = [];
+  let cursor = 0;
+  for (const line of text.split('\n')) {
+    const at = line.trim() ? raw.indexOf(line, cursor) : -1;
+    starts.push(at < 0 ? null : from + at);
+    if (at >= 0) cursor = at + line.length;
+  }
+  return starts;
+}
+
+export class AppModel {
+  constructor(appDir) {
+    this.appDir = appDir;
+    this.catalog = loadCatalog();
+    this.elements = [];
+    this.rules = new Map(); // id → { file, owner, property, text, starts, lineCounter, node }
+    this.enums = {};
+  }
+
+  static load(appDir) {
+    const model = new AppModel(appDir);
+    const files = walk(join(appDir, 'Src')).filter((f) => f.endsWith('.pa.yaml'));
+    for (const file of files) model.addFile(file);
+    model.collectEnums();
+    model.dataSources = dataSources(appDir);
+    return model;
+  }
+
+  addFile(file) {
+    const { doc, lineCounter } = parseYaml(file);
+    if (doc.errors.length) return;
+    const ctx = { file, lineCounter, source: readFileSync(file, 'utf8') };
+    const root = doc.contents;
+    if (!isMap(root)) return;
+    const { App, Screen } = this.catalog;
+
+    const app = root.get('App', true);
+    if (isMap(app)) {
+      this.add(ctx, { name: 'App', kind: 'app', control: 'App', parent: null, screen: null, itemScope: null, items: null,
+        props: { ...readable(App.inputs, App.outputs), ...APP_OUTPUTS } }, app.get('Properties', true), App.inputs);
+    }
+    for (const pair of pairs(root.get('Screens', true))) {
+      const name = keyOf(pair);
+      this.add(ctx, { name, kind: 'screen', control: 'Screen', parent: null, screen: name, itemScope: null, items: null,
+        props: readable(Screen.inputs, Screen.outputs) }, pair.value?.get?.('Properties', true), Screen.inputs);
+      this.children(ctx, pair.value?.get?.('Children', true), { name, screen: name, scope: null, control: null, variant: null });
+    }
+  }
+
+  children(ctx, seq, parent) {
+    if (!isSeq(seq)) return;
+    for (const item of seq.items) for (const pair of pairs(item)) this.control(ctx, keyOf(pair), pair.value, parent);
+  }
+
+  control(ctx, name, node, parent) {
+    if (!isMap(node)) return;
+    const typeName = String(node.get('Control') ?? '').replace(/@.*$/, '');
+    const control = this.catalog.controls.get(typeName.toLowerCase());
+    const variant = node.get('Variant');
+    let props = {};
+    let inputs = {};
+    if (control) {
+      const inGroup = parent.control?.name === 'GroupContainer';
+      const container = inGroup && parent.variant === 'AutoLayout' ? control.autoLayoutInputs
+        : inGroup && parent.variant === 'GridLayout' ? control.gridLayoutInputs : {};
+      inputs = { ...control.inputs, ...(variant && control.variantInputs?.[variant]), ...container };
+      props = readable(inputs, control.outputs);
+    }
+    const replicates = control?.nesting?.replicates;
+    const items = inputs.Items ? 'Items' : inputs.DataSource ? 'DataSource' : null;
+    // Galerie : ThisItem pour ses propres formules (sauf Items) et ses descendants ; formulaire : pour ses cartes
+    const ownScope = replicates && items === 'Items' ? name : parent.scope;
+    const childScope = replicates ? name : parent.scope;
+    this.add(ctx, { name, kind: 'control', control: control?.name ?? null, parent: parent.name, screen: parent.screen,
+      itemScope: ownScope, items, props }, node.get('Properties', true), inputs, !control);
+    this.children(ctx, node.get('Children', true), { name, screen: parent.screen, scope: childScope, control, variant });
+  }
+
+  add(ctx, element, properties, inputs, unknownControl = false) {
+    element.rules = [];
+    for (const pair of pairs(properties)) {
+      const property = keyOf(pair);
+      const node = pair.value;
+      if (!isScalar(node) || typeof node.value !== 'string' || !node.value.startsWith('=')) continue;
+      const def = inputs?.[property];
+      // Propriété hors catalogue (signalée par pa-controls) : formule vérifiée sans type attendu.
+      // Propriétés d'action : Behavior pour App et Screen ; le catalogue des contrôles type les On… en Boolean
+      const behavior = def?.type === 'Behavior' || /^On[A-Z]/.test(property);
+      const text = node.value.slice(1);
+      const id = String(this.rules.size);
+      this.rules.set(id, { file: ctx.file, owner: element.name, property, text, node, lineCounter: ctx.lineCounter,
+        starts: lineStarts(ctx.source, node, node.value) });
+      element.rules.push({ id, property, text, behavior, expected: unknownControl || behavior || !def ? null : typeOf(def) });
+    }
+    this.elements.push(element);
+  }
+
+  collectEnums() {
+    const add = (def) => {
+      if (def?.type !== 'Enum' || !def.enum || !def.values) return;
+      const set = (this.enums[def.enum] ??= new Set());
+      for (const v of def.values) set.add(v);
+    };
+    const { controls, App, Screen } = this.catalog;
+    for (const c of [...controls.values(), App, Screen]) {
+      for (const group of [c.inputs, c.outputs, c.autoLayoutInputs, c.gridLayoutInputs, ...Object.values(c.variantInputs ?? {})]) {
+        for (const def of Object.values(group ?? {})) add(def);
+      }
+    }
+  }
+
+  toJSON() {
+    const enums = Object.fromEntries(Object.entries(this.enums).map(([k, v]) => [k, [...v]]));
+    return { elements: this.elements, enums, dataSources: this.dataSources.sources, optionSets: this.dataSources.optionSets,
+      booleanOptionSets: this.dataSources.booleanOptionSets };
+  }
+
+  // Position (ligne, colonne) dans le fichier d'un décalage dans le texte de la formule
+  position(id, offset) {
+    const rule = this.rules.get(id);
+    const value = '=' + rule.text;
+    const index = Math.min(offset + 1, value.length);
+    const before = value.slice(0, index).split('\n');
+    const lineIndex = before.length - 1;
+    const start = rule.starts[lineIndex];
+    const at = start === null || start === undefined ? rule.node.range[0] : start + before[lineIndex].length;
+    const { line, col } = rule.lineCounter.linePos(at);
+    return { file: rule.file, line, col };
+  }
+}
+
+// ---- Sources de données (app.msapr → References/DataSources.json) ----
+
+const label = (l) => l?.UserLocalizedLabel?.Label ?? l?.LocalizedLabels?.[0]?.Label ?? null;
+
+function parseJson(text) {
+  try {
+    return typeof text === 'string' ? JSON.parse(text) : text;
+  } catch {
+    return undefined;
+  }
+}
+
+const stripBom = (text) => (text?.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
+
+function columnType(a) {
+  const typeName = a.AttributeTypeName?.Value ?? '';
+  switch (a.AttributeType) {
+    case 'String': case 'Memo': case 'EntityName': return 'Text';
+    case 'Integer': case 'BigInt': case 'Decimal': case 'Double': case 'Money': return 'Number';
+    case 'Boolean': return 'Boolean';
+    case 'DateTime': return a.Format === 'DateOnly' ? 'Date' : 'DateTime';
+    case 'Uniqueidentifier': return 'Guid';
+    case 'Lookup': case 'Customer': case 'Owner': return 'Lookup';
+    case 'Picklist': case 'State': case 'Status': return 'Choice';
+    default:
+      if (typeName === 'MultiSelectPicklistType') return 'Choices';
+      if (typeName === 'ImageType') return 'Image';
+      if (typeName === 'FileType') return 'File';
+      return 'Untyped';
+  }
+}
+
+// Choix de l'app : entrées OptionSetInfo (nom dans les formules, valeurs, choix Oui/Non), indexées par « Table|colonne »
+function optionSetInfos(dataSources) {
+  const byColumn = new Map();
+  const sets = {};
+  for (const s of dataSources) {
+    if (s?.Type !== 'OptionSetInfo' || !s.DisplayName) continue;
+    sets[s.DisplayName] = { values: Object.values(s.OptionSetInfoNameMapping ?? {}), boolean: !!s.OptionSetIsBooleanValued };
+    const refs = Object.values(s.OptionSetReference ?? {});
+    if (!refs.length) refs.push({ OptionSetReferenceEntityName: s.RelatedEntityName, OptionSetReferenceColumnName: s.RelatedColumnInvariantName });
+    for (const r of refs) byColumn.set(`${r.OptionSetReferenceEntityName}|${r.OptionSetReferenceColumnName}`, s.DisplayName);
+  }
+  return { byColumn, sets };
+}
+
+// Sources de données de l'app (app.msapr → References/DataSources.json, au format écrit par Studio)
+export function dataSources(appDir) {
+  const result = { sources: [], optionSets: {}, booleanOptionSets: [] };
+  const msapr = readdirSync(appDir).find((f) => f.endsWith('.msapr'));
+  if (!msapr) return result;
+  const read = (path) => parseJson(stripBom(readZipEntry(join(appDir, msapr), path)?.toString('utf8')));
+  // Thèmes modernes (App.Theme = PowerAppsTheme) : noms connus, non typés
+  for (const t of read('References/ModernThemes.json')?.Themes ?? []) {
+    if (t?.EntityName) result.sources.push({ name: t.EntityName, kind: 'opaque' });
+  }
+  const DataSources = read('References/DataSources.json')?.DataSources ?? [];
+  const choices = optionSetInfos(DataSources);
+  for (const [name, set] of Object.entries(choices.sets)) {
+    result.optionSets[name] = set.values;
+    if (set.boolean) result.booleanOptionSets.push(name);
+  }
+
+  for (const s of DataSources) {
+    if (!s?.Name || s.Type === 'OptionSetInfo' || s.Type === 'ViewInfo') continue;
+    const definition = s.Type === 'NativeCDSDataSourceInfo' ? parseJson(s.TableDefinition) : undefined;
+    const meta = parseJson(definition?.EntityMetadata);
+    if (!meta?.Attributes) {
+      // Connecteur, Excel, table sans métadonnées : nom connu, non typé
+      if (!result.sources.some((x) => x.name === s.Name)) result.sources.push({ name: s.Name, kind: 'opaque' });
+      continue;
+    }
+    // Noms d'affichage de Studio (doublons déjà levés : « Notes (pptst_notes) ») ; à défaut, ceux des métadonnées
+    const names = s.NativeCDSDataSourceInfoNameMapping ?? {};
+    const displayOf = (logical, fallback) => names[logical] ?? fallback;
+    const columns = [];
+    for (const a of meta.Attributes) {
+      const type = columnType(a);
+      // Colonnes techniques (xxxname, identifiant d'une image…) : absentes des formules, sauf l'image elle-même
+      if (a.IsValidForRead === false || (a.AttributeOf && type !== 'Image')) continue;
+      const column = { name: a.LogicalName, display: displayOf(a.LogicalName, label(a.DisplayName)), type };
+      if (type === 'Lookup') {
+        column.targets = a.Targets ?? [];
+        // Dans les formules, un lookup porte le nom de sa propriété de navigation (pptst_Projet)
+        const nav = meta.ManyToOneRelationships?.find((r) => r.ReferencingAttribute === a.LogicalName)?.ReferencingEntityNavigationPropertyName;
+        if (nav && names[nav]) column.name = nav;
+        column.display = displayOf(column.name, column.display);
+      }
+      if (type === 'Choice' || type === 'Choices' || type === 'Boolean') {
+        const set = choices.byColumn.get(`${s.Name}|${a.LogicalName}`);
+        if (set) {
+          column.type = type === 'Choices' ? 'Choices' : 'Choice';
+          column.optionSet = set;
+        } else if (type !== 'Boolean') {
+          column.type = 'Untyped';
+        }
+      }
+      columns.push(column);
+    }
+    // Relations 1-N : table des lignes liées (Projet.'Tâches pp')
+    for (const r of meta.OneToManyRelationships ?? []) {
+      const nav = r.ReferencedEntityNavigationPropertyName;
+      if (nav && names[nav]) columns.push({ name: nav, display: names[nav], type: 'Relation', targets: [r.ReferencingEntity] });
+    }
+    result.sources.push({ name: s.Name, kind: 'cds', logicalName: s.LogicalName ?? meta.LogicalName, columns });
+  }
+  return result;
+}
+

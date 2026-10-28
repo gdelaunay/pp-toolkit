@@ -1,0 +1,16 @@
+App:
+  Properties:
+    Formulas: |-
+      =fxProjetsActifs = Filter('Projets pp', Actif);
+      fxSeuil = 10;
+      fxFaux = 1 + "a" + Inconnu; // attendu
+      fxDouble(x: Number): Number = x * 2;
+    OnStart: |-
+      =Set(gCompteur, 0);
+      Set(gUtilisateur, User());
+      Set(gProjet, First('Projets pp'));
+      ClearCollect(colTaches, {Titre: "a", Fait: false});
+      Collect(colTaches, {Titre: "b", Fait: true});
+      Set(gRec, {a: 1, b: "x"});
+      Set(gRec, {a: 2, c: true});
+      Set(gDouble, fxDouble(fxSeuil))
