@@ -107,6 +107,6 @@ Code : `core/canvas-settings.mjs` (catalogue des réglages).
 
 ## Limites
 
-- Actions liées à une table (`WadlMetadata`, `ApiId`, `CdsActionInfo`, présents sur Contacts) : non générées. Elles ne sont pas appelables depuis l'app tant que la table n'a pas été ajoutée par Studio.
+- Actions liées à une table (`WadlMetadata`, `ApiId`, `CdsActionInfo`, présents sur Contacts) : non supportées. Pour les appeler, ajouter la table depuis Studio.
 - Sources de données : Dataverse de l'environnement courant uniquement (`default.cds`). Les connecteurs et les autres environnements exigent une référence de connexion.
 - Composants de bibliothèque : ni catalogués ni typés (composants locaux : voir [powerfx.md](powerfx.md)).
