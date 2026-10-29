@@ -81,6 +81,45 @@ TableValue → engine/fx (UpdateVariable) ; écritures → PATCH/DELETE/POST
 
 Et comme **Runtime et tests passent par le même `EvalAsync`/`/event`**, DataWorld sert les deux sans distinction : `pp apps tests run` lance l'app avec un driver SQLite sur fixtures CSV → `TableValue` (pas de DataWorld serveur requis) ; `pp apps preview` et l'app réelle pointent sur un Postgres/SQLite persistant. Le runner de tests local gagne ainsi **la donnée déterministe** qui manquait à la piste Playwright du play link.
 
+## Substituer les sources Dataverse d'une app (décisions actées)
+
+Le remplacement n'est **pas une réécriture du `.msapr`** : l'app garde ses sources telles quelles (sync/pack honnêtes, Studio et la version publiée inchangés). La source n'est pour le runtime qu'**un nom + un schéma typé** ; c'est le runtime qui la **résout** :
+
+```
+resolveSource(name) →
+   name ∈ tables/*.yaml connu   → driver DataWorld (schéma typé + délégation)
+   sinon                        → refus explicite au démarrage
+```
+
+La clé de correspondance est le **nom de la table**, déjà déclaré dans les YAML. L'automatisme reste un **opt-in par table** avec **refus clair** — pas un swap silencieux.
+
+Trois décisions tranchées :
+
+1. **Surfaces proprement Dataverse : non supportées, point.** `Owner()`, `CdsView`, `BusinessProcessFlow`, les **actions** (`WadlMetadata` / `CdsActionInfo` — l'item retiré de la ROADMAP ressurgit ici)… Une app qui les utilise voit sa source **refusée au démarrage** avec un message nommant la fonction manquante. Refus clair > échec mystérieux à l'exécution. Ce n'est pas une dette à rembourser : c'est le périmètre.
+2. **Utilisateur : on mocke un défaut, sans plus.** Pas de session ni de token en local. Le runtime **injecte un contexte utilisateur** (variable/config de test ou de preview) pour que `User().Email`, `Filter(x, ownerid = …)` et le `ownerid` des écritures se résolvent. Un défaut suffisant ; la fidélité d'identité n'est pas un objectif.
+3. **Types qui n'existent pas en SQL pur : on se débrouille.** `Choice` (étiquettes ↔ entiers), **lookups** (jointure exposée en navigation imbriquée, `ThisItem.Customer.Name`), **n:n** (table d'intersection + `AddRelatedRecords`/`RemoveRelatedRecords`). C'est la part DataWorld du contrat minimal, pas un problème de connecteur. Le méta vient des YAML, donc le typage et le `$metadata` en découlent mécaniquement (`engine/fx/Types.cs`).
+
+## Export DataWorld depuis Dataverse (piste « dataflow »)
+
+Pour tester / preview une app sur DataWorld, il faut **extraire les données existantes de Dataverse** — mais **par solution**, pas en vrac : la solution déclare les tables qu'elle possède (`tables/*.yaml`, `pp tables pull`), donc **le périmètre d'extraction est connu**.
+
+```
+solution → tables déclarées → extraction par table (Web API / OData)
+        → nettoyage : PK conservées, lookups résolus, choices en entiers,
+          ownerid/createdon/modifiedon conservés, suppression des colonnes hors périmètre
+        → chargement dans DataWorld (DDL depuis les YAML + INSERT)
+```
+
+Ce que la piste doit couvrir, et pourquoi c'est un sujet à part :
+
+- **Les clés primaires GUID doivent être conservées** (sinon `LookUp`/`Patch`/relations d'une app existante cassent, et le contrôle de concurrence `rowversion` n'a plus de sens).
+- **Les relations** (N:1 puis N:N) : ordre d'insertion imposé (parents avant enfants), tables d'intersection à reconstruire ; une extraction naïve par table casse les FK.
+- **Le volume** : une vraie table Dataverse peut être énorme → pagination, sélection de colonnes, filtre `modifiedon` pour un export **incrémental**. Le niveau 0 de délégation (tout en mémoire) ne suffit pas côté export.
+- **Les colonnes hors périmètre** : calculées/rollup (à ne **pas** recopier, DataWorld les réévalue via `engine/fx`), et tout ce qui relève du non-supporté.
+- **Le cycle** : l'export se marie naturellement avec les pistes existantes de pp-toolkit — `pp data pull` (extractions pour déboguer/inspecter) et `pp data push` (upsert depuis CSV/YAML sur clés alternatives) de la ROADMAP. Une commande type `pp dataworld pull <Solution> [--incremental]` en serait la déclinaison, **sans** inventer de mécanisme neuf.
+
+C'est une dépendance réelle pour la valeur du produit (sans données réalistes, un preview vaut peu) mais pas un prérequis du **runner de tests**, qui tourne déjà sur fixtures CSV niveau 0. À traiter comme un module distinct, après le contrat minimal.
+
 ## Model-driven simplifié : l'option B, plus facile qu'il n'y paraît
 
 Un model-driven, fondamentalement, c'est **une UI pilotée par des méta-données** : une liste (vue = requête), un record (formulaire = éditeur de colonnes), une navigation (sitemap). Ça ne demande **aucune fonction impérative** (`Navigate`, `Patch`, `SubmitForm`), juste :
