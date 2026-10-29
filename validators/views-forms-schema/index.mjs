@@ -11,6 +11,12 @@ function schemaValidator(kind) {
   return compiled[kind];
 }
 
+// Erreurs de schéma d'une spec, pour le pull qui la valide avant d'écrire
+export function schemaErrors(kind, data) {
+  const validate = schemaValidator(kind);
+  return validate(data) ? [] : validate.errors.map((e) => `${e.instancePath || '/'} ${e.message}`);
+}
+
 const pattern = /[\\/](views|forms)[\\/][^\\/]+\.ya?ml$/;
 
 export default {

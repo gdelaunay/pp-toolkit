@@ -9,7 +9,7 @@ import { parse } from 'yaml';
 import { labelMap, naming, quote } from './tables.mjs';
 
 const COMPONENT = { table: 1, view: 26, form: 60 };
-const DEFAULT_WIDTH = 150;
+export const DEFAULT_WIDTH = 150;
 const typeOf = (attr) => attr.AttributeTypeName?.Value;
 
 // Contrôles standard par type de colonne (AttributeTypeName : AttributeType vaut Virtual pour fichier, image et choix multiple),
@@ -44,11 +44,11 @@ export const readSpecs = (files) => files.map((file) => parse(readFileSync(file,
 
 // --- XML ---
 
-const parseXml = (text) => new DOMParser().parseFromString(text, 'text/xml');
+export const parseXml = (text) => new DOMParser().parseFromString(text, 'text/xml');
 const serialize = (doc) => new XMLSerializer().serializeToString(doc);
-const children = (node, tag) => [...(node?.childNodes ?? [])].filter((n) => n.nodeType === 1 && (!tag || n.tagName === tag));
-const child = (node, tag) => children(node, tag)[0];
-const all = (node, tag) => [...node.getElementsByTagName(tag)];
+export const children = (node, tag) => [...(node?.childNodes ?? [])].filter((n) => n.nodeType === 1 && (!tag || n.tagName === tag));
+export const child = (node, tag) => children(node, tag)[0];
+export const all = (node, tag) => [...node.getElementsByTagName(tag)];
 
 function element(doc, tag, attrs = {}, kids = []) {
   const el = doc.createElement(tag);
@@ -83,9 +83,9 @@ const labelsNode = (doc, map) => element(doc, 'labels', {}, Object.entries(map).
 
 // --- Lecture de l'environnement ---
 
-async function readTable(dv, name, prefix) {
+export async function readTable(dv, name, prefix) {
   const { withPrefix } = naming(prefix);
-  const select = '$select=MetadataId,LogicalName,ObjectTypeCode,PrimaryIdAttribute,PrimaryNameAttribute&$expand=Attributes($select=LogicalName,AttributeTypeName,DisplayName)';
+  const select = '$select=MetadataId,LogicalName,SchemaName,ObjectTypeCode,PrimaryIdAttribute,PrimaryNameAttribute&$expand=Attributes($select=LogicalName,SchemaName,AttributeTypeName,DisplayName)';
   for (const logical of [...new Set([withPrefix(name).toLowerCase(), name.toLowerCase()])]) {
     const table = await dv.find(`EntityDefinitions(LogicalName=${quote(logical)})?${select}`);
     if (table) return table;
@@ -123,7 +123,7 @@ function columnResolver(table, prefix) {
 
 const columnSpec = (c) => (typeof c === 'string' ? { Name: c } : c);
 const orderSpec = (o) => (typeof o === 'string' ? { Column: o } : o);
-const same = (a, b) => a?.toLowerCase() === b?.toLowerCase();
+export const same = (a, b) => a?.toLowerCase() === b?.toLowerCase();
 
 export function plan(specs, env, ctx, { destructive }) {
   const steps = [];

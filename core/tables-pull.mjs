@@ -293,7 +293,7 @@ function newTableSpec(table, ctx, n, warnings, scope) {
 
 // Style des specs : { a: b } mais [a, b]. La lib yaml n'a qu'une option pour les deux : on retire après coup
 // les espaces intérieurs des listes en ligne, hors chaînes entre guillemets et commentaires
-function unpadSequences(text) {
+export function unpadSequences(text) {
   let out = '';
   let quote = null;
   let comment = false;
