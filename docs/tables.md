@@ -11,6 +11,9 @@ pp tables                # plan : ce qui serait créé (+) ou modifié (~) dans 
 pp tables push          # YAML → environnement, rattaché à la solution, puis publication
 pp tables pull           # environnement → YAML (modifications faites dans le maker)
 pp tables pull account   # génère la spec d'une table absente du YAML (tables/account.yaml)
+pp tables erd            # diagramme entité-relation (Mermaid) dans tables/erd.md et erd.html, hors ligne
+pp tables erd --open     # l'ouvre dans le navigateur (Mermaid chargé depuis un CDN)
+pp tables erd --detailed # avec les colonnes, dans erd-detailed.md et .html (FK : lookup, UK : colonne d'une clé)
 pp pull                  # ramène les tables (XML) dans solutions/, avec le reste de la solution
 ```
 

@@ -1,10 +1,13 @@
-// pp tables [plan|push|pull] : tables décrites dans tables/*.yaml ↔ environnement, directement dans la solution.
+// pp tables [plan|push|pull|erd] : tables décrites dans tables/*.yaml ↔ environnement, directement dans la solution.
 // plan / push : YAML → environnement. pull : environnement → YAML. Ensuite, `pp pull` ramène les tables dans solutions/.
-import { relative } from 'node:path';
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { styleText } from 'node:util';
 import { connect } from '../../core/dataverse.mjs';
 import { confirm } from '../../core/prompt.mjs';
 import { plan, publish, readSpecs, resolveSpecs, solutionContext, specFiles } from '../../core/tables.mjs';
+import { erd } from '../../core/tables-erd.mjs';
 import { pull } from '../../core/tables-pull.mjs';
 import { validate } from '../../validators/index.mjs';
 import { refreshApps } from './apps.mjs';
@@ -106,10 +109,54 @@ async function pullTables(project, requested, { yes }) {
   if (await validate(project, files)) throw new Error('YAML écrit invalide : corrige les erreurs ci-dessus.');
 }
 
-export default async function tables(project, { args, yes, destructive }) {
+// Hors ligne : diagramme Mermaid écrit dans tables/erd.md (erd-detailed.md), et en .html pour le lire dans un navigateur
+async function diagram(project, { detailed, open }) {
+  const files = specFiles(project);
+  if (!files.length) throw new Error(`Aucune spec dans ${relative(project.root, project.paths.tables) || '.'}/ (fichiers *.yaml).`);
+  await validated(project, files);
+  const mermaid = erd(readSpecs(files), { detailed });
+  const command = `pp tables erd${detailed ? ' --detailed' : ''}`;
+  const name = detailed ? 'erd-detailed' : 'erd';
+  const md = join(project.paths.tables, `${name}.md`);
+  const html = join(project.paths.tables, `${name}.html`);
+  writeFileSync(md, `# Tables\n\nGénéré par \`${command}\` depuis tables/*.yaml.\n\n\`\`\`mermaid\n${mermaid}\n\`\`\`\n`);
+  writeFileSync(html, page(mermaid, command));
+  console.log(`Diagramme écrit dans ${relative(project.root, md)} et ${relative(project.root, html)}.`);
+  if (open) openFile(html);
+}
+
+const escape = (text) => text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+// Mermaid et la disposition ELK (plus lisible que celle par défaut) chargés depuis un CDN : il faut une connexion
+const page = (mermaid, command) => `<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Tables</title>
+<body style="margin: 2rem; font-family: 'Segoe UI', sans-serif">
+<p style="color: #64748b">Généré par <code>${command}</code> depuis tables/*.yaml.</p>
+<div class="mermaid">
+${escape(mermaid)}
+</div>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  import elk from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0/dist/mermaid-layout-elk.esm.min.mjs';
+  mermaid.registerLayoutLoaders(elk);
+  mermaid.initialize({ startOnLoad: true, layout: 'elk' });
+</script>
+</body>
+</html>
+`;
+
+function openFile(file) {
+  const [cmd, ...args] = { win32: ['cmd', '/c', 'start', ''], darwin: ['open'] }[process.platform] ?? ['xdg-open'];
+  spawn(cmd, [...args, file], { detached: true, stdio: 'ignore' }).unref();
+}
+
+export default async function tables(project, { args, yes, destructive, detailed, open }) {
   const [action = 'plan', ...rest] = args;
-  if (!['plan', 'push', 'pull'].includes(action)) throw new Error(`Action inconnue : ${action} (plan, push ou pull)`);
+  if (!['plan', 'push', 'pull', 'erd'].includes(action)) throw new Error(`Action inconnue : ${action} (plan, push, pull ou erd)`);
   if (action === 'pull') return pullTables(project, rest, { yes });
+  if (action === 'erd') return diagram(project, { detailed, open });
 
   const { dv, result } = await prepare(project, { destructive });
   show(result);
