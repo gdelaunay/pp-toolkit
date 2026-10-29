@@ -1,0 +1,52 @@
+# Schéma des données Dataverse (data/*.yaml), lu par le validateur data-schema et par l'éditeur.
+# Noms de tables et de colonnes comme dans tables/*.yaml (sans préfixe) ou noms logiques ; voir docs/data.md.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://pp-toolkit/data.schema.yaml
+title: Données Dataverse (pp data)
+type: object
+additionalProperties: false
+required: [Records]
+properties:
+  Table:
+    description: 'Table des enregistrements (défaut : nom du fichier)'
+    type: string
+  Key:
+    description: 'Colonnes qui identifient un enregistrement (défaut : clé alternative unique de la table, sinon nom principal)'
+    oneOf:
+      - type: string
+      - { type: array, items: { type: string }, minItems: 1 }
+  Records:
+    type: array
+    items: { $ref: '#/$defs/Record' }
+
+$defs:
+  Guid:
+    type: string
+    pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+  Scalar:
+    type: [string, number, boolean, 'null']
+  Target:
+    description: 'Cible d''un lookup ou d''une relation N:N, par clé ({ colonne: valeur }), nom principal ou GUID'
+    anyOf:
+      - { type: [string, number] }
+      - { type: object, minProperties: 1, additionalProperties: { type: [string, number, boolean] } }
+  Record:
+    type: object
+    minProperties: 1
+    properties:
+      Id:
+        $ref: '#/$defs/Guid'
+        description: Clé primaire, fixée à la création
+      ManyToMany:
+        description: Par relation (table cible ou SchemaName de la relation), cibles à associer
+        type: object
+        additionalProperties:
+          anyOf:
+            - $ref: '#/$defs/Target'
+            - { type: array, items: { $ref: '#/$defs/Target' } }
+    additionalProperties:
+      description: Valeur d'une colonne (choix par libellé, lookup par sa cible, null pour vider)
+      anyOf:
+        - $ref: '#/$defs/Scalar'
+        - { type: array, items: { type: [string, number] } }
+        - $ref: '#/$defs/Target'

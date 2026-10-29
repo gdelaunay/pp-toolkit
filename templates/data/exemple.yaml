@@ -1,0 +1,23 @@
+# Exemple de données pour `pp data` : copié par `pp init` en data/_exemple.yaml.
+# Les fichiers en _ sont validés mais ignorés par `pp data` : renommer (sans _) pour pousser.
+# Format : reference/schemas/data.schema.yaml. Tables et colonnes comme dans tables/*.yaml (sans préfixe).
+# Ici, la table Projet de tables/_exemple.yaml.
+
+Table: Projet
+# Colonnes qui identifient un enregistrement : facultatif (défaut : clé alternative unique, ici CleCode)
+Key: Code
+Records:
+  - Nom: Refonte du site
+    Code: PRJ-001
+    Statut: Actif                     # choix : libellé
+    Tags: [Interne, Urgent]           # choix multiple
+    DateDebut: 2026-11-01
+    Budget: 15000
+    Actif: true
+    Client: Contoso                   # lookup : nom principal de la cible, ou sa clé { accountnumber: C-042 }
+  - Nom: Migration
+    Code: PRJ-002
+    Statut: Brouillon
+    Echeance: 2026-12-15T17:00:00+01:00
+    ManyToMany:
+      contact: [{ emailaddress1: anne@contoso.fr }]

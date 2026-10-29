@@ -1,8 +1,9 @@
 # Projet de test local (POC) : ce repo est l'outillage, pas un projet.
-# Dans un repo de solution, ces trois entrées sont au contraire versionnées.
+# Dans un repo de solution, ces entrées sont au contraire versionnées.
 /apps/
 /solutions/
 /tables/
+/data/
 pp.config.json
 # Apps de test des validateurs : versionnées
 !/validators/*/fixtures/apps/

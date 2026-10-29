@@ -11,13 +11,14 @@ mon-projet/            repo Git du projet
   solutions/<nom>/     sources de la solution, extraites par pp pull
   apps/<nom>/          canvas apps décompressées (+ datasources.yaml, settings.yaml, tests/)
   tables/*.yaml        specs des tables (pp tables)
+  data/*.yaml|csv      enregistrements (pp data)
 ```
 
 ## Prérequis
 
 - [Node.js 22+](https://nodejs.org/fr/download)
 - [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction) (`pac`)
-- [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (`az`) : `pp tables` et tables des canvas apps
+- [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (`az`) : `pp tables`, `pp data` et tables des canvas apps
 - [SDK .NET 10](https://dotnet.microsoft.com/download) : validation des formules Power Fx
 
 `pp init` vérifie leur présence.
@@ -56,7 +57,7 @@ pp init
 
 | Commande | Effet |
 |---|---|
-| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore`, `.zed/` et `tables/_exemple.yaml` (si `tables/` n'existe pas) et propose un `pull` |
+| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore`, `.zed/`, `tables/_exemple.yaml` et `data/_exemple.yaml` (si ces dossiers n'existent pas) et propose un `pull` |
 | `status` | Profil pac, compte az, solution et environnement ciblés |
 | `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |
@@ -65,11 +66,12 @@ pp init
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
 | `tables [apply\|pull]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution, ou (`pull`) récupère l'environnement dans le YAML ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation |
 | `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml`, les réglages de `settings.yaml` et les tests de `tests/`, `add-table <App> <table…>` ajoute des tables, `tests pull <App>` / `tests sync [App…]` extraient ou écrivent les tests Test Studio ([docs/tests.md](docs/tests.md)), `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
+| `data [push\|pull\|query]` | Compare `data/*.yaml` et `data/*.csv` à l'environnement `--env`, puis (`push`) crée ou met à jour les enregistrements, ou (`pull <table>`) écrit les enregistrements de l'environnement dans un fichier, ou (`query <table>`) les affiche ([docs/data.md](docs/data.md)). `--yes` sans confirmation |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
-Toute erreur de validation bloque `pack`, `push`, `check` et `tables`.
+Toute erreur de validation bloque `pack`, `push`, `check`, `tables` et `data`.
 
-Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables` et `apps` font de même pour `az login` (dans le tenant du profil pac).
+Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `apps` et `data` font de même pour `az login` (dans le tenant du profil pac).
 
 ## Documentation des modules
 
@@ -79,18 +81,19 @@ Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s
 | Tests Test Studio : `apps/<App>/tests/*.yaml`, `pp apps tests` | [docs/tests.md](docs/tests.md) |
 | Formules Power Fx : validateur `pa-formulas`, moteur `engine/fx/` | [docs/powerfx.md](docs/powerfx.md) |
 | Tables Dataverse : specs `tables/*.yaml`, `pp tables` | [docs/tables.md](docs/tables.md) |
+| Données Dataverse : `data/*.yaml` et `data/*.csv`, `pp data` | [docs/data.md](docs/data.md) |
 | État et suite du projet | [ROADMAP.md](ROADMAP.md) |
 
 ## Structure
 
 ```
 cli/          point d'entrée et commandes
-core/         config projet, appels pac, connexions, Web API Dataverse, solution, tables
+core/         config projet, appels pac, connexions, Web API Dataverse, solution, tables, données
 components/   transformations par type de composant (canvas-app)
 validators/   validateurs, découverts automatiquement
 engine/fx/    moteur de typage Power Fx (.NET)
-reference/    schémas pa.yaml v3.0 et tables, catalogue des contrôles, réglages des apps, doc pac et Web API
-templates/    fichiers copiés dans les projets : modèle de canvas app, exemple de specs de tables
+reference/    schémas pa.yaml v3.0, tables et données, catalogue des contrôles, réglages des apps, doc pac et Web API
+templates/    fichiers copiés dans les projets : modèle de canvas app, exemples de specs de tables et de données
 scripts/      extraction du catalogue des contrôles, tests en ligne
 _upstream/    sources externes, non versionnées
 ```
@@ -103,4 +106,4 @@ _upstream/    sources externes, non versionnées
 
 ## Zed
 
-`.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`). `.zed/settings.json` associe le schéma pa.yaml aux fichiers `*.pa.yaml` et le schéma des tables à `tables/*.yaml`.
+`.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`). `.zed/settings.json` associe le schéma pa.yaml aux fichiers `*.pa.yaml` le schéma des tables à `tables/*.yaml` et celui des données à `data/*.yaml`.

@@ -18,7 +18,7 @@ export async function connect(project, { version = '9.2' } = {}) {
   const base = `${new URL(project.envUrl).origin}/api/data/v${version}/`;
   const token = await azToken(project.envUrl, project.tenant);
 
-  async function request(method, path, { body, solution, mergeLabels, raw } = {}) {
+  async function request(method, path, { body, solution, mergeLabels, raw, headers: extra } = {}) {
     const headers = {
       Authorization: `Bearer ${token}`,
       Accept: 'application/json',
@@ -30,8 +30,10 @@ export async function connect(project, { version = '9.2' } = {}) {
     if (solution) headers['MSCRM.SolutionUniqueName'] = solution;
     // Mise à jour : garde les libellés des autres langues
     if (mergeLabels) headers['MSCRM.MergeLabels'] = 'true';
+    Object.assign(headers, extra);
 
-    const res = await fetch(base + path, { method, headers, body: body && JSON.stringify(body) });
+    // Lien de page suivante (@odata.nextLink) : URL absolue
+    const res = await fetch(path.startsWith('https://') ? path : base + path, { method, headers, body: body && JSON.stringify(body) });
     const text = await res.text();
     const data = text ? JSON.parse(text) : undefined;
     if (!res.ok) throw new DataverseError(res.status, data?.error?.message ?? `${method} ${path} : HTTP ${res.status}`);
@@ -39,7 +41,8 @@ export async function connect(project, { version = '9.2' } = {}) {
   }
 
   return {
-    get: (path) => request('GET', path),
+    base,
+    get: (path, headers) => request('GET', path, { headers }),
     // Réponse telle qu'envoyée par le serveur (échappements \uXXXX compris)
     getText: (path) => request('GET', path, { raw: true }),
     // undefined si la ressource n'existe pas (404)
@@ -50,5 +53,18 @@ export async function connect(project, { version = '9.2' } = {}) {
     post: (path, body, options) => request('POST', path, { body, ...options }),
     // Remplace une définition (table, colonne) : propriétés absentes du corps remises à leur défaut
     put: (path, body, options) => request('PUT', path, { body, mergeLabels: true, ...options }),
+    // Mise à jour d'un enregistrement, ou création s'il n'existe pas (upsert)
+    patch: (path, body, options) => request('PATCH', path, { body, ...options }),
+    delete: (path) => request('DELETE', path),
+    // Tous les enregistrements d'une requête, page par page (max : arrêt au-delà)
+    async getAll(path, { headers, max = Infinity } = {}) {
+      const rows = [];
+      for (let next = path; next && rows.length < max;) {
+        const page = await request('GET', next, { headers: { ...headers, Prefer: ['odata.maxpagesize=5000', headers?.Prefer].filter(Boolean).join(',') } });
+        rows.push(...page.value);
+        next = page['@odata.nextLink'];
+      }
+      return rows.slice(0, max);
+    },
   };
 }

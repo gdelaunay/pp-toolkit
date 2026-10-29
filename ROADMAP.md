@@ -9,6 +9,7 @@
   - Synthèse des contrôles pour choisir les siens sans lire le catalogue : `reference/controls/index.md` (par famille, modernes d'abord) et une page par contrôle, générés par `scripts/controls-index.mjs`.
 - Tests Test Studio : `apps/<App>/tests/*.yaml` écrits dans le `.msapr` (`pp apps sync`, `pp apps tests sync`) et extraits (`pp apps tests pull`), joués dans Studio ou via le play link, formules typées par `pa-formulas` ; format relevé sur une app Studio ([docs/tests.md](docs/tests.md)).
 - Tables Dataverse : `pp tables` / `apply` / `pull` depuis `tables/*.yaml`, validateur `tables-schema`, colonnes formule vérifiées avant l'envoi ([docs/tables.md](docs/tables.md)).
+- Données Dataverse : `pp data` / `push` / `pull` / `query` depuis `data/*.yaml` et `data/*.csv` (format de l'import/export natif du maker), validateur `data-schema` ([docs/data.md](docs/data.md)).
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution et éditeur existants ou nouveaux, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/`, `tables/` ignorés par Git).
@@ -31,10 +32,10 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 - **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.
 - **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).
 - **Rôles de sécurité** : rôles et privilèges par table, déclarés en YAML, sur le modèle de `pp tables`.
-- **Données** : `pp data push` (upsert depuis CSV/YAML sur les clés alternatives) et `pp data pull` (ou requêtes), pour déboguer et inspecter l'existant avant de générer des données de test. Technique à choisir : Web API Dataverse, `pac power-fx`…
 - **`pp doc`** : Markdown et diagramme ER (draw.io) générés depuis `tables/*.yaml` et les apps.
 - **`pp diff`** : comparer la solution entre deux environnements, ou avec Git.
 - **Variables d'environnement et références de connexion** : les déclarer et les vérifier. Prérequis de `pp release` et des connecteurs dans les canvas apps.
-- **Tables, modifications destructives** : mode explicite (`--destructive`, avec confirmation) pour supprimer une colonne, changer un type…
+- **Actions destructives** : mode explicite (`--destructive`, avec confirmation) pour `pp tables` (supprimer une colonne, changer un type…) et `pp data` (supprimer les enregistrements absents des fichiers, pour réinitialiser un jeu de test).
+- **`pp tables apply` → `pp tables push`** : même vocabulaire que `pp data` (push / pull).
 - **Tables, logique** : règles métier.
 - Lointain : composants PCF, apps model-driven (sitemap, formulaires, vues), plugins .NET, ressources web.

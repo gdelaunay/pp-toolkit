@@ -56,6 +56,18 @@
     "save": "all"
   },
   {
+    "label": "PP: Data plan (data/* → ce qui serait écrit)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "data", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Data push (écrit les enregistrements dans l'env)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "data", "push"],
+    "save": "all"
+  },
+  {
     "label": "PP: Apps sync (datasources.yaml et settings.yaml → .msapr)",
     "command": "node",
     "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "apps", "sync"],
