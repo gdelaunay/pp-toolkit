@@ -21,8 +21,8 @@ Options :
   --solution <nom>   remplace la solution de pp.config.json
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
   --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
-  --yes              pas de confirmation (pp tables push, pp tables pull, pp apps sync, pp data push, pp connections push/pull)
-  --destructive      pp tables, pp data, pp connections : supprime aussi ce qui manque dans les fichiers (données perdues)
+  --yes              pas de confirmation (pp tables push, pp tables pull, pp apps sync, pp data push, pp connections push/pull, pp variables push/pull)
+  --destructive      pp tables, pp data, pp connections, pp variables : supprime aussi ce qui manque dans les fichiers (données perdues)
   --detailed         pp tables erd : colonnes des tables dans le diagramme
   --open             pp tables erd : ouvre le diagramme dans le navigateur
   --refresh          pp apps sync : régénère aussi les tables déjà dans l'app (schéma relu dans l'environnement)
@@ -42,6 +42,7 @@ pp data pull <table> [--filter <odata>] [--top N] [--columns a,b] [--csv]   écr
 pp connections [plan|push] [--destructive]   applique connections.yaml (références de connexion) à la solution (défaut : plan)
 pp connections pull   récupère les références de la solution dans connections.yaml
 pp connections link [ref…]   lie les références à une connexion existante ou nouvelle (pa, autre compte possible)
+pp variables [plan|push|pull] [--destructive]   applique variables.yaml (variables d'environnement, valeurs de --env hors solution) (défaut : plan)
 pp data query <table> [--filter <odata>] [--top N] [--columns a,b]   affiche des enregistrements`;
 
 const { values, positionals } = parseArgs({
@@ -68,7 +69,7 @@ const { values, positionals } = parseArgs({
 
 // Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer.
 // `pp apps tests` et `pp tables erd` sont hors ligne : pas de profil exigé.
-const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'apps', 'libraries', 'data', 'connections']);
+const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'apps', 'libraries', 'data', 'connections', 'variables']);
 
 const [name, ...rest] = positionals;
 const needsPac = online.has(name) && !(name === 'apps' && rest[0] === 'tests') && !(name === 'tables' && rest[0] === 'erd');

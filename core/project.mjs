@@ -48,6 +48,7 @@ export function loadProject({ root: explicitRoot, env = 'dev', solution } = {}) 
       tables: join(root, 'tables'),
       data: join(root, 'data'),
       connections: join(root, 'connections.yaml'),
+      variables: join(root, 'variables.yaml'),
       out: join(root, 'out'),
     },
   };

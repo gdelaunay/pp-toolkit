@@ -86,6 +86,18 @@
     "reveal": "always"
   },
   {
+    "label": "PP: Variables plan (variables.yaml → définitions et valeurs)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "variables", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Variables push (définitions dans la solution, valeurs dans l'env)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "variables", "push"],
+    "save": "all"
+  },
+  {
     "label": "PP: Apps sync (datasources.yaml et settings.yaml → .msapr)",
     "command": "node",
     "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "apps", "sync"],

@@ -9,6 +9,7 @@
 - Tables Dataverse : `pp tables`, diagramme `pp tables erd` ([docs/tables.md](docs/tables.md)).
 - Données Dataverse : `pp data` ([docs/data.md](docs/data.md)).
 - Références de connexion : `pp connections` ([docs/connections.md](docs/connections.md)).
+- Variables d'environnement : `pp variables` ([docs/variables.md](docs/variables.md)).
 - Projet : `pp init`, `pp status`.
 - Le repo sert aussi de projet de test.
 
@@ -23,6 +24,5 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 - **Référentiel enrichi** avec la doc Microsoft (`_upstream/canvas-apps/references/` : dépannage Layout, GridLayout, Power Fx, erreurs YamlSyntax), si un besoin se confirme.
 - **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.
 - **Rôles de sécurité** : rôles et privilèges par table, déclarés en YAML, sur le modèle de `pp tables`.
-- **Variables d'environnement** : les déclarer et les vérifier, sur le modèle de `pp connections`.
 - **Tables, logique** : règles métier.
 - Lointain : `pp doc` (Markdown depuis `tables/*.yaml` et les apps), composants PCF, apps model-driven (sitemap, formulaires, vues), plugins .NET, ressources web.

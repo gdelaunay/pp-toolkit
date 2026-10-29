@@ -1,0 +1,47 @@
+# Schéma des variables d'environnement (variables.yaml), lu par le validateur variables-schema et par l'éditeur.
+# Voir docs/variables.md.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://pp-toolkit/variables.schema.yaml
+title: Variables d'environnement (pp variables)
+type: object
+additionalProperties: false
+required: [EnvironmentVariables]
+properties:
+  EnvironmentVariables:
+    type: array
+    items: { $ref: '#/$defs/EnvironmentVariable' }
+
+$defs:
+  EnvironmentVariable:
+    type: object
+    additionalProperties: false
+    required: [Name, Type]
+    properties:
+      Name:
+        description: 'Nom de schéma, sans préfixe : celui du publisher est ajouté (UrlApi → pptst_UrlApi)'
+        type: string
+        pattern: ^[A-Za-z][A-Za-z0-9_]*$
+        maxLength: 100
+      Type:
+        description: 'Type, fixé à la création'
+        enum: [String, Number, Boolean, JSON, Secret]
+      DisplayName:
+        description: 'Nom affiché (défaut : Name)'
+        type: string
+        maxLength: 100
+      Description:
+        type: string
+        maxLength: 2000
+      Default:
+        description: 'Valeur par défaut, dans la solution : déployée partout'
+      Value:
+        description: "Valeur de l'environnement ciblé (--env), hors solution"
+    allOf:
+      - if: { properties: { Type: { const: Number } } }
+        then: { properties: { Default: { type: number }, Value: { type: number } } }
+      - if: { properties: { Type: { const: Boolean } } }
+        then: { properties: { Default: { type: boolean }, Value: { type: boolean } } }
+      - if: { properties: { Type: { enum: [String, Secret] } } }
+        then: { properties: { Default: { type: string }, Value: { type: string } } }
+      - if: { properties: { Type: { const: JSON } } }
+        then: { properties: { Default: { type: [object, array, string] }, Value: { type: [object, array, string] } } }
