@@ -1,6 +1,6 @@
 // Modèle d'une canvas app pour le moteur Power Fx (engine/fx/Model.cs) : éléments (App, écrans, contrôles) avec
 // leurs propriétés typées d'après reference/controls/, formules, sources de données de app.msapr, enums du catalogue.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMap, isSeq, isScalar } from 'yaml';
 import { parseYaml } from '../../core/yaml-schema.mjs';
@@ -116,6 +116,7 @@ export class AppModel {
     const files = walk(join(appDir, 'Src')).filter((f) => f.endsWith('.pa.yaml'));
     model.components = componentDefinitions(files);
     for (const file of files) model.addFile(file);
+    model.addTests();
     model.collectEnums();
     model.dataSources = dataSources(appDir);
     model.powerFxV1 = powerFxV1(appDir);
@@ -150,6 +151,43 @@ export class AppModel {
         props: def.props, functions: def.functions }, pair.value?.get?.('Properties', true), def.definitionInputs);
       this.children(ctx, pair.value?.get?.('Children', true), { name, screen: name, scope: null, control: null, variant: null });
     }
+  }
+
+  // Tests Test Studio (tests/*.yaml, _app.yaml) : formules d'action d'un élément « test », sans symbole ni Self.
+  // Étape : formule seule (scalaire) ou { Description, Formula } ; pas de '=' en tête
+  addTests() {
+    const dir = join(this.appDir, 'tests');
+    if (!existsSync(dir)) return;
+    const element = { name: 'Tests', kind: 'test', control: null, parent: null, screen: null, itemScope: null, items: null, props: {}, rules: [] };
+    const formula = (ctx, owner, property, node) => {
+      if (!isScalar(node) || typeof node.value !== 'string' || !node.value.trim()) return;
+      const id = String(this.rules.size);
+      this.rules.set(id, { file: ctx.file, owner, property, text: node.value, prefix: '', node, lineCounter: ctx.lineCounter,
+        starts: lineStarts(ctx.source, node, node.value) });
+      element.rules.push({ id, property, text: node.value, behavior: true, expected: null });
+    };
+    for (const name of readdirSync(dir).filter((f) => f.endsWith('.yaml')).sort()) {
+      const file = join(dir, name);
+      let parsed;
+      try { parsed = parseYaml(file); } catch { continue; }
+      const { doc, lineCounter } = parsed;
+      if (doc.errors.length || !isMap(doc.contents)) continue;
+      const ctx = { file, lineCounter, source: readFileSync(file, 'utf8') };
+      if (name === '_app.yaml') {
+        for (const pair of pairs(doc.contents)) formula(ctx, 'Tests', keyOf(pair), pair.value);
+        continue;
+      }
+      const suite = doc.contents.get('Suite') ?? name;
+      const cases = doc.contents.get('Cases', true);
+      for (const c of isSeq(cases) ? cases.items : []) {
+        if (!isMap(c)) continue;
+        const steps = c.get('Steps', true);
+        (isSeq(steps) ? steps.items : []).forEach((step, i) => {
+          formula(ctx, `${suite} › ${c.get('Name')}`, `étape ${i + 1}`, isMap(step) ? step.get('Formula', true) : step);
+        });
+      }
+    }
+    this.elements.push(element);
   }
 
   children(ctx, seq, parent) {
@@ -233,8 +271,9 @@ export class AppModel {
   // Position (ligne, colonne) dans le fichier d'un décalage dans le texte de la formule
   position(id, offset) {
     const rule = this.rules.get(id);
-    const value = '=' + rule.text;
-    const index = Math.min(offset + 1, value.length);
+    const prefix = rule.prefix ?? '=';
+    const value = prefix + rule.text;
+    const index = Math.min(offset + prefix.length, value.length);
     const before = value.slice(0, index).split('\n');
     const lineIndex = before.length - 1;
     const start = rule.starts[lineIndex];

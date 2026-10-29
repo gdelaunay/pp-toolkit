@@ -6,7 +6,7 @@ import { walk } from '../../core/fs.mjs';
 import validator from './index.mjs';
 
 const root = join(import.meta.dirname, 'fixtures');
-const files = walk(join(root, 'apps', 'Test', 'Src')).filter(validator.match);
+const files = walk(join(root, 'apps', 'Test')).filter(validator.match);
 const diagnostics = validator.run(files);
 const verbose = process.argv.includes('-v');
 

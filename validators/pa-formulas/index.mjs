@@ -14,7 +14,8 @@ function appDirOf(file) {
 export default {
   id: 'pa-formulas',
   description: 'Formules Power Fx des canvas apps : noms, colonnes et types (moteur open source Microsoft)',
-  match: (file) => file.endsWith('.pa.yaml') && appDirOf(file) !== null && !file.endsWith('_EditorState.pa.yaml'),
+  match: (file) => appDirOf(file) !== null
+    && ((file.endsWith('.pa.yaml') && !file.endsWith('_EditorState.pa.yaml')) || /[\\/]tests[\\/][^\\/]+\.yaml$/.test(file)),
   run(files) {
     const byApp = Map.groupBy(files, appDirOf);
     const diagnostics = [];

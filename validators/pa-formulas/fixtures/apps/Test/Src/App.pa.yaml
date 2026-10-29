@@ -20,4 +20,6 @@ App:
       Collect(colTaches, {Titre: "b", Fait: true});
       Set(gRec, {a: 1, b: "x"});
       Set(gRec, {a: 2, c: true});
-      Set(gDouble, fxDouble(fxSeuil))
+      Set(gDouble, fxDouble(fxSeuil));
+      Trace("démarrage", TraceSeverity.Information);
+      Assert(true) // attendu

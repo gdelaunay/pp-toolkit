@@ -1,7 +1,7 @@
 // Tests Test Studio des canvas apps (apps/<App>/tests/*.yaml, écrits dans msapp/AppTests/*.json du .msapr ; format relevé
 // sur une app créée dans Studio : reference/apptests/studio-sample.json) : syntaxe et schéma du YAML, unicité des noms
 // et des GUID, et contenu du .msapr identique au YAML (sinon `pp apps sync`, ou tests modifiés dans Studio :
-// `pp apps tests pull`). Les formules des étapes ne sont pas encore typées (Assert, SetProperty, Trace… absents de engine/fx/).
+// `pp apps tests pull`). Les formules sont typées par pa-formulas.
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';

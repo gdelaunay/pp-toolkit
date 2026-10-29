@@ -42,7 +42,7 @@ OnTestCaseComplete: Trace("case done")
 OnTestSuiteComplete: Trace("suite done")
 ```
 
-Fonctions propres aux tests (doc : [Assert](https://learn.microsoft.com/power-platform/power-fx/reference/function-assert), [SetProperty](https://learn.microsoft.com/power-platform/power-fx/reference/function-setproperty), [Trace](https://learn.microsoft.com/power-platform/power-fx/reference/function-trace)) : `Assert(expr, msg?)`, `SetProperty(Ctrl.Prop, valeur)` (couples contrôle/propriété imposés par Studio), `Select`, `Trace`. Dans les étapes, les enregistrements `TestCaseInfo`, `TestCaseResult` et `TestSuiteResult` de la doc sont disponibles. Formules en Power Fx « invariant » : séparateur d'arguments anglo-saxon (virgule), comme dans les `.pa.yaml` — Studio traduit selon la locale à l'affichage.
+Fonctions propres aux tests (doc : [Assert](https://learn.microsoft.com/power-platform/power-fx/reference/function-assert), [SetProperty](https://learn.microsoft.com/power-platform/power-fx/reference/function-setproperty), [Trace](https://learn.microsoft.com/power-platform/power-fx/reference/function-trace)) : `Assert(expr, msg?)`, `SetProperty(Ctrl.Prop, valeur)` (couples contrôle/propriété imposés par Studio), `Select`, `Trace`. Résultats : `TestCaseResult` dans `OnTestCaseComplete` seulement, `TestSuiteResult` dans `OnTestSuiteComplete` seulement ; `TestCaseInfo`, décrit par la doc pour `OnTestCaseStart`, n'est reconnu nulle part par Studio (ni dans les étapes). En YAML, une formule qui contient `: ` ou commence par `{` doit être écrite en bloc `|-` (ou entre guillemets). Formules en Power Fx « invariant » : séparateur d'arguments anglo-saxon (virgule), comme dans les `.pa.yaml` — Studio traduit selon la locale à l'affichage.
 
 ## Commandes
 
@@ -55,6 +55,14 @@ Fonctions propres aux tests (doc : [Assert](https://learn.microsoft.com/power-pl
 Ensuite `pp pack` / `pp push` comme d'habitude. **Pour que les tests soient jouables, l'app doit être publiée** : si Test Studio le demande au premier « Lire » (« Vous devez publier les changements de votre test avant de le lire »), publier depuis Studio. Test Studio s'ouvre depuis l'app en édition : Outils avancés → Ouvrir les tests ; le play link d'une suite ou d'un cas (Copier le lien de lecture) est stable et utilisable dans un navigateur ou un pipeline. Le lecteur joue les tests sans afficher de résultat : seuls `OnTestCaseComplete` / `OnTestSuiteComplete` (`_app.yaml`) les exposent, par exemple en les enregistrant dans une table. Un cas sans étape n'est pas jouable (Lire et le lien grisés).
 
 Le validateur `pa-tests` vérifie le schéma des YAML, l'unicité des noms de suites et de cas et des GUID, et que le `.msapr` contient exactement les tests déclarés (erreur `sync` sinon : `pp apps sync` ou `pp apps tests pull`). Une erreur bloque `pack`, `push` et `check`.
+
+Les formules (étapes et `_app.yaml`) sont typées par `pa-formulas` comme celles des écrans ([powerfx.md](powerfx.md)) : noms de contrôles, variables et colonnes, types des arguments. En plus :
+
+- `Assert` attend un booléen ; `Assert` et `SetProperty` sont refusés hors des tests ;
+- `SetProperty` attend la propriété d'un contrôle, parmi celles de la [table de la doc](https://learn.microsoft.com/power-platform/power-fx/reference/function-setproperty) (`TextInput.Text`, `Toggle.Value`, `ComboBox.SelectedItems`…) ; propriété d'un Label, d'un écran ou absente de la table refusée, variable refusée ; contrôles hors de la table (modernes…) non vérifiés. La valeur n'est pas typée : Studio accepte un nombre dans `TextInput.Text` ;
+- `TestCaseResult` (`Traces` : `Message`, `Timestamp`) et `TestSuiteResult` : champs de la doc, typés (identifiants et noms en texte, dates, `Success` booléen, `TestsPassed` / `TestsFailed` nombres), chacun dans sa propriété ; ailleurs, nom inconnu, comme `TestCaseInfo`.
+
+Règles et messages relevés dans Studio (Test Studio et éditeur).
 
 ## Identifiants et stabilité
 
@@ -80,7 +88,6 @@ AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplet
 ## Limites
 
 - **Exécution en local : non**. Microsoft ne documente aucun lanceur local non déprécié ; les tests se jouent dans Studio ou via le play link (app publiée). Piste : lanceur local sur le moteur Power Fx open source ([pistes/runtime.md](pistes/runtime.md)).
-- **Formules des étapes non typées** : `Assert`, `SetProperty`, `Trace`, `TestCaseInfo`… sont absents de `engine/fx/` ; `pa-formulas` ne valide pas encore les tests (contrairement aux écrans). Les noms de contrôles des formules ne sont pas vérifiés non plus.
 - Les tests ne sont pas extraits en pa.yaml et n'apparaissent pas dans les sources `Src/` : tout passe par le `.msapr`.
 
 Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur).
