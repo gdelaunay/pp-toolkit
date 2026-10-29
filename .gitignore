@@ -5,6 +5,7 @@
 /solutions/
 /tables/
 /data/
+/connections.yaml
 pp.config.json
 # Apps de test des validateurs : versionnées
 !/validators/*/fixtures/apps/

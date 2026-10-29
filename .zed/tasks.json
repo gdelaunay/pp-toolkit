@@ -68,6 +68,24 @@
     "save": "all"
   },
   {
+    "label": "PP: Connections plan (connections.yaml → références et liaisons)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "connections", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Connections push (références dans l'env et la solution)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "connections", "push"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Connections link (lie les références à des connexions)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "connections", "link"],
+    "reveal": "always"
+  },
+  {
     "label": "PP: Apps sync (datasources.yaml et settings.yaml → .msapr)",
     "command": "node",
     "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "apps", "sync"],

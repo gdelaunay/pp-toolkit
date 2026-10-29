@@ -1,0 +1,35 @@
+# Schéma des références de connexion (connections.yaml), lu par le validateur connections-schema et par l'éditeur.
+# Voir docs/connections.md.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://pp-toolkit/connections.schema.yaml
+title: Références de connexion (pp connections)
+type: object
+additionalProperties: false
+required: [ConnectionReferences]
+properties:
+  ConnectionReferences:
+    type: array
+    items: { $ref: '#/$defs/ConnectionReference' }
+
+$defs:
+  ConnectionReference:
+    type: object
+    additionalProperties: false
+    required: [Name, Connector]
+    properties:
+      Name:
+        description: 'Nom logique, sans préfixe : celui du publisher est ajouté (Outlook → pptst_outlook)'
+        type: string
+        pattern: ^[A-Za-z][A-Za-z0-9_]*$
+        maxLength: 190
+      Connector:
+        description: 'Connecteur, par son nom (shared_office365, shared_sharepointonline, shared_commondataserviceforapps…)'
+        type: string
+        pattern: ^[A-Za-z0-9_-]+$
+      DisplayName:
+        description: 'Nom affiché (défaut : Name)'
+        type: string
+        maxLength: 200
+      Description:
+        type: string
+        maxLength: 2000

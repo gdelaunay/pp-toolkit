@@ -8,6 +8,7 @@
             "./reference/schemas/pa.schema.yaml": "*.pa.yaml",
             "./reference/schemas/tables.schema.yaml": "tables/*.yaml",
             "./reference/schemas/data.schema.yaml": "data/*.yaml",
+            "./reference/schemas/connections.schema.yaml": "connections.yaml",
             "./reference/schemas/app-tests.schema.yaml": ["apps/*/tests/*.yaml", "!apps/*/tests/_app.yaml"]
           }
         }

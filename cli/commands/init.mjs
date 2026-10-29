@@ -1,4 +1,4 @@
-// Prépare un projet : profil pac, environnement, solution (existante ou nouvelle), puis pp.config.json, .gitignore, .zed/, tables/, data/
+// Prépare un projet : profil pac, environnement, solution (existante ou nouvelle), puis pp.config.json, .gitignore, .zed/, tables/, data/, connections.yaml
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -132,7 +132,11 @@ export default async function init(_project, { args }) {
       mkdirSync(data);
       copyFileSync(join(toolRoot, 'templates', 'data', 'exemple.yaml'), join(data, '_exemple.yaml'));
     }
-    const examples = [withTables && 'tables/_exemple.yaml', withData && 'data/_exemple.yaml'].filter(Boolean);
+    // Liste vide, entrées en commentaire : rien n'est créé tant qu'elles ne sont pas décommentées
+    const connections = join(root, 'connections.yaml');
+    const withConnections = !existsSync(connections);
+    if (withConnections) copyFileSync(join(toolRoot, 'templates', 'connections', 'exemple.yaml'), connections);
+    const examples = [withTables && 'tables/_exemple.yaml', withData && 'data/_exemple.yaml', withConnections && 'connections.yaml'].filter(Boolean);
     console.log(`${CONFIG_FILE}, .gitignore, .zed/${examples.length ? ` et ${examples.join(', ')}` : ''} écrits dans ${root}`);
 
     if (!solution.isNew && (await ask('Lancer le pull maintenant ? (o/n)', 'o')).toLowerCase() === 'o') {

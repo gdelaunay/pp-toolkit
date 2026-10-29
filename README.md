@@ -12,6 +12,7 @@ mon-projet/            repo Git du projet
   apps/<nom>/          canvas apps décompressées (+ datasources.yaml, settings.yaml, tests/)
   tables/*.yaml        specs des tables (pp tables)
   data/*.yaml|csv      enregistrements (pp data)
+  connections.yaml     références de connexion (pp connections)
 ```
 
 ## Prérequis
@@ -57,7 +58,7 @@ pp init
 
 | Commande | Effet |
 |---|---|
-| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore`, `.zed/`, `tables/_exemple.yaml` et `data/_exemple.yaml` (si ces dossiers n'existent pas) et propose un `pull` |
+| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore`, `.zed/`, `tables/_exemple.yaml`, `data/_exemple.yaml` et `connections.yaml` (s'ils n'existent pas) et propose un `pull` |
 | `status` | Profil pac, compte az, solution et environnement ciblés |
 | `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` et les bibliothèques de composants dans `libraries/<nom>/` |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |
@@ -68,11 +69,12 @@ pp init
 | `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml`, les réglages de `settings.yaml`, les tests de `tests/` et les composants mis à jour des bibliothèques, `add-table <App> <table…>` ajoute des tables, `tests pull <App>` / `tests sync [App…]` extraient ou écrivent les tests Test Studio ([docs/tests.md](docs/tests.md)), `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
 | `libraries new <Nom>` | Crée une bibliothèque de composants vide dans la solution ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)) |
 | `data [push\|pull\|query]` | Compare `data/*.yaml` et `data/*.csv` à l'environnement `--env`, puis (`push`) crée ou met à jour les enregistrements, ou (`pull <table>`) écrit les enregistrements de l'environnement dans un fichier, ou (`query <table>`) les affiche ([docs/data.md](docs/data.md)). `--yes` sans confirmation, `--destructive` supprime aussi les enregistrements absents des fichiers |
+| `connections [push\|pull\|link]` | Compare `connections.yaml` aux références de connexion de la solution et affiche leurs liaisons, puis (`push`) les crée ou met à jour, (`pull`) récupère la solution dans le YAML, ou (`link [ref…]`) lie chaque référence à une connexion existante ou créée avec `pa`, sous un autre compte si besoin ([docs/connections.md](docs/connections.md)). `--yes` sans confirmation, `--destructive` supprime les références absentes du YAML |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
-Toute erreur de validation bloque `pack`, `push`, `check`, `tables` et `data`.
+Toute erreur de validation bloque `pack`, `push`, `check`, `tables`, `data` et `connections`.
 
-Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `apps` et `data` font de même pour `az login` (dans le tenant du profil pac).
+Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `apps`, `data` et `connections` font de même pour `az login` (dans le tenant du profil pac), `connections link` pour `pa auth login` (CLI Power Apps, installée par `npm install`).
 
 ## Documentation des modules
 
@@ -83,18 +85,19 @@ Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s
 | Formules Power Fx : validateur `pa-formulas`, moteur `engine/fx/` | [docs/powerfx.md](docs/powerfx.md) |
 | Tables Dataverse : specs `tables/*.yaml`, `pp tables` | [docs/tables.md](docs/tables.md) |
 | Données Dataverse : `data/*.yaml` et `data/*.csv`, `pp data` | [docs/data.md](docs/data.md) |
+| Références de connexion : `connections.yaml`, `pp connections` | [docs/connections.md](docs/connections.md) |
 | État et suite du projet | [ROADMAP.md](ROADMAP.md) |
 
 ## Structure
 
 ```
 cli/          point d'entrée et commandes
-core/         config projet, appels pac, connexions, Web API Dataverse, solution, tables, données
+core/         config projet, appels pac et pa, connexions, Web API Dataverse, solution, tables, données, références de connexion
 components/   transformations par type de composant (canvas-app)
 validators/   validateurs, découverts automatiquement
 engine/fx/    moteur de typage Power Fx (.NET)
 reference/    schémas pa.yaml v3.0, tables et données, catalogue des contrôles, réglages des apps, doc pac et Web API
-templates/    fichiers copiés dans les projets : modèle de canvas app, exemples de specs de tables et de données
+templates/    fichiers copiés dans les projets : modèle de canvas app, exemples de specs de tables, de données et de références de connexion
 scripts/      extraction du catalogue des contrôles, tests en ligne
 _upstream/    sources externes, non versionnées
 ```
