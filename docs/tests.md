@@ -25,7 +25,7 @@ Cases:
     Name: Créer un kudo
     Description: Depuis l'écran d'accueil     # facultatif
     Steps:
-      - Description: Destinataire              # facultative : Studio affiche la formule si elle est absente
+      - Description: Destinataire              # facultative : la formule (en invariant, avec des virgules) est affichée si elle est absente
         Formula: SetProperty(txtDest.Text, "x@y.fr")
       - Select(btnEnvoyer)                     # une étape peut être une formule seule
       - Assert(CountRows(Kudos) = avant + 1, "un kudo créé")
@@ -52,7 +52,7 @@ Fonctions propres aux tests (doc : [Assert](https://learn.microsoft.com/power-pl
 | `pp apps tests sync [App…]` | écrit `tests/*.yaml` dans le `.msapr` (défaut : toutes les apps qui ont un dossier `tests/`) |
 | `pp apps sync` | fait aussi la synchronisation des tests, avec les tables et les réglages |
 
-Ensuite `pp pack` / `pp push` comme d'habitude. **Pour que les tests soient jouables, l'app doit être publiée** : après `pp push`, publier dans Studio (ou jouer la version publiée existante). Test Studio s'ouvre depuis l'app en édition : Outils avancés → Ouvrir les tests ; le play link d'une suite ou d'un cas (Copier le lien de lecture) est stable et utilisable dans un navigateur ou un pipeline.
+Ensuite `pp pack` / `pp push` comme d'habitude. **Pour que les tests soient jouables, l'app doit être publiée** : si Test Studio le demande au premier « Lire » (« Vous devez publier les changements de votre test avant de le lire »), publier depuis Studio. Test Studio s'ouvre depuis l'app en édition : Outils avancés → Ouvrir les tests ; le play link d'une suite ou d'un cas (Copier le lien de lecture) est stable et utilisable dans un navigateur ou un pipeline. Le lecteur joue les tests sans afficher de résultat : seuls `OnTestCaseComplete` / `OnTestSuiteComplete` (`_app.yaml`) les exposent, par exemple en les enregistrant dans une table. Un cas sans étape n'est pas jouable (Lire et le lien grisés).
 
 Le validateur `pa-tests` vérifie le schéma des YAML, l'unicité des noms de suites et de cas et des GUID, et que le `.msapr` contient exactement les tests déclarés (erreur `sync` sinon : `pp apps sync` ou `pp apps tests pull`). Une erreur bloque `pack`, `push` et `check`.
 
@@ -79,7 +79,8 @@ AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplet
 
 ## Limites
 
-- **Exécution en local : non**. Microsoft ne documente aucun lanceur local non déprécié ; les tests se jouent dans Studio ou via le play link (app publiée). Piste documentée pour automatiser : ouvrir le play link avec Playwright ([guide Microsoft](https://learn.microsoft.com/power-platform/developer/playwright-samples/migration-guide)) et collecter les résultats via `OnTestCaseComplete`.
+- **Description absente** : la formule est recopiée telle quelle comme description, avec des virgules ; Studio, lui, la recopie dans la locale de l'éditeur (`;` en français). Affichage seulement.
+- **Exécution en local : non**. Microsoft ne documente aucun lanceur local non déprécié ; les tests se jouent dans Studio ou via le play link (app publiée). Piste : lanceur local sur le moteur Power Fx open source ([pistes/runtime.md](pistes/runtime.md)).
 - **Formules des étapes non typées** : `Assert`, `SetProperty`, `Trace`, `TestCaseInfo`… sont absents de `engine/fx/` ; `pa-formulas` ne valide pas encore les tests (contrairement aux écrans). Les noms de contrôles des formules ne sont pas vérifiés non plus.
 - Les tests ne sont pas extraits en pa.yaml et n'apparaissent pas dans les sources `Src/` : tout passe par le `.msapr`.
 

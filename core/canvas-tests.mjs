@@ -4,7 +4,7 @@
 // CRLF, sans BOM). pa.yaml v3.0 interdit AppTest/TestCase/TestSuite : les tests ne vivent que dans le .msapr.
 // Les GUID des suites et des cas sont ceux des play links (__PATestSuiteId / __PATestCaseId) : stables, repris du YAML
 // (Id) ou dérivés des noms (uuid v5) pour qu'un même YAML produise toujours les mêmes liens.
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { parse, parseDocument, stringify } from 'yaml';
@@ -73,7 +73,7 @@ function node(type, name, parent, index, rules, children, state = undefined) {
   };
 }
 
-// Chaîne Power Fx (guillemets doublés, comme les littéraux des .pa.yaml) ; décodage : guillemets JSON puis doublés
+// Chaîne Power Fx (guillemets doublés, comme les littéraux des .pa.yaml ; pas d'autre échappement, \ compris)
 const fxString = (text) => `"${String(text ?? '').replaceAll('"', '""')}"`;
 
 // Texte d'une règle Data : littéral Power Fx à décoder ("abc", guillemets doublés)
@@ -81,9 +81,7 @@ function unquote(value) {
   if (typeof value !== 'string') return '';
   const t = value.trim();
   if (!t.startsWith('"') || !t.endsWith('"') || t.length < 2) return t;
-  let inner = t.slice(1, -1);
-  try { inner = JSON.parse(`"${inner}"`); } catch { /* échappements non JSON : garder le texte */ }
-  return inner.replaceAll('""', '"');
+  return t.slice(1, -1).replaceAll('""', '"');
 }
 
 // TestStepsMetadata : JSON en texte, stocké comme littéral Power Fx (Studio n'en écrit pas pour un cas sans étape).
@@ -431,17 +429,30 @@ export function writeTestsYaml(appDir, msapr) {
   return written;
 }
 
-// Ajoute « Id: <guid> » à un fichier de suite écrit à la main qui n'en a pas (le play link ne bougera plus)
-export function persistSuiteId(file, id) {
+// Ajoute « Id: <guid> » à la suite et aux cas qui n'en ont pas (fichier écrit à la main) : leurs play links
+// ne bougeront plus au renommage. Insertion ligne à ligne pour garder la mise en forme et les commentaires.
+export function persistIds(file, ns, suite) {
   const text = readFileSync(file, 'utf8');
   const doc = parseDocument(text);
-  if (doc.contents?.get?.('Id') !== undefined) return false;
   const lines = text.split(/\r?\n/);
-  const index = lines.findIndex((l) => /^\s*Suite\s*:/.test(l));
-  if (index < 0) return false;
-  const indent = lines[index].match(/^\s*/)[0];
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  lines.splice(index + 1, 0, `${indent}Id: ${id}`);
-  writeFileSync(file, lines.join(eol));
+  const lineOf = (offset) => text.slice(0, offset).split('\n').length - 1;
+  const keyLine = (map, key) => map?.items?.find((p) => p.key?.value === key)?.key?.range?.[0];
+  const inserts = []; // [ligne de la clé Suite / Name, GUID]
+  if (doc.contents?.get?.('Id') === undefined) {
+    const at = keyLine(doc.contents, 'Suite');
+    if (at !== undefined) inserts.push([lineOf(at), suiteId(ns, suite)]);
+  }
+  doc.contents?.get?.('Cases')?.items?.forEach((node, i) => {
+    if (node.get?.('Id') !== undefined) return;
+    const at = keyLine(node, 'Name');
+    if (at !== undefined) inserts.push([lineOf(at), caseId(ns, suite, suite.Cases[i])]);
+  });
+  if (!inserts.length) return false;
+  for (const [line, id] of inserts.sort((a, b) => b[0] - a[0])) {
+    // Colonne de la clé : après « - » si c'est la première clé d'un élément de liste
+    const indent = lines[line].match(/^\s*(- )?/)[0].length;
+    lines.splice(line + 1, 0, `${' '.repeat(indent)}Id: ${id}`);
+  }
+  writeFileSync(file, lines.join(text.includes('\r\n') ? '\r\n' : '\n'));
   return true;
 }

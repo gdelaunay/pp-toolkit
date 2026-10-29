@@ -7,7 +7,7 @@ import { basename, join, relative } from 'node:path';
 import { styleText } from 'node:util';
 import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSources, removeTable, tableEntries, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
 import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
-import { applyTests, declaredAppTests, declaredTests, persistSuiteId, readAppTests, suiteId, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
+import { applyTests, declaredAppTests, declaredTests, persistIds, readAppTests, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
 import { appNamespace } from '../../core/canvas-tests.mjs';
 import { connect } from '../../core/dataverse.mjs';
 import { pac } from '../../core/pac.mjs';
@@ -96,7 +96,7 @@ function syncTests(project, dir) {
     console.log(styleText(mark, line.trimStart()[0]) + ' ' + line.trimStart().slice(1));
   }
   // GUID dérivés des noms : écrits dans le YAML pour que le play link ne bouge plus, même si la suite est renommée
-  for (const { file, suite } of declared) persistSuiteId(file, suiteId(appNamespace(msapr), suite));
+  for (const { file, suite } of declared) persistIds(file, appNamespace(msapr), suite);
   console.log(res.changed
     ? styleText('gray', `${TESTS_DIR}/ : ${res.changes.length || 'aucun'} changement(s) écrit(s) dans ${res.entry}`)
     : styleText('gray', `${TESTS_DIR}/ : tests à jour`));
