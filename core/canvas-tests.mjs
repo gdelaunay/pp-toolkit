@@ -85,10 +85,31 @@ function unquote(value) {
 }
 
 // TestStepsMetadata : JSON en texte, stocké comme littéral Power Fx (Studio n'en écrit pas pour un cas sans étape).
-// Description absente : Studio recopie la formule.
+// Description absente : laissée vide. Studio, lui, y recopie la formule dans la locale de l'éditeur, inconnue ici ;
+// la colonne Action affiche déjà la formule localisée.
 const stepsMetadata = (steps) => (steps.length
-  ? fxString(JSON.stringify(steps.map((s, i) => ({ Description: s.Description ?? s.Formula ?? '', Rule: `Step${i + 1}`, ScreenId: null }))))
+  ? fxString(JSON.stringify(steps.map((s, i) => ({ Description: s.Description ?? '', Rule: `Step${i + 1}`, ScreenId: null }))))
   : undefined);
+
+// Formule invariante (séparateurs , . ;) dans une locale à virgule décimale (; , ;;), hors chaînes et noms entre '
+function toCommaLocale(formula) {
+  let out = '';
+  for (let i = 0; i < formula.length; i++) {
+    const ch = formula[i];
+    if (ch === '"' || ch === "'") {
+      const end = formula.indexOf(ch, i + 1);
+      const stop = end < 0 ? formula.length : end + 1;
+      out += formula.slice(i, stop);
+      i = stop - 1; // "" et '' (guillemets doublés) : deux littéraux accolés, même résultat
+    } else {
+      out += { ',': ';', '.': /\d/.test(formula[i - 1]) && /\d/.test(formula[i + 1]) ? ',' : '.', ';': ';;' }[ch] ?? ch;
+    }
+  }
+  return out;
+}
+
+// Description recopiée par Studio depuis la formule (laissée vide dans l'éditeur), en invariant ou en locale à virgule
+const isFormulaCopy = (description, formula) => description === formula || description === toCommaLocale(formula);
 
 // Identifiants stables : GUID v5 (SHA-1) dérivé de l'app et des noms, pour que les play links survivent aux allers-retours
 function uuid5(namespace, name) {
@@ -215,6 +236,9 @@ export function buildTestNode(appNs, suites, appProps = {}, previous = undefined
     (n.Children ?? []).forEach(seen);
   };
   if (previous) seen(previous);
+  // Descriptions recopiées par Studio, par cas puis formule : conservées tant que la formule est la même, pour ne pas
+  // réécrire un fichier Studio inchangé (les nouvelles étapes sans description restent vides)
+  const copies = new Map(suitesOf(previous).flatMap(casesOf).map((c) => [c.Name, formulaCopies(c)]));
   let next = Math.max(0, ...used.values(), appId) + 1;
   const knownId = (guid) => used.get(guid) ?? next++;
 
@@ -230,7 +254,9 @@ export function buildTestNode(appNs, suites, appProps = {}, previous = undefined
     suiteNode.ControlUniqueId = String(knownId(sid));
     suiteNode.Children = s.Cases.map((c, j) => {
       const cid = caseId(appNs, s, c);
-      const steps = c.Steps;
+      const steps = c.Steps.map((st) => (st.Description === undefined && copies.get(cid)?.has(st.Formula)
+        ? { ...st, Description: copies.get(cid).get(st.Formula) }
+        : st));
       const metadata = stepsMetadata(steps);
       // Ordre relevé dans le sample Studio ; ControlPropertyState suit les Rules (Studio a un ordre interne qui lui est propre,
       // sans effet : il réécrit le fichier à l'enregistrement)
@@ -348,6 +374,22 @@ const fingerprintCase = (c) => JSON.stringify([rulesOf(c).DisplayName, rulesOf(c
 
 // ---- Extraction : .msapr → YAML (pp apps tests pull) ----
 
+// Étapes d'un nœud TestCase : [{ formula, description? }] (descriptions lues dans TestStepsMetadata)
+function stepsOfNode(c) {
+  let descriptions = [];
+  try { descriptions = JSON.parse(unquote(rulesOf(c).TestStepsMetadata) || '[]'); } catch { /* métadonnées illisibles : descriptions ignorées */ }
+  return (c.Rules ?? []).filter((r) => /^Step\d+$/.test(r.Property))
+    .sort((a, b) => Number(a.Property.slice(4)) - Number(b.Property.slice(4)))
+    .map((r, i) => ({ formula: r.InvariantScript, description: descriptions[i]?.Description }));
+}
+
+// Descriptions recopiées depuis la formule par Studio : Map formule → description
+function formulaCopies(c) {
+  return new Map(stepsOfNode(c)
+    .filter(({ formula, description }) => description && isFormulaCopy(description, formula))
+    .map(({ formula, description }) => [formula, description]));
+}
+
 // Contenu du .msapr → données YAML : { app (pour _app.yaml), suites: [{ fileName, text }] }
 export function testsToYaml(msapr) {
   const existing = readAppTests(msapr);
@@ -366,20 +408,13 @@ export function testsToYaml(msapr) {
       ...(unquote(sr.Description) ? { Description: unquote(sr.Description) } : {}),
       Cases: casesOf(s).map((c) => {
         const cr = rulesOf(c);
-        const steps = (c.Rules ?? []).filter((r) => /^Step\d+$/.test(r.Property))
-          .sort((a, b) => Number(a.Property.slice(4)) - Number(b.Property.slice(4)))
-          .map((r) => r.InvariantScript);
-        let descriptions = [];
-        try { descriptions = JSON.parse(unquote(cr.TestStepsMetadata) || '[]'); } catch { /* métadonnées illisibles : descriptions ignorées */ }
         return {
           Id: c.Name,
           Name: unquote(cr.DisplayName) || c.Name,
           ...(unquote(cr.Description) ? { Description: unquote(cr.Description) } : {}),
-          Steps: steps.map((formula, i) => {
-            const description = descriptions[i]?.Description;
-            // Studio copie la formule comme description quand elle est laissée vide : ne pas la répéter
-            return description && description !== formula ? { Description: description, Formula: formula } : formula;
-          }),
+          Steps: stepsOfNode(c).map(({ formula, description }) => (description && !isFormulaCopy(description, formula)
+            ? { Description: description, Formula: formula }
+            : formula)),
         };
       }),
     };

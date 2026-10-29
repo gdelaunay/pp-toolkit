@@ -25,7 +25,7 @@ Cases:
     Name: Créer un kudo
     Description: Depuis l'écran d'accueil     # facultatif
     Steps:
-      - Description: Destinataire              # facultative : la formule (en invariant, avec des virgules) est affichée si elle est absente
+      - Description: Destinataire              # facultative
         Formula: SetProperty(txtDest.Text, "x@y.fr")
       - Select(btnEnvoyer)                     # une étape peut être une formule seule
       - Assert(CountRows(Kudos) = avant + 1, "un kudo créé")
@@ -72,14 +72,13 @@ AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplet
       └ TestCase   (Name = GUID ; Rules : DisplayName, Description, Step1…StepN, TestStepsMetadata)
 ```
 
-- `TestStepsMetadata` : littéral Power Fx contenant un JSON `[{Description, Rule: "StepN", ScreenId: null}]` — les descriptions affichées dans la grille de Test Studio. Studio recopie la formule comme description quand elle est laissée vide (en locale française, avec `;`) ; `pp apps tests pull` ne la répète pas dans le YAML.
+- `TestStepsMetadata` : littéral Power Fx contenant un JSON `[{Description, Rule: "StepN", ScreenId: null}]` — les descriptions affichées dans la grille de Test Studio. Studio recopie la formule comme description quand elle est laissée vide, dans la locale de l'éditeur (`;` en français) : `pp apps tests pull` ne reprend pas ces copies dans le YAML, `pp apps sync` les conserve tant que la formule ne change pas et laisse vide la description d'une nouvelle étape qui n'en a pas. Studio l'affiche vide (la colonne Action montre la formule) ; le volet de lecture ne montre alors que le numéro de l'étape.
 - Les noms internes des propriétés globales sont `OnTestStart`, `OnTestComplete`, `OnTestSuiteComplete` (pas de propriété par suite : le panneau « Tester » de Studio est global à l'app, malgré ce que dit la doc).
 - Studio écrit le fichier en CRLF, sans BOM, avec un ordre de `ControlPropertyState` qui lui est propre (reproduit pour des fichiers identiques octet pour octet).
 - Aller-retour vérifié hors ligne par `node scripts/canvas-tests-roundtrip.mjs` : pull → YAML → sync reproduit le sample octet pour octet ; `node scripts/pa-tests-validator-test.mjs` couvre le validateur.
 
 ## Limites
 
-- **Description absente** : la formule est recopiée telle quelle comme description, avec des virgules ; Studio, lui, la recopie dans la locale de l'éditeur (`;` en français). Affichage seulement.
 - **Exécution en local : non**. Microsoft ne documente aucun lanceur local non déprécié ; les tests se jouent dans Studio ou via le play link (app publiée). Piste : lanceur local sur le moteur Power Fx open source ([pistes/runtime.md](pistes/runtime.md)).
 - **Formules des étapes non typées** : `Assert`, `SetProperty`, `Trace`, `TestCaseInfo`… sont absents de `engine/fx/` ; `pa-formulas` ne valide pas encore les tests (contrairement aux écrans). Les noms de contrôles des formules ne sont pas vérifiés non plus.
 - Les tests ne sont pas extraits en pa.yaml et n'apparaissent pas dans les sources `Src/` : tout passe par le `.msapr`.
