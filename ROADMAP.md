@@ -15,13 +15,8 @@
 
 ## Prochaines étapes
 
-1. **Actions liées aux tables** dans les canvas apps (`WadlMetadata`, `CdsActionInfo` : WADL de Contacts), générées par `pp apps sync`.
-2. **Bibliothèques de composants** : composant de solution à part entière, partagé entre apps. Pull (unpack, sources), validation, références dans les apps qui l'importent et mise à jour, typage des instances. À terme, utilisables comme modèles.
-3. **Validateur des colonnes formule** : typage Power Fx local des `Formula` de `tables/*.yaml`, avant l'apply (aujourd'hui seul Dataverse les valide). Moteur `engine/fx/` avec un profil « colonne formule » : sous-ensemble de fonctions permis, restrictions d'arguments (pas de `Text()` sur une date ni un choix…), colonnes de la table et des lookups typées d'après le YAML et l'environnement, type du résultat comparé à `AttributeType`. Règles à relever contre Dataverse (PUT de `FormulaDefinition`, messages d'erreur).
-4. **Module de tests, à compléter** ([docs/tests.md](docs/tests.md)) : aller-retour vérifié dans Studio (import, Test Studio, jeu, play link). Ensuite : typage Power Fx des formules d'étapes (profil « test » de `engine/fx/` : `Assert`, `SetProperty`, `Trace`, `TestCaseInfo`…, contrôles vérifiés contre les `.pa.yaml`) ; exécution en local via le play link et Playwright (résultats collectés par `OnTestCaseComplete`), avec captures pour vérifier le rendu.
-
-Moteur Power Fx, à compléter :
-- **Mode compatibilité** : `CountRows({a:1})` (record pour une table) non signalé.
+1. **Bibliothèques de composants** : composant de solution à part entière, partagé entre apps. Pull (unpack, sources), validation, références dans les apps qui l'importent et mise à jour, typage des instances. À terme, utilisables comme modèles.
+2. **Module de tests, à compléter** ([docs/tests.md](docs/tests.md)) : aller-retour vérifié dans Studio (import, Test Studio, jeu, play link). Ensuite : typage Power Fx des formules d'étapes (profil « test » de `engine/fx/` : `Assert`, `SetProperty`, `Trace`, `TestCaseInfo`…, contrôles vérifiés contre les `.pa.yaml`) ; exécution en local via le play link et Playwright (résultats collectés par `OnTestCaseComplete`), avec captures pour vérifier le rendu.
 
 ## Power Automate
 
@@ -38,10 +33,9 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 - **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).
 - **Rôles de sécurité** : rôles et privilèges par table, déclarés en YAML, sur le modèle de `pp tables`.
 - **Données** : `pp data push` (upsert depuis CSV/YAML sur les clés alternatives) et `pp data pull` (ou requêtes), pour déboguer et inspecter l'existant avant de générer des données de test. Technique à choisir : Web API Dataverse, `pac power-fx`…
-- **`pp doc`** : Markdown et diagramme ER (Mermaid) générés depuis `tables/*.yaml` et les apps.
+- **`pp doc`** : Markdown et diagramme ER (draw.io) générés depuis `tables/*.yaml` et les apps.
 - **`pp diff`** : comparer la solution entre deux environnements, ou avec Git.
 - **Variables d'environnement et références de connexion** : les déclarer et les vérifier. Prérequis de `pp release` et des connecteurs dans les canvas apps.
 - **Tables, modifications destructives** : mode explicite (`--destructive`, avec confirmation) pour supprimer une colonne, changer un type…
 - **Tables, logique** : règles métier.
-- **Contexte pour l'IA** : résumé du projet généré automatiquement (tables, apps, écrans, variables), lu par l'IA avant de coder. Rejoint `pp doc`.
 - Lointain : composants PCF, apps model-driven (sitemap, formulaires, vues), plugins .NET, ressources web.
