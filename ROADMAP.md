@@ -23,7 +23,7 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 
 ## Pistes
 
-- **Modèles** : plusieurs modèles au choix à la création, pour tous les types de composants réutilisables : canvas apps (`pp apps new --template`), composants, écrans, flows, tables… Le toolkit fournit le mécanisme, chaque dev y met ses propres modèles. Voir aussi `pac canvas create` (app générée depuis une table).
+- **Modèles** : comme `pp apps new --template` (`templates/apps/<nom>/`), des modèles au choix pour les autres composants réutilisables : composants, écrans, flows, tables… Le toolkit fournit le mécanisme, chaque dev y met ses propres modèles. Voir aussi `pac canvas create` (app générée depuis une table).
 - **Référentiel enrichi** avec la doc Microsoft (`_upstream/canvas-apps/references/` : dépannage Layout, GridLayout, Power Fx, erreurs YamlSyntax), si un besoin se confirme.
 - **Usages des contrôles** : une ligne d'usage par contrôle courant, à fusionner dans `reference/controls/index.md`. Plutôt du prompting que du technique, à voir.
 - **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.

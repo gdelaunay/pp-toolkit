@@ -21,7 +21,7 @@ apps/<App>/
 
 ## Nouvelle app
 
-`pp apps new <Nom> [--format tablette|telephone]` crée une app vide d'après le modèle `templates/apps/canvas/` (le format fixe taille, orientation et points de rupture ; réglages : voir [Réglages de l'app](#réglages-de-lapp)). Sources dans `apps/<préfixe>_<nom>_<5 hexa>/`, déclaration et `.msapp` dans la solution du projet. Ensuite, étapes 4 et 5 du cycle.
+`pp apps new <Nom> [--format tablette|telephone] [--template <nom>]` crée une app d'après le modèle `templates/apps/<nom>/` (défaut : `canvas`, app vide ; un modèle a la même structure que celui-ci) (le format fixe taille, orientation et points de rupture ; réglages : voir [Réglages de l'app](#réglages-de-lapp)). Sources dans `apps/<préfixe>_<nom>_<5 hexa>/`, déclaration et `.msapp` dans la solution du projet. Ensuite, étapes 4 et 5 du cycle.
 
 ## Validateurs
 

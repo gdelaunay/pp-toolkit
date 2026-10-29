@@ -197,12 +197,14 @@ const FORMATS = {
 
 // Nouvelle app vide d'après templates/apps/canvas/ : sources dans apps/<nom>/, déclaration et .msapp dans la solution du projet.
 // library : bibliothèque de composants (libraries/<nom>/), comme une app téléphone avec le type ComponentLibrary (relevé sur une bibliothèque Studio)
-export async function create(project, [displayName], { format = 'tablette', library = false }) {
-  if (!displayName) throw new Error(library ? 'Usage : pp libraries new <Nom>' : 'Usage : pp apps new <Nom> [--format tablette|telephone]');
+export async function create(project, [displayName], { format = 'tablette', template: templateName = 'canvas', library = false }) {
+  if (!displayName) throw new Error(library ? 'Usage : pp libraries new <Nom>' : 'Usage : pp apps new <Nom> [--format tablette|telephone] [--template <nom>]');
   if (library) format = 'telephone';
   const f = FORMATS[format];
   if (!f) throw new Error(`Format inconnu : ${format} (${Object.keys(FORMATS).join(' ou ')})`);
-  const template = join(import.meta.dirname, '../../templates/apps/canvas');
+  const templates = join(import.meta.dirname, '../../templates/apps');
+  const template = join(templates, templateName);
+  if (!existsSync(template)) throw new Error(`Modèle inconnu : ${templateName} (templates/apps/ : ${readdirSync(templates).join(', ')})`);
   const src = solutionSrc(project);
   const solutionXml = join(src, 'Other', 'Solution.xml');
   const xml = readFileSync(solutionXml, 'utf8');
@@ -268,11 +270,11 @@ export async function create(project, [displayName], { format = 'tablette', libr
     + `\n\`pp push\`, puis ouvrir ${library ? 'la bibliothèque' : 'l\'app'} dans Studio, l'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML), puis \`pp pull\`.`);
 }
 
-export default async function apps(project, { args, yes, refresh, format }) {
+export default async function apps(project, { args, yes, refresh, format, template }) {
   const [action = 'sync', ...rest] = args;
   if (action === 'sync') return sync(project, rest, { yes, refresh });
   if (action === 'add-table') return addTables(project, rest, { yes });
-  if (action === 'new') return create(project, rest, { format });
+  if (action === 'new') return create(project, rest, { format, template });
   if (action === 'tests') {
     const [sub = 'sync', ...subRest] = rest;
     if (sub === 'pull') return pullTests(project, subRest);
