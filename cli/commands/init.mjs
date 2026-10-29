@@ -1,4 +1,4 @@
-// Prépare un projet : profil pac, environnement, solution (existante ou nouvelle), puis pp.config.json, .gitignore, .zed/, tables/, data/, connections.yaml, variables.yaml
+// Prépare un projet : profil pac, environnement, solution (existante ou nouvelle), puis pp.config.json, .gitignore, .zed/, tables/, views/, forms/, data/, connections.yaml, variables.yaml
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -119,12 +119,21 @@ export default async function init(_project, { args }) {
     writeFileSync(configFile, JSON.stringify(config, null, 2) + '\n');
     copyFileSync(join(toolRoot, 'templates', 'project', 'gitignore'), join(root, '.gitignore'));
     writeZed(root);
-    // Exemples en _ : ignorés par pp tables et pp data, à renommer pour les appliquer
+    // Exemples en _ : ignorés par pp tables, pp views, pp forms et pp data, à renommer pour les appliquer
     const tables = join(root, 'tables');
     const withTables = !existsSync(tables);
     if (withTables) {
       mkdirSync(tables);
       copyFileSync(join(toolRoot, 'templates', 'tables', 'exemple.yaml'), join(tables, '_exemple.yaml'));
+    }
+    // Vues et formulaires : même principe, un dossier chacun
+    const withUi = {};
+    for (const kind of ['views', 'forms']) {
+      const dir = join(root, kind);
+      withUi[kind] = !existsSync(dir);
+      if (!withUi[kind]) continue;
+      mkdirSync(dir);
+      copyFileSync(join(toolRoot, 'templates', kind, 'exemple.yaml'), join(dir, '_exemple.yaml'));
     }
     const data = join(root, 'data');
     const withData = !existsSync(data);
@@ -139,7 +148,7 @@ export default async function init(_project, { args }) {
     const variables = join(root, 'variables.yaml');
     const withVariables = !existsSync(variables);
     if (withVariables) copyFileSync(join(toolRoot, 'templates', 'variables', 'exemple.yaml'), variables);
-    const examples = [withTables && 'tables/_exemple.yaml', withData && 'data/_exemple.yaml', withConnections && 'connections.yaml', withVariables && 'variables.yaml'].filter(Boolean);
+    const examples = [withTables && 'tables/_exemple.yaml', withUi.views && 'views/_exemple.yaml', withUi.forms && 'forms/_exemple.yaml', withData && 'data/_exemple.yaml', withConnections && 'connections.yaml', withVariables && 'variables.yaml'].filter(Boolean);
     console.log(`${CONFIG_FILE}, .gitignore, .zed/${examples.length ? ` et ${examples.join(', ')}` : ''} écrits dans ${root}`);
 
     if (!solution.isNew && (await ask('Lancer le pull maintenant ? (o/n)', 'o')).toLowerCase() === 'o') {

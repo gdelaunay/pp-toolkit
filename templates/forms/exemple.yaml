@@ -1,0 +1,12 @@
+# Formulaires principaux d'une table (pp forms). Copié par pp init en forms/_exemple.yaml : ignoré tant que le nom commence par _.
+# Le YAML garantit la présence de ses onglets, sections et champs ; le reste du formulaire (maker, PCF…) est gardé.
+Table: Projet                      # nom sans préfixe (table du YAML) ou nom logique (account)
+Forms:
+  - Name: Information              # reconnu par son nom
+    Tabs:
+      - Name: general              # reconnu par son nom, sinon par son libellé
+        Label: Général
+        Sections:
+          - Name: infos
+            Label: Informations
+            Columns: [Nom, Client]

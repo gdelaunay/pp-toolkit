@@ -1,0 +1,65 @@
+# Schéma des formulaires (forms/*.yaml), lu par le validateur views-forms-schema et par l'éditeur.
+# Voir docs/views-forms.md.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://pp-toolkit/forms.schema.yaml
+title: Formulaires (pp forms)
+type: object
+additionalProperties: false
+required: [Table, Forms]
+properties:
+  Table:
+    description: 'Table : nom sans préfixe (PpProjet) ou nom logique (account)'
+    type: string
+  Forms:
+    type: array
+    items: { $ref: '#/$defs/Form' }
+
+$defs:
+  Name:
+    description: 'Nom technique : reconnu par ce nom, sinon par son libellé'
+    type: string
+    minLength: 1
+  Label:
+    description: 'Libellé (défaut : Name) : texte (langue de base) ou dictionnaire par code de langue ({ fr: Général, en: General })'
+    oneOf:
+      - type: string
+      - type: object
+        additionalProperties: { type: string }
+
+  Form:
+    type: object
+    additionalProperties: false
+    required: [Name, Tabs]
+    properties:
+      Name:
+        description: 'Nom du formulaire principal : un formulaire existant est reconnu par son nom'
+        type: string
+        minLength: 1
+      Tabs:
+        type: array
+        minItems: 1
+        items: { $ref: '#/$defs/Tab' }
+
+  Tab:
+    type: object
+    additionalProperties: false
+    required: [Name, Sections]
+    properties:
+      Name: { $ref: '#/$defs/Name' }
+      Label: { $ref: '#/$defs/Label' }
+      Sections:
+        type: array
+        minItems: 1
+        items: { $ref: '#/$defs/Section' }
+
+  Section:
+    type: object
+    additionalProperties: false
+    required: [Name, Columns]
+    properties:
+      Name: { $ref: '#/$defs/Name' }
+      Label: { $ref: '#/$defs/Label' }
+      Columns:
+        description: 'Champs de la section (nom sans préfixe ou nom logique)'
+        type: array
+        items: { type: string }

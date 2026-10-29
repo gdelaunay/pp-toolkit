@@ -1,0 +1,66 @@
+# Schéma des vues (views/*.yaml), lu par le validateur views-forms-schema et par l'éditeur.
+# Voir docs/views-forms.md.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://pp-toolkit/views.schema.yaml
+title: Vues (pp views)
+type: object
+additionalProperties: false
+required: [Table, Views]
+properties:
+  Table:
+    description: 'Table : nom sans préfixe (PpProjet) ou nom logique (account)'
+    type: string
+  Views:
+    type: array
+    items: { $ref: '#/$defs/View' }
+
+$defs:
+  View:
+    type: object
+    additionalProperties: false
+    required: [Name, Columns]
+    properties:
+      Name:
+        description: 'Nom de la vue publique : une vue existante est reconnue par son nom'
+        type: string
+        minLength: 1
+      Columns:
+        description: 'Colonnes affichées, dans cet ordre pour une nouvelle vue (nom sans préfixe ou nom logique)'
+        type: array
+        minItems: 1
+        items:
+          oneOf:
+            - type: string
+            - type: object
+              additionalProperties: false
+              required: [Name]
+              properties:
+                Name: { type: string }
+                Width: { type: integer, minimum: 25, description: 'Largeur en pixels (défaut : 150)' }
+      Order:
+        description: "Tri : remplace celui de l'environnement s'il est donné"
+        type: array
+        items:
+          oneOf:
+            - type: string
+            - type: object
+              additionalProperties: false
+              required: [Column]
+              properties:
+                Column: { type: string }
+                Descending: { type: boolean }
+      Filter:
+        description: "Conditions (ET) : remplacent le filtre de l'environnement si elles sont données"
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [Column]
+          properties:
+            Column: { type: string }
+            Operator:
+              description: 'Opérateur FetchXML (défaut : eq)'
+              enum: [eq, ne, gt, ge, lt, le, like, not-like, in, not-in, null, not-null, eq-userid, ne-userid, today, yesterday, this-week, this-month, this-year, last-x-days, next-x-days, on-or-after, on-or-before]
+            Value:
+              description: 'Valeur, ou liste pour in / not-in'
+              type: [string, number, boolean, array]

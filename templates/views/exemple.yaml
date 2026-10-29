@@ -1,0 +1,10 @@
+# Vues publiques d'une table (pp views). Copié par pp init en views/_exemple.yaml : ignoré tant que le nom commence par _.
+# Le YAML garantit la présence de ses colonnes ; le reste de la vue (maker) est gardé.
+Table: Projet                      # nom sans préfixe (table du YAML) ou nom logique (account)
+Views:
+  - Name: Projets actifs           # reconnue par son nom
+    Columns: [Nom, Client, { Name: createdon, Width: 125 }]
+    Order: [{ Column: createdon, Descending: true }]   # optionnel : remplace le tri
+    Filter:                        # optionnel : remplace le filtre (conditions en ET)
+      - { Column: statecode, Value: 0 }
+      - { Column: statuscode, Operator: in, Value: [1, 2] }

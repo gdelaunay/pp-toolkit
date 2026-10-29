@@ -205,7 +205,7 @@ Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, Org
 ## Périmètre
 
 - Fait : tables, colonnes des types ci-dessus (dont fichier, image et formule), choix locaux et globaux, lookups, relations N:N, clés alternatives, compléments de tables existantes, modifications non destructives, libellés multilingues, pull.
-- Hors périmètre : réglages des relations N:N (menus associés, libellés), suppression de tables, formulaires et vues, colonnes calculées et cumuls.
+- Hors périmètre : réglages des relations N:N (menus associés, libellés), suppression de tables, formulaires et vues (voir [views-forms.md](views-forms.md)), colonnes calculées et cumuls.
 
 ## Points d'attention
 
