@@ -1,4 +1,4 @@
-// Vérification locale des colonnes formule avant l'apply : moteur engine/fx (FormulaColumnChecker.cs), avec les colonnes
+// Vérification locale des colonnes formule avant le push : moteur engine/fx (FormulaColumnChecker.cs), avec les colonnes
 // des tables concernées et de leurs tables liées sur deux niveaux (environnement, complété par le YAML pour ce qui n'est pas encore créé).
 // Seules les formules nouvelles ou modifiées sont signalées : les autres ont déjà été acceptées par Dataverse.
 import { checkFormulaColumns } from '../engine/fx/index.mjs';
@@ -74,7 +74,7 @@ function yamlColumn(attr, table, model, ctx) {
   return column;
 }
 
-// Erreurs et avertissements des formules du modèle (pp tables plan / apply)
+// Erreurs et avertissements des formules du modèle (pp tables plan / push)
 export async function checkFormulas(dv, model, env, ctx) {
   const formulas = model.tables.flatMap((t) => t.attributes.filter((a) => a.spec.Formula).map((a) => ({
     table: t, attr: a,
@@ -119,7 +119,7 @@ export async function checkFormulas(dv, model, env, ctx) {
       (d.severity === 'warning' ? warnings : errors).push(`${item.table}.${item.column} : ${d.message}${excerpt}`);
     }
   } catch (e) {
-    warnings.push(`Formules non vérifiées localement (Dataverse les validera à l'apply) : ${e.message.split('\n')[0]}`);
+    warnings.push(`Formules non vérifiées localement (Dataverse les validera au push) : ${e.message.split('\n')[0]}`);
   }
   return { errors, warnings };
 }

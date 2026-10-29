@@ -9,7 +9,7 @@ import { solutionContext } from '../../core/tables.mjs';
 import { validate } from '../../validators/index.mjs';
 
 const seconds = (start) => `${((Date.now() - start) / 1000).toFixed(1)} s`;
-const mark = (op) => styleText({ '+': 'green', '~': 'cyan' }[op], op);
+const mark = (op) => styleText({ '+': 'green', '~': 'cyan', '-': 'red' }[op], op);
 
 async function connectTo(project) {
   console.log(styleText('gray', `\nConnexion à ${project.envUrl}…`));
@@ -27,24 +27,26 @@ function show(project, { summary, warnings, errors }) {
   for (const w of warnings) console.log(`${styleText('yellow', '!')} ${name(w.file)} : ${w.message}`);
   for (const e of errors) console.log(`${styleText('red', '✗')} ${name(e.file)} : ${e.message}`);
   const lines = summary.flatMap((s) => s.lines);
-  const created = lines.filter((l) => l.op === '+').length;
+  const count = (op) => lines.filter((l) => l.op === op).length;
   if (!lines.length && !errors.length) console.log(styleText('green', '\nRien à faire : l\'environnement est à jour.'));
-  else console.log(`\n${created} ajout(s), ${lines.length - created} modification(s), ${warnings.length} avertissement(s), ${errors.length} erreur(s).`);
+  else console.log(`\n${count('+')} ajout(s), ${count('~')} modification(s), ${count('-') ? `${count('-')} suppression(s), ` : ''}${warnings.length} avertissement(s), ${errors.length} erreur(s).`);
 }
 
-async function planData(project, args, { yes }, write) {
+async function planData(project, args, { yes, destructive }, write) {
   const files = dataFiles(project, args);
   if (!files.length) throw new Error(`Aucune donnée dans ${relative(project.root, project.paths.data) || '.'}/ (fichiers *.yaml ou *.csv). \`pp data pull <table>\` en génère depuis l'environnement.`);
   if (await validate(project, files)) throw new Error('Données invalides : corrige les erreurs ci-dessus.');
   const { dv, ctx } = await connectTo(project);
   console.log(styleText('gray', `Lecture de l'existant (${files.length} fichier(s))…`));
-  const result = await plan(dv, files.map(readDataFile), ctx);
+  const result = await plan(dv, files.map(readDataFile), ctx, { destructive });
   show(project, result);
   if (result.errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
   if (!write || !result.phases.length) return;
 
   if (!yes) {
     if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
+    const removals = result.summary.flatMap((s) => s.lines).filter((l) => l.op === '-').length;
+    if (removals) console.log(styleText('red', `\n${removals} suppression(s) dans ${project.envUrl} (${project.env}), cascades comprises : définitives.`));
     if (!(await confirm(`\nÉcrire ces données dans ${project.envUrl} (${project.env}) ?`, 'n'))) return;
   }
   const total = result.phases.flat().length;

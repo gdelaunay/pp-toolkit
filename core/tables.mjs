@@ -1,6 +1,6 @@
 // Specs de tables (tables/*.yaml) → plan comparé à l'environnement → appels Web API metadata.
 // Création, et modification non destructive de l'existant (libellés, longueurs, bornes, niveau requis, options).
-// Jamais de changement de type ni de suppression : ces écarts sont seulement signalés.
+// Changements de type et suppressions seulement signalés, sauf en mode destructif : appliqués.
 // Le sens inverse (environnement → YAML) est dans tables-pull.mjs.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -284,7 +284,7 @@ function commonAttribute(spec, schemaName, ctx) {
   };
 }
 
-// optionSetId : MetadataId du choix global, connu seulement au moment de l'apply
+// optionSetId : MetadataId du choix global, connu seulement au moment du push
 export function attributeBody({ spec, schemaName }, ctx, optionSetId) {
   const common = commonAttribute(spec, schemaName, ctx);
   const type = (name) => ({ '@odata.type': `${CRM}${name}AttributeMetadata`, ...common });
@@ -536,7 +536,7 @@ function optionDiff(list, current, ctx) {
     if (o.Color !== undefined && o.Color !== found.color) update.Color = o.Color;
     if (update.Label || update.Description || update.Color) updates.push(update);
   }
-  return { inserts, updates, orphans: orphans.map((e) => `${showLabel(e.label)} (${e.value})`) };
+  return { inserts, updates, orphans: orphans.map((e) => ({ value: e.value, text: `${showLabel(e.label)} (${e.value})` })) };
 }
 
 const apiLabel = (map) => map && { LocalizedLabels: Object.entries(map).map(([id, text]) => ({ Label: text, LanguageCode: Number(id) })) };
@@ -557,17 +557,27 @@ function optionSteps({ inserts, updates }, target, where, ctx, owner) {
   return steps;
 }
 
+// Options présentes dans l'environnement, absentes du YAML : signalées, ou supprimées en mode destructif
+function orphanOptions(orphans, target, where, warnings, destructive, owner) {
+  if (!destructive) {
+    for (const o of orphans) warnings.push(`${where} : option ${o.text} présente dans l'environnement, absente du YAML (non supprimée).`);
+    return [];
+  }
+  return orphans.map((o) => ({
+    kind: 'option', op: '-', ...owner, label: `${where} : ${o.text}`,
+    run: (d) => d.post('DeleteOptionValue', { ...target, Value: o.value }),
+  }));
+}
+
 // Modifications d'une colonne personnalisée existante : propriétés (PUT de la définition), options, libellés Oui / Non
-function updateColumn(table, attr, current, ctx, warnings) {
+function updateColumn(table, attr, current, ctx, warnings, destructive) {
   const { spec } = attr;
   const name = `${table.logicalName}.${attr.logicalName}`;
   const owner = { table: table.logicalName };
   const steps = [];
-  const formula = current.SourceType === SOURCE_TYPES.Formula;
-  // Une colonne simple ne devient pas colonne formule : sa formule n'est pas comparée
-  const { changes, fixed } = compare(formula ? spec : { ...spec, Formula: undefined }, current, columnProps(spec, attr), ctx);
+  // Colonne formule ou non comme dans le YAML : vérifié par plan, sinon elle est recréée
+  const { changes, fixed } = compare(spec, current, columnProps(spec, attr), ctx);
   for (const [p, now, wanted] of fixed) warnings.push(`${name} : ${p} ${show(now)} dans l'environnement, ${show(wanted)} dans le YAML (non modifié).`);
-  if (formula !== !!spec.Formula) warnings.push(`${name} : ${formula ? 'colonne formule' : 'colonne simple'} dans l'environnement, ${formula ? 'sans' : 'avec'} Formula dans le YAML (non modifiée).`);
 
   for (const c of changes.filter((c) => c.loss)) warnings.push(`${name} : ${c.name} ${c.from} → ${c.to}, perte de données possible.`);
   if (changes.length) {
@@ -585,7 +595,7 @@ function updateColumn(table, attr, current, ctx, warnings) {
   if (spec.Options && current.OptionSet && !current.OptionSet.IsGlobal) {
     const options = optionDiff(spec.Options, current.OptionSet.Options, ctx);
     steps.push(...optionSteps(options, target, name, ctx, owner));
-    for (const o of options.orphans) warnings.push(`${name} : option ${o} présente dans l'environnement, absente du YAML (non supprimée).`);
+    steps.push(...orphanOptions(options.orphans, target, name, warnings, destructive, owner));
   }
   if (spec.AttributeType === 'Boolean' && current.OptionSet) {
     const [yes, no] = booleanDefaults(ctx);
@@ -633,14 +643,25 @@ async function completeTable(d, table, ctx) {
 
 // --- Plan ---
 
-// Étapes dans l'ordre : choix globaux, tables, colonnes, lookups, colonnes formule (elles peuvent lire les précédentes),
-// relations N:N, clés, puis modifications de l'existant.
-// Chaque étape : { kind, op (+ création, ~ modification), label, table?, optionSet?, run(dv) }.
+// Suppression d'une colonne ; un lookup se supprime par sa relation 1:N
+function removeColumn(existing, attr, label) {
+  const relation = existing.ManyToOneRelationships.find((r) => r.ReferencingAttribute === attr.LogicalName);
+  const path = relation
+    ? `RelationshipDefinitions(SchemaName=${quote(relation.SchemaName)})`
+    : `${entityPath(existing.LogicalName)}/Attributes(LogicalName=${quote(attr.LogicalName)})`;
+  return { kind: relation ? 'lookup' : 'colonne', op: '-', table: existing.LogicalName, label, run: (d) => d.delete(path) };
+}
+
+// Étapes dans l'ordre : suppressions (mode destructif), choix globaux, tables, colonnes, lookups, colonnes formule
+// (elles peuvent lire les précédentes), relations N:N, clés, puis modifications de l'existant.
+// Chaque étape : { kind, op (+ création, ~ modification, - suppression), label, table?, optionSet?, run(dv) }.
 // Les écarts non applicables vont dans warnings, les blocages dans errors.
 // Une propriété absente du YAML vaut son défaut : le YAML décrit l'état complet (sauf les libellés absents, jamais effacés).
-export async function plan(dv, model, ctx) {
+// destructive : colonnes, options, relations N:N et clés absentes du YAML supprimées, colonnes au type changé recréées
+export async function plan(dv, model, ctx, { destructive = false } = {}) {
   const env = await readEnvironment(dv, model);
-  const steps = { optionSet: [], table: [], attribute: [], lookup: [], formula: [], manyToMany: [], key: [], update: [] };
+  // Suppressions d'abord : une clé avant ses colonnes, une colonne avant sa recréation sous un autre type
+  const steps = { removeKey: [], remove: [], optionSet: [], table: [], attribute: [], lookup: [], formula: [], manyToMany: [], key: [], update: [] };
   const warnings = [];
   const errors = [];
   const post = (path, body) => (d) => d.post(path, body, { solution: ctx.solution });
@@ -662,7 +683,7 @@ export async function plan(dv, model, ctx) {
     }
     const options = optionDiff(set.spec.Options, current.Options, ctx);
     steps.update.push(...optionSteps(options, { OptionSetName: set.name }, set.name, ctx, owner));
-    for (const o of options.orphans) warnings.push(`${set.name} : option ${o} présente dans l'environnement, absente du YAML (non supprimée).`);
+    steps.update.push(...orphanOptions(options.orphans, { OptionSetName: set.name }, set.name, warnings, destructive, owner));
   }
   const createdSets = new Set(steps.optionSet.map((s) => s.label));
 
@@ -702,14 +723,23 @@ export async function plan(dv, model, ctx) {
       const type = attr.spec.AttributeType;
       const name = `${table.logicalName}.${attr.logicalName}`;
       if (found) {
-        if (found.AttributeTypeName?.Value !== TYPE_NAMES[type]) {
-          warnings.push(`${name} : ${found.AttributeTypeName?.Value} dans l'environnement, ${type} dans le YAML (non modifié).`);
-        } else if (!found.IsCustomAttribute) {
+        if (!found.IsCustomAttribute) {
           warnings.push(`${name} : colonne standard (non modifiée).`);
-        } else {
-          steps.update.push(...updateColumn(table, attr, existing.details.get(attr.logicalName), ctx, warnings));
+          continue;
         }
-        continue;
+        // Type ou nature (formule ou non) différents : la colonne ne se modifie pas, elle se recrée (ses données sont perdues)
+        const formula = existing.details.get(attr.logicalName)?.SourceType === SOURCE_TYPES.Formula;
+        const was = `${YAML_TYPES[found.AttributeTypeName?.Value] ?? found.AttributeTypeName?.Value}${formula ? ', formule' : ''}`;
+        const wanted = `${type}${attr.spec.Formula ? ', formule' : ''}`;
+        if (was === wanted) {
+          steps.update.push(...updateColumn(table, attr, existing.details.get(attr.logicalName), ctx, warnings, destructive));
+          continue;
+        }
+        if (!destructive || attr.isPrimary) {
+          warnings.push(`${name} : ${was} dans l'environnement, ${wanted} dans le YAML (non modifiée${attr.isPrimary ? '' : ', --destructive la recrée'}).`);
+          continue;
+        }
+        steps.remove.push(removeColumn(existing, found, `${name} (${was}, recréée en ${wanted})`));
       }
       if (attr.isPrimary) continue;
       const label = `${name} (${type}${attr.spec.Formula ? ', formule' : ''})`;
@@ -755,7 +785,9 @@ export async function plan(dv, model, ctx) {
     if (existing) {
       const declared = new Set(table.attributes.map((a) => a.logicalName));
       for (const a of customColumns(existing)) {
-        if (ours(a.LogicalName) && !declared.has(a.LogicalName)) warnings.push(`${table.logicalName}.${a.LogicalName} : présente dans l'environnement, absente du YAML.`);
+        if (!ours(a.LogicalName) || declared.has(a.LogicalName)) continue;
+        if (destructive) steps.remove.push(removeColumn(existing, a, `${table.logicalName}.${a.LogicalName} (${YAML_TYPES[a.AttributeTypeName?.Value] ?? a.AttributeTypeName?.Value})`));
+        else warnings.push(`${table.logicalName}.${a.LogicalName} : présente dans l'environnement, absente du YAML.`);
       }
     }
 
@@ -779,7 +811,14 @@ export async function plan(dv, model, ctx) {
       const owners = manyToManyOwners(model);
       const inModel = (name) => model.tables.some((t) => t.logicalName === name);
       for (const r of ownedManyToMany(existing, inModel, owners, ours)) {
-        if (!owners.has(r.SchemaName.toLowerCase())) warnings.push(`${table.logicalName} : relation N:N ${r.SchemaName.toLowerCase()} présente dans l'environnement, absente du YAML.`);
+        if (owners.has(r.SchemaName.toLowerCase())) continue;
+        if (destructive) {
+          steps.remove.push({
+            kind: 'relation N:N', op: '-', table: table.logicalName, related: r.Entity1LogicalName === table.logicalName ? r.Entity2LogicalName : r.Entity1LogicalName,
+            label: `${r.SchemaName.toLowerCase()} (${r.Entity1LogicalName} ↔ ${r.Entity2LogicalName})`,
+            run: (d) => d.delete(`RelationshipDefinitions(SchemaName=${quote(r.SchemaName)})`),
+          });
+        } else warnings.push(`${table.logicalName} : relation N:N ${r.SchemaName.toLowerCase()} présente dans l'environnement, absente du YAML.`);
       }
     }
 
@@ -790,6 +829,13 @@ export async function plan(dv, model, ctx) {
       if (found?.EntityKeyIndexStatus === 'Failed') warnings.push(`${table.logicalName}.${found.LogicalName} : création de l'index en échec (voir les tâches système).`);
       if (found) continue;
       steps.key.push({ kind: 'clé', op: '+', table: table.logicalName, label: `${table.logicalName}.${key.schemaName.toLowerCase()} (${key.attributes.join(', ')})`, run: post(`${path}/Keys`, keyBody(key, ctx)) });
+    }
+    const declaredKeys = new Set(table.keys.map((k) => k.schemaName.toLowerCase()));
+    for (const k of keys.values()) {
+      if (!ours(k.LogicalName) || declaredKeys.has(k.LogicalName)) continue;
+      const label = `${table.logicalName}.${k.LogicalName} (${k.KeyAttributes.join(', ')})`;
+      if (destructive) steps.removeKey.push({ kind: 'clé', op: '-', table: table.logicalName, label, run: (d) => d.delete(`${path}/Keys(LogicalName=${quote(k.LogicalName)})`) });
+      else warnings.push(`${label} : clé présente dans l'environnement, absente du YAML.`);
     }
   }
 

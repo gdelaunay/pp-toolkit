@@ -9,8 +9,8 @@
   - Synthèse des contrôles pour choisir les siens sans lire le catalogue : `reference/controls/index.md` (par famille, modernes d'abord) et une page par contrôle, générés par `scripts/controls-index.mjs`.
 - Bibliothèques de composants : sources dans `libraries/<Lib>/`, `pp libraries new`, instances typées par `pa-formulas`, mise à jour hors ligne des apps qui les importent (`pp apps sync`, validateur `pa-libraries`) ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)).
 - Tests Test Studio : `apps/<App>/tests/*.yaml` écrits dans le `.msapr` (`pp apps sync`, `pp apps tests sync`) et extraits (`pp apps tests pull`), joués dans Studio ou via le play link, formules typées par `pa-formulas` ; format relevé sur une app Studio ([docs/tests.md](docs/tests.md)).
-- Tables Dataverse : `pp tables` / `apply` / `pull` depuis `tables/*.yaml`, validateur `tables-schema`, colonnes formule vérifiées avant l'envoi ([docs/tables.md](docs/tables.md)).
-- Données Dataverse : `pp data` / `push` / `pull` / `query` depuis `data/*.yaml` et `data/*.csv` (format de l'import/export natif du maker), validateur `data-schema` ([docs/data.md](docs/data.md)).
+- Tables Dataverse : `pp tables` / `push` / `pull` depuis `tables/*.yaml` (suppressions et changements de type avec `--destructive`), validateur `tables-schema`, colonnes formule vérifiées avant l'envoi ([docs/tables.md](docs/tables.md)).
+- Données Dataverse : `pp data` / `push` / `pull` / `query` depuis `data/*.yaml` et `data/*.csv` (format de l'import/export natif du maker), réinitialisation d'un jeu de test avec `--destructive`, validateur `data-schema` ([docs/data.md](docs/data.md)).
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution et éditeur existants ou nouveaux, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/`, `tables/` ignorés par Git).
@@ -32,7 +32,5 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 - **`pp doc`** : Markdown et diagramme ER (draw.io) générés depuis `tables/*.yaml` et les apps.
 - **`pp diff`** : comparer la solution entre deux environnements, ou avec Git.
 - **Variables d'environnement et références de connexion** : les déclarer et les vérifier. Prérequis de `pp release` et des connecteurs dans les canvas apps.
-- **Actions destructives** : mode explicite (`--destructive`, avec confirmation) pour `pp tables` (supprimer une colonne, changer un type…) et `pp data` (supprimer les enregistrements absents des fichiers, pour réinitialiser un jeu de test).
-- **`pp tables apply` → `pp tables push`** : même vocabulaire que `pp data` (push / pull).
 - **Tables, logique** : règles métier.
 - Lointain : composants PCF, apps model-driven (sitemap, formulaires, vues), plugins .NET, ressources web.

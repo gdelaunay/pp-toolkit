@@ -21,11 +21,12 @@ Options :
   --solution <nom>   remplace la solution de pp.config.json
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
   --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
-  --yes              pas de confirmation (pp tables apply, pp tables pull, pp apps sync, pp data push)
+  --yes              pas de confirmation (pp tables push, pp tables pull, pp apps sync, pp data push)
+  --destructive      pp tables, pp data : supprime aussi ce qui manque dans les fichiers (données perdues)
   --refresh          pp apps sync : régénère aussi les tables déjà dans l'app (schéma relu dans l'environnement)
 
 pp init [dossier]    prépare un projet (défaut : dossier courant)
-pp tables [plan|apply]   applique tables/*.yaml à l'environnement (défaut : plan)
+pp tables [plan|push] [--destructive]   applique tables/*.yaml à l'environnement (défaut : plan)
 pp tables pull [table…]  récupère l'environnement dans tables/*.yaml (tables nommées : nouveau fichier)
 pp apps sync [App…]      écrit dans le .msapr les tables de datasources.yaml, les réglages de settings.yaml, les tests de tests/ et les composants des bibliothèques de libraries/ (défaut : toutes les apps concernées)
 pp apps add-table <App> <table…>   ajoute des tables à datasources.yaml, puis synchronise l'app
@@ -33,7 +34,7 @@ pp apps tests pull <App>   extrait les tests Test Studio de l'app dans apps/<App
 pp apps tests sync [App…]   écrit tests/*.yaml dans le .msapr
 pp apps new <Nom> [--format tablette|telephone]   crée une app vide dans la solution (défaut : tablette)
 pp libraries new <Nom>   crée une bibliothèque de composants vide dans la solution (libraries/)
-pp data [plan|push] [fichier…]   pousse data/*.yaml et data/*.csv dans l'environnement --env (défaut : plan)
+pp data [plan|push] [fichier…] [--destructive]   pousse data/*.yaml et data/*.csv dans l'environnement --env (défaut : plan)
 pp data pull <table> [--filter <odata>] [--top N] [--columns a,b] [--csv]   écrit data/<table>.yaml (ou .csv)
 pp data query <table> [--filter <odata>] [--top N] [--columns a,b]   affiche des enregistrements`;
 
@@ -46,6 +47,7 @@ const { values, positionals } = parseArgs({
     root: { type: 'string' },
     yes: { type: 'boolean' },
     refresh: { type: 'boolean' },
+    destructive: { type: 'boolean' },
     format: { type: 'string' },
     filter: { type: 'string' },
     top: { type: 'string' },

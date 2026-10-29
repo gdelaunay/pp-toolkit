@@ -356,7 +356,8 @@ async function lookupRef(target, raw, ctx) {
 
 const refText = (ref) => ref.id ?? [...ref.columns.values()].join(' / ');
 
-export async function plan(dv, files, ctx) {
+// destructive : enregistrements des tables visées absents des fichiers supprimés, associations N:N absentes retirées
+export async function plan(dv, files, ctx, { destructive = false } = {}) {
   const errors = [];
   const warnings = [];
   const report = {
@@ -437,17 +438,24 @@ export async function plan(dv, files, ctx) {
     for (const record of unit.records) {
       for (const column of record.lookups.keys()) if (!record.lookupIds.has(column)) await resolveLookup(unit, record, column);
       record.associations = [];
+      record.dissociations = [];
       for (const [name, list] of Object.entries(record.manyToMany ?? {})) {
         try {
           const relation = await findManyToMany(unit.meta, name, tables, ctx);
+          // Associations actuelles : id → nom principal (affiché si l'association est retirée)
+          const { primaryId, primaryName } = relation.target;
           const existing = record.current
-            ? new Set((await dv.getAll(`${unit.meta.entitySet}(${record.id})/${relation.navigation}?$select=${relation.target.primaryId}`)).map((r) => r[relation.target.primaryId]))
-            : new Set();
+            ? new Map((await dv.getAll(`${unit.meta.entitySet}(${record.id})/${relation.navigation}?$select=${primaryId},${primaryName}`)).map((r) => [r[primaryId], r[primaryName]]))
+            : new Map();
+          const wanted = new Set();
           for (const raw of [list].flat()) {
             const ref = await lookupRef(relation.target, raw, ctx);
             const id = await resolveRef(ref);
+            wanted.add(id);
             if (!existing.has(id)) record.associations.push({ relation, ref, id });
           }
+          // Mode destructif : associations de la relation absentes du fichier retirées
+          if (destructive) for (const [id, name] of existing) if (!wanted.has(id)) record.dissociations.push({ relation, id, name: name ?? id });
         } catch (e) {
           report.error(unit.file, `enregistrement ${record.label} : ManyToMany ${name} : ${e.message}`);
         }
@@ -462,6 +470,7 @@ export async function plan(dv, files, ctx) {
   const phases = order.map(() => []);
   const deferred = [];
   const relations = [];
+  const removals = [];
   const summary = [];
 
   for (const unit of order) {
@@ -525,13 +534,39 @@ export async function plan(dv, files, ctx) {
           run: (d) => d.post(`${path}/${relation.navigation}/$ref`, { '@odata.id': `${d.base}${relation.target.entitySet}(${id})` }),
         });
       }
-      if (!changes.length && !record.associations.length) unchanged++;
+      for (const { relation, id, name } of record.dissociations) {
+        lines.push({ op: '-', label: record.label, detail: `N:N ${relation.schemaName} → ${name}` });
+        relations.push({
+          label: `${meta.logicalName} ${record.label} ↮ ${relation.target.logicalName} ${name}`,
+          run: (d) => d.delete(`${path}/${relation.navigation}(${id})/$ref`),
+        });
+      }
+      if (!changes.length && !record.associations.length && !record.dissociations.length) unchanged++;
+    }
+    // Mode destructif : le reste de la table est supprimé, une fois par table (même répartie sur plusieurs fichiers)
+    if (destructive && order.find((u) => u.meta.logicalName === meta.logicalName) === unit) {
+      const kept = new Set(units.filter((u) => u.meta.logicalName === meta.logicalName).flatMap((u) => u.records).map((r) => r.id));
+      const rows = await dv.getAll(`${meta.entitySet}?$select=${[...new Set([meta.primaryId, ...unit.key.map(readName)])].join(',')}`,
+        { headers: { Prefer: `odata.include-annotations="${FORMATTED}"` } });
+      for (const row of rows.filter((r) => !kept.has(r[meta.primaryId]))) {
+        const label = unit.key.map((c) => row[`${readName(c)}@${FORMATTED}`] ?? row[readName(c)] ?? '∅').join(' / ');
+        lines.push({ op: '-', label, detail: row[meta.primaryId] });
+        removals.push({
+          position: position.get(meta.logicalName),
+          label: `${meta.logicalName} ${label}`,
+          // Déjà supprimé par la cascade d'une suppression précédente : rien à faire
+          run: (d) => d.delete(`${meta.entitySet}(${row[meta.primaryId]})`).catch((e) => { if (e.status !== 404) throw e; }),
+        });
+      }
     }
     if (skipped.size) report.warning(unit.file, `colonnes ignorées à la création (non modifiables à ce moment) : ${[...skipped].join(', ')}`);
     summary.push({ file: unit.file, table: meta.logicalName, lines, unchanged });
   }
 
-  return { summary, phases: [...phases, deferred, relations].filter((p) => p.length), errors, warnings };
+  // Suppressions avant les écritures, tables qui référencent d'abord (ordre inverse des lookups)
+  const deletions = Map.groupBy(removals, (r) => r.position);
+  const removalPhases = [...deletions.keys()].sort((a, b) => b - a).map((p) => deletions.get(p));
+  return { summary, phases: [...removalPhases, ...phases, deferred, relations].filter((p) => p.length), errors, warnings };
 }
 
 // Relation N:N d'une table, désignée par son SchemaName (avec ou sans préfixe) ou par la table cible

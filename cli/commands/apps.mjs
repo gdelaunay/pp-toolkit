@@ -45,7 +45,7 @@ async function generate(ctx, table) {
 }
 
 // Met le .msapr en accord avec datasources.yaml : tables déclarées absentes générées (toutes avec refresh), tables non
-// déclarées retirées après confirmation. Les tables présentes ne sont pas régénérées : pp tables apply le fait quand elles changent
+// déclarées retirées après confirmation. Les tables présentes ne sont pas régénérées : pp tables push le fait quand elles changent
 async function syncApp(project, ctx, dir, { yes, refresh }) {
   const msapr = msaprOf(dir);
   const declared = declaredTables(dir);
@@ -167,7 +167,7 @@ async function addTables(project, [name, ...tables], options) {
   console.log(styleText('green', '\nSources de données écrites dans le .msapr.') + ' `pp pack` ou `pp push` pour les envoyer.');
 }
 
-// Après pp tables apply : régénère les tables modifiées dans les apps qui les utilisent (sinon pa-formulas valide contre un schéma périmé)
+// Après pp tables push : régénère les tables modifiées dans les apps qui les utilisent (sinon pa-formulas valide contre un schéma périmé)
 export async function refreshApps(project, tables) {
   const wanted = new Set(tables.map((t) => t.toLowerCase()));
   const targets = appDirs(project).flatMap((dir) => {

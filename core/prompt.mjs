@@ -1,4 +1,4 @@
-// Questions interactives dans le terminal (init, connexions pac / az, confirmation d'apply)
+// Questions interactives dans le terminal (init, connexions pac / az, confirmation de push)
 import { createInterface } from 'node:readline';
 
 // Créé à la première question : un readline ouvert sur stdin empêche Node de se terminer

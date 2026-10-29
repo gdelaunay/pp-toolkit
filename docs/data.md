@@ -32,7 +32,9 @@ Règles d'écriture (pour un humain comme pour un LLM) :
 - **Partir de l'existant** : `pp data pull <table> --filter …` écrit le fichier, à retoucher puis appliquer ailleurs.
 - **Déboguer** : `pp data query <table> --filter …` affiche les enregistrements dans le terminal.
 
-`push` est idempotent : relancé, il ne change que ce qui diffère. Il ne supprime jamais rien.
+`push` est idempotent : relancé, il ne change que ce qui diffère. Il ne supprime rien sans `--destructive`.
+
+- **Réinitialiser un jeu de test** : `pp data push --destructive` supprime en plus les enregistrements absents des fichiers (voir [Mode destructif](#mode-destructif)).
 
 ## Format YAML
 
@@ -119,6 +121,15 @@ pptst_projet (data/Projet.yaml)
 
 Ordre : tables triées d'après leurs lookups (cibles d'abord) ; en cas de cycle (lookup vers la même table, ou deux tables qui se référencent), les lookups concernés sont posés dans une seconde passe. Relations N:N en dernier.
 
+### Mode destructif
+
+`pp data --destructive` (plan) et `pp data push --destructive` :
+
+- suppriment les enregistrements des tables visées absents des fichiers : toute la table, pas seulement ceux d'un filtre. Une table répartie sur plusieurs fichiers (YAML et CSV) garde les enregistrements de tous ses fichiers visés ;
+- retirent les associations N:N absentes de `ManyToMany`, pour les relations que l'enregistrement déclare.
+
+Le plan affiche les enregistrements supprimés (`-`, par leur clé), le push rappelle leur nombre et l'environnement avant la confirmation. Les suppressions passent en premier, tables qui référencent d'abord. Les cascades de Dataverse s'appliquent (enregistrements liés supprimés ou détachés selon la relation) ; un enregistrement déjà supprimé par une cascade est ignoré.
+
 ## Pull et query
 
 - **`pp data pull <table>`** : écrit `data/<table>.yaml`, ou `data/<table>.csv` avec `--csv` ou si un CSV de la table existe déjà (sous le nom de la table ou celui de l'export). CSV au format de l'export natif (clé primaire en première colonne, choix en valeurs, `True` / `False`, dates-heures de l'export), sauf les lookups, écrits par la valeur qui désigne leur cible plutôt que par GUID : le fichier reste valable dans un autre environnement. Contenu : nom principal et colonnes personnalisées (celles du publisher de la solution s'il y en a : une table standard porte aussi celles d'autres solutions), choix en libellés, lookups par la clé alternative de la cible ou son nom principal, dates DateOnly sans heure ; colonnes système, formule et calculées omises. YAML existant : `Records` est remplacé, l'en-tête (`Table`, `Key`, commentaires) est gardé. Ni `Id` ni relations N:N : les enregistrements sont désignés par leur clé. `--columns a,b` restreint les colonnes.
@@ -151,8 +162,8 @@ Code : `core/data.mjs` (lecture YAML/CSV, résolution, plan, push), `core/data-p
 
 ## Périmètre
 
-- Fait : création et mise à jour, types ci-dessus, lookups (dont vers la même table) et N:N par clé, YAML et CSV, pull, query, plusieurs environnements.
-- Hors périmètre : suppression d'enregistrements, colonnes fichier et image, lookups polymorphes (client, propriétaire, regarding), activités et notes, propriétaire des enregistrements.
+- Fait : création, mise à jour et suppression (`--destructive`), types ci-dessus, lookups (dont vers la même table) et N:N par clé, YAML et CSV, pull, query, plusieurs environnements.
+- Hors périmètre : colonnes fichier et image, lookups polymorphes (client, propriétaire, regarding), activités et notes, propriétaire des enregistrements.
 
 ## Points d'attention
 
