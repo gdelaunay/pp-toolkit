@@ -409,9 +409,11 @@ sealed class AppChecker
                 ? errors.Any(o => o != error && o.Span?.Lim == span?.Min)
                 : (error.MessageArgs ?? []).Any(a => a?.ToString() == "Error") && errors.Any(o => o != error && o.Span != null && span != null && o.Span.Lim <= span.Lim);
             if (cascade) continue;
-            // Set d'un record (ou d'une table) aux champs différents : Studio fait l'union (vérifié par compile_canvas)
+            // Set d'un record (ou d'une table) aux champs différents : Studio fait l'union (vérifié par compile_canvas).
+            // Record pour une table (CountRows({a:1})) : refusé par Studio, signalé
             if (error.MessageKey == "ErrBadType_ExpectedType_ProvidedType"
-                && (error.MessageArgs ?? []).Select(a => a?.ToString()).All(a => a is "Record" or "Table"))
+                && (error.MessageArgs ?? []).Select(a => a?.ToString()).ToList() is [var expectedKind and ("Record" or "Table"), var providedKind]
+                && providedKind == expectedKind)
                 continue;
             var args = (error.MessageArgs ?? []).Select(a => a?.ToString() ?? "").ToList();
             // Choix comparé à un texte (Statut = "Actif") : simple avertissement dans Studio

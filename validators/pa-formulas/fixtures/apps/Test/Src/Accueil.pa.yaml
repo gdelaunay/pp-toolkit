@@ -14,6 +14,7 @@ Screens:
             Height: =Len("hauteur") * 10
             Visible: =locMode = "liste"
             X: =lblInconnu.X # attendu
+            Y: =CountRows({a:1}) # attendu : record pour une table (mode compatibilité)
       - btnValider:
           Control: Classic/Button
           Properties:

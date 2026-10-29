@@ -51,6 +51,7 @@ Screens:
                   Tooltip: =First(ThisItem.Projet.'Tâches pp').Projet.Nom
                   Size: =CountRows(ThisItem.Projet.'Tâches pp')
                   Visible: =ThisItem.Projet.Actif
+                  X: =If({a:1} = {a:1}, 1, 0) # attendu : comparaison de records toujours en erreur
                   Width: =Len(ThisItem.Projet.Inconnu) # attendu
                   Height: =Len(First(ThisItem.Projet.'Tâches pp').Projet.Inconnu) # attendu
                   OnSelect: |-
@@ -64,6 +65,9 @@ Screens:
                     UpdateContext("x"); // attendu
                     Reset(btnOracle); // attendu
                     Reset(galTaches);
+                    Patch('Tâches pp', ThisItem, {Inconnu: 1}); // attendu : seul IsSelected est toléré
+                    Patch('Projets pp', First('Projets pp'), {Statut: true}); // attendu : booléen toléré dans un choix Oui/Non seulement
+                    Set(gRecs, Table({a: 1})); Set(gRecs, {a: 2}); // attendu : record pour une table
                     Launch("https://x", {id: 1});
                     SaveData(colTaches, "taches");
                     Notify(ThisItem.Projet.Nom, NotificationType.Information, 3000)

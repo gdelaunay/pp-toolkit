@@ -15,9 +15,9 @@ mon-projet/            repo Git du projet
 
 ## Prérequis
 
-- Node.js 22+
-- [Power Platform CLI](https://aka.ms/PowerAppsCLI) (`pac`)
-- [Azure CLI](https://aka.ms/installazurecli) (`az`) : `pp tables` et tables des canvas apps
+- [Node.js 22+](https://nodejs.org/fr/download)
+- [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction) (`pac`)
+- [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (`az`) : `pp tables` et tables des canvas apps
 - [SDK .NET 10](https://dotnet.microsoft.com/download) : validation des formules Power Fx
 
 `pp init` vérifie leur présence.

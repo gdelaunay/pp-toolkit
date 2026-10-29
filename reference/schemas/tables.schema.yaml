@@ -171,7 +171,7 @@ $defs:
       RequiredLevel: { $ref: '#/$defs/RequiredLevel' }
       IsAuditEnabled: { type: boolean }
       Formula:
-        description: Colonne formule (Power Fx), validée par Dataverse à l'apply. Noms logiques des colonnes, comme Dataverse les stocke
+        description: Colonne formule (Power Fx), vérifiée par pp tables plan puis par Dataverse à l'apply. Noms logiques des colonnes, comme Dataverse les stocke
         type: string
         minLength: 1
     allOf:

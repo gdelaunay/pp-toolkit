@@ -1,6 +1,7 @@
-// Vérification des formules Power Fx d'une canvas app.
-// Entrée (stdin) : modèle de l'app en JSON, produit par validators/pa-formulas (contrôles, propriétés typées,
-// formules, sources de données, enums). Sortie (stdout) : { diagnostics: [{ rule, start, end, severity, code, message }] }.
+// Vérification de formules Power Fx. Entrée (stdin) en JSON :
+// - modèle d'une canvas app, produit par validators/pa-formulas (contrôles, propriétés typées, formules, sources de données, enums) ;
+// - { formulaColumns: … } : colonnes formule de tables/*.yaml, produit par core/formula-columns.mjs.
+// Sortie (stdout) : { diagnostics: [{ rule, start, end, severity, code, message }] }.
 // Positions relatives au texte de la formule (sans le '=' initial).
 using System.Text;
 using System.Text.Json;
@@ -11,9 +12,10 @@ Console.OutputEncoding = Encoding.UTF8;
 
 try
 {
-    var request = JsonSerializer.Deserialize<AppModel>(Console.In.ReadToEnd(), Json.Options)
-        ?? throw new InvalidOperationException("entrée vide");
-    var diagnostics = new AppChecker(request).Run();
+    using var input = JsonDocument.Parse(Console.In.ReadToEnd());
+    var diagnostics = input.RootElement.TryGetProperty("formulaColumns", out var columns)
+        ? new FormulaColumnChecker(columns.Deserialize<FormulaColumnsModel>(Json.Options) ?? throw new InvalidOperationException("entrée vide")).Run()
+        : new AppChecker(input.RootElement.Deserialize<AppModel>(Json.Options) ?? throw new InvalidOperationException("entrée vide")).Run();
     Console.Out.Write(JsonSerializer.Serialize(new { diagnostics }, Json.Options));
     return 0;
 }
