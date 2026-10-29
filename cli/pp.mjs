@@ -27,11 +27,12 @@ Options :
 pp init [dossier]    prépare un projet (défaut : dossier courant)
 pp tables [plan|apply]   applique tables/*.yaml à l'environnement (défaut : plan)
 pp tables pull [table…]  récupère l'environnement dans tables/*.yaml (tables nommées : nouveau fichier)
-pp apps sync [App…]      écrit dans le .msapr les tables de datasources.yaml, les réglages de settings.yaml et les tests de tests/ (défaut : toutes les apps qui en ont un)
+pp apps sync [App…]      écrit dans le .msapr les tables de datasources.yaml, les réglages de settings.yaml, les tests de tests/ et les composants des bibliothèques de libraries/ (défaut : toutes les apps concernées)
 pp apps add-table <App> <table…>   ajoute des tables à datasources.yaml, puis synchronise l'app
 pp apps tests pull <App>   extrait les tests Test Studio de l'app dans apps/<App>/tests/*.yaml
 pp apps tests sync [App…]   écrit tests/*.yaml dans le .msapr
 pp apps new <Nom> [--format tablette|telephone]   crée une app vide dans la solution (défaut : tablette)
+pp libraries new <Nom>   crée une bibliothèque de composants vide dans la solution (libraries/)
 pp data [plan|push] [fichier…]   pousse data/*.yaml et data/*.csv dans l'environnement --env (défaut : plan)
 pp data pull <table> [--filter <odata>] [--top N] [--columns a,b] [--csv]   écrit data/<table>.yaml (ou .csv)
 pp data query <table> [--filter <odata>] [--top N] [--columns a,b]   affiche des enregistrements`;
@@ -56,7 +57,7 @@ const { values, positionals } = parseArgs({
 
 // Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer.
 // `pp apps tests` est hors ligne (lecture/écriture du .msapr local) : pas de profil exigé.
-const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'apps', 'data']);
+const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'apps', 'libraries', 'data']);
 
 const [name, ...rest] = positionals;
 const needsPac = online.has(name) && !(name === 'apps' && rest[0] === 'tests');

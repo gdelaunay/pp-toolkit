@@ -33,6 +33,7 @@ apps/<App>/
 | `pa-formulas` | `Src/*.pa.yaml` | typage Power Fx des formules : noms, colonnes, choix, types attendus, fonctions d'action. Moteur `engine/fx/` (SDK .NET 10). Doc : [powerfx.md](powerfx.md) |
 | `pa-datasources` | `apps/<App>/*.msapr` | tables personnalisées de l'app décrites dans `tables/*.yaml` (avertissement) ; tables de `datasources.yaml` présentes dans le `.msapr` (erreur sinon : `pp apps sync`) |
 | `pa-settings` | `apps/<App>/*.msapr` | `settings.yaml` bien formé, et ses valeurs présentes dans le `.msapr` (erreur sinon : `pp apps sync`) ; disposition fixe avec des conteneurs AutoLayout (avertissement) |
+| `pa-libraries` | `apps/<App>/*.msapr` | composants importés d'une bibliothèque de `libraries/` : copie de l'app à jour avec la version publiée (erreur sinon : `pp apps sync`) |
 | `pa-tests` | `apps/<App>/tests/*.yaml`, `apps/<App>/*.msapr` | schéma des suites de tests, unicité des noms et des GUID, `.msapr` synchronisé avec le YAML ([docs/tests.md](tests.md)) |
 
 Les diagnostics s'affichent au format `fichier:ligne:col: error: message [validateur/règle]`, cliquable dans Zed. Ils ont été vérifiés contre le compilateur de Studio (`compile_canvas`, serveur MCP `canvas-authoring`, qui exige une session Studio ouverte). Écarts connus : section Limites de [powerfx.md](powerfx.md).
@@ -111,8 +112,19 @@ Code : `core/canvas-settings.mjs` (catalogue des réglages).
 
 Les tests d'interface se déclarent dans `apps/<App>/tests/*.yaml` (une suite par fichier, propriétés globales dans `_app.yaml`) et sont écrits dans le `.msapr` par `pp apps sync` / `pp apps tests sync`, puis joués dans Studio ou via le play link. Tests créés dans Studio : `pp apps tests pull`. Format, commandes, identifiants et limites : [docs/tests.md](tests.md).
 
+## Bibliothèques de composants
+
+Une bibliothèque est une canvas app de type bibliothèque (`CanvasAppType` 1 dans son `meta.xml`). `pp pull` la décompresse dans `libraries/<Lib>/` ; même cycle que les apps (composants dans `Src/Components/*.pa.yaml`, validateurs, pack, puis ouverture, enregistrement et publication dans Studio). `pp libraries new <Nom>` en crée une dans la solution, avec un composant vide `Composant1` comme Studio (sans composant, Studio ne l'enregistre pas).
+
+Une app qui importe un composant en garde une copie dans son `.msapr` (`msapp/Components/<id>.json`, absente des `.pa.yaml`), liée à la bibliothèque par `LibraryDependencies` (`Properties.json`) ; dans le `.pa.yaml`, l'instance porte `ComponentLibraryUniqueName`. Doc Microsoft : [Component library ALM](https://learn.microsoft.com/power-apps/maker/canvas-apps/component-library-alm).
+
+- **Mise à jour** : une fois la bibliothèque publiée dans Studio et récupérée par `pp pull`, `pp apps sync` recopie sa définition dans les apps qui l'importent, comme le bouton « Mettre à jour » de Studio (définition, copies portées par les instances, modèle, version notée dans `LibraryDependencies`). La copie vient du `.msapr` de la bibliothèque : une modification de ses sources non publiée n'est pas propagée. `pa-libraries` signale une app en retard.
+- **Typage** : `pa-formulas` type les instances d'après les sources de la bibliothèque (`libraries/<Lib>/Src/Components/`). Bibliothèque hors du projet : instances non typées.
+- **Import et retrait** d'un composant dans une app : dans Studio.
+
+Code : `core/canvas-libraries.mjs`.
+
 ## Limites
 
 - Actions liées à une table (`WadlMetadata`, `ApiId`, `CdsActionInfo`, présents sur Contacts) : non supportées. Pour les appeler, ajouter la table depuis Studio.
 - Sources de données : Dataverse de l'environnement courant uniquement (`default.cds`). Les connecteurs et les autres environnements exigent une référence de connexion.
-- Composants de bibliothèque : ni catalogués ni typés (composants locaux : voir [powerfx.md](powerfx.md)).

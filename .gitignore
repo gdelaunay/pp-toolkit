@@ -1,6 +1,7 @@
 # Projet de test local (POC) : ce repo est l'outillage, pas un projet.
 # Dans un repo de solution, ces entrées sont au contraire versionnées.
 /apps/
+/libraries/
 /solutions/
 /tables/
 /data/

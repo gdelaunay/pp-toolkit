@@ -59,13 +59,14 @@ pp init
 |---|---|
 | `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore`, `.zed/`, `tables/_exemple.yaml` et `data/_exemple.yaml` (si ces dossiers n'existent pas) et propose un `pull` |
 | `status` | Profil pac, compte az, solution et environnement ciblés |
-| `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` |
+| `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` et les bibliothèques de composants dans `libraries/<nom>/` |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |
 | `pack` | `validate`, repack des canvas, puis `out/<solution>.zip`. `--file` limite au composant concerné |
 | `push` | `pack`, puis import et publish sur `--env` |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
 | `tables [apply\|pull]` | Compare `tables/*.yaml` à l'environnement, puis (`apply`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution, ou (`pull`) récupère l'environnement dans le YAML ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation |
-| `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml`, les réglages de `settings.yaml` et les tests de `tests/`, `add-table <App> <table…>` ajoute des tables, `tests pull <App>` / `tests sync [App…]` extraient ou écrivent les tests Test Studio ([docs/tests.md](docs/tests.md)), `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
+| `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml`, les réglages de `settings.yaml`, les tests de `tests/` et les composants mis à jour des bibliothèques, `add-table <App> <table…>` ajoute des tables, `tests pull <App>` / `tests sync [App…]` extraient ou écrivent les tests Test Studio ([docs/tests.md](docs/tests.md)), `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
+| `libraries new <Nom>` | Crée une bibliothèque de composants vide dans la solution ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)) |
 | `data [push\|pull\|query]` | Compare `data/*.yaml` et `data/*.csv` à l'environnement `--env`, puis (`push`) crée ou met à jour les enregistrements, ou (`pull <table>`) écrit les enregistrements de l'environnement dans un fichier, ou (`query <table>`) les affiche ([docs/data.md](docs/data.md)). `--yes` sans confirmation |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
@@ -77,7 +78,7 @@ Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s
 
 | Module | Doc |
 |---|---|
-| Canvas apps : cycle de travail, validateurs, tables Dataverse des apps | [docs/canvas.md](docs/canvas.md) |
+| Canvas apps : cycle de travail, validateurs, tables Dataverse des apps, bibliothèques de composants | [docs/canvas.md](docs/canvas.md) |
 | Tests Test Studio : `apps/<App>/tests/*.yaml`, `pp apps tests` | [docs/tests.md](docs/tests.md) |
 | Formules Power Fx : validateur `pa-formulas`, moteur `engine/fx/` | [docs/powerfx.md](docs/powerfx.md) |
 | Tables Dataverse : specs `tables/*.yaml`, `pp tables` | [docs/tables.md](docs/tables.md) |

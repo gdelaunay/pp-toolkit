@@ -5,9 +5,9 @@
 import { checkApp } from '../../engine/fx/index.mjs';
 import { AppModel } from './model.mjs';
 
-// Dossier de l'app : apps/<App>/
+// Dossier de l'app : apps/<App>/ ou libraries/<Lib>/
 function appDirOf(file) {
-  const m = file.match(/^(.*[\\/]apps[\\/][^\\/]+)[\\/]/);
+  const m = file.match(/^(.*[\\/](?:apps|libraries)[\\/][^\\/]+)[\\/]/);
   return m?.[1] ?? null;
 }
 

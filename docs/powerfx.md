@@ -125,7 +125,7 @@ Une erreur qui touche un élément non modélisé n'est pas signalée, pour évi
 
 - champ non typé (records et tables du catalogue sans structure) ;
 - source non Dataverse, connecteur ajouté à l'app ;
-- composant de bibliothèque, partie non typée d'un composant local (voir Limites), contrôle hors catalogue ;
+- composant d'une bibliothèque absente de `libraries/`, partie non typée d'un composant (voir Limites), contrôle hors catalogue ;
 - variable dont le type n'a pas pu être inféré ;
 - ligne de galerie dont `Items` n'a pas pu être typé.
 
@@ -141,8 +141,8 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 
 - Arguments des fonctions canvas : nature vérifiée (contrôle, record, table, valeur simple), pas le type précis. `GroupBy` et `Ungroup` non typés.
 - Lookups et relations : 4 niveaux. Les types sont construits à l'avance (les types paresseux du moteur font boucler `Patch`) ; au-delà, champ inconnu signalé à tort.
-- Composants locaux : propriétés Input/Output typées (Text, Number, Boolean, DateAndTime, Color, Currency, Image ; les autres non typées). Accès à l'app depuis un composant (`AccessAppScope`) non contrôlé.
-- Composants de bibliothèque et PCF non typés.
+- Composants locaux et de bibliothèque (définitions lues dans `libraries/<Lib>/`) : propriétés Input/Output typées (Text, Number, Boolean, DateAndTime, Color, Currency, Image ; les autres non typées). Accès à l'app depuis un composant (`AccessAppScope`) non contrôlé.
+- Composants PCF non typés.
 - Sources hors Dataverse non typées.
 - Une table n'est connue que si elle figure dans le `.msapr` de l'app. Ses colonnes sont celles enregistrées à l'ajout de la source ou au dernier rafraîchissement dans Studio.
 - Délégation non analysée.

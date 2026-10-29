@@ -7,6 +7,7 @@ import { parseYaml } from '../../core/yaml-schema.mjs';
 import { walk } from '../../core/fs.mjs';
 import { readZipEntry } from '../../core/zip.mjs';
 import { readProperties } from '../../core/canvas-settings.mjs';
+import { libraryComponentFiles } from '../../core/canvas-libraries.mjs';
 import { loadCatalog } from '../pa-controls/index.mjs';
 
 // Propriétés de l'App lisibles hors catalogue (App.Width…)
@@ -114,7 +115,8 @@ export class AppModel {
   static load(appDir) {
     const model = new AppModel(appDir);
     const files = walk(join(appDir, 'Src')).filter((f) => f.endsWith('.pa.yaml'));
-    model.components = componentDefinitions(files);
+    // Composants des bibliothèques importées : définitions lues dans libraries/<Lib>/ (copie de l'app dans le .msapr, en JSON)
+    model.components = componentDefinitions([...files, ...libraryComponentFiles(join(appDir, '..', '..', 'libraries'), appDir)]);
     for (const file of files) model.addFile(file);
     model.addTests();
     model.collectEnums();
@@ -202,9 +204,8 @@ export class AppModel {
     const variant = node.get('Variant');
     let props = {};
     let inputs = {};
-    // Instance d'un composant local typable (sans propriété fonction) ; sinon (bibliothèque, fonctions) : opaque
-    const component = typeName === 'CanvasComponent' && !node.get('ComponentLibraryUniqueName')
-      ? this.components.get(String(node.get('ComponentName') ?? '')) : null;
+    // Instance d'un composant local ou d'une bibliothèque du projet ; sinon : opaque
+    const component = typeName === 'CanvasComponent' ? this.components.get(String(node.get('ComponentName') ?? '')) : null;
     if (component) {
       this.add(ctx, { name, kind: 'control', control: 'CanvasComponent', parent: parent.name, screen: parent.screen,
         itemScope: parent.scope, items: null, props: component.props, functions: component.functions }, node.get('Properties', true), component.instanceInputs);

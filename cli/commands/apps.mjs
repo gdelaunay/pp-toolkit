@@ -1,11 +1,12 @@
-// pp apps [sync|add-table|new|tests] : tables Dataverse (apps/<App>/datasources.yaml), réglages (apps/<App>/settings.yaml)
-// et tests Test Studio (apps/<App>/tests/*.yaml) des canvas apps, écrits dans le .msapr comme Studio le ferait.
+// pp apps [sync|add-table|new|tests] : tables Dataverse (apps/<App>/datasources.yaml), réglages (apps/<App>/settings.yaml),
+// tests Test Studio (apps/<App>/tests/*.yaml) et composants des bibliothèques (libraries/) des canvas apps, écrits dans le .msapr comme Studio le ferait.
 // Ensuite, pp pack / pp push ; pa-formulas les voit dès l'écriture.
 import { randomBytes, randomUUID } from 'node:crypto';
-import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { styleText } from 'node:util';
 import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSources, removeTable, tableEntries, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
+import { libraryDependencies, libraryDirs, updateApp } from '../../core/canvas-libraries.mjs';
 import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
 import { applyTests, declaredAppTests, declaredTests, persistIds, readAppTests, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
 import { appNamespace } from '../../core/canvas-tests.mjs';
@@ -125,12 +126,20 @@ function syncTestsOnly(project, names) {
   console.log(styleText('green', '\n.msapr à jour.') + ' `pp pack` ou `pp push` pour les envoyer.');
 }
 
+// Recopie dans l'app les composants des bibliothèques de libraries/ publiées depuis son dernier import
+function syncLibraries(project, dir) {
+  const changes = updateApp(project, dir);
+  for (const line of changes) console.log(`${styleText(line[0] === '!' ? 'yellow' : 'cyan', line[0])}${line.slice(1)}`);
+  if (!changes.length && libraryDependencies(msaprOf(dir)).length) console.log(styleText('gray', 'Composants de bibliothèque à jour'));
+}
+
 async function sync(project, names, options) {
-  const managed = (d) => existsSync(join(d, DECLARATION)) || existsSync(join(d, SETTINGS)) || existsSync(join(d, TESTS_DIR));
+  const usesLibraries = (d) => libraryDependencies(msaprOf(d)).some((dep) => existsSync(join(project.paths.libraries, dep.LibraryLogicalName)));
+  const managed = (d) => existsSync(join(d, DECLARATION)) || existsSync(join(d, SETTINGS)) || existsSync(join(d, TESTS_DIR)) || usesLibraries(d);
   const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter(managed);
-  if (!dirs.length) throw new Error(`Aucune app avec ${DECLARATION}, ${SETTINGS} ou ${TESTS_DIR}/ : \`pp apps add-table <App> <table…>\` crée le premier.`);
+  if (!dirs.length) throw new Error(`Aucune app avec ${DECLARATION}, ${SETTINGS}, ${TESTS_DIR}/ ou composant de bibliothèque : \`pp apps add-table <App> <table…>\` crée le premier.`);
   for (const dir of dirs) {
-    if (!managed(dir)) throw new Error(`${relative(project.root, dir)} : ni ${DECLARATION}, ni ${SETTINGS}, ni ${TESTS_DIR}/`);
+    if (!managed(dir)) throw new Error(`${relative(project.root, dir)} : ni ${DECLARATION}, ni ${SETTINGS}, ni ${TESTS_DIR}/, ni composant de bibliothèque`);
   }
   const ctx = session(project);
   for (const dir of dirs) {
@@ -138,6 +147,7 @@ async function sync(project, names, options) {
     else console.log(styleText('bold', `\n${relative(project.root, dir)}`));
     syncSettings(project, dir);
     syncTests(project, dir);
+    syncLibraries(project, dir);
   }
   console.log(styleText('green', '\n.msapr à jour.') + ' `pp pack` ou `pp push` pour les envoyer.');
 }
@@ -185,9 +195,11 @@ const FORMATS = {
   telephone: { width: 640, height: 1136, orientation: 'portrait', appType: 'Phone', formFactor: 'Phone', minScreen: 640, breakpoints: '[1200, 1800, 2400]' },
 };
 
-// Nouvelle app vide d'après templates/apps/canvas/ : sources dans apps/<nom>/, déclaration et .msapp dans la solution du projet
-async function create(project, [displayName], { format = 'tablette' }) {
-  if (!displayName) throw new Error('Usage : pp apps new <Nom> [--format tablette|telephone]');
+// Nouvelle app vide d'après templates/apps/canvas/ : sources dans apps/<nom>/, déclaration et .msapp dans la solution du projet.
+// library : bibliothèque de composants (libraries/<nom>/), comme une app téléphone avec le type ComponentLibrary (relevé sur une bibliothèque Studio)
+export async function create(project, [displayName], { format = 'tablette', library = false }) {
+  if (!displayName) throw new Error(library ? 'Usage : pp libraries new <Nom>' : 'Usage : pp apps new <Nom> [--format tablette|telephone]');
+  if (library) format = 'telephone';
   const f = FORMATS[format];
   if (!f) throw new Error(`Format inconnu : ${format} (${Object.keys(FORMATS).join(' ou ')})`);
   const template = join(import.meta.dirname, '../../templates/apps/canvas');
@@ -198,18 +210,29 @@ async function create(project, [displayName], { format = 'tablette' }) {
   if (!prefix) throw new Error(`${relative(project.root, solutionXml)} : préfixe de l'éditeur introuvable`);
   const slug = displayName.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
   if (!slug) throw new Error(`Nom invalide : ${displayName}`);
-  const taken = appDirs(project).map((d) => basename(d).toLowerCase()).filter((n) => n.startsWith(`${prefix}_${slug}_`));
-  if (taken.length) throw new Error(`Une app ${displayName} existe déjà : apps/${taken[0]}`);
+  const parent = library ? project.paths.libraries : project.paths.apps;
+  const taken = [...appDirs(project), ...libraryDirs(project)].filter((d) => basename(d).toLowerCase().startsWith(`${prefix}_${slug}_`));
+  if (taken.length) throw new Error(`${displayName} existe déjà : ${relative(project.root, taken[0])}`);
   const name = `${prefix}_${slug}_${randomBytes(3).toString('hex').slice(0, 5)}`;
 
   // Sources : Src/*.pa.yaml et .msapr (nom, identifiant, format)
-  const dir = join(project.paths.apps, name);
-  cpSync(join(template, 'Src'), join(dir, 'Src'), { recursive: true });
+  const dir = join(parent, name);
+  // Pas de cpSync : il fait planter Node 24 sous Windows (0xC0000409)
+  mkdirSync(join(dir, 'Src'), { recursive: true });
+  for (const file of readdirSync(join(template, 'Src'))) copyFileSync(join(template, 'Src', file), join(dir, 'Src', file));
+  // Bibliothèque : un composant vide, comme Studio à la création ; sans composant, Studio l'ouvre comme une app et ne l'enregistre pas
+  if (library) {
+    mkdirSync(join(dir, 'Src', 'Components'));
+    writeFileSync(join(dir, 'Src', 'Components', 'Composant1.pa.yaml'), 'ComponentDefinitions:\n  Composant1:\n    DefinitionType: CanvasComponent\n    AllowCustomization: true\n');
+    const editorState = join(dir, 'Src', '_EditorState.pa.yaml');
+    writeFileSync(editorState, `${readFileSync(editorState, 'utf8').trimEnd()}\n  ComponentDefinitionsOrder:\n    - Composant1\n`);
+  }
   const msapr = join(dir, `${name}_DocumentUri.msapr`);
   copyFileSync(join(template, 'app.msapr'), msapr);
   const id = randomUUID();
   const properties = JSON.parse(readZipEntry(msapr, 'Properties.json'));
   Object.assign(properties, { Name: displayName, Id: id, FileID: id, DocumentLayoutWidth: f.width, DocumentLayoutHeight: f.height, DocumentLayoutOrientation: f.orientation, DocumentAppType: f.appType });
+  if (library) Object.assign(properties, { DocumentType: 'ComponentLibrary', DocumentLayoutScaleToFit: true, DefaultConnectedDataSourceMaxGetRowsCount: 500 });
   writeZipEntry(msapr, 'Properties.json', Buffer.from(JSON.stringify(properties, null, 2)));
   const publish = JSON.parse(readZipEntry(msapr, 'PublishInfo.json'));
   writeZipEntry(msapr, 'PublishInfo.json', Buffer.from(JSON.stringify({ ...publish, AppName: displayName })));
@@ -218,8 +241,10 @@ async function create(project, [displayName], { format = 'tablette' }) {
   for (const rule of app.TopParent.Rules) if (rule.Property in rules) rule.InvariantScript = rules[rule.Property];
   writeZipEntry(msapr, 'Controls/1.json', Buffer.from(JSON.stringify(app, null, 2)));
   // Réglages par défaut du modèle (settings.yaml), gardés dans l'app pour pp apps sync et pa-settings
-  copyFileSync(join(template, SETTINGS), join(dir, SETTINGS));
-  applySettings(msapr, declaredSettings(dir));
+  if (!library) {
+    copyFileSync(join(template, SETTINGS), join(dir, SETTINGS));
+    applySettings(msapr, declaredSettings(dir));
+  }
 
   // Solution : déclaration, image, identités, composant racine, puis .msapp packé depuis les sources
   const apps = join(src, 'CanvasApps');
@@ -228,7 +253,8 @@ async function create(project, [displayName], { format = 'tablette' }) {
     .replaceAll('{{name}}', name)
     .replace('{{displayName}}', displayName.replace(/&/g, '&amp;').replace(/</g, '&lt;'))
     .replace('{{version}}', new Date().toISOString().replace(/\.\d+Z$/, 'Z'))
-    .replace(/<Tags>(.*)<\/Tags>/, (_, tags) => `<Tags>${JSON.stringify({ ...JSON.parse(tags), primaryDeviceWidth: String(f.width), primaryDeviceHeight: String(f.height), primaryFormFactor: f.formFactor })}</Tags>`);
+    .replace('<CanvasAppType>0<', `<CanvasAppType>${library ? 1 : 0}<`)
+    .replace(/<Tags>(.*)<\/Tags>/, (_, tags) => `<Tags>${JSON.stringify({ ...JSON.parse(tags), primaryDeviceWidth: String(f.width), primaryDeviceHeight: String(library ? f.width : f.height), primaryFormFactor: f.formFactor })}</Tags>`);
   writeFileSync(join(apps, `${name}.meta.xml`), meta);
   copyFileSync(join(template, 'BackgroundImageUri'), join(apps, `${name}_BackgroundImageUri`));
   const identities = { __Version: '0.1', App: randomUUID(), Test_7F478737223C4B69: randomUUID(), Host: randomUUID(), Screen1: randomUUID() };
@@ -237,7 +263,9 @@ async function create(project, [displayName], { format = 'tablette' }) {
   writeFileSync(solutionXml, xml.replace(/(\s*)<\/RootComponents>/, (m, indent) => `${indent}  ${root}${m}`));
   await pac('canvas', 'pack', '--sources', dir, '--msapp', join(apps, `${name}_DocumentUri.msapp`), '--layout', 'SourceCode', '--overwrite');
 
-  console.log(styleText('green', `\nApp ${displayName} créée (${format}) : apps/${name}/`) + '\n`pp push`, puis ouvrir l\'app dans Studio, l\'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML), puis `pp pull`.');
+  const what = library ? `Bibliothèque ${displayName} créée` : `App ${displayName} créée (${format})`;
+  console.log(styleText('green', `\n${what} : ${relative(project.root, dir)}/`)
+    + `\n\`pp push\`, puis ouvrir ${library ? 'la bibliothèque' : 'l\'app'} dans Studio, l'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML), puis \`pp pull\`.`);
 }
 
 export default async function apps(project, { args, yes, refresh, format }) {

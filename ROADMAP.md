@@ -7,16 +7,13 @@
   - Validation sans Studio, vérifiée contre son compilateur (`compile_canvas`) : `pa-yaml-schema` (schéma pa.yaml v3.0), `pa-controls` (catalogue `reference/controls/`), `pa-qa` (`QAChecks.md`), `pa-formulas` (typage Power Fx, moteur `engine/fx/`, [docs/powerfx.md](docs/powerfx.md)), `pa-datasources`, `pa-settings`, `pa-tests`.
   - `pp apps new` (app vide depuis le modèle, tablette ou téléphone), `pp apps add-table` / `sync` (tables Dataverse et réglages de l'app écrits dans le `.msapr`).
   - Synthèse des contrôles pour choisir les siens sans lire le catalogue : `reference/controls/index.md` (par famille, modernes d'abord) et une page par contrôle, générés par `scripts/controls-index.mjs`.
+- Bibliothèques de composants : sources dans `libraries/<Lib>/`, `pp libraries new`, instances typées par `pa-formulas`, mise à jour hors ligne des apps qui les importent (`pp apps sync`, validateur `pa-libraries`) ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)).
 - Tests Test Studio : `apps/<App>/tests/*.yaml` écrits dans le `.msapr` (`pp apps sync`, `pp apps tests sync`) et extraits (`pp apps tests pull`), joués dans Studio ou via le play link, formules typées par `pa-formulas` ; format relevé sur une app Studio ([docs/tests.md](docs/tests.md)).
 - Tables Dataverse : `pp tables` / `apply` / `pull` depuis `tables/*.yaml`, validateur `tables-schema`, colonnes formule vérifiées avant l'envoi ([docs/tables.md](docs/tables.md)).
 - Données Dataverse : `pp data` / `push` / `pull` / `query` depuis `data/*.yaml` et `data/*.csv` (format de l'import/export natif du maker), validateur `data-schema` ([docs/data.md](docs/data.md)).
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution et éditeur existants ou nouveaux, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
 - Le repo sert aussi de projet de test (`pp.config.json`, `solutions/`, `apps/`, `tables/` ignorés par Git).
-
-## Prochaines étapes
-
-1. **Bibliothèques de composants** : composant de solution à part entière, partagé entre apps. Pull (unpack, sources), validation, références dans les apps qui l'importent et mise à jour, typage des instances. À terme, utilisables comme modèles.
 
 ## Power Automate
 
@@ -26,7 +23,7 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 
 ## Pistes
 
-- **Modèles** : plusieurs modèles au choix à la création, pour tous les types de composants réutilisables : canvas apps (`pp apps new --template`), composants, écrans, flows, tables… Le toolkit fournit le mécanisme, chaque dev y met ses propres modèles (une bibliothèque de composants peut en être un). Voir aussi `pac canvas create` (app générée depuis une table).
+- **Modèles** : plusieurs modèles au choix à la création, pour tous les types de composants réutilisables : canvas apps (`pp apps new --template`), composants, écrans, flows, tables… Le toolkit fournit le mécanisme, chaque dev y met ses propres modèles. Voir aussi `pac canvas create` (app générée depuis une table).
 - **Référentiel enrichi** avec la doc Microsoft (`_upstream/canvas-apps/references/` : dépannage Layout, GridLayout, Power Fx, erreurs YamlSyntax), si un besoin se confirme.
 - **Usages des contrôles** : une ligne d'usage par contrôle courant, à fusionner dans `reference/controls/index.md`. Plutôt du prompting que du technique, à voir.
 - **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.
