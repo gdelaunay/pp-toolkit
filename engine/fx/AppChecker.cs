@@ -152,7 +152,7 @@ sealed class AppChecker
         foreach (var (name, type) in _tables) g.AddVariable(name, type, mutable: true);
         foreach (var name in _opaque) TryAdd(g, name, FormulaType.Deferred);
         TryAdd(g, "PowerAppsTheme", FormulaType.Deferred);
-        foreach (var e in _model.Elements)
+        foreach (var e in _model.Elements.Where(e => e.Kind != "test"))
             TryAdd(g, e.Kind == "app" ? "App" : e.Name, Record(e));
         foreach (var (name, type) in _named) TryAdd(g, name, type ?? FormulaType.Deferred);
         foreach (var (name, type) in _globals) TryAdd(g, name, type ?? FormulaType.Deferred, mutable: true);
@@ -197,6 +197,7 @@ sealed class AppChecker
         var tables = new List<ReadOnlySymbolTable> { local };
 
         foreach (var (name, type) in rule.Params ?? []) TryAdd(local, name, Types.Property(type, _enums));
+        if (e.Kind == "test") AddTestRecords(local, rule.Property);
 
         var unknownRow = false;
         var scope = e.ItemScope;
@@ -233,7 +234,7 @@ sealed class AppChecker
         var (symbols, unknown) = Scope(e, rule, globals);
         unknownRow = unknown;
         _engine.Current = symbols;
-        _engine.SelfType = e.Kind == "app" ? null : Record(e);
+        _engine.SelfType = e.Kind is "app" or "test" ? null : Record(e);
         _engine.ParentType = e.Parent != null && _elements.TryGetValue(e.Parent, out var parent) ? Record(parent) : null;
         var check = new CheckResult(_engine).SetText(text, options).SetBindingInfo(symbols).SetDefaultErrorCulture(FrFr);
         if (expected != null) check.SetExpectedReturnValue(expected, allowCoerceTo: true);
@@ -384,6 +385,7 @@ sealed class AppChecker
             // Enums : Studio accepte une valeur d'un autre enum (vérifié par compile_canvas), rien à contrôler
             diagnostics.AddRange(Report(rule, check, unknownRow, 0));
             if (rule.Behavior) diagnostics.AddRange(NotResettable(rule, check));
+            diagnostics.AddRange(TestFunctions(e, rule, check));
         }
         return diagnostics;
     }
@@ -452,6 +454,75 @@ sealed class AppChecker
                 || ResettableControls.Contains(el.Control)) continue;
             var span = target.GetCompleteSpan();
             yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrNotResettable", $"La fonction attend un contrôle réinitialisable comme entrée ({el.Control} ne l'est pas).");
+        }
+    }
+
+    // ---- Tests (Test Studio) ----
+
+    // Enregistrements de résultat (champs de la doc Microsoft, Working with Test Studio), relevés dans Studio : TestCaseResult
+    // dans OnTestCaseComplete seulement, TestSuiteResult dans OnTestSuiteComplete seulement ; TestCaseInfo reconnu nulle part
+    static readonly RecordType TestCaseResult = RecordType.Empty()
+        .Add("TestCaseName", FormulaType.String).Add("TestCaseDescription", FormulaType.String).Add("TestCaseId", FormulaType.String)
+        .Add("TestSuiteName", FormulaType.String).Add("TestSuiteDescription", FormulaType.String).Add("TestSuiteId", FormulaType.String)
+        .Add("StartTime", FormulaType.DateTime).Add("EndTime", FormulaType.DateTime)
+        .Add("Traces", RecordType.Empty().Add("Message", FormulaType.String).Add("Timestamp", FormulaType.DateTime).ToTable())
+        .Add("Success", FormulaType.Boolean).Add("TestFailureMessage", FormulaType.String);
+
+    static readonly RecordType TestSuiteResult = RecordType.Empty()
+        .Add("TestSuiteName", FormulaType.String).Add("TestSuiteDescription", FormulaType.String).Add("TestSuiteId", FormulaType.String)
+        .Add("StartTime", FormulaType.DateTime).Add("EndTime", FormulaType.DateTime)
+        .Add("TestsPassed", FormulaType.Number).Add("TestsFailed", FormulaType.Number);
+
+    static void AddTestRecords(SymbolTable table, string property)
+    {
+        if (property == "OnTestCaseComplete") TryAdd(table, "TestCaseResult", TestCaseResult);
+        if (property == "OnTestSuiteComplete") TryAdd(table, "TestSuiteResult", TestSuiteResult);
+    }
+
+    // Propriétés que SetProperty peut affecter, par contrôle : table de la doc Microsoft (function-setproperty). Studio refuse
+    // les autres propriétés de ces contrôles, celles d'un Label et d'un écran ; contrôles hors de la table (modernes…) non vérifiés
+    static readonly Dictionary<string, string[]> SettableProperties = new(StringComparer.Ordinal)
+    {
+        ["Classic/TextInput"] = ["Text"], ["RichTextEditor"] = ["HtmlText"], ["Classic/Toggle"] = ["Value"], ["Classic/CheckBox"] = ["Value"],
+        ["Classic/Slider"] = ["Value"], ["Rating"] = ["Value"], ["Classic/DatePicker"] = ["SelectedDate"], ["Classic/Radio"] = ["Selected", "SelectedText"],
+        ["Classic/DropDown"] = ["Selected", "SelectedText"], ["Classic/ComboBox"] = ["Selected", "SelectedItems"], ["ListBox"] = ["Selected", "SelectedItems"],
+        ["Label"] = [],
+    };
+
+    // Assert et SetProperty hors des tests ; cible de SetProperty : propriété affectable d'un contrôle (messages de Studio)
+    IEnumerable<Diagnostic> TestFunctions(Element e, Rule rule, CheckResult check)
+    {
+        foreach (var call in Calls(check.Parse.Root))
+        {
+            var name = call.Head.Name.Value;
+            if (!call.Head.Namespace.IsRoot || !CanvasLibrary.TestOnly.Contains(name)) continue;
+            var head = call.Head.Token.Span;
+            if (e.Kind != "test")
+            {
+                yield return new Diagnostic(rule.Id, head.Min, head.Lim, "error", "ErrTestOnlyFunction",
+                    "Fonction de test dans une propriété qui n'est pas un test. Vous ne pouvez pas utiliser cette propriété pour appeler des fonctions de test uniquement.");
+                continue;
+            }
+            if (name != "SetProperty" || call.Args.ChildNodes.Count == 0) continue;
+            var target = call.Args.ChildNodes[0];
+            var span = target.GetCompleteSpan();
+            if (target is DottedNameNode { Left: FirstNameNode owner } dotted)
+            {
+                var ownerName = owner.Ident.Name.Value;
+                if (_elements.TryGetValue(ownerName, out var el))
+                {
+                    var property = dotted.Right.Name.Value;
+                    var refused = el.Kind is "screen" or "app"
+                        || el.Control != null && SettableProperties.TryGetValue(el.Control, out var settable) && !settable.Contains(property);
+                    if (refused)
+                        yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrSetPropertyNotSettable",
+                            $"La propriété {ownerName}.{property} ne peut pas être utilisée dans une automatisation de test.");
+                    continue;
+                }
+                // Nom inconnu : déjà signalé par le moteur
+                if (!_globals.ContainsKey(ownerName) && !_named.ContainsKey(ownerName) && !_tables.ContainsKey(ownerName)) continue;
+            }
+            yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrSetPropertyTarget", "L'appel de la fonction SetProperty n'est pas valide.");
         }
     }
 

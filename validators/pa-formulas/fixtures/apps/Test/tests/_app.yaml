@@ -1,0 +1,7 @@
+OnTestCaseStart: Navigate(Accueil); Set(gAvant, gCompteur); Trace(TestCaseInfo.TestCaseName)  # attendu
+OnTestCaseComplete: |-
+  Trace(TestCaseResult.TestCaseName & If(TestCaseResult.Success, " ok", TestCaseResult.TestFailureMessage) & Text(TestCaseResult.StartTime, "yyyy") & CountRows(TestCaseResult.Traces) & First(TestCaseResult.Traces).Message);
+  Trace(TestSuiteResult.TestSuiteName) // attendu
+OnTestSuiteComplete: |-
+  Trace(TestSuiteResult.TestSuiteName & " : " & (TestSuiteResult.TestsPassed + TestSuiteResult.TestsFailed) & Text(TestSuiteResult.EndTime, "yyyy"));
+  Trace(TestCaseResult.TestCaseName) // attendu

@@ -1,0 +1,23 @@
+Suite: Suite de fixture
+Cases:
+  - Name: Valide
+    Steps:
+      - Description: Sélection
+        Formula: Select(btnValider)
+      - |-
+        SetProperty(cmbStatut.SelectedItems, Table({Value: "a"}))
+      - Assert(gCompteur = gAvant + 1, "compteur incrémenté")
+      - Assert(lblTitre.Text <> "")
+      - Trace("x", TraceSeverity.Warning, {a: 1})
+  - Name: Erreurs
+    Steps:
+      - Assert("texte", "pas un booléen")  # attendu
+      - Assert(1)  # attendu
+      - Select(btnInconnu)  # attendu
+      - SetProperty(gCompteur, 1)  # attendu
+      - SetProperty(gUtilisateur.FullName, "x")  # attendu
+      - SetProperty(lblTitre.Text, "x")  # attendu
+      - SetProperty(Accueil.Fill, Color.Red)  # attendu
+      - SetProperty(cmbStatut.Items, [])  # attendu
+      - Assert(TestCaseResult.Success)  # attendu
+      - Trace(TestSuiteResult.TestSuiteName)  # attendu

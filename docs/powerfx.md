@@ -1,6 +1,6 @@
 # Validation des formules Power Fx
 
-Le validateur `pa-formulas` vérifie les formules des canvas apps (`apps/<App>/Src/*.pa.yaml`) sans Studio : noms, colonnes des tables, types attendus par les propriétés, fonctions d'action. Il s'appuie sur le moteur `engine/fx/`.
+Le validateur `pa-formulas` vérifie les formules des canvas apps (`apps/<App>/Src/*.pa.yaml`, et les tests `apps/<App>/tests/*.yaml` : [tests.md](tests.md)) sans Studio : noms, colonnes des tables, types attendus par les propriétés, fonctions d'action. Il s'appuie sur le moteur `engine/fx/`.
 
 ```
 pp validate                                   # tout le projet

@@ -17,7 +17,7 @@ static class CanvasLibrary
 
     // Nom, arité min et max (-1 : illimitée), retour, fonction de comportement, arguments attendus.
     // Arguments, un caractère par position (le dernier vaut pour les suivants) :
-    //   C contrôle ou écran, R record, T table, S valeur simple (texte, nombre, booléen, date, enum : pas de record ni de table),
+    //   C contrôle ou écran, R record, T table, S valeur simple (texte, nombre, booléen, date, enum : pas de record ni de table), B booléen,
     //   L condition ou valeur évaluée par ligne de la table du 1er argument (comme Filter), * non vérifié
     static readonly (string Name, int Min, int Max, Ret Ret, bool Behavior, string Args)[] Functions =
     [
@@ -73,7 +73,12 @@ static class CanvasLibrary
         ("PDF", 1, 2, Ret.Untyped, false, "C*"),
         ("EncodeHTML", 1, 1, Ret.Text, false, "S"),
         ("Hash", 1, 2, Ret.Text, false, "S"),
+        // Test Studio (doc Microsoft : Assert, SetProperty, Trace) ; Assert et SetProperty refusés hors des tests (AppChecker)
+        ("Assert", 1, 2, Ret.Bool, true, "BS"),
+        ("SetProperty", 2, 2, Ret.Bool, true, "*"),
+        ("Trace", 1, 4, Ret.Bool, true, "SSR*"),
     ];
+    public static readonly HashSet<string> TestOnly = new(StringComparer.Ordinal) { "Assert", "SetProperty" };
     // Espaces de noms de fonctions canvas non modélisés (Calendar.MonthsLong()…) : appels non vérifiés.
     // Connecteurs (Office365Users…) : ignorés seulement s'ils sont des sources de l'app (sources opaques)
     public static readonly HashSet<string> Namespaces = new(StringComparer.Ordinal) { "Calendar", "Clock", "Host", "Location", "Teams" };
@@ -94,6 +99,8 @@ static class CanvasLibrary
         ["Direction"] = ["End", "Start"],
         ["TextFormat"] = ["Number", "Text"],
         ["Zoom"] = ["None"],
+        ["TraceSeverity"] = ["Information", "Warning", "Error", "Critical"],
+        ["TraceOptions"] = ["None", "IgnoreUnsupportedTypes"],
     };
 
     public static void AddFunctions(PowerFxConfig config, Engine engine)
@@ -161,6 +168,7 @@ static class CanvasLibrary
             'C' or 'R' => t.IsRecord,
             'T' => t.IsTable,
             'S' => !t.IsRecord && !t.IsTable,
+            'B' => t.Kind == DKind.Boolean,
             _ => true,
         };
 
@@ -175,7 +183,11 @@ static class CanvasLibrary
             for (var i = 0; i < argTypes.Length; i++)
             {
                 if (Fits(Expected(i), argTypes[i])) continue;
-                errors.EnsureError(DocumentErrorSeverity.Severe, args[i], TexlStrings.ErrBadType);
+                // Booléen attendu (Assert) : message de Studio, avec les types
+                if (Expected(i) == 'B')
+                    errors.EnsureError(DocumentErrorSeverity.Severe, args[i], TexlStrings.ErrBadType_ExpectedType_ProvidedType, DType.Boolean.GetKindString(), argTypes[i].GetKindString());
+                else
+                    errors.EnsureError(DocumentErrorSeverity.Severe, args[i], TexlStrings.ErrBadType);
                 ok = false;
             }
             // Navigate(écran, transition) : la transition est un enum texte, pas un nombre ni un booléen

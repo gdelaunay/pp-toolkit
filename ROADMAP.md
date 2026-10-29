@@ -7,7 +7,7 @@
   - Validation sans Studio, vérifiée contre son compilateur (`compile_canvas`) : `pa-yaml-schema` (schéma pa.yaml v3.0), `pa-controls` (catalogue `reference/controls/`), `pa-qa` (`QAChecks.md`), `pa-formulas` (typage Power Fx, moteur `engine/fx/`, [docs/powerfx.md](docs/powerfx.md)), `pa-datasources`, `pa-settings`, `pa-tests`.
   - `pp apps new` (app vide depuis le modèle, tablette ou téléphone), `pp apps add-table` / `sync` (tables Dataverse et réglages de l'app écrits dans le `.msapr`).
   - Synthèse des contrôles pour choisir les siens sans lire le catalogue : `reference/controls/index.md` (par famille, modernes d'abord) et une page par contrôle, générés par `scripts/controls-index.mjs`.
-- Tests Test Studio : `apps/<App>/tests/*.yaml` écrits dans le `.msapr` (`pp apps sync`, `pp apps tests sync`) et extraits (`pp apps tests pull`), joués dans Studio ou via le play link ; format relevé sur une app Studio ([docs/tests.md](docs/tests.md)).
+- Tests Test Studio : `apps/<App>/tests/*.yaml` écrits dans le `.msapr` (`pp apps sync`, `pp apps tests sync`) et extraits (`pp apps tests pull`), joués dans Studio ou via le play link, formules typées par `pa-formulas` ; format relevé sur une app Studio ([docs/tests.md](docs/tests.md)).
 - Tables Dataverse : `pp tables` / `apply` / `pull` depuis `tables/*.yaml`, validateur `tables-schema`, colonnes formule vérifiées avant l'envoi ([docs/tables.md](docs/tables.md)).
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
 - Démarrage d'un projet : sous-module `.pp/` puis `pp init` interactif (profil, env, solution et éditeur existants ou nouveaux, `.zed/`, `.gitignore`, `tables/_exemple.yaml`).
@@ -16,7 +16,6 @@
 ## Prochaines étapes
 
 1. **Bibliothèques de composants** : composant de solution à part entière, partagé entre apps. Pull (unpack, sources), validation, références dans les apps qui l'importent et mise à jour, typage des instances. À terme, utilisables comme modèles.
-2. **Module de tests, à compléter** ([docs/tests.md](docs/tests.md)) : aller-retour vérifié dans Studio (import, Test Studio, jeu, play link). Ensuite : typage Power Fx des formules d'étapes (profil « test » de `engine/fx/` : `Assert`, `SetProperty`, `Trace`, `TestCaseInfo`…, contrôles vérifiés contre les `.pa.yaml`) ; exécution en local via le play link et Playwright (résultats collectés par `OnTestCaseComplete`), avec captures pour vérifier le rendu.
 
 ## Power Automate
 
