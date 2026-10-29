@@ -48,6 +48,7 @@ export function loadProject({ root: explicitRoot, env = 'dev', solution } = {}) 
       tables: join(root, 'tables'),
       views: join(root, 'views'),
       forms: join(root, 'forms'),
+      mda: join(root, 'mda'),
       data: join(root, 'data'),
       connections: join(root, 'connections.yaml'),
       variables: join(root, 'variables.yaml'),

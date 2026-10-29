@@ -13,6 +13,7 @@ mon-projet/            repo Git du projet
   tables/*.yaml        specs des tables (pp tables)
   views/*.yaml         vues (pp views)
   forms/*.yaml         formulaires (pp forms)
+  mda/*.yaml           apps model-driven (pp mda)
   data/*.yaml|csv      enregistrements (pp data)
   connections.yaml     références de connexion (pp connections)
   variables.yaml       variables d'environnement (pp variables)
@@ -61,7 +62,7 @@ pp init
 
 | Commande | Effet |
 |---|---|
-| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore`, `.zed/`, `tables/_exemple.yaml`, `views/_exemple.yaml`, `forms/_exemple.yaml`, `data/_exemple.yaml`, `connections.yaml` et `variables.yaml` (s'ils n'existent pas) et propose un `pull` |
+| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore`, `.zed/`, `tables/_exemple.yaml`, `views/_exemple.yaml`, `forms/_exemple.yaml`, `mda/_exemple.yaml`, `data/_exemple.yaml`, `connections.yaml` et `variables.yaml` (s'ils n'existent pas) et propose un `pull` |
 | `status` | Profil pac, compte az, solution et environnement ciblés |
 | `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` et les bibliothèques de composants dans `libraries/<nom>/` |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |
@@ -70,6 +71,7 @@ pp init
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
 | `tables [push\|pull]` | Compare `tables/*.yaml` à l'environnement, puis (`push`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution, ou (`pull`) récupère l'environnement dans le YAML ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation, `--destructive` supprime aussi ce qui manque dans le YAML |
 | `views [push]`, `forms [push]` | Compare `views/*.yaml` ou `forms/*.yaml` aux vues publiques ou aux formulaires principaux des tables, puis (`push`) ajoute ce qui manque dans la solution, sans écraser le reste (réglages et contrôles PCF ajoutés dans le maker) ([docs/views-forms.md](docs/views-forms.md)). `--yes` sans confirmation, `--destructive` retire aussi ce qui manque dans le YAML |
+| `mda [push]` | Compare `mda/*.yaml` aux apps model-driven, puis (`push`) crée ou met à jour l'app, son sitemap (généré) et ses tables, vues et formulaires, dans la solution ([docs/model-apps.md](docs/model-apps.md)). `--yes` sans confirmation, `--destructive` retire de l'app les composants absents du YAML |
 | `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml`, les réglages de `settings.yaml`, les tests de `tests/` et les composants mis à jour des bibliothèques, `add-table <App> <table…>` ajoute des tables, `tests pull <App>` / `tests sync [App…]` extraient ou écrivent les tests Test Studio ([docs/tests.md](docs/tests.md)), `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
 | `libraries new <Nom>` | Crée une bibliothèque de composants vide dans la solution ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)) |
 | `data [push\|pull\|query]` | Compare `data/*.yaml` et `data/*.csv` à l'environnement `--env`, puis (`push`) crée ou met à jour les enregistrements, ou (`pull <table>`) écrit les enregistrements de l'environnement dans un fichier, ou (`query <table>`) les affiche ([docs/data.md](docs/data.md)). `--yes` sans confirmation, `--destructive` supprime aussi les enregistrements absents des fichiers |
@@ -77,9 +79,9 @@ pp init
 | `variables [push|pull]` | Compare `variables.yaml` aux variables d'environnement de la solution et à leurs valeurs dans `--env`, puis (`push`) crée ou met à jour les définitions (dans la solution) et les valeurs (hors solution), ou (`pull`) récupère la solution et les valeurs dans le YAML ([docs/variables.md](docs/variables.md)). `--yes` sans confirmation, `--destructive` supprime les variables et valeurs absentes du YAML |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
-Toute erreur de validation bloque `pack`, `push`, `check`, `tables`, `views`, `forms`, `data`, `connections` et `variables`.
+Toute erreur de validation bloque `pack`, `push`, `check`, `tables`, `views`, `forms`, `mda`, `data`, `connections` et `variables`.
 
-Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `views`, `forms`, `apps`, `data`, `connections` et `variables` font de même pour `az login` (dans le tenant du profil pac), `connections link` pour `pa auth login` (CLI Power Apps, installée par `npm install`).
+Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `views`, `forms`, `mda`, `apps`, `data`, `connections` et `variables` font de même pour `az login` (dans le tenant du profil pac), `connections link` pour `pa auth login` (CLI Power Apps, installée par `npm install`).
 
 ## Documentation des modules
 

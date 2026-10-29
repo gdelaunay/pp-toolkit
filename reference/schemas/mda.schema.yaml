@@ -1,0 +1,58 @@
+# Schéma des apps model-driven (mda/*.yaml), lu par le validateur mda-schema et par l'éditeur.
+# Voir docs/model-apps.md.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://pp-toolkit/mda.schema.yaml
+title: Apps model-driven (pp mda)
+type: object
+additionalProperties: false
+required: [Name, UniqueName, Navigation]
+properties:
+  Name:
+    description: "Nom affiché de l'app"
+    type: string
+    minLength: 1
+  UniqueName:
+    description: 'Nom unique sans préfixe (lettres et chiffres) : une app existante est reconnue par ce nom, préfixé'
+    type: string
+    pattern: '^[A-Za-z][A-Za-z0-9]*$'
+  Description:
+    type: string
+  Navigation:
+    description: "Groupes du sitemap, dans l'ordre (sitemap généré, remplacé à chaque push)"
+    type: array
+    minItems: 1
+    items: { $ref: '#/$defs/Group' }
+
+$defs:
+  Label:
+    description: 'Texte (langue de base) ou { fr: …, en: … }'
+    oneOf:
+      - type: string
+      - type: object
+        additionalProperties: { type: string }
+  Group:
+    type: object
+    additionalProperties: false
+    required: [Group, Tables]
+    properties:
+      Group: { $ref: '#/$defs/Label' }
+      Tables:
+        type: array
+        minItems: 1
+        items:
+          oneOf:
+            - type: string
+              description: 'Table : nom sans préfixe ou nom logique ; toutes ses vues et tous ses formulaires'
+            - type: object
+              additionalProperties: false
+              required: [Table]
+              properties:
+                Table: { type: string }
+                Views:
+                  description: "Vues publiques proposées dans l'app (défaut : toutes)"
+                  type: array
+                  items: { type: string }
+                Forms:
+                  description: "Formulaires principaux proposés dans l'app (défaut : tous)"
+                  type: array
+                  items: { type: string }

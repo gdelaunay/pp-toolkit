@@ -1,0 +1,9 @@
+# App model-driven (pp mda). Copié par pp init en mda/_exemple.yaml : ignoré tant que le nom commence par _.
+# Le sitemap est généré depuis Navigation ; le reste de l'app (maker) est gardé.
+Name: Gestion des projets
+UniqueName: GestionProjets         # sans préfixe : l'app est reconnue par ce nom
+Navigation:
+  - Group: Projets
+    Tables:
+      - Projet                     # toutes ses vues et tous ses formulaires
+      - { Table: account, Views: [Comptes actifs], Forms: [Compte] }

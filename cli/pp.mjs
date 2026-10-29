@@ -21,8 +21,8 @@ Options :
   --solution <nom>   remplace la solution de pp.config.json
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
   --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
-  --yes              pas de confirmation (pp tables push, pp tables pull, pp views push, pp forms push, pp apps sync, pp data push, pp connections push/pull, pp variables push/pull)
-  --destructive      pp tables, pp views, pp forms, pp data, pp connections, pp variables : supprime aussi ce qui manque dans les fichiers (données perdues)
+  --yes              pas de confirmation (pp tables push, pp tables pull, pp views push, pp forms push, pp mda push, pp apps sync, pp data push, pp connections push/pull, pp variables push/pull)
+  --destructive      pp tables, pp views, pp forms, pp mda, pp data, pp connections, pp variables : supprime aussi ce qui manque dans les fichiers (données perdues)
   --detailed         pp tables erd : colonnes des tables dans le diagramme
   --open             pp tables erd : ouvre le diagramme dans le navigateur
   --refresh          pp apps sync : régénère aussi les tables déjà dans l'app (schéma relu dans l'environnement)
@@ -33,6 +33,7 @@ pp tables pull [table…]  récupère l'environnement dans tables/*.yaml (tables
 pp tables erd [--detailed] [--open]   écrit le diagramme entité-relation (Mermaid) de tables/*.yaml dans tables/erd.md et erd.html (--detailed : erd-detailed.*)
 pp views [plan|push] [--destructive]   applique views/*.yaml (vues publiques) à l'environnement, sans écraser le reste (défaut : plan)
 pp forms [plan|push] [--destructive]   applique forms/*.yaml (formulaires principaux) à l'environnement, sans écraser le reste (défaut : plan)
+pp mda [plan|push] [--destructive]   applique mda/*.yaml (apps model-driven : sitemap généré, tables, vues et formulaires) à l'environnement (défaut : plan)
 pp apps sync [App…]      écrit dans le .msapr les tables de datasources.yaml, les réglages de settings.yaml, les tests de tests/ et les composants des bibliothèques de libraries/ (défaut : toutes les apps concernées)
 pp apps add-table <App> <table…>   ajoute des tables à datasources.yaml, puis synchronise l'app
 pp apps tests pull <App>   extrait les tests Test Studio de l'app dans apps/<App>/tests/*.yaml
@@ -71,7 +72,7 @@ const { values, positionals } = parseArgs({
 
 // Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer.
 // `pp apps tests` et `pp tables erd` sont hors ligne : pas de profil exigé.
-const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'views', 'forms', 'apps', 'libraries', 'data', 'connections', 'variables']);
+const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'views', 'forms', 'mda', 'apps', 'libraries', 'data', 'connections', 'variables']);
 
 const [name, ...rest] = positionals;
 const needsPac = online.has(name) && !(name === 'apps' && rest[0] === 'tests') && !(name === 'tables' && rest[0] === 'erd');
