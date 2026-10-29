@@ -6,6 +6,7 @@ Propriétés valides par contrôle (types, défauts, enums, variantes, imbricati
 |---|---|
 | `raw/*.md` | Sorties brutes de `describe_control` (serveur MCP `canvas-authoring`), une par contrôle ; `raw/_list.txt` : `list_controls` |
 | `controls.json` | Catalogue parsé, généré depuis `raw/` |
+| `index.md`, `pages/*.md` | Synthèse pour choisir ses contrôles : index par famille (modernes d'abord), une page par contrôle. Générés par `scripts/controls-index.mjs` |
 | `app-screen.json` | App et Screen, écrits à la main (le MCP ne les décrit pas) : noms vérifiés par `compile_canvas`, types et descriptions de la doc officielle |
 
 Par contrôle : `family` (React = modernes, Classic, FluentV9, MixedReality), `variant` / `layout` (mot-clé obligatoire ou non, valeurs), `nesting`, `inputs`, `autoLayoutInputs` (enfant d'un conteneur vertical ou horizontal), `gridLayoutInputs` (enfant d'un conteneur grille), `variantInputs.<variante>`, `outputs`. Une propriété : `type`, `default`, `enum` et `values`, `required`, `description` (sorties).
@@ -21,6 +22,7 @@ Prérequis : SDK .NET 10 (`dnx`), une app ouverte dans Studio avec la coédition
 ```
 node scripts/controls-dump.mjs <environment_id> <app_id> [login_hint]   # ~5 min, écrit raw/
 node scripts/controls-parse.mjs                                         # raw/ → controls.json
+node scripts/controls-index.mjs                                         # → index.md, pages/
 ```
 
 `environment_id` et `app_id` se lisent dans l'URL Studio (`/e/<environment_id>/`, fin du paramètre `app-id`).

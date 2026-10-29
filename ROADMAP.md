@@ -6,6 +6,7 @@
 - Composants : canvas apps uniquement ([docs/canvas.md](docs/canvas.md)).
   - Validation sans Studio, vérifiée contre son compilateur (`compile_canvas`) : `pa-yaml-schema` (schéma pa.yaml v3.0), `pa-controls` (catalogue `reference/controls/`), `pa-qa` (`QAChecks.md`), `pa-formulas` (typage Power Fx, moteur `engine/fx/`, [docs/powerfx.md](docs/powerfx.md)), `pa-datasources`, `pa-settings`, `pa-tests`.
   - `pp apps new` (app vide depuis le modèle, tablette ou téléphone), `pp apps add-table` / `sync` (tables Dataverse et réglages de l'app écrits dans le `.msapr`).
+  - Synthèse des contrôles pour choisir les siens sans lire le catalogue : `reference/controls/index.md` (par famille, modernes d'abord) et une page par contrôle, générés par `scripts/controls-index.mjs`.
 - Tests Test Studio : `apps/<App>/tests/*.yaml` écrits dans le `.msapr` (`pp apps sync`, `pp apps tests sync`) et extraits (`pp apps tests pull`), joués dans Studio ou via le play link ; format relevé sur une app Studio ([docs/tests.md](docs/tests.md)).
 - Tables Dataverse : `pp tables` / `apply` / `pull` depuis `tables/*.yaml`, validateur `tables-schema` ([docs/tables.md](docs/tables.md)).
 - Connexions : profil pac et session az vérifiés, login proposé s'il manque.
@@ -31,8 +32,8 @@ Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs
 ## Pistes
 
 - **Modèles** : plusieurs modèles au choix à la création, pour tous les types de composants réutilisables : canvas apps (`pp apps new --template`), composants, écrans, flows, tables… Le toolkit fournit le mécanisme, chaque dev y met ses propres modèles (une bibliothèque de composants peut en être un). Voir aussi `pac canvas create` (app générée depuis une table).
-- **Référence des contrôles générée** depuis `reference/controls/controls.json`, hiérarchisée pour qu'un dev ou un agent choisisse vite ses contrôles sans parcourir 3 000 propriétés (index par famille et par usage, modernes d'abord, puis une page par contrôle).
-- **Référentiel enrichi** avec la doc Microsoft, utilisable par les devs comme par l'IA. Base : `_upstream/canvas-apps/references/` (ControlGuide : enums, propriétés divergentes, versions ; dépannage Layout, GridLayout, Power Fx ; table d'erreurs de YamlSyntax).
+- **Référentiel enrichi** avec la doc Microsoft (`_upstream/canvas-apps/references/` : dépannage Layout, GridLayout, Power Fx, erreurs YamlSyntax), si un besoin se confirme.
+- **Usages des contrôles** : une ligne d'usage par contrôle courant, à fusionner dans `reference/controls/index.md`. Plutôt du prompting que du technique, à voir.
 - **Formulaires et vues** des tables : y placer les colonnes créées par `pp tables`.
 - **`pp release`** : version, pack managed, import avec un fichier de settings par environnement (`pac solution create-settings`).
 - **Rôles de sécurité** : rôles et privilèges par table, déclarés en YAML, sur le modèle de `pp tables`.
