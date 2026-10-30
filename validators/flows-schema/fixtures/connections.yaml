@@ -1,0 +1,3 @@
+ConnectionReferences:
+  - Name: Outlook
+    Connector: shared_office365

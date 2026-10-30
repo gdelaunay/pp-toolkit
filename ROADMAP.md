@@ -17,7 +17,7 @@
 
 ## Power Automate
 
-Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs.
+Les flows sont extraits en JSON par `pp pull` : il ne manque que des validateurs. Spécification : [docs/pistes/flows.md](docs/pistes/flows.md).
 
 - **Création de flows** (`pp flows new <Nom>`) : depuis des modèles (`templates/flows/` : déclencheur manuel, planifié, sur une table Dataverse), JSON écrit dans `Workflows/` de la solution et déclaré dans `customizations.xml`, puis `pp push`. Références de connexion : `pp connections` ; reste à vérifier que celles utilisées par un flow existent dans `connections.yaml`, et à activer le flow après l'import.
 

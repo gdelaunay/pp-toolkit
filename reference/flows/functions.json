@@ -1,0 +1,2436 @@
+[
+ {
+  "name": "concat",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text_1",
+      "type": "string"
+     }
+    ]
+   },
+   {
+    "params": [
+     {
+      "name": "text_1",
+      "type": "string"
+     },
+     {
+      "name": "text",
+      "type": "string",
+      "variadic": true
+     }
+    ]
+   }
+  ],
+  "doc": "Combines any number of strings together"
+ },
+ {
+  "name": "substring",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     },
+     {
+      "name": "startIndex",
+      "type": "integer"
+     },
+     {
+      "name": "length",
+      "type": "integer",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a subset of characters from a string."
+ },
+ {
+  "name": "slice",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     },
+     {
+      "name": "startIndex",
+      "type": "integer"
+     },
+     {
+      "name": "endIndex",
+      "type": "integer",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a section of a string defined by the start index and the end index"
+ },
+ {
+  "name": "replace",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     },
+     {
+      "name": "oldText",
+      "type": "string"
+     },
+     {
+      "name": "newText",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Replaces a string with a given string"
+ },
+ {
+  "name": "guid",
+  "group": "string",
+  "signatures": [
+   {
+    "params": []
+   },
+   {
+    "params": [
+     {
+      "name": "format",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Generates a globally unique string (GUID)"
+ },
+ {
+  "name": "toLower",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Converts a string to lowercase using the casing rules of the invariant culture"
+ },
+ {
+  "name": "toUpper",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Converts a string to uppercase using the casing rules of the invariant culture"
+ },
+ {
+  "name": "indexOf",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     },
+     {
+      "name": "searchText",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the first index of a value within a string (case-insensitive, invariant culture)"
+ },
+ {
+  "name": "nthIndexOf",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     },
+     {
+      "name": "searchText",
+      "type": "string"
+     },
+     {
+      "name": "occurrence",
+      "type": "number"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the index for a value's n-th occurrence in a string (case-insensitive, invariant culture)."
+ },
+ {
+  "name": "lastIndexOf",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     },
+     {
+      "name": "searchText",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the last index of a value within a string (case-insensitive, invariant culture)"
+ },
+ {
+  "name": "startsWith",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     },
+     {
+      "name": "searchText",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Checks if the string starts with a value (case-insensitive, invariant culture)"
+ },
+ {
+  "name": "endsWith",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     },
+     {
+      "name": "searchText",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Checks if the string ends with a value (case-insensitive, invariant culture)"
+ },
+ {
+  "name": "split",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     },
+     {
+      "name": "separator",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Splits the string using a separator"
+ },
+ {
+  "name": "trim",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Trims leading and trailing whitespace from a string"
+ },
+ {
+  "name": "formatNumber",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "number",
+      "type": "number"
+     },
+     {
+      "name": "format",
+      "type": "string"
+     },
+     {
+      "name": "locale",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a formatted number string"
+ },
+ {
+  "name": "trimByteOrderMark",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "content",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Removes Byte Order Mark (BOM) characters from the beginning of strings or binary content."
+ },
+ {
+  "name": "encodeXmlValue",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Encodes a string to ensure it is a valid XML element value by converting characters that are not allowed in XML element values."
+ },
+ {
+  "name": "decodeXmlValue",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Decodes a string that has been encoded as an XML element value back to its original form."
+ },
+ {
+  "name": "encodeXmlName",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "name",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Encodes a string to ensure it is a valid XML element or attribute name."
+ },
+ {
+  "name": "decodeXmlName",
+  "group": "string",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "name",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Decodes a string that has been encoded as an XML element or attribute name back to its original form."
+ },
+ {
+  "name": "contains",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     },
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if a dictionary contains a key, if an array contains a value, or if a string contains a substring"
+ },
+ {
+  "name": "length",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the number of elements in an array or string"
+ },
+ {
+  "name": "sort",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     }
+    ]
+   },
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     },
+     {
+      "name": "sortBy",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns an array sorted in ascending order"
+ },
+ {
+  "name": "reverse",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the collection in reverse order"
+ },
+ {
+  "name": "empty",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "object"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if an object, array, or string is empty"
+ },
+ {
+  "name": "intersection",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection_1",
+      "type": "object"
+     },
+     {
+      "name": "collection_2",
+      "type": "object"
+     }
+    ]
+   },
+   {
+    "params": [
+     {
+      "name": "collection_1",
+      "type": "object"
+     },
+     {
+      "name": "collection_2",
+      "type": "object"
+     },
+     {
+      "name": "collection",
+      "type": "object|array",
+      "variadic": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a single array or object that has common elements between arrays or objects passed in"
+ },
+ {
+  "name": "union",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection_1",
+      "type": "object"
+     },
+     {
+      "name": "collection_2",
+      "type": "object"
+     }
+    ]
+   },
+   {
+    "params": [
+     {
+      "name": "collection_1",
+      "type": "object"
+     },
+     {
+      "name": "collection_2",
+      "type": "object"
+     },
+     {
+      "name": "collection",
+      "type": "object|array",
+      "variadic": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a single array or object with all the elements that are in either the array or object passed to this function"
+ },
+ {
+  "name": "first",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the first element from the passed-in array or string."
+ },
+ {
+  "name": "last",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the last element in the array or string passed in"
+ },
+ {
+  "name": "take",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     },
+     {
+      "name": "count",
+      "type": "integer"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the first Count elements from the array or string passed in"
+ },
+ {
+  "name": "skip",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     },
+     {
+      "name": "count",
+      "type": "integer"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the elements in the array starting at index Count"
+ },
+ {
+  "name": "join",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     },
+     {
+      "name": "delimiter",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a string with each item of an array joined by a delimiter"
+ },
+ {
+  "name": "chunk",
+  "group": "collection",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "collection",
+      "type": "array"
+     },
+     {
+      "name": "length",
+      "type": "int"
+     }
+    ]
+   }
+  ],
+  "doc": "Split a string or array into chunks of equal length"
+ },
+ {
+  "name": "if",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "expression",
+      "type": "boolean"
+     },
+     {
+      "name": "valueIfTrue",
+      "type": "any"
+     },
+     {
+      "name": "valueIfFalse",
+      "type": "any"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a specified value based on whether the expression resulted in true or false"
+ },
+ {
+  "name": "equals",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "object1",
+      "type": "any"
+     },
+     {
+      "name": "object2",
+      "type": "any"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if two values are equal."
+ },
+ {
+  "name": "and",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "expression1",
+      "type": "boolean"
+     },
+     {
+      "name": "expression2",
+      "type": "boolean"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if both parameters are true"
+ },
+ {
+  "name": "or",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "expression1",
+      "type": "boolean"
+     },
+     {
+      "name": "expression2",
+      "type": "boolean"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if either parameter is true"
+ },
+ {
+  "name": "not",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "expression",
+      "type": "boolean"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if the parameters are false"
+ },
+ {
+  "name": "less",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "integer"
+     },
+     {
+      "name": "compareTo",
+      "type": "integer"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if the first argument is less than the second."
+ },
+ {
+  "name": "lessOrEquals",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "integer"
+     },
+     {
+      "name": "compareTo",
+      "type": "integer"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if the first argument is less than or equal to the second"
+ },
+ {
+  "name": "greater",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "integer"
+     },
+     {
+      "name": "compareTo",
+      "type": "integer"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if the first argument is greater than the second"
+ },
+ {
+  "name": "greaterOrEquals",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "integer"
+     },
+     {
+      "name": "compareTo",
+      "type": "integer"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns true if the first argument is greater than or equal to the second"
+ },
+ {
+  "name": "isInt",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a boolean that indicates whether a string is an integer"
+ },
+ {
+  "name": "isFloat",
+  "group": "logical",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     },
+     {
+      "name": "locale",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a boolean that indicates whether a string is a floating-point number"
+ },
+ {
+  "name": "json",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Converts the input to a JSON type value."
+ },
+ {
+  "name": "xml",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Covert the input to an Xml type value"
+ },
+ {
+  "name": "int",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Convert the parameter to an integer"
+ },
+ {
+  "name": "string",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "any"
+     }
+    ]
+   }
+  ],
+  "doc": "Convert the parameter to a string"
+ },
+ {
+  "name": "float",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Convert the parameter argument to a floating-point number"
+ },
+ {
+  "name": "bool",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "any"
+     }
+    ]
+   }
+  ],
+  "doc": "Convert the parameter to a Boolean"
+ },
+ {
+  "name": "base64",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the base 64 representation of the input string"
+ },
+ {
+  "name": "base64ToBinary",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a binary representation of a base 64 encoded string"
+ },
+ {
+  "name": "base64ToString",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a string representation of a base 64 encoded string"
+ },
+ {
+  "name": "binary",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a binary representation of a value"
+ },
+ {
+  "name": "dataUriToBinary",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a binary representation of a data URI"
+ },
+ {
+  "name": "dataUriToString",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a string representation of a data URI"
+ },
+ {
+  "name": "dataUri",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a data URI of a value"
+ },
+ {
+  "name": "decodeBase64",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a string representation of an input based64 string"
+ },
+ {
+  "name": "utf8Length",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the UTF-8 byte length of an input string"
+ },
+ {
+  "name": "utf16Length",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the UTF-16 byte length of an input string"
+ },
+ {
+  "name": "encodeUriComponent",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "URL encodes the input string"
+ },
+ {
+  "name": "decodeUriComponent",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "URL decodes the input string"
+ },
+ {
+  "name": "decodeDataUri",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a binary representation of an input data URI string"
+ },
+ {
+  "name": "uriComponent",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a URI encoded representation of a value"
+ },
+ {
+  "name": "uriComponentToBinary",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a binary representation of a URI encoded string"
+ },
+ {
+  "name": "uriComponentToString",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a string representation of a URI encoded string"
+ },
+ {
+  "name": "array",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Convert the input to an array"
+ },
+ {
+  "name": "createArray",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "object_1",
+      "type": "any"
+     }
+    ]
+   },
+   {
+    "params": [
+     {
+      "name": "object_1",
+      "type": "any"
+     },
+     {
+      "name": "object",
+      "type": "any",
+      "variadic": true
+     }
+    ]
+   }
+  ],
+  "doc": "Creates an array from the parameters"
+ },
+ {
+  "name": "triggerFormDataValue",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "key",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a single value matching the key name from form-data or form-encoded trigger output"
+ },
+ {
+  "name": "triggerFormDataMultiValues",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "key",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns an array of values matching the key name from form-data or form-encoded trigger output"
+ },
+ {
+  "name": "triggerMultipartBody",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "index",
+      "type": "number"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the body for a part in a multipart output of the trigger"
+ },
+ {
+  "name": "formDataValue",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "actionName",
+      "type": "string"
+     },
+     {
+      "name": "key",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a single value matching the key name from form-data or form-encoded action output"
+ },
+ {
+  "name": "formDataMultiValues",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "actionName",
+      "type": "string"
+     },
+     {
+      "name": "key",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns an array of values matching the key name from form-data or form-encoded action output"
+ },
+ {
+  "name": "multipartBody",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "actionName",
+      "type": "string"
+     },
+     {
+      "name": "index",
+      "type": "number"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the body for a part in a multipart output from an action."
+ },
+ {
+  "name": "decimal",
+  "group": "conversion",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Converts the parameter to a decimal number"
+ },
+ {
+  "name": "min",
+  "group": "math",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value_1",
+      "type": "array"
+     }
+    ]
+   },
+   {
+    "params": [
+     {
+      "name": "value_1",
+      "type": "array"
+     },
+     {
+      "name": "value",
+      "type": "array|number",
+      "variadic": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the minimum value in the input array of numbers"
+ },
+ {
+  "name": "max",
+  "group": "math",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "value_1",
+      "type": "array"
+     }
+    ]
+   },
+   {
+    "params": [
+     {
+      "name": "value_1",
+      "type": "array"
+     },
+     {
+      "name": "value",
+      "type": "array|number",
+      "variadic": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the maximum value in the input array of numbers"
+ },
+ {
+  "name": "rand",
+  "group": "math",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "minValue",
+      "type": "integer"
+     },
+     {
+      "name": "maxValue",
+      "type": "integer"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a random integer from a specified range, which is inclusive only at the starting end."
+ },
+ {
+  "name": "add",
+  "group": "math",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "summand_1",
+      "type": "number"
+     },
+     {
+      "name": "summand_2",
+      "type": "number"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the result from adding the two numbers"
+ },
+ {
+  "name": "sub",
+  "group": "math",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "minuend",
+      "type": "number"
+     },
+     {
+      "name": "subtrahend",
+      "type": "number"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the result from subtracting two numbers"
+ },
+ {
+  "name": "mul",
+  "group": "math",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "multiplicand_1",
+      "type": "number"
+     },
+     {
+      "name": "multiplicand_2",
+      "type": "number"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the result from multiplying the two numbers"
+ },
+ {
+  "name": "div",
+  "group": "math",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "dividend",
+      "type": "number"
+     },
+     {
+      "name": "divisor",
+      "type": "number"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the result from dividing the two numbers"
+ },
+ {
+  "name": "mod",
+  "group": "math",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "dividend",
+      "type": "number"
+     },
+     {
+      "name": "divisor",
+      "type": "number"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the remainder after dividing the two numbers (modulo)"
+ },
+ {
+  "name": "range",
+  "group": "math",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "startIndex",
+      "type": "integer"
+     },
+     {
+      "name": "count",
+      "type": "integer"
+     }
+    ]
+   }
+  ],
+  "doc": "Generates an array of integers starting from a certain number"
+ },
+ {
+  "name": "utcNow",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": []
+   }
+  ],
+  "doc": "Returns the current timestamp as a string"
+ },
+ {
+  "name": "getFutureTime",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "interval",
+      "type": "integer"
+     },
+     {
+      "name": "timeUnit",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a timestamp that is the current time plus the specified time interval."
+ },
+ {
+  "name": "getPastTime",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "interval",
+      "type": "integer"
+     },
+     {
+      "name": "timeUnit",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a timestamp that is the current time minus the specified time interval."
+ },
+ {
+  "name": "addToTime",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "interval",
+      "type": "integer"
+     },
+     {
+      "name": "timeUnit",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Adds an integer number of a specified unit of time to a string timestamp passed in"
+ },
+ {
+  "name": "subtractFromTime",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "interval",
+      "type": "integer"
+     },
+     {
+      "name": "timeUnit",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Subtracts an integer number of a specified unit of time from a string timestamp passed in"
+ },
+ {
+  "name": "addSeconds",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "seconds",
+      "type": "integer"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Adds an integer number of seconds to a string timestamp passed in"
+ },
+ {
+  "name": "addMinutes",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "minutes",
+      "type": "integer"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Adds an integer number of minutes to a string timestamp passed in"
+ },
+ {
+  "name": "addHours",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "hours",
+      "type": "integer"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Adds an integer number of hours to a string timestamp passed in"
+ },
+ {
+  "name": "addDays",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "days",
+      "type": "integer"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Adds an integer number of days to a string timestamp passed in"
+ },
+ {
+  "name": "dateDifference",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "startTimestamp",
+      "type": "string"
+     },
+     {
+      "name": "endTimestamp",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the difference between two dates as a timespan string"
+ },
+ {
+  "name": "convertTimeZone",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "sourceTimeZone",
+      "type": "string"
+     },
+     {
+      "name": "destinationTimeZone",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Converts a string timestamp passed in from a source time zone to a target time zone"
+ },
+ {
+  "name": "convertToUtc",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "sourceTimeZone",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Converts a string timestamp passed in from a source time zone to UTC"
+ },
+ {
+  "name": "convertFromUtc",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "destinationTimeZone",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Converts a string timestamp passed in from a UTC to a target time zone"
+ },
+ {
+  "name": "formatDateTime",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     },
+     {
+      "name": "locale",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a string in date format"
+ },
+ {
+  "name": "parseDateTime",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "dateString",
+      "type": "string"
+     },
+     {
+      "name": "locale",
+      "type": "string",
+      "optional": true
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Converts a string, with optionally a locale and a format to a date"
+ },
+ {
+  "name": "startOfHour",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the start of the hour to a string timestamp passed in"
+ },
+ {
+  "name": "startOfDay",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the start of the day for the passed-in string timestamp."
+ },
+ {
+  "name": "startOfMonth",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the start of the month of a string timestamp"
+ },
+ {
+  "name": "dayOfWeek",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the day of week component of a string timestamp"
+ },
+ {
+  "name": "dayOfMonth",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the day of month component of a string timestamp"
+ },
+ {
+  "name": "dayOfYear",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the day of year component of a string timestamp"
+ },
+ {
+  "name": "ticks",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timestamp",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the number of ticks (100 nanoseconds interval) since 1 January 0001 00:00:00 UT of a string timestamp"
+ },
+ {
+  "name": "formatTimeSpan",
+  "group": "dateTime",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "timeSpan",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string"
+     },
+     {
+      "name": "culture",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Formats a timespan value according to the specified format string and optional culture."
+ },
+ {
+  "name": "parameters",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "parameterName",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a parameter value that is defined in the definition"
+ },
+ {
+  "name": "result",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "scopedActionName",
+      "type": "string",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the results from the top-level actions in the specified scoped action, such as a For_each, Until, or Scope action."
+ },
+ {
+  "name": "actions",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "actionName",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Enables an expression to derive its value from other JSON name and value pairs or the output of the runtime action"
+ },
+ {
+  "name": "outputs",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "actionName",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Shorthand for actions('actionName').outputs"
+ },
+ {
+  "name": "body",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "actionName",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Shorthand for actions('actionName').outputs.body"
+ },
+ {
+  "name": "triggerOutputs",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": []
+   }
+  ],
+  "doc": "Shorthand for trigger().outputs"
+ },
+ {
+  "name": "triggerBody",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": []
+   }
+  ],
+  "doc": "Shorthand for trigger().outputs.body"
+ },
+ {
+  "name": "trigger",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": []
+   }
+  ],
+  "doc": "Enables an expression to derive its value from other JSON name and value pairs or the output of the runtime trigger"
+ },
+ {
+  "name": "item",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": []
+   }
+  ],
+  "doc": "When used inside for-each loop, this function returns the current item of the specified loop."
+ },
+ {
+  "name": "items",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "loopName",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "When used inside for-each loop, this function returns the current item of the specified loop."
+ },
+ {
+  "name": "iterationIndexes",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "loopName",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "When used inside until loop, this function returns the current iteration index of the specified loop."
+ },
+ {
+  "name": "variables",
+  "group": "reference",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "variableName",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the value of the specified variable."
+ },
+ {
+  "name": "listCallbackUrl",
+  "group": "workflow",
+  "signatures": [
+   {
+    "params": []
+   }
+  ],
+  "doc": "Returns the URL to invoke the trigger or action"
+ },
+ {
+  "name": "workflow",
+  "group": "workflow",
+  "signatures": [
+   {
+    "params": []
+   }
+  ],
+  "doc": "This function provides you details for the workflow itself at runtime"
+ },
+ {
+  "name": "uriHost",
+  "group": "uriParsing",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "uri",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the host from a URI"
+ },
+ {
+  "name": "uriPath",
+  "group": "uriParsing",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "uri",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the path from a URI. If path is not specified, returns '/'"
+ },
+ {
+  "name": "uriPathAndQuery",
+  "group": "uriParsing",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "uri",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the path and query from a URI"
+ },
+ {
+  "name": "uriPort",
+  "group": "uriParsing",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "uri",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the port from a URI. If port is not specified, returns the default port for the protocol"
+ },
+ {
+  "name": "uriScheme",
+  "group": "uriParsing",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "uri",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the scheme from a URI"
+ },
+ {
+  "name": "uriQuery",
+  "group": "uriParsing",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "text",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the query from a URI"
+ },
+ {
+  "name": "coalesce",
+  "group": "manipulation",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "object_1",
+      "type": "any"
+     }
+    ]
+   },
+   {
+    "params": [
+     {
+      "name": "object_1",
+      "type": "any"
+     },
+     {
+      "name": "object",
+      "type": "any",
+      "variadic": true
+     }
+    ]
+   }
+  ],
+  "doc": "Returns the first non-null object in the passed-in argument values."
+ },
+ {
+  "name": "addProperty",
+  "group": "manipulation",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "object",
+      "type": "object"
+     },
+     {
+      "name": "property",
+      "type": "string"
+     },
+     {
+      "name": "value",
+      "type": "any"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns an object with an additional property value pair"
+ },
+ {
+  "name": "setProperty",
+  "group": "manipulation",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "object",
+      "type": "object"
+     },
+     {
+      "name": "property",
+      "type": "string"
+     },
+     {
+      "name": "value",
+      "type": "any"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns an object with a property set to the provided value"
+ },
+ {
+  "name": "removeProperty",
+  "group": "manipulation",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "object",
+      "type": "object"
+     },
+     {
+      "name": "property",
+      "type": "string"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns an object with the specified property removed."
+ },
+ {
+  "name": "xpath",
+  "group": "manipulation",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "xml",
+      "type": "any"
+     },
+     {
+      "name": "xpath",
+      "type": "any"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns an XML node, nodeset or value as JSON from the provided XPath expression"
+ },
+ {
+  "name": "mergeObjects",
+  "group": "manipulation",
+  "signatures": [
+   {
+    "params": [
+     {
+      "name": "object1",
+      "type": "object"
+     },
+     {
+      "name": "object2",
+      "type": "object"
+     }
+    ]
+   }
+  ],
+  "doc": "Returns a single object containing all properties from the input objects. If both objects have the same property, the property from the second object appears in the final result."
+ }
+]

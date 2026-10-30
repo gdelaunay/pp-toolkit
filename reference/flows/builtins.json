@@ -1,0 +1,797 @@
+{
+ "Compose": {
+  "inputs": {},
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "If": {
+  "inputs": {
+   "type": "object",
+   "required": true
+  },
+  "inputsLocation": [
+   "expression"
+  ],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "Foreach": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "foreach": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "foreach"
+   ]
+  },
+  "inputsLocation": [],
+  "settings": [
+   "trackedProperties",
+   "concurrency"
+  ]
+ },
+ "Until": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "limit": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "count": {
+       "type": "integer",
+       "default": 60
+      },
+      "timeout": {
+       "type": "string",
+       "default": "PT1H"
+      }
+     }
+    },
+    "expression": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "required": [
+    "expression"
+   ]
+  },
+  "inputsLocation": [],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "Switch": {
+  "inputs": {
+   "required": true
+  },
+  "inputsLocation": [
+   "expression"
+  ],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "Scope": {
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "Terminate": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "runStatus": {
+     "type": "string",
+     "default": "Failed"
+    },
+    "runError": {
+     "type": "object",
+     "properties": {
+      "code": {
+       "type": "string"
+      },
+      "message": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "required": [
+    "runStatus"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "InitializeVariable": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "variables": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "variables"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "SetVariable": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "value": {}
+   },
+   "required": [
+    "name",
+    "value"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "IncrementVariable": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "value": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "DecrementVariable": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "value": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "AppendToArrayVariable": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "value": {}
+   },
+   "required": [
+    "name",
+    "value"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "AppendToStringVariable": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "value": {}
+   },
+   "required": [
+    "name",
+    "value"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "trackedProperties"
+  ]
+ },
+ "Http": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "uri": {
+     "type": "string",
+     "format": "uri"
+    },
+    "method": {
+     "type": "string"
+    },
+    "headers": {
+     "type": "object"
+    },
+    "queries": {
+     "type": "object"
+    },
+    "body": {},
+    "cookie": {
+     "type": "string"
+    },
+    "authentication": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "uri",
+    "method"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "chunking",
+   "operationOptions",
+   "paging",
+   "requestOptions",
+   "retryPolicy",
+   "secureData",
+   "timeout",
+   "trackedProperties"
+  ]
+ },
+ "HttpWebhook": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "subscribe": {
+     "type": "object",
+     "properties": {
+      "method": {
+       "type": "string"
+      },
+      "uri": {
+       "type": "string",
+       "format": "uri"
+      },
+      "headers": {
+       "type": "object"
+      },
+      "body": {},
+      "authentication": {
+       "type": "object"
+      }
+     },
+     "required": [
+      "method",
+      "uri"
+     ]
+    },
+    "unsubscribe": {
+     "type": "object",
+     "properties": {
+      "method": {
+       "type": "string"
+      },
+      "uri": {
+       "type": "string",
+       "format": "uri"
+      },
+      "headers": {
+       "type": "object"
+      },
+      "body": {},
+      "authentication": {
+       "type": "object"
+      }
+     },
+     "required": []
+    }
+   },
+   "required": [
+    "subscribe"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "retryPolicy",
+   "secureData",
+   "timeout",
+   "trackedProperties"
+  ]
+ },
+ "ParseJson": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "content": {
+     "required": true
+    },
+    "schema": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "required": [
+    "content",
+    "schema"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Query": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "array",
+     "required": true
+    },
+    "where": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "required": [
+    "from",
+    "where"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Select": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "array",
+     "required": true
+    },
+    "select": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "required": [
+    "from",
+    "select"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Join": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "array",
+     "required": true
+    },
+    "joinWith": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "required": [
+    "from",
+    "joinWith"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Table/CSV": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "array",
+     "required": true
+    },
+    "format": {
+     "type": "string",
+     "default": "CSV",
+     "required": true
+    },
+    "columns": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "from",
+    "format"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Table/HTML": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "array",
+     "required": true
+    },
+    "format": {
+     "type": "string",
+     "default": "HTML",
+     "required": true
+    },
+    "columns": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "from",
+    "format"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Response": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "statusCode": {
+     "type": "integer",
+     "required": true,
+     "default": 200
+    },
+    "headers": {
+     "type": "object"
+    },
+    "schema": {
+     "type": "object"
+    },
+    "body": {}
+   },
+   "required": [
+    "statusCode"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties",
+   "operationOptions"
+  ]
+ },
+ "Request": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "callbackUrl": {
+     "type": "string"
+    },
+    "method": {
+     "type": "string"
+    },
+    "schema": {
+     "type": "object"
+    },
+    "relativePath": {
+     "type": "string"
+    }
+   },
+   "required": []
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "concurrency",
+   "correlation",
+   "operationOptions"
+  ]
+ },
+ "Recurrence": {
+  "settings": [
+   "correlation",
+   "concurrency"
+  ]
+ },
+ "Wait/Delay": {
+  "inputs": {
+   "type": "object",
+   "required": [
+    "interval"
+   ],
+   "properties": {
+    "interval": {
+     "type": "object",
+     "required": [
+      "count",
+      "unit"
+     ],
+     "properties": {
+      "count": {
+       "type": "integer"
+      },
+      "unit": {
+       "type": "string",
+       "default": "Minute"
+      }
+     }
+    }
+   }
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Wait/DelayUntil": {
+  "inputs": {
+   "type": "object",
+   "required": [
+    "until"
+   ],
+   "properties": {
+    "until": {
+     "type": "object",
+     "required": [
+      "timestamp"
+     ],
+     "properties": {
+      "timestamp": {
+       "type": "string",
+       "format": "date-time"
+      }
+     }
+    }
+   }
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Expression/AddToTime": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "baseTime": {
+     "type": "string"
+    },
+    "interval": {
+     "type": "integer"
+    },
+    "timeUnit": {
+     "type": "string",
+     "default": "Hour"
+    }
+   },
+   "required": [
+    "baseTime",
+    "interval",
+    "timeUnit"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Expression/SubtractFromTime": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "baseTime": {
+     "type": "string"
+    },
+    "interval": {
+     "type": "integer"
+    },
+    "timeUnit": {
+     "type": "string",
+     "default": "Hour"
+    }
+   },
+   "required": [
+    "baseTime",
+    "interval",
+    "timeUnit"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Expression/ConvertTimeZone": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "baseTime": {
+     "type": "string"
+    },
+    "sourceTimeZone": {
+     "type": "string",
+     "default": "UTC"
+    },
+    "destinationTimeZone": {
+     "type": "string",
+     "default": "UTC"
+    },
+    "formatString": {
+     "type": "string",
+     "default": "d"
+    }
+   },
+   "required": [
+    "baseTime",
+    "sourceTimeZone",
+    "destinationTimeZone"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Expression/CurrentTime": {
+  "inputs": {
+   "default": {}
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Expression/GetFutureTime": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "interval": {
+     "type": "integer"
+    },
+    "timeUnit": {
+     "type": "string",
+     "default": "Hour"
+    }
+   },
+   "required": [
+    "interval",
+    "timeUnit"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ },
+ "Expression/GetPastTime": {
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "interval": {
+     "type": "integer"
+    },
+    "timeUnit": {
+     "type": "string",
+     "default": "Hour"
+    }
+   },
+   "required": [
+    "interval",
+    "timeUnit"
+   ]
+  },
+  "inputsLocation": [
+   "inputs"
+  ],
+  "settings": [
+   "secureData",
+   "trackedProperties"
+  ]
+ }
+}

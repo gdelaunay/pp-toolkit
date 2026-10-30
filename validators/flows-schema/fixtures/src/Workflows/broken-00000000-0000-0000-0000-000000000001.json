@@ -1,0 +1,101 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": { "connectionReferenceLogicalName": "pptst_outlook" },
+        "api": { "name": "shared_office365" }
+      },
+      "shared_unused": {
+        "runtimeSource": "embedded",
+        "connection": { "connectionReferenceLogicalName": "pptst_outlook" },
+        "api": { "name": "shared_teams" }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": { "defaultValue": {}, "type": "Object" },
+        "$authentication": { "defaultValue": {}, "type": "SecureObject" },
+        "Url (pptst_Url)": { "defaultValue": "", "type": "String" }
+      },
+      "triggers": {
+        "manual": { "type": "Request", "kind": "Button", "inputs": { "schema": { "type": "object", "properties": {} } } }
+      },
+      "actions": {
+        "Init": {
+          "type": "InitializeVariable",
+          "runAfter": {},
+          "inputs": { "variables": [{ "name": "compteur", "type": "integer", "value": 0 }] }
+        },
+        "Ok_tordu": {
+          "type": "Compose",
+          "runAfter": { "Init": ["Succeeded"] },
+          "inputs": {
+            "a": "@@pas une expression",
+            "b": "@{concat('l''apostrophe', '}')} et @{variables('compteur')}",
+            "c": "@triggerBody()?['a']?['b']?.c[0]",
+            "d": "@parameters('Url (pptst_Url)')",
+            "e": "@body('Init')"
+          }
+        },
+        "Erreurs": {
+          "type": "Compose",
+          "runAfter": { "Ok_tordu": ["Succeeded", "Bof"] },
+          "inputs": {
+            "syntaxe": "@concat('a', ",
+            "inconnue": "@foo(1)",
+            "arite": "@substring('a')",
+            "pas_encore": "@outputs('Plus_tard')",
+            "action_inconnue": "@body('Nulle_part')",
+            "variable": "@variables('absente')",
+            "parametre": "@parameters('absent')",
+            "items": "@items('Init')",
+            "guillemets": "@concat(\"a\")",
+            "interpolation": "x @{concat('a') y"
+          }
+        },
+        "Plus_tard": {
+          "type": "Compose",
+          "runAfter": { "Erreurs": ["Succeeded"] },
+          "inputs": 1
+        },
+        "Boucle": {
+          "type": "Foreach",
+          "foreach": "@createArray(1, 2)",
+          "runAfter": { "Plus_tard": ["Succeeded"] },
+          "actions": {
+            "Dans_boucle": {
+              "type": "Compose",
+              "runAfter": { "Init": ["Succeeded"] },
+              "inputs": "@items('Boucle')"
+            },
+            "Init_imbriquee": {
+              "type": "InitializeVariable",
+              "inputs": { "variables": [{ "name": "x", "type": "string" }] }
+            },
+            "Plus_tard": { "type": "Compose", "inputs": 2 }
+          }
+        },
+        "Mail": {
+          "type": "OpenApiConnection",
+          "runAfter": { "Boucle": ["Succeeded"] },
+          "inputs": {
+            "host": { "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365", "connectionName": "shared_absent", "operationId": "SendEmailV2" },
+            "parameters": {}
+          }
+        },
+        "Variable_sans_nom": {
+          "type": "SetVariable",
+          "runAfter": { "Mail": ["Succeeded"] },
+          "inputs": { "value": 1 }
+        },
+        "Inconnu": { "type": "Bidule", "runAfter": { "Variable_sans_nom": ["Succeeded"] } },
+        "Cycle_a": { "type": "Compose", "runAfter": { "Cycle_b": ["Succeeded"] }, "inputs": 1 },
+        "Cycle_b": { "type": "Compose", "runAfter": { "Cycle_a": ["Succeeded"] }, "inputs": 1 }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

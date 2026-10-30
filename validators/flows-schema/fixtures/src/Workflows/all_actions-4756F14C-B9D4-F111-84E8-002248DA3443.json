@@ -1,0 +1,144 @@
+{
+  "properties": {
+    "connectionReferences": {},
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "9c9558d1-f76f-4077-bbc2-3f2a31be56f3"
+          }
+        }
+      },
+      "actions": {
+        "Compose": {
+          "type": "Compose",
+          "inputs": 123,
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "2021f59a-5877-43da-9cba-76bf7eefd34d"
+          }
+        },
+        "Set_variable": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "test",
+            "value": true
+          },
+          "runAfter": {
+            "Initialize_variable": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Initialize_variable": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "test",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          },
+          "runAfter": {
+            "Compose": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Scope": {
+          "type": "Scope",
+          "actions": {
+            "Switch": {
+              "type": "Switch",
+              "expression": "@variables('test')",
+              "default": {
+                "actions": {
+                  "Compose_1_2": {
+                    "type": "Compose",
+                    "inputs": "ee"
+                  }
+                }
+              },
+              "cases": {
+                "Case": {
+                  "actions": {
+                    "Compose_1_1": {
+                      "type": "Compose",
+                      "inputs": "ee"
+                    }
+                  },
+                  "case": true
+                },
+                "Case 2": {
+                  "actions": {
+                    "Compose_1": {
+                      "type": "Compose",
+                      "inputs": "ee"
+                    }
+                  },
+                  "case": false
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Set_variable": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Do_until": {
+          "type": "Until",
+          "expression": "@equals(1,1)",
+          "limit": {
+            "count": 60,
+            "timeout": "PT1H"
+          },
+          "actions": {
+            "Run_a_Child_Flow": {
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "7d5d8ccb-b9d4-f111-84e8-002248da3443"
+                },
+                "body": {
+                  "text": "123"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Scope": [
+              "Failed"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
