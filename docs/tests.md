@@ -74,11 +74,14 @@ Déroulé, par cas : app neuve (variables et collections vides, sources Datavers
 Pris en charge :
 
 - propriétés des contrôles évaluées à la lecture, avec `Self` et `Parent` ; propriété absente : défaut du catalogue des contrôles ;
-- saisie : `SetProperty(Ctrl.Prop, v)` ; une sortie (`TextInput.Text`, `Toggle.Value`…) vaut la valeur saisie, sinon son entrée (`Default`…) ; `Reset` efface la saisie ;
-- `Set`, `UpdateContext`, `Navigate` (avec contexte, `OnHidden` / `OnVisible`), `Back`, `Select` (son `OnSelect`), `Collect`, `ClearCollect`, `Patch`, `Remove`…, formules nommées de `App.Formulas` ;
+- saisie : `SetProperty(Ctrl.Prop, v)`, puis `OnChange` (`OnCheck` / `OnUncheck` pour un booléen) ; une sortie (`TextInput.Text`, `Toggle.Value`, `Checkbox.Checked`, `DatePicker.SelectedDate`…, contrôles classiques et modernes) vaut la valeur saisie, sinon son entrée (`Default`, `DefaultDate`) ; `Reset` efface la saisie ;
+- listes (`DropDown`, `ComboBox`, `Radio`, `ListBox`, et leurs versions modernes, `TabList`) : `Selected` et `SelectedItems` d'après `Items` et l'entrée par défaut (`Default`, `DefaultSelectedItems`), la première ligne pour une liste déroulante ; `SetProperty(dd.Selected, {…})` ;
+- galeries : `ThisItem` (avec `IsSelected`), `Selected` (choisie, sinon `Default`, sinon la première ligne), `AllItems`, `AllItemsCount` ; `Select(galerie, ligne, contrôle?)` sélectionne la ligne et joue le `OnSelect` du contrôle dans cette ligne ; un contrôle de galerie lu hors de sa ligne vaut celui de la ligne sélectionnée ;
+- formulaires : `ThisItem` des cartes (`Item`, vide en mode New), `Mode`, `Updates` (`Update` de chaque carte, par `DataField`), `Unsaved`, `LastSubmit`, `Error` ; `SubmitForm` (`Patch` en mode Edit, `Collect` en mode New, puis `OnSuccess` ou `OnFailure` ; le formulaire passe en Edit sur l'enregistrement soumis), `NewForm`, `EditForm`, `ViewForm`, `ResetForm` ;
+- `Set`, `UpdateContext`, `Navigate` (avec contexte, `OnHidden` / `OnVisible`), `Back`, `Select`, `Collect`, `ClearCollect`, `Patch`, `Remove`, `Filter`…, formules nommées de `App.Formulas` ;
 - `Trace` et `Notify` journalisés ; sans effet : `Launch`, `Copy`, `Download`, `Print`, `Exit`, `SetFocus`, `Concurrent` ; `Param` vide.
 
-Hors champ pour l'instant : galeries et formulaires (`ThisItem`, `Selected`, `SubmitForm`), composants, connecteurs et données Dataverse réelles, `App.ActiveScreen`. Une formule qui en dépend fait échouer le cas avec son erreur. Test du runtime : `node engine/fx/runtime-test.mjs` (app `engine/fx/fixtures/apps/Runtime`).
+Hors champ pour l'instant : composants, timers, validation des formulaires (`Valid` toujours vrai), galeries imbriquées (`Items` de la galerie intérieure sans `ThisItem` de l'extérieure), connecteurs et données Dataverse réelles, `App.ActiveScreen`. Une formule qui en dépend fait échouer le cas avec son erreur. Test du runtime : `node engine/fx/runtime-test.mjs` (app `engine/fx/fixtures/apps/Runtime`).
 
 ## Identifiants et stabilité
 
@@ -106,4 +109,4 @@ AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplet
 - **Exécution locale** : limitée à ce que couvre le runtime (« Exécution locale ») ; Studio et le play link restent la référence.
 - Les tests ne sont pas extraits en pa.yaml et n'apparaissent pas dans les sources `Src/` : tout passe par le `.msapr`.
 
-Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur), `engine/fx/Runtime.cs` et `TestRunner.cs` (exécution locale).
+Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur), `engine/fx/Runtime.cs`, `RuntimeControls.cs` et `TestRunner.cs` (exécution locale).

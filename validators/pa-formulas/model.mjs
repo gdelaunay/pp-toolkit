@@ -16,12 +16,18 @@ const APP_OUTPUTS = { Width: 'Number', Height: 'Number', Size: 'Number', DesignW
 const keyOf = (pair) => String(pair.key?.value ?? pair.key);
 const pairs = (map) => (isMap(map) ? map.items : []);
 
+// Enums des sorties dont le catalogue ne donne pas le nom (et sans entrée du même nom) : formulaire
+const OUTPUT_ENUMS = { Mode: 'FormMode', ErrorKind: 'ErrorKind' };
+
 // Type d'une propriété pour le moteur : nom du catalogue, Enum:<nom> pour un enum
-const typeOf = (def) => (def?.type === 'Enum' && def.enum ? `Enum:${def.enum}` : def?.type ?? 'Untyped');
+const typeOf = (def, name) => {
+  const enumName = def?.enum ?? (def?.type === 'Enum' ? OUTPUT_ENUMS[name] : undefined);
+  return def?.type === 'Enum' && enumName ? `Enum:${enumName}` : def?.type ?? 'Untyped';
+};
 
 function readable(...maps) {
   const props = {};
-  for (const map of maps) for (const [name, def] of Object.entries(map ?? {})) if (def.type !== 'Behavior' && def.type !== 'Formulas' && !/^On[A-Z]/.test(name)) props[name] ??= typeOf(def);
+  for (const map of maps) for (const [name, def] of Object.entries(map ?? {})) if (def.type !== 'Behavior' && def.type !== 'Formulas' && !/^On[A-Z]/.test(name)) props[name] ??= typeOf(def, name);
   return props;
 }
 

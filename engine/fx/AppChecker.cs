@@ -102,6 +102,7 @@ sealed class AppChecker
     public IReadOnlyDictionary<string, FormulaType?> NamedTypes => _named;
     public IReadOnlyDictionary<string, Dictionary<string, FormulaType?>> ContextTypes => _contexts;
     public RecordType RecordOf(Element e) => Record(e);
+    public TableType? ItemsOf(string name) => Items(name);
     public static RecordType TestCaseResultType => TestCaseResult;
     public static RecordType TestSuiteResultType => TestSuiteResult;
     public static List<(string Name, string Text, int Offset)> NamedFormulas(Rule rule) => NamedFormulaTexts(rule, out _);
