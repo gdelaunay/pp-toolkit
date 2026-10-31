@@ -102,7 +102,8 @@ function checkFile(file, ctx) {
       return;
     }
     if (isExpression(target) || typeof target !== 'object') return;
-    for (const name of spec.inputs.required ?? []) {
+    // Certains manifestes ont required: true (entrée obligatoire) au lieu d'une liste de champs
+    for (const name of Array.isArray(spec.inputs.required) ? spec.inputs.required : []) {
       if (target[name] === undefined) report(targetPath, 'error', 'inputs', `${key} : entrée obligatoire '${name}' absente`);
     }
     for (const [name, s] of Object.entries(spec.inputs.properties ?? {})) {
@@ -295,7 +296,8 @@ function checkFile(file, ctx) {
     const params = node.inputs?.parameters ?? {};
     const paramsPath = pointer(pointer(path, 'inputs'), 'parameters');
     for (const [name, p] of Object.entries(op.params)) {
-      if (p.required && params[name] === undefined) report(paramsPath, 'error', 'connector', `${api}/${host.operationId} : paramètre obligatoire '${name}' absent`);
+      // Objet dynamique (item) : fourni champ par champ (item/pptst_titre)
+      if (p.required && params[name] === undefined && !Object.keys(params).some((k) => k.startsWith(`${name}/`))) report(paramsPath, 'error', 'connector', `${api}/${host.operationId} : paramètre obligatoire '${name}' absent`);
     }
     const dynamic = op.dynamic ?? [];
     for (const name of Object.keys(params)) {
