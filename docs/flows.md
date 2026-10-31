@@ -13,7 +13,7 @@ pp flows connectors refresh    # liste des connecteurs → reference/flows/conne
 pp flows connectors get <shared_x…>   # opérations d'un connecteur → reference/flows/connectors/<nom>.json
 ```
 
-`--env` choisit l'environnement (défaut : dev). `pp check` affiche aussi l'état des flows.
+`--env` choisit l'environnement (défaut : dev). `pp check` affiche aussi l'état des flows. `pp validate --file <flow>.json` (ou son `.json.data.xml`) ne valide que ce flow.
 
 ## Créer un flow
 
