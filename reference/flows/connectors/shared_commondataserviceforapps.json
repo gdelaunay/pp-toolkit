@@ -1,0 +1,2980 @@
+{
+ "name": "shared_commondataserviceforapps",
+ "displayName": "Microsoft Dataverse",
+ "publisher": "Microsoft",
+ "tier": "Premium",
+ "operations": {
+  "GetOrganizations": {
+   "summary": "Get organizations",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/organizations",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "value"
+   ]
+  },
+  "GetOrganizationsTest": {
+   "summary": "Get organizations test",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/organizationsTest",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "value"
+   ]
+  },
+  "GetMetadataForGetEntity": {
+   "summary": "Get table metadata",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/entities/{entityName}",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "selectedEntityAttributes": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Select Query"
+    },
+    "expandEntityAttributes": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Expand Query"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForGetEntityWithOrganization": {
+   "summary": "Get table metadata based on environment",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/entities/{entityName}",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "selectedEntityAttributes": {
+     "type": "string",
+     "summary": "Select Query"
+    },
+    "expandEntityAttributes": {
+     "type": "string",
+     "summary": "Expand Query"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForGetEntityCUDTrigger": {
+   "summary": "Get table metadata",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/entities/{entityName}/cudtrigger",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForGetEntityCUDTriggerWithOrganization": {
+   "summary": "Get table metadata",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/entities/{entityName}/cudtrigger",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetActivityPartyAttributes": {
+   "summary": "Get activity party attributes",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/entities/{entityName}/activityparties",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": []
+  },
+  "GetActivityPartyAttributesWithOrganization": {
+   "summary": "Get activity party attributes based on environment",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/$metadata.json/GetEntityListEnum/GetActivityPartyAttributesWithOrganization",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "body/entityName": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": []
+  },
+  "GetMetadataForPostEntity": {
+   "summary": "Get table metadata - Post",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/entities/{entityName}/postitem",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForPostEntityWithOrganization": {
+   "summary": "Get table metadata based on environment - Post",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/entities/{entityName}/postitem",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForPatchEntity": {
+   "summary": "Get table metadata - Patch",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/entities/{entityName}/patchitem",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForPatchEntityWithOrganization": {
+   "summary": "Get table metadata based on environment - Patch",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/entities/{entityName}/patchitem",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetEntityRelationships": {
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/entities/{entityName}/relationships",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetEntityRelationshipsWithOrganization": {
+   "summary": "Get entity relationships based on environment",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/$metadata.json/GetEntityListEnum/GetEntityRelationshipsWithOrganization",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "body/entityName": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetAttributeFilters": {
+   "summary": "Get attribute filters",
+   "method": "get",
+   "path": "/{connectionId}/entities/{entityName}/attributefilters",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "attributeTypeNames": {
+     "type": "array",
+     "visibility": "advanced",
+     "summary": "Attribute type names"
+    }
+   },
+   "response": null
+  },
+  "GetAttributeFiltersWithOrganization": {
+   "summary": "Get attribute filters based on environment",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/$metadata.json/GetEntityListEnum/GetAttributeFiltersWithOrganization",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "body/entityName": {
+     "type": "string",
+     "required": true
+    },
+    "body/attributeTypeNames": {
+     "type": "array",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "GetScopeFilters": {
+   "summary": "Get scope filters",
+   "method": "get",
+   "path": "/{connectionId}/entities/{entityName}/scopefilters",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": null
+  },
+  "GetScopeFiltersWithOrganization": {
+   "summary": "Get scope filters based on environment",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/$metadata.json/GetEntityListEnum/GetScopeFiltersWithOrganization",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "body/entityName": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": []
+  },
+  "GetOptionSetMetadata": {
+   "summary": "Retrieves the metadata for option set attribute metadata",
+   "method": "get",
+   "path": "/{connectionId}/entities/{entityName}/attributes/{attributeMetadataId}/optionSets/{type}",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "attributeMetadataId": {
+     "type": "string",
+     "required": true,
+     "summary": "The attribute"
+    },
+    "type": {
+     "type": "string",
+     "required": true,
+     "summary": "type of option set"
+    }
+   },
+   "response": []
+  },
+  "GetOptionSetMetadataWithOrganization": {
+   "summary": "Retrieves the metadata for option set attribute metadata based on environment",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/$metadata.json/GetEntityListEnum/GetOptionSetMetadataWithOrganization",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "body/entityName": {
+     "type": "string",
+     "required": true
+    },
+    "body/attributeMetadataId": {
+     "type": "string",
+     "required": true
+    },
+    "body/type": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": []
+  },
+  "GetOptionSetMetadataWithEntitySetName": {
+   "summary": "Retrieves the metadata for option set attribute metadata",
+   "method": "get",
+   "path": "/{connectionId}/entities/{entityName}/attributes/{attributeMetadataId}/optionSets/{type}/entitysetname",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "attributeMetadataId": {
+     "type": "string",
+     "required": true,
+     "summary": "The attribute"
+    },
+    "type": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of option set"
+    }
+   },
+   "response": []
+  },
+  "GetOptionSetMetadataWithEntitySetNameWithOrganization": {
+   "summary": "Retrieves the metadata for option set attribute metadata based on environment",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/$metadata.json/GetEntityListEnum/GetOptionSetMetadataWithEntitySetNameWithOrganization",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "body/entityName": {
+     "type": "string",
+     "required": true
+    },
+    "body/attributeMetadataId": {
+     "type": "string",
+     "required": true
+    },
+    "body/type": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": []
+  },
+  "GetEntities": {
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.1/EntityDefinitions",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "value"
+   ]
+  },
+  "GetEntitiesWithOrganization": {
+   "method": "post",
+   "path": "/{connectionId}/v1.0/$metadata.json/GetEntityListEnum/GetEntitiesWithOrganization",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "SubscribeWebhookTrigger": {
+   "summary": "When a row is added, modified or deleted",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1/callbackregistrations",
+   "trigger": "single",
+   "visibility": "important",
+   "params": {
+    "Consistency": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Consistency"
+    },
+    "catalog": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "catalog"
+    },
+    "category": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "category"
+    },
+    "subscriptionRequest/version": {
+     "type": "integer",
+     "visibility": "internal",
+     "summary": "Table version"
+    },
+    "subscriptionRequest/url": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Notification url"
+    },
+    "subscriptionRequest/name": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Name"
+    },
+    "subscriptionRequest/message": {
+     "type": "integer",
+     "required": true,
+     "visibility": "important",
+     "summary": "Change type"
+    },
+    "subscriptionRequest/entityname": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Table name"
+    },
+    "subscriptionRequest/sdkmessagename": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Action name"
+    },
+    "subscriptionRequest/scope": {
+     "type": "integer",
+     "required": true,
+     "visibility": "important",
+     "summary": "Scope"
+    },
+    "subscriptionRequest/filteringattributes": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Select columns"
+    },
+    "subscriptionRequest/filterexpression": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Filter rows"
+    },
+    "subscriptionRequest/postponeuntil": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Delay until"
+    },
+    "subscriptionRequest/runas": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Run as"
+    }
+   },
+   "response": null
+  },
+  "SubscribeWebhookTriggerWithOrganization": {
+   "summary": "When a row is added, modified, or deleted in selected environment",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1.0/callbackregistrations",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "Consistency": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Consistency"
+    },
+    "catalog": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "catalog"
+    },
+    "category": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "category"
+    },
+    "subscriptionRequest/version": {
+     "type": "integer",
+     "visibility": "internal",
+     "summary": "Table version"
+    },
+    "subscriptionRequest/url": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Notification url"
+    },
+    "subscriptionRequest/name": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Name"
+    },
+    "subscriptionRequest/message": {
+     "type": "integer",
+     "required": true,
+     "visibility": "important",
+     "summary": "Change type"
+    },
+    "subscriptionRequest/entityname": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Table name"
+    },
+    "subscriptionRequest/sdkmessagename": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Action name"
+    },
+    "subscriptionRequest/scope": {
+     "type": "integer",
+     "required": true,
+     "visibility": "important",
+     "summary": "Scope"
+    },
+    "subscriptionRequest/filteringattributes": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Select columns"
+    },
+    "subscriptionRequest/filterexpression": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Filter rows"
+    },
+    "subscriptionRequest/postponeuntil": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Delay until"
+    },
+    "subscriptionRequest/runas": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Run as"
+    }
+   },
+   "response": null
+  },
+  "ListRecords": {
+   "summary": "List rows",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Select columns"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Filter rows"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Sort By"
+    },
+    "$expand": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Expand Query"
+    },
+    "fetchXml": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Fetch Xml Query"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "important",
+     "summary": "Row count"
+    },
+    "$skiptoken": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Skip token"
+    },
+    "partitionId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Partition ID"
+    }
+   },
+   "response": [
+    "value",
+    "@odata.nextLink"
+   ]
+  },
+  "CreateRecord": {
+   "summary": "Add a new row",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "ListRecordsWithOrganization": {
+   "summary": "List rows from selected environment",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "MSCRM.IncludeMipSensitivityLabel": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Extract Sensitivity Label"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Select columns"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Filter rows"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Sort By"
+    },
+    "$expand": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Expand Query"
+    },
+    "fetchXml": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Fetch Xml Query"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "important",
+     "summary": "Row count"
+    },
+    "$skiptoken": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Skip token"
+    },
+    "partitionId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Partition ID"
+    }
+   },
+   "response": [
+    "value",
+    "@odata.nextLink"
+   ]
+  },
+  "CreateRecordWithOrganization": {
+   "summary": "Add a new row to selected environment",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "GetItem": {
+   "summary": "Get a row by ID",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}({recordId})",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Select columns"
+    },
+    "$expand": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Expand Query"
+    },
+    "partitionId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Partition Id"
+    }
+   },
+   "response": null
+  },
+  "DeleteRecord": {
+   "summary": "Delete a row",
+   "method": "delete",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}({recordId})",
+   "visibility": "important",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "partitionId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Partition Id"
+    }
+   },
+   "response": null
+  },
+  "UpdateRecord": {
+   "summary": "Upsert a row",
+   "method": "patch",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}({recordId})",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "UpdateOnlyRecord": {
+   "summary": "Update a row",
+   "method": "patch",
+   "path": "/{connectionId}/api/data/v9.2/{entityName}({recordId})",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "If-Match": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "If-Match"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "GetItemWithOrganization": {
+   "summary": "Get a row by ID from selected environment",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}({recordId})",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "MSCRM.IncludeMipSensitivityLabel": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Extract Sensitivity Label"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Select columns"
+    },
+    "$expand": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Expand Query"
+    },
+    "partitionId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Partition Id"
+    }
+   },
+   "response": null
+  },
+  "DeleteRecordWithOrganization": {
+   "summary": "Delete a row from selected environment",
+   "method": "delete",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}({recordId})",
+   "visibility": "important",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "partitionId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Partition Id"
+    }
+   },
+   "response": null
+  },
+  "UpdateRecordWithOrganization": {
+   "summary": "Upsert a row in selected environment",
+   "method": "patch",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}({recordId})",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "UpdateOnlyRecordWithOrganization": {
+   "summary": "Update a row in selected environment",
+   "method": "patch",
+   "path": "/{connectionId}/api/data/v9.2.0/{entityName}({recordId})",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Accept"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return Full Metadata"
+    },
+    "If-Match": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "If-Match"
+    },
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "Predict": {
+   "summary": "Predict",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.0/msdyn_aimodels({modelId})/Microsoft.Dynamics.CRM.Predict",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "modelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Model"
+    },
+    "item/version": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Api version"
+    },
+    "item/request": {
+     "type": "string",
+     "required": true,
+     "summary": "Request Payload"
+    }
+   },
+   "response": [
+    "response"
+   ]
+  },
+  "GetPredictionSchema": {
+   "summary": "Get schema for predict operation",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/api/data/v9.1/msdyn_aimodels({recordId})/Microsoft.Dynamics.CRM.PredictionSchema",
+   "visibility": "internal",
+   "params": {
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Model"
+    },
+    "predictionMode": {
+     "type": "string",
+     "summary": "Prediction Mode"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "PredictV2": {
+   "summary": "Predict using AI Builder models",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1/msdyn_aimodels({recordId})/Microsoft.Dynamics.CRM.Predict",
+   "visibility": "internal",
+   "params": {
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Model name"
+    },
+    "Prefer": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Prefer"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "AddToFeedbackLoop": {
+   "summary": "Add to feedback loop of AI Builder models (Preview)",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1/msdyn_aimodels({recordId})/Microsoft.Dynamics.CRM.AddToFeedbackLoop",
+   "visibility": "internal",
+   "params": {
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Model name"
+    },
+    "item/predictionInput/@odata.type": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "item/predictionInput/base64Encoded": {
+     "type": "string",
+     "summary": "Prediction Input File"
+    },
+    "item/predictionInput/inputText": {
+     "type": "string",
+     "summary": "Prediction Input Text"
+    },
+    "item/inputName": {
+     "type": "string",
+     "summary": "Input Name"
+    },
+    "item/predictionOutput": {
+     "type": "string",
+     "summary": "Infer Output"
+    },
+    "item/source": {
+     "type": "string",
+     "visibility": "internal"
+    }
+   },
+   "response": null
+  },
+  "PredictByReference": {
+   "summary": "Predict By Reference",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1/msdyn_aimodels({recordId})/Microsoft.Dynamics.CRM.PredictByReference",
+   "visibility": "internal",
+   "params": {
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Model"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "AssociateEntities": {
+   "summary": "Relate rows",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}({recordId})/{associationEntityRelationship}/$ref",
+   "visibility": "important",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "associationEntityRelationship": {
+     "type": "string",
+     "required": true,
+     "summary": "Relationship"
+    },
+    "item/@odata.id": {
+     "type": "string",
+     "required": true,
+     "summary": "Relate with"
+    }
+   },
+   "response": null
+  },
+  "DisassociateEntities": {
+   "summary": "Unrelate rows",
+   "method": "delete",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}({recordId})/{associationEntityRelationship}/$ref",
+   "visibility": "important",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "associationEntityRelationship": {
+     "type": "string",
+     "required": true,
+     "summary": "Relationship"
+    },
+    "$id": {
+     "type": "string",
+     "required": true,
+     "summary": "Unrelate with"
+    }
+   },
+   "response": null
+  },
+  "AssociateEntitiesWithOrganization": {
+   "summary": "Relate rows in selected environment",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}({recordId})/{associationEntityRelationship}/$ref",
+   "visibility": "important",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "associationEntityRelationship": {
+     "type": "string",
+     "required": true,
+     "summary": "Relationship"
+    },
+    "item/@odata.id": {
+     "type": "string",
+     "required": true,
+     "summary": "Relate with"
+    }
+   },
+   "response": null
+  },
+  "DisassociateEntitiesWithOrganization": {
+   "summary": "Unrelate rows in selected environment",
+   "method": "delete",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}({recordId})/{associationEntityRelationship}/$ref",
+   "visibility": "important",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "associationEntityRelationship": {
+     "type": "string",
+     "required": true,
+     "summary": "Relationship"
+    },
+    "$id": {
+     "type": "string",
+     "required": true,
+     "summary": "Unrelate with"
+    }
+   },
+   "response": null
+  },
+  "GetMetadataForUnboundActionInput": {
+   "summary": "Get metadata for unbound action input",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/flow/api/data/v9.1/{actionName}/inputs",
+   "visibility": "internal",
+   "params": {
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForUnboundActionInputWithOrganization": {
+   "summary": "Get metadata for unbound action input based on environment",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/actions/unbound/{actionName}/inputs",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForBoundActionInput": {
+   "summary": "Get metadata for bound action input",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/api/data/v9.1/{entityName}/{actionName}/inputs",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForBoundActionInputWithOrganization": {
+   "summary": "Get metadata for bound action input based on environment",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/actions/bound/{entityName}/{actionName}/inputs",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForBoundOrUnboundActionInput": {
+   "summary": "Get metadata for bound or unbound action input",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/api/data/v9.2/{entityName}/{actionName}/asyncinputs",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForBoundOrUnboundActionResponse": {
+   "summary": "Get metadata for bound or unbound action response",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/api/data/v9.2/{entityName}/{actionName}/asyncresponse",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForUnboundActionResponse": {
+   "summary": "Get metadata for unbound action response",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/flow/api/data/v9.1/{actionName}/response",
+   "visibility": "internal",
+   "params": {
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForUnboundActionResponseWithOrganization": {
+   "summary": "Get metadata for unbound action response based on environment",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/actions/unbound/{actionName}/response",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForBoundActionResponse": {
+   "summary": "Get metadata for bound action response",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/api/data/v9.1/{entityName}/{actionName}/response",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMetadataForBoundActionResponseWithOrganization": {
+   "summary": "Get metadata for bound action response based on environment",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/$metadata.json/actions/bound/{entityName}/{actionName}/response",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetUnboundActions": {
+   "method": "get",
+   "path": "/{connectionId}/flow/api/data/v9.1/actions",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "value"
+   ]
+  },
+  "GetUnboundActionsWithOrganization": {
+   "summary": "Get unbound actions based on environment",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/$metadata.json/GetActionListEnum/GetUnboundActionsWithOrganization",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetBoundActions": {
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}/actions",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetBoundActionsWithOrganization": {
+   "summary": "Get bound actions based on environment",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/$metadata.json/GetActionListEnum/GetBoundActionsWithOrganization",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "Environment"
+    },
+    "body/entityName": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "PerformUnboundAction": {
+   "summary": "Perform an unbound action",
+   "method": "post",
+   "path": "/{connectionId}/flow/api/data/v9.1/{actionName}",
+   "visibility": "important",
+   "params": {
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    },
+    "item": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "PerformUnboundActionWithOrganization": {
+   "summary": "Perform an unbound action in selected environment",
+   "method": "post",
+   "path": "/{connectionId}/flow/api/data/v9.1.0/{actionName}",
+   "visibility": "important",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    },
+    "item": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "PerformBoundAction": {
+   "summary": "Perform a bound action",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}({recordId})/{actionName}",
+   "visibility": "important",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "item": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "PerformBoundActionWithOrganization": {
+   "summary": "Perform a bound action in selected environment",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}({recordId})/{actionName}",
+   "visibility": "important",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action Name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "item": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "RecordSelected": {
+   "summary": "When a row is selected",
+   "method": "get",
+   "path": "/{connectionId}/hybridtriggers/entities/{entityName}/onrecordselected",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table Name"
+    }
+   },
+   "response": null
+  },
+  "ExecuteChangeset": {
+   "summary": "Perform a changeset request",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1/$batch",
+   "params": {},
+   "response": null
+  },
+  "UpdateEntityFileImageFieldContent": {
+   "summary": "Upload a file or an image",
+   "method": "put",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}({recordId})/{fileImageFieldName}",
+   "visibility": "important",
+   "params": {
+    "content-type": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Content-Type"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "fileImageFieldName": {
+     "type": "string",
+     "required": true,
+     "summary": "Column name"
+    },
+    "item": {
+     "type": "string",
+     "required": true
+    },
+    "x-ms-file-name": {
+     "type": "string",
+     "required": true,
+     "visibility": "advanced",
+     "summary": "Content name"
+    }
+   },
+   "response": null
+  },
+  "UpdateEntityFileImageFieldContentWithOrganization": {
+   "summary": "Upload a file or an image to selected environment",
+   "method": "put",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}({recordId})/{fileImageFieldName}",
+   "visibility": "important",
+   "params": {
+    "content-type": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Content-Type"
+    },
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "fileImageFieldName": {
+     "type": "string",
+     "required": true,
+     "summary": "Column name"
+    },
+    "item": {
+     "type": "string",
+     "required": true
+    },
+    "x-ms-file-name": {
+     "type": "string",
+     "required": true,
+     "visibility": "advanced",
+     "summary": "Content name"
+    }
+   },
+   "response": null
+  },
+  "GetEntityFileImageFieldContent": {
+   "summary": "Download a file or an image",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}({recordId})/{fileImageFieldName}/$value",
+   "visibility": "important",
+   "params": {
+    "Range": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Range"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "fileImageFieldName": {
+     "type": "string",
+     "required": true,
+     "summary": "Column name"
+    },
+    "size": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Image size"
+    }
+   },
+   "response": null
+  },
+  "GetEntityFileImageFieldContentWithOrganization": {
+   "summary": "Download a file or an image from selected environment",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.1.0/{entityName}({recordId})/{fileImageFieldName}/$value",
+   "visibility": "important",
+   "params": {
+    "Range": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Range"
+    },
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "recordId": {
+     "type": "string",
+     "required": true,
+     "summary": "Row ID"
+    },
+    "fileImageFieldName": {
+     "type": "string",
+     "required": true,
+     "summary": "Column name"
+    },
+    "size": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Image size"
+    }
+   },
+   "response": null
+  },
+  "FlowStepRun": {
+   "summary": "When a flow step is run from a business process flow",
+   "method": "get",
+   "path": "/{connectionId}/hybridtriggers/onflowsteprun",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "entity"
+   ]
+  },
+  "GetRelevantRows": {
+   "summary": "Search rows (preview)",
+   "method": "post",
+   "path": "/{connectionId}/api/search/v1.0/query",
+   "visibility": "important",
+   "params": {
+    "SearchRequest/search": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Search term"
+    },
+    "SearchRequest/searchtype": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Search type"
+    },
+    "SearchRequest/searchmode": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Search mode"
+    },
+    "SearchRequest/top": {
+     "type": "integer",
+     "visibility": "important",
+     "summary": "Row count"
+    },
+    "SearchRequest/filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Row filter"
+    },
+    "SearchRequest/entities": {
+     "type": "array",
+     "visibility": "advanced",
+     "summary": "Table filter"
+    },
+    "SearchRequest/orderby": {
+     "type": "array",
+     "visibility": "advanced",
+     "summary": "Sort by"
+    },
+    "SearchRequest/facets": {
+     "type": "array",
+     "visibility": "advanced",
+     "summary": "Facet query"
+    },
+    "SearchRequest/skip": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Skip rows"
+    },
+    "SearchRequest/returntotalrecordcount": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Return row count"
+    }
+   },
+   "response": [
+    "value",
+    "totalrecordcount",
+    "facets"
+   ]
+  },
+  "ListSemanticModels": {
+   "summary": "List semantic models",
+   "method": "get",
+   "path": "/{connectionId}/api/iq/v1.0/semanticmodel",
+   "visibility": "important",
+   "params": {
+    "include": {
+     "type": "string",
+     "enum": [
+      "botinfo"
+     ],
+     "visibility": "advanced",
+     "summary": "Include agent information"
+    }
+   },
+   "response": [
+    "data"
+   ]
+  },
+  "CreateSemanticModel": {
+   "summary": "Create semantic model",
+   "method": "post",
+   "path": "/{connectionId}/api/iq/v1.0/semanticmodel",
+   "visibility": "important",
+   "params": {
+    "CreateSemanticModelRequest/uniqueName": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Unique name"
+    },
+    "CreateSemanticModelRequest/tables": {
+     "type": "array",
+     "required": true,
+     "visibility": "important",
+     "summary": "Tables"
+    }
+   },
+   "response": [
+    "data",
+    "message"
+   ]
+  },
+  "ListSemanticModelsWithOrganization": {
+   "summary": "List semantic models from selected environment",
+   "method": "get",
+   "path": "/{connectionId}/api/iq/v1.0.0/semanticmodel",
+   "visibility": "important",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "include": {
+     "type": "string",
+     "enum": [
+      "botinfo"
+     ],
+     "visibility": "advanced",
+     "summary": "Include agent information"
+    }
+   },
+   "response": [
+    "data"
+   ]
+  },
+  "CreateSemanticModelWithOrganization": {
+   "summary": "Create semantic model from selected environment",
+   "method": "post",
+   "path": "/{connectionId}/api/iq/v1.0.0/semanticmodel",
+   "visibility": "important",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "CreateSemanticModelRequest/uniqueName": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Unique name"
+    },
+    "CreateSemanticModelRequest/tables": {
+     "type": "array",
+     "required": true,
+     "visibility": "important",
+     "summary": "Tables"
+    }
+   },
+   "response": [
+    "data",
+    "message"
+   ]
+  },
+  "DeleteSemanticModel": {
+   "summary": "Delete semantic model",
+   "method": "delete",
+   "path": "/{connectionId}/api/iq/v1.0/semanticmodel/{id}",
+   "visibility": "important",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Semantic model ID"
+    }
+   },
+   "response": [
+    "data",
+    "message"
+   ]
+  },
+  "DeleteSemanticModelWithOrganization": {
+   "summary": "Delete semantic model from selected environment",
+   "method": "delete",
+   "path": "/{connectionId}/api/iq/v1.0.0/semanticmodel/{id}",
+   "visibility": "important",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Semantic model ID"
+    }
+   },
+   "response": [
+    "data",
+    "message"
+   ]
+  },
+  "AskUsingSemanticModel": {
+   "summary": "Ask using semantic model",
+   "method": "post",
+   "path": "/{connectionId}/api/iq/v1.0/ask",
+   "visibility": "important",
+   "params": {
+    "AskRequest/query": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Question"
+    },
+    "AskRequest/semanticModelName": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Semantic model name"
+    },
+    "AskRequest/searchMode": {
+     "type": "string",
+     "enum": [
+      "Auto",
+      "QuickResponse",
+      "ThinkDeeper"
+     ],
+     "visibility": "advanced",
+     "summary": "Search mode"
+    },
+    "AskRequest/count": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Row count"
+    },
+    "AskRequest/pagingToken": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Paging token"
+    }
+   },
+   "response": [
+    "rawResult",
+    "citationLinks",
+    "summary",
+    "totalResultCount",
+    "pagingToken"
+   ]
+  },
+  "AskUsingSemanticModelWithOrganization": {
+   "summary": "Ask using semantic model from selected environment",
+   "method": "post",
+   "path": "/{connectionId}/api/iq/v1.0.0/ask",
+   "visibility": "important",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Environment"
+    },
+    "AskRequest/query": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Question"
+    },
+    "AskRequest/semanticModelName": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Semantic model name"
+    },
+    "AskRequest/searchMode": {
+     "type": "string",
+     "enum": [
+      "Auto",
+      "QuickResponse",
+      "ThinkDeeper"
+     ],
+     "visibility": "advanced",
+     "summary": "Search mode"
+    },
+    "AskRequest/count": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Row count"
+    },
+    "AskRequest/pagingToken": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Paging token"
+    }
+   },
+   "response": [
+    "rawResult",
+    "citationLinks",
+    "summary",
+    "totalResultCount",
+    "pagingToken"
+   ]
+  },
+  "GetCatalogs": {
+   "summary": "Get catalogs",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.2/catalogs",
+   "visibility": "internal",
+   "params": {},
+   "response": []
+  },
+  "GetCategories": {
+   "summary": "Get categories",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.2/catalog/{catalog}/categories",
+   "visibility": "internal",
+   "params": {
+    "catalog": {
+     "type": "string",
+     "required": true,
+     "summary": "Catalog name"
+    }
+   },
+   "response": []
+  },
+  "GetEntitiesForActionTrigger": {
+   "summary": "Get tables for action trigger",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.2/catalog/{catalog}/category/{category}/entitiesForActionTrigger",
+   "visibility": "internal",
+   "params": {
+    "catalog": {
+     "type": "string",
+     "required": true,
+     "summary": "Catalog name"
+    },
+    "category": {
+     "type": "string",
+     "required": true,
+     "summary": "Category name"
+    }
+   },
+   "response": []
+  },
+  "GetEntitiesForBackgroundOperations": {
+   "summary": "Tables for all types of Custom APIs, including the 'none' global entity",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.2/catalog/{catalog}/category/{category}/entitiesForBackgroundOperations",
+   "visibility": "internal",
+   "params": {
+    "catalog": {
+     "type": "string",
+     "required": true,
+     "summary": "Catalog name"
+    },
+    "category": {
+     "type": "string",
+     "required": true,
+     "summary": "Category name"
+    }
+   },
+   "response": []
+  },
+  "GetActionsForActionTrigger": {
+   "summary": "Get actions for action trigger",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.2/catalog/{catalog}/category/{category}/entityForActionTrigger/{entity}/actions",
+   "visibility": "internal",
+   "params": {
+    "catalog": {
+     "type": "string",
+     "required": true,
+     "summary": "Catalog name"
+    },
+    "category": {
+     "type": "string",
+     "required": true,
+     "summary": "Category name"
+    },
+    "entity": {
+     "type": "string",
+     "required": true,
+     "summary": "Name of the table"
+    }
+   },
+   "response": []
+  },
+  "GetMetadataForActionInputAndResponseForWhenAnActionIsPerformedTrigger": {
+   "summary": "Get action metadata",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/whenAnActionIsPerformedEntity/{entityName}/whenAnActionIsPerformedAction/{actionName}",
+   "visibility": "internal",
+   "params": {
+    "entityName": {
+     "type": "string",
+     "required": true,
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "summary": "Action name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "BusinessEventsTrigger": {
+   "summary": "When an action is performed",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.2/callbackregistrations",
+   "trigger": "single",
+   "visibility": "important",
+   "params": {
+    "Consistency": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Consistency"
+    },
+    "catalog": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Catalog"
+    },
+    "category": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Category"
+    },
+    "subscriptionRequest/version": {
+     "type": "integer",
+     "visibility": "internal",
+     "summary": "Table version"
+    },
+    "subscriptionRequest/url": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Notification url"
+    },
+    "subscriptionRequest/name": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Name"
+    },
+    "subscriptionRequest/scope": {
+     "type": "integer",
+     "visibility": "internal",
+     "summary": "Scope"
+    },
+    "subscriptionRequest/entityname": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Table name"
+    },
+    "subscriptionRequest/sdkmessagename": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Action name"
+    }
+   },
+   "response": null
+  },
+  "PerformBackgroundOperation": {
+   "summary": "Perform a background operation (preview)",
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.2/{actionName}",
+   "visibility": "important",
+   "params": {
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "Consistency": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Consistency"
+    },
+    "x-ms-dyn-callback-url": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "catalog": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Catalog"
+    },
+    "category": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Category"
+    },
+    "entityName": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Table name"
+    },
+    "actionName": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Action name"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "GetBackgroundOperations": {
+   "summary": "Get async actions",
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.2/GetBackgroundOperations(catalogUniqueName='{catalog}',categoryUniqueName='{category}',entityLogicalName='{entity}')",
+   "visibility": "internal",
+   "params": {
+    "catalog": {
+     "type": "string",
+     "required": true,
+     "summary": "Catalog name"
+    },
+    "category": {
+     "type": "string",
+     "required": true,
+     "summary": "Category name"
+    },
+    "entity": {
+     "type": "string",
+     "required": true,
+     "summary": "Entity name"
+    }
+   },
+   "response": []
+  },
+  "GetNextPageWithOrganization": {
+   "summary": "Follows nextLink to retrieve next page of data",
+   "method": "get",
+   "path": "/{connectionId}/nextLink",
+   "visibility": "internal",
+   "params": {
+    "organization": {
+     "type": "string",
+     "required": true,
+     "summary": "nextLink organization"
+    },
+    "next": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "nextLink continuation"
+    }
+   },
+   "response": null
+  },
+  "InvokeMCP": {
+   "summary": "Microsoft Dataverse MCP Server",
+   "method": "post",
+   "path": "/{connectionId}/api/mcp",
+   "visibility": "important",
+   "params": {
+    "Mcp-Session-Id": {
+     "type": "string",
+     "summary": "Session Id"
+    },
+    "queryRequest/jsonrpc": {
+     "type": "string"
+    },
+    "queryRequest/id": {
+     "type": "string"
+    },
+    "queryRequest/method": {
+     "type": "string"
+    },
+    "queryRequest/params": {
+     "type": "object"
+    },
+    "queryRequest/result": {
+     "type": "object"
+    },
+    "queryRequest/error": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "queryRequest/params",
+    "queryRequest/result",
+    "queryRequest/error"
+   ],
+   "response": null
+  },
+  "GetInvokeMCP": {
+   "summary": "GET - Microsoft Dataverse MCP Server",
+   "method": "get",
+   "path": "/{connectionId}/api/mcp",
+   "visibility": "internal",
+   "params": {
+    "Mcp-Session-Id": {
+     "type": "string",
+     "summary": "Session Id"
+    }
+   },
+   "response": null
+  },
+  "InvokeMCPPreview": {
+   "summary": "Microsoft Dataverse MCP Server (Preview)",
+   "method": "post",
+   "path": "/{connectionId}/api/mcp_preview",
+   "visibility": "important",
+   "params": {
+    "Mcp-Session-Id": {
+     "type": "string",
+     "summary": "Session Id"
+    },
+    "queryRequest/jsonrpc": {
+     "type": "string"
+    },
+    "queryRequest/id": {
+     "type": "string"
+    },
+    "queryRequest/method": {
+     "type": "string"
+    },
+    "queryRequest/params": {
+     "type": "object"
+    },
+    "queryRequest/result": {
+     "type": "object"
+    },
+    "queryRequest/error": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "queryRequest/params",
+    "queryRequest/result",
+    "queryRequest/error"
+   ],
+   "response": null
+  },
+  "GetInvokeMCPPreview": {
+   "summary": "GET - Microsoft Dataverse MCP Server (Preview)",
+   "method": "get",
+   "path": "/{connectionId}/api/mcp_preview",
+   "visibility": "internal",
+   "params": {
+    "Mcp-Session-Id": {
+     "type": "string",
+     "summary": "Session Id"
+    }
+   },
+   "response": null
+  },
+  "mcp_SalesMCPServer": {
+   "summary": "D365 Sales MCP Server (deprecated)",
+   "method": "post",
+   "path": "/{connectionId}/mcp/SalesMCPServer",
+   "visibility": "important",
+   "params": {
+    "queryRequest/jsonrpc": {
+     "type": "string"
+    },
+    "queryRequest/id": {
+     "type": "string"
+    },
+    "queryRequest/method": {
+     "type": "string"
+    },
+    "queryRequest/params": {
+     "type": "object"
+    },
+    "queryRequest/result": {
+     "type": "object"
+    },
+    "queryRequest/error": {
+     "type": "object"
+    },
+    "queryRequest/callbackEndpoint": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "sessionId": {
+     "type": "string"
+    }
+   },
+   "dynamic": [
+    "queryRequest/params",
+    "queryRequest/result",
+    "queryRequest/error"
+   ],
+   "response": [
+    "jsonrpc",
+    "id",
+    "method",
+    "params",
+    "result",
+    "error"
+   ]
+  },
+  "mcp_ServiceMCPServer": {
+   "summary": "D365 Service MCP Server (Deprecated)",
+   "method": "post",
+   "path": "/{connectionId}/mcp/ServiceMCPServer",
+   "visibility": "important",
+   "params": {
+    "queryRequest/jsonrpc": {
+     "type": "string"
+    },
+    "queryRequest/id": {
+     "type": "string"
+    },
+    "queryRequest/method": {
+     "type": "string"
+    },
+    "queryRequest/params": {
+     "type": "object"
+    },
+    "queryRequest/result": {
+     "type": "object"
+    },
+    "queryRequest/error": {
+     "type": "object"
+    },
+    "queryRequest/callbackEndpoint": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "sessionId": {
+     "type": "string"
+    }
+   },
+   "dynamic": [
+    "queryRequest/params",
+    "queryRequest/result",
+    "queryRequest/error"
+   ],
+   "response": [
+    "jsonrpc",
+    "id",
+    "method",
+    "params",
+    "result",
+    "error"
+   ]
+  },
+  "mcp_ERPMCPServer": {
+   "summary": "Dynamics 365 ERP MCP (Deprecated)",
+   "method": "post",
+   "path": "/{connectionId}/mcp/ERPMCPServer",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "queryRequest/jsonrpc": {
+     "type": "string"
+    },
+    "queryRequest/id": {
+     "type": "string"
+    },
+    "queryRequest/method": {
+     "type": "string"
+    },
+    "queryRequest/params": {
+     "type": "object"
+    },
+    "queryRequest/result": {
+     "type": "object"
+    },
+    "queryRequest/error": {
+     "type": "object"
+    },
+    "queryRequest/callbackEndpoint": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "sessionId": {
+     "type": "string"
+    }
+   },
+   "dynamic": [
+    "queryRequest/params",
+    "queryRequest/result",
+    "queryRequest/error"
+   ],
+   "response": [
+    "jsonrpc",
+    "id",
+    "method",
+    "params",
+    "result",
+    "error"
+   ]
+  },
+  "mcp_DataverseMCPServer": {
+   "summary": "Dataverse MCP Server (Deprecated)",
+   "method": "post",
+   "path": "/{connectionId}/mcp/DataverseMCPServer",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "queryRequest/jsonrpc": {
+     "type": "string"
+    },
+    "queryRequest/id": {
+     "type": "string"
+    },
+    "queryRequest/method": {
+     "type": "string"
+    },
+    "queryRequest/params": {
+     "type": "object"
+    },
+    "queryRequest/result": {
+     "type": "object"
+    },
+    "queryRequest/error": {
+     "type": "object"
+    },
+    "queryRequest/callbackEndpoint": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "sessionId": {
+     "type": "string"
+    }
+   },
+   "dynamic": [
+    "queryRequest/params",
+    "queryRequest/result",
+    "queryRequest/error"
+   ],
+   "response": [
+    "jsonrpc",
+    "id",
+    "method",
+    "params",
+    "result",
+    "error"
+   ]
+  },
+  "mcp_ContactCenterMCPServer": {
+   "summary": "Dynamics 365 Contact Center MCP (Deprecated)",
+   "method": "post",
+   "path": "/{connectionId}/mcp/ContactCenterMCPServer",
+   "visibility": "important",
+   "params": {
+    "queryRequest/jsonrpc": {
+     "type": "string"
+    },
+    "queryRequest/id": {
+     "type": "string"
+    },
+    "queryRequest/method": {
+     "type": "string"
+    },
+    "queryRequest/params": {
+     "type": "object"
+    },
+    "queryRequest/result": {
+     "type": "object"
+    },
+    "queryRequest/error": {
+     "type": "object"
+    },
+    "queryRequest/callbackEndpoint": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "sessionId": {
+     "type": "string"
+    }
+   },
+   "dynamic": [
+    "queryRequest/params",
+    "queryRequest/result",
+    "queryRequest/error"
+   ],
+   "response": [
+    "jsonrpc",
+    "id",
+    "method",
+    "params",
+    "result",
+    "error"
+   ]
+  },
+  "mcp_ConversationOrchestratorMCPServer": {
+   "summary": "Dynamics 365 Conversation Orchestrator MCP (Preview)",
+   "method": "post",
+   "path": "/{connectionId}/mcp/ConversationOrchestratorMCPServer",
+   "visibility": "important",
+   "params": {
+    "queryRequest/jsonrpc": {
+     "type": "string"
+    },
+    "queryRequest/id": {
+     "type": "string"
+    },
+    "queryRequest/method": {
+     "type": "string"
+    },
+    "queryRequest/params": {
+     "type": "object"
+    },
+    "queryRequest/result": {
+     "type": "object"
+    },
+    "queryRequest/error": {
+     "type": "object"
+    },
+    "queryRequest/callbackEndpoint": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "sessionId": {
+     "type": "string"
+    }
+   },
+   "dynamic": [
+    "queryRequest/params",
+    "queryRequest/result",
+    "queryRequest/error"
+   ],
+   "response": [
+    "jsonrpc",
+    "id",
+    "method",
+    "params",
+    "result",
+    "error"
+   ]
+  }
+ }
+}

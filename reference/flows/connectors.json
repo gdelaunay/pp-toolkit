@@ -1,0 +1,7994 @@
+[
+ {
+  "name": "shared_10to8",
+  "displayName": "10to8 Appointment Scheduling",
+  "publisher": "10to8 Ltd",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_1docstop",
+  "displayName": "1DocStop",
+  "publisher": "1DocStop",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_1mecorporate",
+  "displayName": "1Me Corporate",
+  "publisher": "1Me",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_365training",
+  "displayName": "365 Training",
+  "publisher": "We Speak You Learn, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_3eevents",
+  "displayName": "3E Events",
+  "publisher": "Elite Technology",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_a365adminmcp",
+  "displayName": "Microsoft 365 Admin Center MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_a365copilotchatmcp",
+  "displayName": "Work IQ Copilot MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_a365memcp",
+  "displayName": "Work IQ User MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_a365outlookcalendarmcp",
+  "displayName": "Work IQ Calendar MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_a365outlookmailmcp",
+  "displayName": "Work IQ Mail MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_a365teamsmcp",
+  "displayName": "Work IQ Teams MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_a365wordmcp",
+  "displayName": "Work IQ Word MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aadinvitationmanager",
+  "displayName": "Microsoft Entra ID Identity and Access",
+  "publisher": "Microsoft, Daniel Laskewitz",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abbreviationsip",
+  "displayName": "Abbreviations",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_absentify",
+  "displayName": "absentify",
+  "publisher": "absentify GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abstractcompanyenric",
+  "displayName": "Abstract Company Enrichment (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abstractemailvalidat",
+  "displayName": "Abstract Email Validator (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abstractexchangerate",
+  "displayName": "Abstract Exchange Rates (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abstractholidays",
+  "displayName": "Abstract Holidays (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abstractibanvalidato",
+  "displayName": "Abstract IBAN Validator (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abstractipgeolocatio",
+  "displayName": "Abstract IP Geolocation (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abstractphonevalidat",
+  "displayName": "Abstract Phone Validator (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abstracttimezones",
+  "displayName": "Abstract Timezones (Independent Publisher)",
+  "publisher": "System Administrator",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_abstractvatvalidator",
+  "displayName": "Abstract VAT Validator (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_acceptmission",
+  "displayName": "AcceptMission",
+  "publisher": "Accept-Mission",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aci",
+  "displayName": "Azure Container Instance",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_acl",
+  "displayName": "Azure Confidential Ledger",
+  "publisher": "Microsoft Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_acschat",
+  "displayName": "Azure Communication Chat",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_acsemail",
+  "displayName": "Azure Communication Email",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_acsidentity",
+  "displayName": "Azure Communication Services Identity",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_acssmsevents",
+  "displayName": "Azure Communication Services SMS Events",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_act",
+  "displayName": "Act!",
+  "publisher": "Swiftpage ACT!",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_activityinfo",
+  "displayName": "ActivityInfo",
+  "publisher": "ActivityInfo",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_actsoft",
+  "displayName": "TeamWherx",
+  "publisher": "Actsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_acumatica",
+  "displayName": "Acumatica",
+  "publisher": "Acumatica",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_addresslabs",
+  "displayName": "Address Labs (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_adobeacrobatknowledg",
+  "displayName": "Adobe Acrobat Knowledge Base",
+  "publisher": "ADOBE INC.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_adobeacrobatsignsand",
+  "displayName": "Adobe Acrobat Sign Sandbox",
+  "publisher": "Adobe Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_adobecommerce",
+  "displayName": "Adobe Commerce",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_adobecreativecloud",
+  "displayName": "Adobe Creative Cloud",
+  "publisher": "Adobe Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_adobeexperiencemanag",
+  "displayName": "Adobe Experience Manager",
+  "publisher": "Adobe",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_adobepdftools",
+  "displayName": "Adobe PDF Services",
+  "publisher": "Adobe Acrobat Services",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_adobesign",
+  "displayName": "Adobe Acrobat Sign",
+  "publisher": "ADOBE INC.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_adomcpserver",
+  "displayName": "Azure DevOps MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_adpemployeeselfservi",
+  "displayName": "ADP Employee Self-Service",
+  "publisher": "ADP, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_advanceddataoperatio",
+  "displayName": "Advanced Data Operations",
+  "publisher": "State Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aexum",
+  "displayName": "Aexum",
+  "publisher": "Nodefusion d.o.o",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_affinitymcp",
+  "displayName": "Affinity MCP",
+  "publisher": "Project Affinity, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_africastalkingairtime",
+  "displayName": "Africa's Talking Airtime",
+  "publisher": "Africa's Talking",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_africastalkingsms",
+  "displayName": "Africa's Talking SMS",
+  "publisher": "Africa's Talking",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_africastalkingvoice",
+  "displayName": "Africa's Talking Voice",
+  "publisher": "Africa's Talking",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_agentsdk",
+  "displayName": "Agent SDK",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_agilepointnx",
+  "displayName": "AgilePoint NX",
+  "publisher": "AgilePoint Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_agilite",
+  "displayName": "Agilite",
+  "publisher": "Agilit-e",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ahead",
+  "displayName": "Ahead",
+  "publisher": "ahead AG",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_aheadintranet",
+  "displayName": "Ahead (Intranet)",
+  "publisher": "ahead AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aiforged",
+  "displayName": "AIForged",
+  "publisher": "Larc AI (PTY) Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aikidocs",
+  "displayName": "AikiDocs",
+  "publisher": "Aiki-Mind Services Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aiornot",
+  "displayName": "AI or Not (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_airmeet",
+  "displayName": "Airmeet",
+  "publisher": "Airmeet",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_airslate",
+  "displayName": "airSlate",
+  "publisher": "airSlate Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_akeylesssecretsmanag",
+  "displayName": "Akeyless Secrets Manager",
+  "publisher": "Akeyless",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_alchemy",
+  "displayName": "Microsoft 365 Self-Help",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_alembaitsm",
+  "displayName": "Alemba ITSM",
+  "publisher": "Alemba Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_alertrelay",
+  "displayName": "Alert Relay",
+  "publisher": "independNET Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aletheia",
+  "displayName": "Aletheia",
+  "publisher": "Aletheia",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aliru",
+  "displayName": "Ally",
+  "publisher": "Aliru",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_alisqi",
+  "displayName": "AlisQI",
+  "publisher": "AlisQI BV",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_alkymi",
+  "displayName": "Alkymi",
+  "publisher": "Alkymi",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_allgeo",
+  "displayName": "allGeo",
+  "publisher": "Abaqus",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_almabase",
+  "displayName": "Almabase",
+  "publisher": "Almabase, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_almanac",
+  "displayName": "Almanac (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_almanacbypassby",
+  "displayName": "Almanac by PassBy",
+  "publisher": "Almanac by PassBy",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_alvao",
+  "displayName": "ALVAO",
+  "publisher": "ALVAO",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_amazonredshift",
+  "displayName": "Amazon Redshift",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_amazons3",
+  "displayName": "Amazon S3",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_amazons3bucket",
+  "displayName": "Amazon S3 Bucket (Independent Publisher)",
+  "publisher": "Michael Megel",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_amazonsqs",
+  "displayName": "Amazon SQS",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_annatureip",
+  "displayName": "Annature (Independent Publisher)",
+  "publisher": "Dr Adrian Colquhoun (Strategik)",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_anttextautomation",
+  "displayName": "Ant Text Automation",
+  "publisher": "Insight Office",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_anyrunthreatintellig",
+  "displayName": "ANY.RUN Threat Intelligence",
+  "publisher": "ANYRUN FZCO",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_apify",
+  "displayName": "Apify",
+  "publisher": "Apify",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_appfigures",
+  "displayName": "Appfigures",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_applicationinsights",
+  "displayName": "Azure Application Insights",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_apppowerforms",
+  "displayName": "App Power Forms",
+  "publisher": "App Power Solutions LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_approvals",
+  "displayName": "Standard approvals",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_appsforops",
+  "displayName": "AppsForOps Timeline",
+  "publisher": "AppsForOps",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_appstoreconnect",
+  "displayName": "App Store Connect - App Store (Independent Publisher)",
+  "publisher": "Farhan Latif",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_appstudioapi",
+  "displayName": "Cloud Connect Studio",
+  "publisher": "Fuji Xerox",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_apptigentcloudtools",
+  "displayName": "CloudTools for Salesforce",
+  "publisher": "Apptigent",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_apptigentpowertoolslite",
+  "displayName": "Apptigent PowerTools LITE",
+  "publisher": "Apptigent Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_apptigentpowertoolspro",
+  "displayName": "Apptigent PowerTools",
+  "publisher": "Apptigent",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_apyhubdocumentreadability",
+  "displayName": "ApyHub Document Readability (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_apyhubgenerateical",
+  "displayName": "ApyHub Generate iCal (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aquaforest",
+  "displayName": "Aquaforest PDF",
+  "publisher": "Aquaforest Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_arandaservicemanagem",
+  "displayName": "Aranda Service Management",
+  "publisher": "Aranda Software Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_arcgis",
+  "displayName": "ArcGIS",
+  "publisher": "Esri, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_arcgisenterprise",
+  "displayName": "ArcGIS Enterprise",
+  "publisher": "Esri, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_arcgispaas",
+  "displayName": "ArcGIS PaaS",
+  "publisher": "Esri, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ariabyconvosight",
+  "displayName": "Aria by Convosight",
+  "publisher": "Convosight",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_arm",
+  "displayName": "Azure Resource Manager",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_asana",
+  "displayName": "Asana",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_asdr",
+  "displayName": "AutoSeller",
+  "publisher": "Microsoft Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_asite",
+  "displayName": "Asite",
+  "publisher": "Asite Solutions Pvt Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_asitecanada",
+  "displayName": "Asite (Canada)",
+  "publisher": "Asite Solutions Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_asitehongkong",
+  "displayName": "Asite (Hong Kong)",
+  "publisher": "Asite Solutions Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_asiteksa",
+  "displayName": "Asite (KSA)",
+  "publisher": "Asite Solutions Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_asiteuae",
+  "displayName": "Asite (UAE)",
+  "publisher": "Asite Solutions Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_asiteusgov",
+  "displayName": "Asite (US Gov.)",
+  "publisher": "Asite Solutions Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aspsms",
+  "displayName": "ASPSMS",
+  "publisher": "Vadian .Net AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_assemblyai",
+  "displayName": "AssemblyAI",
+  "publisher": "AssemblyAI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_assentlyesign",
+  "displayName": "Assently E-Sign",
+  "publisher": "Assently AB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_assistantstudiov2",
+  "displayName": "Dynamics 365 Sales Insights",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_autentiesignaturewor",
+  "displayName": "Autenti E-Signature Workflow",
+  "publisher": "Autenti sp. z o.o.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_authbinder",
+  "displayName": "AuthBinder",
+  "publisher": "Authbinder",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_autodeskforgedataexc",
+  "displayName": "Autodesk Data Exchange",
+  "publisher": "Autodesk, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_autoreview",
+  "displayName": "AutoReview",
+  "publisher": "Power DevBox",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_avepointcloudgovernance",
+  "displayName": "AvePoint Cloud Governance",
+  "publisher": "AvePoint, inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_aweber",
+  "displayName": "AWeber",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_axtensioncontentgate",
+  "displayName": "Content Gate",
+  "publisher": "SignUp Software Netherlands B.V",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azuread",
+  "displayName": "Microsoft Entra ID",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_azureadapplications",
+  "displayName": "Microsoft Entra ID App Registrations",
+  "publisher": "Paul Culmsee (Rapid Circle) and Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureadip",
+  "displayName": "Microsoft Entra ID Protection",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureagentservice",
+  "displayName": "Azure AI Foundry Agent Service",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_azureaifoundryinference",
+  "displayName": "Azure AI Foundry Inference",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_azureaisearch",
+  "displayName": "Azure AI Search",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureaisearchfoundryiq",
+  "displayName": "Azure - Foundry IQ",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_azureappservice",
+  "displayName": "Azure App Service",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureautomation",
+  "displayName": "Azure Automation",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureblob",
+  "displayName": "Azure Blob Storage",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azurecommunicationservicessms",
+  "displayName": "Azure Communication Services SMS",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azuredatafactory",
+  "displayName": "Azure Data Factory",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azuredatalake",
+  "displayName": "Azure Data Lake",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azuredigitaltwins",
+  "displayName": "Azure Digital Twins",
+  "publisher": "Microsoft Corporation",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_azureeventgrid",
+  "displayName": "Azure Event Grid",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureeventgridpublish",
+  "displayName": "Azure Event Grid Publish",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azurefile",
+  "displayName": "Azure File Storage",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureiotcentral",
+  "displayName": "Azure IoT Central V3",
+  "publisher": "Microsoft Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureloganalytics",
+  "displayName": "Azure Log Analytics",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureloganalyticsdatacollector",
+  "displayName": "Azure Log Analytics Data Collector",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azuremaps",
+  "displayName": "Azure Maps",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_azuremonitorlogs",
+  "displayName": "Azure Monitor Logs",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azuremonitorlogsingestion",
+  "displayName": "Azure Monitor Logs Ingestion",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azuremysql",
+  "displayName": "Azure Database for MySQL",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azureopenai",
+  "displayName": "Azure OpenAI",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azurequeues",
+  "displayName": "Azure Queues",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azurespeechpronuncia",
+  "displayName": "Azure Speech Pronunciation Assessment",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azuretables",
+  "displayName": "Azure Table Storage",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azuretexttospeech",
+  "displayName": "Azure Text to speech",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_azurevm",
+  "displayName": "Azure VM",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_basecamp",
+  "displayName": "Basecamp 3",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_basecamp2",
+  "displayName": "Basecamp 2",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_bastiongpt",
+  "displayName": "BastionGPT",
+  "publisher": "Bastion Intelligence",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_beauhurst",
+  "displayName": "Beauhurst (Independent Publisher)",
+  "publisher": "Axazure",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_benchmarkemail",
+  "displayName": "Benchmark Email",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_benifex",
+  "displayName": "Benifex",
+  "publisher": "Benefex Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_bentley",
+  "displayName": "ProjectWise Design Integration",
+  "publisher": "Bentley Systems, Incorporated",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_bigcommerce",
+  "displayName": "BigCommerce",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_bigdatacom",
+  "displayName": "Bigdata-com",
+  "publisher": "RAVENPACK INTERNATIONAL SL.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_billconverterbypower",
+  "displayName": "BILL Converter by Power2Apps",
+  "publisher": "Power2Apps P2A GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_billspls",
+  "displayName": "BillsPLS",
+  "publisher": "IN-D by Intain",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_bingmaps",
+  "displayName": "Bing Maps",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_bingsearch",
+  "displayName": "Bing Search",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_bitbucket",
+  "displayName": "Bitbucket",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_bitly",
+  "displayName": "Bitly",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_bitskout",
+  "displayName": "Bitskout",
+  "publisher": "Bitskout",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_bitvorecellenus",
+  "displayName": "Bitvore Cellenus",
+  "publisher": "Bitvore Corp.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_biztalk",
+  "displayName": "BizTalkServer",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_bizzy",
+  "displayName": "AtBot Logic",
+  "publisher": "H3 Solutions Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_bizzyadmin",
+  "displayName": "AtBot Admin",
+  "publisher": "H3 Solutions Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_blackbaudaltruconsti",
+  "displayName": "Blackbaud Altru Constituent",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudchurchmanag",
+  "displayName": "Blackbaud Church Management",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudconstituent",
+  "displayName": "Blackbaud Raisers Edge NXT Constituents",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudcrmconstitu",
+  "displayName": "Blackbaud CRM Constituent",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudcrmprospect",
+  "displayName": "Blackbaud CRM Prospect",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbauddocuments",
+  "displayName": "Blackbaud Raisers Edge NXT Documents",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudevents",
+  "displayName": "Blackbaud Raisers Edge NXT Events",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudfenxtgenera",
+  "displayName": "Blackbaud FENXT General Ledger",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudfenxtpayabl",
+  "displayName": "Blackbaud FENXT Payable",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudfenxtquery",
+  "displayName": "Blackbaud FENXT Query",
+  "publisher": "Blackbaud. Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudfundraising",
+  "displayName": "Blackbaud Raisers Edge NXT Fundraising",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudgifts",
+  "displayName": "Blackbaud RENXT Gifts",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudinteraction",
+  "displayName": "Blackbaud Raisers Edge NXT Interactions",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudlists",
+  "displayName": "Blackbaud Raisers Edge NXT Lists",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudmerchantser",
+  "displayName": "Blackbaud Merchant Services",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudprospects",
+  "displayName": "Blackbaud Raisers Edge NXT Prospects",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudraisersedge",
+  "displayName": "Blackbaud Raisers Edge NXT",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudrenxtimport",
+  "displayName": "Blackbaud RENXT Import",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudrenxtquery",
+  "displayName": "Blackbaud RENXT Query",
+  "publisher": "Blackbaud. Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudrenxtreport",
+  "displayName": "Blackbaud RENXT Reports",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudrenxtvolunt",
+  "displayName": "Blackbaud RENXT Volunteer",
+  "publisher": "Blackbaud, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blackbaudskyaddins",
+  "displayName": "Blackbaud SKY Add-ins",
+  "publisher": "Blackbaud. Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blockchaincorda",
+  "displayName": "Corda Blockchain",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blockchainethereum",
+  "displayName": "Ethereum Blockchain",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blogger",
+  "displayName": "Blogger",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_bloomflow",
+  "displayName": "Bloomflow",
+  "publisher": "Bloomflow",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blueink",
+  "displayName": "BlueInk",
+  "publisher": "Blueink",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_blueskysocial",
+  "displayName": "Bluesky Social (Independent Publisher)",
+  "publisher": "krautrocker",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_boardmark",
+  "displayName": "BoardMark",
+  "publisher": "I C Develop Co., Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_boldsign",
+  "displayName": "BoldSign",
+  "publisher": "Syncfusion-Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_boomappconnect",
+  "displayName": "boomapp connect",
+  "publisher": "Boomerang I-Comms Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_box",
+  "displayName": "Box",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_boxmcpserver",
+  "displayName": "Box MCP Server",
+  "publisher": "Box.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_bravesearch",
+  "displayName": "Brave Search (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_bttn",
+  "displayName": "bttn",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_bttnone",
+  "displayName": "Bttn ONE",
+  "publisher": "Bttn",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_bucsanalytics",
+  "displayName": "BUCS Analytics",
+  "publisher": "BUCS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_buffer",
+  "displayName": "Buffer",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_buildingminds",
+  "displayName": "BuildingMinds DigitalTwin Core",
+  "publisher": "BuildingMinds",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_bulksms",
+  "displayName": "BulkSMS",
+  "publisher": "BulkSMS.com",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_businessassist",
+  "displayName": "Business Assist",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_businessbox",
+  "displayName": "Business Box",
+  "publisher": "App Dev Plus G.K.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_businessmapmcp",
+  "displayName": "Businessmap MCP",
+  "publisher": "Businessmap",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_buzz",
+  "displayName": "Buzz",
+  "publisher": "Skyscape",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_byword",
+  "displayName": "Byword (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_calculateworkingday",
+  "displayName": "Calculate Working Day",
+  "publisher": "Tweed Technology Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_calendarpro",
+  "displayName": "Calendar Pro",
+  "publisher": "Witivio",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_calendly",
+  "displayName": "Calendly (legacy)",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_calendlyv2",
+  "displayName": "Calendly",
+  "publisher": "Calendly",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_campfire",
+  "displayName": "Campfire",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_candidatezip",
+  "displayName": "CandidateZip Resume/Job Parser",
+  "publisher": "CandidateZip CV/Job Parser",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_capsulecrm",
+  "displayName": "Capsule CRM",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_captisaforms",
+  "displayName": "Captisa Forms",
+  "publisher": "Connect Captisa",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_carbonedocumentgener",
+  "displayName": "Carbone - Document Generator",
+  "publisher": "CarboneIO",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cardplatform",
+  "displayName": "CardPlatform Adaptive Cards",
+  "publisher": "CardPlatform",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cascade",
+  "displayName": "Cascade",
+  "publisher": "Cascade",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cascadestrategynew",
+  "displayName": "Cascade Strategy New",
+  "publisher": "Nicolas Durik-Ha",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_casper365",
+  "displayName": "Casper365 for Education",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cbblockchainseal",
+  "displayName": "CB Blockchain Seal",
+  "publisher": "Connecting Software s.r.o. & Co. KG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cdataconnectai",
+  "displayName": "CData Connect AI",
+  "publisher": "CData Software Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cdkdrivecustomer",
+  "displayName": "CDK Drive Customer",
+  "publisher": "CDK Global",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cdkdriveservicevehicles",
+  "displayName": "CDK Drive Service Vehicles",
+  "publisher": "CDK Global",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cdkeleadproductreferencedata",
+  "displayName": "Elead Product Reference Data",
+  "publisher": "CDK Global",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cdkeleadsalescustomers",
+  "displayName": "Elead Sales Customers",
+  "publisher": "CDK Global",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cdkeleadsalesopportunities",
+  "displayName": "Elead Sales Opportunities",
+  "publisher": "CDK Global",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_celonis",
+  "displayName": "Celonis",
+  "publisher": "Celonis",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_celonismcpserver",
+  "displayName": "Celonis MCP Server",
+  "publisher": "Celonis GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_centralmcp",
+  "displayName": "Central MCP",
+  "publisher": "TeamCentral Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_centrical",
+  "displayName": "Centrical",
+  "publisher": "Centrical",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_certinalesign",
+  "displayName": "Certinal eSign",
+  "publisher": "Certinal Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_certopus",
+  "displayName": "Certopus",
+  "publisher": "DevSquirrel Technologies Private Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_certyneo",
+  "displayName": "Certyneo",
+  "publisher": "Certyneo",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cgtrader",
+  "displayName": "CGTrader",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_chainpointnode",
+  "displayName": "Chainpoint",
+  "publisher": "Chainpoint",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_chatter",
+  "displayName": "Chatter",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cimcp",
+  "displayName": "D365 Customer Insights MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cioplenu",
+  "displayName": "cioplenu",
+  "publisher": "cioplenu GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ciresonservicemanage",
+  "displayName": "Cireson Service Manager Portal",
+  "publisher": "Cireson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ciscowebexmeetings",
+  "displayName": "Cisco Webex Meetings",
+  "publisher": "Cisco",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_ciscoworkspaces",
+  "displayName": "Cisco Workspaces",
+  "publisher": "Cisco Systems.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_civicplustransform",
+  "displayName": "CivicPlus Transform",
+  "publisher": "OneBlink",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_classwise",
+  "displayName": "ClassWise",
+  "publisher": "Faithful Development LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_clevertap",
+  "displayName": "CleverTap",
+  "publisher": "CleverTap Pvt. ltd.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_clicksendpostcards",
+  "displayName": "ClickSend Postcards",
+  "publisher": "ClickSend Postcards",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_clicksendsms",
+  "displayName": "ClickSend",
+  "publisher": "Sinch Sweden AB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_clinicaltrials",
+  "displayName": "Clinical Trials (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudappsecurity",
+  "displayName": "Defender for Cloud Apps",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_cloudbot",
+  "displayName": "Cloud BOT",
+  "publisher": "C-RISE Ltd.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudconvert",
+  "displayName": "CloudConvert",
+  "publisher": "Lunaweb GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudfactory",
+  "displayName": "Cloud Factory",
+  "publisher": "Cloud Factory",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersive",
+  "displayName": "Cloudmersive Virus Scan",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersivebarcode",
+  "displayName": "Cloudmersive Barcode",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersivecdr",
+  "displayName": "Cloudmersive CDR",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersiveconvert",
+  "displayName": "Cloudmersive Document Conversion",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersivecurrency",
+  "displayName": "Cloudmersive Currency",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersivedv",
+  "displayName": "Cloudmersive Data Validation",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersivefileproc",
+  "displayName": "Cloudmersive File Processing",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersiveimagepr",
+  "displayName": "Cloudmersive Image Processing",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersivenlp",
+  "displayName": "Cloudmersive NLP",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersivepdf",
+  "displayName": "Cloudmersive PDF",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersivesecurity",
+  "displayName": "Cloudmersive Security",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cloudmersivevideoandmedia",
+  "displayName": "Cloudmersive Video and Media",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cluedin",
+  "displayName": "CluedIn",
+  "publisher": "CluedIn Official",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cmi",
+  "displayName": "CMI",
+  "publisher": "CM Informatik AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cobblestonecontracti",
+  "displayName": "CobbleStone - Contract Insight",
+  "publisher": "Cobblestone Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cognitedatafusionblu",
+  "displayName": "Cognite Data Fusion",
+  "publisher": "Cognite AS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cognitiveservicescomputervision",
+  "displayName": "Computer Vision API",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_cognitiveservicescontentmoderator",
+  "displayName": "Content Moderator",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_cognitiveservicescustomvision",
+  "displayName": "Custom Vision",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_cognitiveservicesqnamaker",
+  "displayName": "QnA Maker",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_cognitiveservicesspe",
+  "displayName": "Azure Batch Speech-to-text",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_cognitiveservicestextanalytics",
+  "displayName": "Azure Cognitive Service for Language",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_cognitoforms",
+  "displayName": "Cognito Forms",
+  "publisher": "Cognito Forms, LLC",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_cognizantautomationc",
+  "displayName": "Cognizant Automation Center",
+  "publisher": "Cognizant",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cohesitygaia",
+  "displayName": "Cohesity Gaia",
+  "publisher": "Cohesity, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cohesitygaiamcp",
+  "displayName": "Cohesity Gaia MCP",
+  "publisher": "Cohesity, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_commercemerchandising",
+  "displayName": "Dynamics 365 Commerce Merchandising",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_commercientcpq",
+  "displayName": "Commercient",
+  "publisher": "Commercient LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_commondataservice",
+  "displayName": "Microsoft Dataverse",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_commondataserviceforapps",
+  "displayName": "Microsoft Dataverse",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_communitycliqagent",
+  "displayName": "CommunitycliQ Agent",
+  "publisher": "Mentorcliq, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_composerbytachytelic",
+  "displayName": "Composer by Tachytelic",
+  "publisher": "Accendo Solutions Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_confluence",
+  "displayName": "Confluence",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_connect2all",
+  "displayName": "Connect2All",
+  "publisher": "GAC Business Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_connect2allonpremises",
+  "displayName": "Connect2All on-premises",
+  "publisher": "GAC Business Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_connectiveesignatures",
+  "displayName": "Connective eSignatures",
+  "publisher": "Connective",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_connectwisepsa",
+  "displayName": "ConnectWise PSA (Independent Publisher)",
+  "publisher": "howellchrisj",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_connpassip",
+  "displayName": "connpass (Independent Publisher)",
+  "publisher": "Miyake Hideo",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_consumercomplaints",
+  "displayName": "Consumer Complaints (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_contactspro",
+  "displayName": "Contacts Pro",
+  "publisher": "Witivio",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_contentmanagerpowerc",
+  "displayName": "Content Manager Power Connect",
+  "publisher": "Kapish Services Pty Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_contentunderstanding",
+  "displayName": "Azure AI Content Understanding",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_contextsmsmcp",
+  "displayName": "ContextSMS MCP",
+  "publisher": "Sabrhub Technologies",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_contosohub",
+  "displayName": "Contoso Hub",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_conversionservice",
+  "displayName": "Content Conversion",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_converterbypower2apps",
+  "displayName": "Converter by Power2Apps",
+  "publisher": "Power2Apps P2A GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_copilotflow",
+  "displayName": "Generative actions",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_copilotforfinance",
+  "displayName": "Copilot for Finance",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_copilotforsales",
+  "displayName": "Copilot for Sales",
+  "publisher": "Microsoft Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_copilotforservice",
+  "displayName": "Copilot for Service extension (preview)",
+  "publisher": "Microsoft Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_copyaiip",
+  "displayName": "Copy.ai",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cornerstonelearningv",
+  "displayName": "Cornerstone Learning vILT",
+  "publisher": "Cornerstone On Demand",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_corptaxsandbox",
+  "displayName": "CSC Corptax",
+  "publisher": "Corptax",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cosmobot",
+  "displayName": "COSMO Bot",
+  "publisher": "COSMO CONSULT GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_coveo",
+  "displayName": "Coveo",
+  "publisher": "Coveo",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cpqsync",
+  "displayName": "CPQSync",
+  "publisher": "Cincom Systems",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cradlai",
+  "displayName": "Cradl AI",
+  "publisher": "Cradl AI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_crmbot",
+  "displayName": "CRM Bot",
+  "publisher": "CRM Bot Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cronofymcp",
+  "displayName": "Cronofy MCP",
+  "publisher": "Cronofy Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_crossbeam",
+  "displayName": "Crossbeam",
+  "publisher": "Crossbeam",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_csvconverterbypower2",
+  "displayName": "CSV Converter by Power2Apps",
+  "publisher": "Power2Apps P2A GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ctwo",
+  "displayName": "C TWO",
+  "publisher": "C TWO",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_customerinsights",
+  "displayName": "Dynamics 365 Customer Insights",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_customerintelligence",
+  "displayName": "Customer Intelligence-Saifs AI",
+  "publisher": "Saifs AI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_customjs",
+  "displayName": "CustomJS",
+  "publisher": "TechnologyCircle GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cxcardsbysurveyapp",
+  "displayName": "CX Cards by Surveyapp",
+  "publisher": "VOC Metrics Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_cyberday",
+  "displayName": "Cyberday",
+  "publisher": "Agendium Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d365contactcenteradminmcpserver",
+  "displayName": "D365 Contact Center Admin MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d365contactcentermcpserver",
+  "displayName": "Dynamics365 Contact Center MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d365customerservicemcpserver",
+  "displayName": "Dynamics 365 MCP Server",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d365cxcustomerinsightsmcpserver",
+  "displayName": "D365 CX Customer Insights MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d365cxmcpserver",
+  "displayName": "D365 CX MCP Server",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d365cxsalesmcpserver",
+  "displayName": "D365 CX Sales MCP Server",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d365cxservicemcpserver",
+  "displayName": "D365 CX Service MCP Server",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d365cxwemmcpserver",
+  "displayName": "D365 CX WEM MCP Server",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d365salesmcpserver",
+  "displayName": "Dynamics 365 Sales MCP Server",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d7messaging",
+  "displayName": "D7Messaging",
+  "publisher": "Signtaper Technologies FZCO",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_d7sms",
+  "displayName": "D7SMS",
+  "publisher": "Signtaper Technologies FZCO",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dadjokes",
+  "displayName": "Dad Jokes (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_data8",
+  "displayName": "Data8 Data Enrichment",
+  "publisher": "Data8 Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dataactivator",
+  "displayName": "Data Activator",
+  "publisher": "Microsoft, Data Activator",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dataactivatorpreview",
+  "displayName": "Data Activator Early Access",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_datablend",
+  "displayName": "Datablend",
+  "publisher": "DataBlend",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_databookc4s",
+  "displayName": "Databook C4S",
+  "publisher": "Databook Labs, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_databoxip",
+  "displayName": "Databox (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_databricks",
+  "displayName": "Azure Databricks",
+  "publisher": "Databricks Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_databricksinc",
+  "displayName": "Databricks",
+  "publisher": "Databricks Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dataflows",
+  "displayName": "Power Query Dataflows",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_dataflowssms",
+  "displayName": "DataFlows SMS",
+  "publisher": "DATAFLOWS SMS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_datascopeforms",
+  "displayName": "DataScope Forms",
+  "publisher": "DataScope",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dayforcehcm",
+  "displayName": "Dayforce HCM",
+  "publisher": "Dayforce AI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_db2",
+  "displayName": "DB2",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dbftoxmlconverter",
+  "displayName": "DBF2XML",
+  "publisher": "SMART",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_deckofcards",
+  "displayName": "Deck of Cards (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_deepboxsign",
+  "displayName": "DeepSign",
+  "publisher": "DeepCloud",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_deepgram",
+  "displayName": "Deepgram (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_deepl",
+  "displayName": "DeepL",
+  "publisher": "DeepL",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_defendersoc",
+  "displayName": "Microsoft Defender SOC",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_desk365",
+  "displayName": "Desk365",
+  "publisher": "Kani Technologies Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_deskdirector",
+  "displayName": "DeskDirector",
+  "publisher": "DeskDirector",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_diffcheckerip",
+  "displayName": "Diffchecker",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_digileanconnect",
+  "displayName": "DigiLEAN Connect",
+  "publisher": "DigiLEAN AS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dimescheduler",
+  "displayName": "Dime.Scheduler (on-prem)",
+  "publisher": "Dime Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dimeschedulerv2",
+  "displayName": "Dime.Scheduler",
+  "publisher": "Dime Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_directcaselegalresea",
+  "displayName": "DirectCase Legal Research",
+  "publisher": "DirectCase",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_disqus",
+  "displayName": "Disqus",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_docfusion365",
+  "displayName": "DocFusion365 – SP",
+  "publisher": "Assimilated Information Systems",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_docjuris",
+  "displayName": "DocJuris",
+  "publisher": "DocJuris",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_docparser",
+  "displayName": "Docparser",
+  "publisher": "Docparser",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_docq",
+  "displayName": "}exghts gen. Document & more",
+  "publisher": "}exghts",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_doctopdf",
+  "displayName": "Doc To PDF",
+  "publisher": "Spot Solutions, Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_docugami",
+  "displayName": "Docugami",
+  "publisher": "Docugami.com",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_docugenerate",
+  "displayName": "DocuGenerate",
+  "publisher": "DocuGenerate",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_documentai",
+  "displayName": "Document AI",
+  "publisher": "Cloudmersive, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_documentaikonfuzio",
+  "displayName": "Document AI Konfuzio",
+  "publisher": "Helm & Nagel GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_documentdb",
+  "displayName": "Azure Cosmos DB",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_documentdrafter",
+  "displayName": "Document Drafter",
+  "publisher": "Document Drafter",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_documentero",
+  "displayName": "Documentero",
+  "publisher": "Documentero",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_documentmerge",
+  "displayName": "Document Merge",
+  "publisher": "CIRRUS SOFT LTD",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_documentscorepackapi",
+  "displayName": "DocumentsCorePack",
+  "publisher": "mscrm-addons.com ( PTM EDV Systeme )",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_documotor",
+  "displayName": "DocuMotor",
+  "publisher": "Omnidocs",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_docurain",
+  "displayName": "Docurain",
+  "publisher": "root42 Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_docusign",
+  "displayName": "Docusign",
+  "publisher": "DocuSign, Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_docusigndemo",
+  "displayName": "Docusign Demo",
+  "publisher": "DocuSign, Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_docusignmcp",
+  "displayName": "Docusign MCP",
+  "publisher": "DocuSign, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_docusignmcpdemo",
+  "displayName": "Docusign MCP Demo",
+  "publisher": "DocuSign, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_docuware",
+  "displayName": "DocuWare",
+  "publisher": "DocuWare",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dokobitportal",
+  "displayName": "Dokobit Portal",
+  "publisher": "Dokobit",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dokobituniversalapi",
+  "displayName": "Dokobit Universal API",
+  "publisher": "Dokobit",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_domaintoolsirisenric",
+  "displayName": "DomainTools Iris Enrich",
+  "publisher": "DomainTools, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_domaintoolsirisinves",
+  "displayName": "DomainTools Iris Investigate",
+  "publisher": "DomainTools, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_doppler",
+  "displayName": "Doppler Farhan Latif (Independent Publisher)",
+  "publisher": "Farhan Latif",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dox42",
+  "displayName": "dox42",
+  "publisher": "dox42",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dqondemand",
+  "displayName": "DQ on Demand",
+  "publisher": "DQ Global",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_draup",
+  "displayName": "Draup",
+  "publisher": "Draup",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_draupmcpserver",
+  "displayName": "Draup MCP Server",
+  "publisher": "Draup",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dropbox",
+  "displayName": "Dropbox",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_dunandbradstreetmcps",
+  "displayName": "Dun and Bradstreet MCP Server",
+  "publisher": "Dun & Bradstreet, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_durationcalculator",
+  "displayName": "Duration Calculator (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dvelop",
+  "displayName": "d.velop",
+  "publisher": "d.velop AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dvlavehicleenquiryse",
+  "displayName": "DVLA Vehicle Enquiry Service (Independent Publisher)",
+  "publisher": "Gulshan Khurana and Pranav Khurana",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dynamics365ratingsre",
+  "displayName": "Dynamics 365 Commerce - Ratings and Reviews",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dynamicsax",
+  "displayName": "Fin & Ops Apps (Dynamics 365)",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dynamicsignal",
+  "displayName": "Dynamic Signal",
+  "publisher": "Dynamic Signal",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dynamicsnavision",
+  "displayName": "Dynamics NAV",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dynamicssmbonprem",
+  "displayName": "Dynamics 365 Business Central (on-premises)",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dynamicssmbsaas",
+  "displayName": "Dynamics 365 Business Central",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dynamicstranslations",
+  "displayName": "Dynamics Translation Service",
+  "publisher": "Microsoft Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_dynatrace",
+  "displayName": "Dynatrace",
+  "publisher": "Dynatrace",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_easypostdocumentatio",
+  "displayName": "EasyPost Mail",
+  "publisher": "Bing Technologies",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_easyredmine",
+  "displayName": "Easy8",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_easyvista",
+  "displayName": "EasyVista Service Manager",
+  "publisher": "Easyvista",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_easyvistaselfhelp",
+  "displayName": "Easyvista Self Help",
+  "publisher": "Easyvista",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_easyvistaservicemana",
+  "displayName": "EasyVista Service Manager",
+  "publisher": "EasyVista",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ebms",
+  "displayName": "EBMS",
+  "publisher": "Eagle Business Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ecfr",
+  "displayName": "eCFR (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ecode360",
+  "displayName": "eCode360 (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_edenai",
+  "displayName": "Eden AI",
+  "publisher": "Eden AI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_edgility",
+  "displayName": "Edgility",
+  "publisher": "Edgility",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_eduframe",
+  "displayName": "Eduframe",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_egain",
+  "displayName": "Egain",
+  "publisher": "eGain Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_egnyte",
+  "displayName": "Egnyte",
+  "publisher": "Egnyte",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_egnytemcpserver",
+  "displayName": "Egnyte MCP Server",
+  "publisher": "Egnyte",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_egoi",
+  "displayName": "E-goi",
+  "publisher": "E-goi",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_eigenevents",
+  "displayName": "Eigen Events",
+  "publisher": "Eigen Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_elasticocr",
+  "displayName": "ElasticOCR",
+  "publisher": "ElasticOCR",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_elasticsearchmcptool",
+  "displayName": "Elasticsearch MCP Tools",
+  "publisher": "Elasticsearch",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_elfsquad",
+  "displayName": "Elfsquad Product Configurator",
+  "publisher": "Elfsquad",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_elfsquaddata",
+  "displayName": "Elfsquad Data",
+  "publisher": "Elfsquad B.V.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_emaildomainchecker",
+  "displayName": "Email Domain Checker",
+  "publisher": "Mightora.io",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_emailveritasurlcheck",
+  "displayName": "Email Veritas – URL Checker",
+  "publisher": "eVeritas",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_emfluencemp",
+  "displayName": "emfluence Marketing Platform",
+  "publisher": "emfluence, llc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_emigo",
+  "displayName": "Emigo",
+  "publisher": "Sagra Technology Sp. z o.o.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_empiriolabsai",
+  "displayName": "EmpirioLabs AI",
+  "publisher": "EmpirioLabs AI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_emtatlasaims",
+  "displayName": "EMT ATLAS AIMS",
+  "publisher": "Enable My Team",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_encodianbarcode",
+  "displayName": "Encodian - Barcode",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodianconvert",
+  "displayName": "Encodian - Convert",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodiandocumentmanager",
+  "displayName": "Encodian",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodianexcel",
+  "displayName": "Encodian - Excel",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodianfiler",
+  "displayName": "Mizorix Filer",
+  "publisher": "Mizorix Ltd",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodiangeneral",
+  "displayName": "Encodian - General",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodianimage",
+  "displayName": "Encodian - Image",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodianpdf",
+  "displayName": "Encodian - PDF",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodianpowerpoint",
+  "displayName": "Encodian - PowerPoint",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodiantrigr",
+  "displayName": "Encodian - Sign",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodianutilities",
+  "displayName": "Encodian - Utilities",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_encodianword",
+  "displayName": "Encodian - Word",
+  "publisher": "Encodian",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_engagementcloud",
+  "displayName": "Engagement Cloud",
+  "publisher": "dotdigital",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_enlyftforcopilot",
+  "displayName": "Enlyft Insights",
+  "publisher": "Enlyft.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_enosixarnoldcopilotc",
+  "displayName": "Enosix arnold™ Copilot Cowork",
+  "publisher": "enosix Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_entegrations",
+  "displayName": "Entegrations.io",
+  "publisher": "entegrations.io inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_entersoft",
+  "displayName": "Entersoft",
+  "publisher": "Entersoft SA",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_entraidpasswordreset",
+  "displayName": "Entra ID Password Reset (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_enveloop",
+  "displayName": "Enveloop (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_envoy",
+  "displayName": "Envoy",
+  "publisher": "Envoy, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_esign",
+  "displayName": "E-Sign",
+  "publisher": "E-Sign",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_eventbrite",
+  "displayName": "Eventbrite",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_eventhubs",
+  "displayName": "Event Hubs",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_eventtia",
+  "displayName": "Eventtia",
+  "publisher": "Eventtia",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_eventtickets",
+  "displayName": "Event Tickets",
+  "publisher": "The Events Calendar",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_evocom",
+  "displayName": "Evocom",
+  "publisher": "Evocom Informationssysteme GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ewaycrm",
+  "displayName": "eWay-CRM",
+  "publisher": "eWay-CRM",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_exactonlinepremium",
+  "displayName": "Exact Online Premium",
+  "publisher": "Exact MKB Software BV",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_exasol",
+  "displayName": "Exasol",
+  "publisher": "Exasol AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_excel",
+  "displayName": "Excel",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_excelonline",
+  "displayName": "Excel Online (OneDrive)",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_excelonlinebusiness",
+  "displayName": "Excel Online (Business)",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_expensya",
+  "displayName": "Expensya",
+  "publisher": "EXPENSYA SA",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_experlogixcpq",
+  "displayName": "Experlogix CPQ",
+  "publisher": "Experlogix US",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_experlogixsmartflows",
+  "displayName": "Experlogix Smart Flows",
+  "publisher": "Experlogix US",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_expirationreminder",
+  "displayName": "Expiration Reminder",
+  "publisher": "SkyXoft Technologies, Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_expocad",
+  "displayName": "EXPOCAD",
+  "publisher": "EXPOCAD",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ezekiamcp",
+  "displayName": "Ezekia-MCP",
+  "publisher": "Ezekia",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_faanotam",
+  "displayName": "FuseLagNotam1.1 (Independent Publisher)",
+  "publisher": "Falana Kidd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fabriciqmcpserver",
+  "displayName": "Fabric IQ Ontology MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_faceapi",
+  "displayName": "Face API",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_factset",
+  "displayName": "FactSet",
+  "publisher": "FactSet Research Systems",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fantasypremierleagueip",
+  "displayName": "Fantasy Premier League (Independent Publisher)",
+  "publisher": "Joe Unwin (FlowJoe)",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_farsightdnsdb",
+  "displayName": "Farsight DNSDB",
+  "publisher": "Farsight Security",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fbimostwanted",
+  "displayName": "FBI Most Wanted (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_featheryforms",
+  "displayName": "Feathery Forms",
+  "publisher": "Feathery",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_featheryip",
+  "displayName": "Feathery",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_federalreservemarkets",
+  "displayName": "Federal Reserve Markets (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fema",
+  "displayName": "FEMA (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fhirbase",
+  "displayName": "FHIRBase",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fhirclinical",
+  "displayName": "FHIRClinical",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fhirlink",
+  "displayName": "FHIRlink",
+  "publisher": "Microsoft Cloud for Healthcare",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fieldequip",
+  "displayName": "FieldEquip",
+  "publisher": "FieldEquip",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_filescom",
+  "displayName": "Files.com",
+  "publisher": "Files.com",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_filesystem",
+  "displayName": "File System",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_finalcadoneconnect",
+  "displayName": "Finalcad One Connect 4.0",
+  "publisher": "FINALCAD",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_financialconductauth",
+  "displayName": "FCA (Independent Publisher)",
+  "publisher": "Gulshan Khurana",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_financialedgenxtquer",
+  "displayName": "Financial Edge NXT Query",
+  "publisher": "Blackbaud. Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_finra",
+  "displayName": "FINRA (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_firetext",
+  "displayName": "FireText",
+  "publisher": "FireText",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fiscaldataservice",
+  "displayName": "Fiscal Data Service (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fitbit",
+  "displayName": "Fitbit (Independent Publisher)",
+  "publisher": "Ashwin Ganesh Kumar",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_flexportmcp",
+  "displayName": "Flexport MCP",
+  "publisher": "Flexport",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_flic",
+  "displayName": "Flic",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_fliplet",
+  "displayName": "Fliplet",
+  "publisher": "Fliplet",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_flotiqheadlesscms",
+  "displayName": "Flotiq headless CMS",
+  "publisher": "CodeWave LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_flowforma",
+  "displayName": "FlowForma",
+  "publisher": "FlowForma Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_flowformav2",
+  "displayName": "FlowForma V2",
+  "publisher": "FlowForma Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_flowmanagement",
+  "displayName": "Power Automate Management",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_flowpush",
+  "displayName": "Notifications",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_fluidkinnectorzforpr",
+  "displayName": "Fluid Kinnectorz for Procore",
+  "publisher": "Phoenix Innovation Lab",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_forcamforcebridge",
+  "displayName": "FORCAM FORCE Bridge",
+  "publisher": "FORCAM GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_forcemanagercrm",
+  "displayName": "ForceManager CRM",
+  "publisher": "Tritium Software S.L.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_formfeed",
+  "displayName": "Formfeed",
+  "publisher": "Formfeed",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_formrecognizer",
+  "displayName": "Azure AI Document Intelligence (form recognizer)",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_formspace",
+  "displayName": "Formspace",
+  "publisher": "VP LABS PTY LTD",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_formstackforms",
+  "displayName": "Formstack Forms",
+  "publisher": "Formstack LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_foxitesign",
+  "displayName": "Foxit eSign",
+  "publisher": "Foxit Software Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_freshbooks",
+  "displayName": "FreshBooks",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_freshdesk",
+  "displayName": "Freshdesk",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_freshservice",
+  "displayName": "Freshservice",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ftp",
+  "displayName": "FTP",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_fulcrum",
+  "displayName": "Fulcrum",
+  "publisher": "Spatial Networks, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fullenrich",
+  "displayName": "FullEnrich",
+  "publisher": "FullEnrich",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_fuxsyautodeskfusionm",
+  "displayName": "Fuxsy-ADSKFusionManagePaid (Independent Publisher)",
+  "publisher": "Fuxsy.eu",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_geotax",
+  "displayName": "Pitney Bowes Tax Calculator",
+  "publisher": "Not Available",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_germanfederalparliament",
+  "displayName": "German Federal Parliament (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gestioo",
+  "displayName": "Send to Gestioo",
+  "publisher": "Gestioo",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_getaccept",
+  "displayName": "GetAccept",
+  "publisher": "GetAccept, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_getmyinvoices",
+  "displayName": "GetMyInvoices",
+  "publisher": "GetMyInvoices",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_getwhysmcp",
+  "displayName": "GetWhys MCP",
+  "publisher": "Get Whys, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gienitsservermcp",
+  "displayName": "Gieni TS Server MCP",
+  "publisher": "Orderfox-Gieni",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_giscloud",
+  "displayName": "GIS Cloud",
+  "publisher": "HandyGeo Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_github",
+  "displayName": "GitHub",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_glaasspro",
+  "displayName": "Glaass Pro",
+  "publisher": "Glaass Pty Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_globaldatabasecopilo",
+  "displayName": "Global Database (Copilot)",
+  "publisher": "Global Database",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_globalexchangerates",
+  "displayName": "Global Exchange Rates",
+  "publisher": "MEMENTO SRL",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_globalsourcepartners",
+  "displayName": "GlobalSource Partners",
+  "publisher": "GlobalSource Partners, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gmosign",
+  "displayName": "GMO Sign",
+  "publisher": "GMO GlobalSign Holdings K.K.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gofileroom",
+  "displayName": "GoFileRoom",
+  "publisher": "Thomson Reuters",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_goformz",
+  "displayName": "GoFormz",
+  "publisher": "GoFormz - Power Apps V2",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gong",
+  "displayName": "Gong",
+  "publisher": "Gong.io Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_googlecalendar",
+  "displayName": "Google Calendar",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_googlecontacts",
+  "displayName": "Google Contacts",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_googledrive",
+  "displayName": "Google Drive",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_googlegemini",
+  "displayName": "Google Gemini (Independent Publisher)",
+  "publisher": "Priyaranjan KS , Vidya Sagar Alti [Tata Consultancy Services]",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_googlepalm",
+  "displayName": "Google PaLM (Independent Publisher)",
+  "publisher": "Priyaranjan KS , Vidya Sagar Alti [Tata Consultancy Services]",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_googlesheet",
+  "displayName": "Google Sheets",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_googletasks",
+  "displayName": "Google Tasks",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_gotomeeting",
+  "displayName": "GoToMeeting",
+  "publisher": "LogMeIn Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gototraining",
+  "displayName": "GoToTraining",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gotowebinar",
+  "displayName": "GoToWebinar",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_govee",
+  "displayName": "Govee (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gratavid",
+  "displayName": "Gratavid",
+  "publisher": "Gratavid",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gravityformsbyreenhanced",
+  "displayName": "Gravity Forms by reenhanced",
+  "publisher": "Reenhanced LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gravityformsprofessi",
+  "displayName": "Gravity Forms Professional",
+  "publisher": "Reenhanced, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gravitysms",
+  "displayName": "Gravity SMS",
+  "publisher": "Clark County Tech",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_groopit",
+  "displayName": "Groopit",
+  "publisher": "Groopit",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gsaanalytics",
+  "displayName": "GSA Analytics (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gsaperdiem",
+  "displayName": "GSA Per Diem (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gsapubliccomment",
+  "displayName": "GSA Public Comment (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_gsasitescanning",
+  "displayName": "GSA Site Scanning (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_harnesspdfx",
+  "displayName": "Harness PDFx",
+  "publisher": "Harness Data Intelligence Ltd.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hashgeneratorip",
+  "displayName": "Hash Generator (Independent Publisher)",
+  "publisher": "Troy Taylor, Jeffrey Irwin, Ramiro Melgoza",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_haystack",
+  "displayName": "Haystack",
+  "publisher": "Haystack Intranet",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hellosign",
+  "displayName": "HelloSign",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hginsightsmcp",
+  "displayName": "HG Insights Connect",
+  "publisher": "HG Insights",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hhsmediaservices",
+  "displayName": "HHS Media Services (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_highgearworkflow",
+  "displayName": "HighGear Workflow",
+  "publisher": "HighGear Software, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_highq",
+  "displayName": "HighQ",
+  "publisher": "Thomson Reuters Incorporated",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_highspotforsalescopi",
+  "displayName": "Highspot",
+  "publisher": "Highspot",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_highspotmcptestjan20",
+  "displayName": "Highspot MCP",
+  "publisher": "Highspot",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hipchat",
+  "displayName": "HipChat",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_hithorizons",
+  "displayName": "HitHorizons",
+  "publisher": "FinStat, s. r. o.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hivecpqproductconfig",
+  "displayName": "Hive CPQ Product Configurator",
+  "publisher": "Hive CPQ",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_holopinip",
+  "displayName": "Holopin",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_honeywellforge",
+  "displayName": "Honeywell Forge",
+  "publisher": "Honeywell International",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hostio",
+  "displayName": "Host.io (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hotprofile",
+  "displayName": "HotProfile",
+  "publisher": "Hammock corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_houdinio",
+  "displayName": "Houdin.io",
+  "publisher": "Houdin.io",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_houseraterqa",
+  "displayName": "HouseRater QA",
+  "publisher": "HouseRater, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hrcloud",
+  "displayName": "HR Cloud",
+  "publisher": "HR Cloud",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hrflowai",
+  "displayName": "HrFlow.ai",
+  "publisher": "HrFlow.ai",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_htmltopdfconverter",
+  "displayName": "HTML to PDF by Pascalcase",
+  "publisher": "Pascalcase",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hubspotcmsv2",
+  "displayName": "HubSpot CMS V2 (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hubspotconversations",
+  "displayName": "HubSpot Conversations V2 (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hubspotcrmv2",
+  "displayName": "HubSpot CRM V2 (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hubspotengagementsv2",
+  "displayName": "HubSpot Engagements V2 (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hubspotfilesv2",
+  "displayName": "HubSpot Files V2 (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hubspotmarketingv2",
+  "displayName": "HubSpot Marketing V2 (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hubspotsettingsv2",
+  "displayName": "HubSpot Settings V2 (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_huddle",
+  "displayName": "Huddle",
+  "publisher": "Huddle",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_huddleforusgovhealth",
+  "displayName": "Huddle for US Gov & Healthcare",
+  "publisher": "Huddle",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_huddoboards",
+  "displayName": "Huddo Boards",
+  "publisher": "Huddo by ISW Development Pty Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_huedatagate",
+  "displayName": "HUE Datagate",
+  "publisher": "Works Applications Co., Ltd.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hume",
+  "displayName": "Hume (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hvivehicleinspection",
+  "displayName": "HVI Vehicle Inspection V1.2",
+  "publisher": "JRS Innovation/Ram Upadhayay",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_hyasinsight",
+  "displayName": "HYAS Insight",
+  "publisher": "HYAS Infosec",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iaconnectdynamiccode",
+  "displayName": "IA-Connect Dynamic Code",
+  "publisher": "Ultima Business",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iaconnectjava",
+  "displayName": "IA-Connect Java",
+  "publisher": "Ultima Labs",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iaconnectjml",
+  "displayName": "IA-Connect JML",
+  "publisher": "Ultima Business",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iaconnectmainframe",
+  "displayName": "IA-Connect Mainframe",
+  "publisher": "Ultima Labs",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iaconnectmsoffice",
+  "displayName": "IA-Connect to Microsoft Office",
+  "publisher": "Ultima Business",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iaconnectsapgui",
+  "displayName": "IA-Connect SAP GUI",
+  "publisher": "Ultima Business",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iaconnectsession",
+  "displayName": "IA-Connect Session",
+  "publisher": "Ultima Business",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iaconnectui",
+  "displayName": "IA-Connect UI",
+  "publisher": "Ultima Business",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iaconnectwebbrowser",
+  "displayName": "IA-Connect Web Browser",
+  "publisher": "Ultima Business",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_icepanelmcp",
+  "displayName": "IcePanel MCP",
+  "publisher": "IcePanel",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_idanalyzer",
+  "displayName": "ID Analyzer",
+  "publisher": "Evith Techology",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ideanote",
+  "displayName": "Ideanote",
+  "publisher": "Ideanote ApS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ifactoproofofdeliver",
+  "displayName": "iFacto Proof Of Delivery",
+  "publisher": "iFacto Business Solutions NV",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iftttmcpserverstream",
+  "displayName": "IFTTT MCP Server Streamable",
+  "publisher": "IFTTT Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ilovepdfv2",
+  "displayName": "iLovePDFv2",
+  "publisher": "i Love PDF",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ilovesign",
+  "displayName": "iLoveSign",
+  "publisher": "iLoveSign",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_imanageai",
+  "displayName": "iManage AI",
+  "publisher": "iManage Power Platform Connector",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_imanagedatamarts",
+  "displayName": "iManage Data Marts",
+  "publisher": "iManage Power Platform Connector",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_imanageinsightplus",
+  "displayName": "iManage Insight Plus",
+  "publisher": "iManage Power Platform Connector",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_imanagetracker",
+  "displayName": "iManage Tracker",
+  "publisher": "iManage LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_imanagework",
+  "displayName": "iManage Work",
+  "publisher": "iManage Power Platform Connector",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_imanageworkforadmins",
+  "displayName": "iManage Work for Admins",
+  "publisher": "iManage Power Platform Connector",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_imanageworkmcp",
+  "displayName": "iManage Work MCP",
+  "publisher": "iManage Power Platform Connector",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_imis",
+  "displayName": "iMIS",
+  "publisher": "Computer System Innovations, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_impala",
+  "displayName": "Apache Impala",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_impexium",
+  "displayName": "Impexium",
+  "publisher": "Impexium Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_impower",
+  "displayName": "Impower ERP",
+  "publisher": "Impower GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_imprezian",
+  "displayName": "Imprezian360-CRM",
+  "publisher": "KnowTia Concepts Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_indaadhaarnm",
+  "displayName": "IN-D Aadhaar Number Masking",
+  "publisher": "IN-D by Intain",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_indfacematch",
+  "displayName": "IN-D Face Match",
+  "publisher": "IN-D by Intain",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_indinsurance",
+  "displayName": "IN-D Insurance (ICD10 & CPT)",
+  "publisher": "IN-D by Intain",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_indinvoicedatacapture",
+  "displayName": "IN-D Invoice Data Capture",
+  "publisher": "IN-D AI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_indkycindia",
+  "displayName": "IN-D KYC India",
+  "publisher": "IN-D by Intain",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_indpayables",
+  "displayName": "IN-D Payables",
+  "publisher": "IN-D by Intain",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_industrialappstore",
+  "displayName": "Industrial App Store",
+  "publisher": "Intelligent Plant",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ineight",
+  "displayName": "InEight",
+  "publisher": "InEight",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_infobip",
+  "displayName": "Infobip",
+  "publisher": "Infobip",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_infoquery",
+  "displayName": "InfoQuery",
+  "publisher": "InfoQuery LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_informix",
+  "displayName": "Informix",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_infoshare",
+  "displayName": "InfoShare",
+  "publisher": "Kendox AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_infovetted",
+  "displayName": "InfoVetted",
+  "publisher": "InfoVetted",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_infusionsoft",
+  "displayName": "Infusionsoft",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_inloox",
+  "displayName": "InLoox",
+  "publisher": "InLoox",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_inoreader",
+  "displayName": "Inoreader",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_inqubajourney",
+  "displayName": "inQuba Journey",
+  "publisher": "Inquba Customer Intelligence Pty Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_insightly",
+  "displayName": "Insightly",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_instapaper",
+  "displayName": "Instapaper",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_integrablepdf",
+  "displayName": "Integrable PDF",
+  "publisher": "Integrable, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_integrationtoolbox",
+  "displayName": "Integration Toolbox",
+  "publisher": "LF Software Engineering",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_intelixiocanalysismc",
+  "displayName": "Intelix IOC Analysis MCP",
+  "publisher": "Sophos Ltd.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_intelligo",
+  "displayName": "Intelligo",
+  "publisher": "Intelligo",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_intellihr",
+  "displayName": "intelliHR",
+  "publisher": "intelliHR",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_intentionaldatasources",
+  "displayName": "Intentional Data Sources",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_interaction",
+  "displayName": "InterAction",
+  "publisher": "LexisNexis Legal and Professional",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_intercom",
+  "displayName": "Intercom",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_iobeya",
+  "displayName": "iObeya",
+  "publisher": "iObeya",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_iotcentral",
+  "displayName": "Azure IoT Central V2",
+  "publisher": "Microsoft Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ipqsfraudandriskscor",
+  "displayName": "IPQS Fraud and Risk Scoring",
+  "publisher": "IPQualityScore",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ironfangrender",
+  "displayName": "Ironfang Render",
+  "publisher": "Ironfang",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_isoplanner",
+  "displayName": "ISOPlanner",
+  "publisher": "REDLAB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_itautomate",
+  "displayName": "ITautomate",
+  "publisher": "ITautomate LTD",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_jamieai",
+  "displayName": "Jamie AI",
+  "publisher": "Jamie AI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_jasperip",
+  "displayName": "Jasper (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_jbhunt",
+  "displayName": "JBHunt",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_jedoxodatahub",
+  "displayName": "Jedox OData Hub",
+  "publisher": "Jedox",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_jgintegrations",
+  "displayName": "JG Integrations",
+  "publisher": "JG Software Solutions Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_jira",
+  "displayName": "Jira",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_jotform",
+  "displayName": "JotForm",
+  "publisher": "JotForm Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_jotformenterprise",
+  "displayName": "Jotform Enterprise",
+  "publisher": "JotForm Admin",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_junglemail365",
+  "displayName": "JungleMail 365",
+  "publisher": "EnovaPoint, UAB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_jupyrest",
+  "displayName": "Jupyrest",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_k2workflow",
+  "displayName": "K2 Workflow",
+  "publisher": "K2",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_kagi",
+  "displayName": "Kagi (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_kaizala",
+  "displayName": "Microsoft Kaizala",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_kanbanize",
+  "displayName": "Businessmap",
+  "publisher": "Businessmap",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_kanbantool",
+  "displayName": "Kanban Tool",
+  "publisher": "Shore Labs",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_kc",
+  "displayName": "KC",
+  "publisher": "Kloud Connect",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_keepersecretsmanager",
+  "displayName": "Keeper Secrets Manager",
+  "publisher": "Keeper Security - Logic Apps",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_keyvault",
+  "displayName": "Azure Key Vault",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_khalibrelms",
+  "displayName": "Khalibre LMS",
+  "publisher": "Khalibre",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_kintone",
+  "displayName": "kintone",
+  "publisher": "Kintone",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_knowledgelake",
+  "displayName": "KnowledgeLake",
+  "publisher": "KnowledgeLake",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_knowledgeonerecfind6",
+  "displayName": "Knowledgeone RecFind6",
+  "publisher": "Knowledgeone Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_korto",
+  "displayName": "KORTO V2",
+  "publisher": "Korto",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_kroki",
+  "displayName": "Kroki",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_kusto",
+  "displayName": "Azure Data Explorer",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_kyndrylmainframe",
+  "displayName": "Kyndryl mainframe",
+  "publisher": "Ryan Treacy",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_langai",
+  "displayName": "Lang.ai",
+  "publisher": "Lang.ai",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_languagequestionansw",
+  "displayName": "Language - Question Answering",
+  "publisher": "Microsot",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lansweeperappforsent",
+  "displayName": "Lansweeper App For Sentinel",
+  "publisher": "Lansweeper",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lassox",
+  "displayName": "Lasso X",
+  "publisher": "Lasso X A/S",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_latinsharedocuments",
+  "displayName": "LatinShare Documents",
+  "publisher": "LatinShare",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_latinshareshpmanagement",
+  "displayName": "LatinShare SHP Management",
+  "publisher": "LatinShare",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_latinshareshppermissions",
+  "displayName": "LatinShare SHP Permissions",
+  "publisher": "LatinShare",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lawlift",
+  "displayName": "Lawlift",
+  "publisher": "Lawlift GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lawtoolboxmcp",
+  "displayName": "LawToolBox MCP",
+  "publisher": "LawToolBox.com Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lawvu",
+  "displayName": "LawVu",
+  "publisher": "LAWVU LIMITED",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lcpicordis",
+  "displayName": "LCP - iCordis",
+  "publisher": "LCP nv",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_leaddesk",
+  "displayName": "LeadDesk",
+  "publisher": "LeadDesk",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_leadinfo",
+  "displayName": "Leadinfo",
+  "publisher": "Leadinfo",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_leadiqmcp",
+  "displayName": "LeadIQ MCP",
+  "publisher": "LeadIQ",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_leadloader",
+  "displayName": "Repfabric",
+  "publisher": "Repfbaric",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_leankit",
+  "displayName": "LeanKit",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_learn365mcp",
+  "displayName": "Learn365 MCP",
+  "publisher": "Zensai International Aps",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_leavedates",
+  "displayName": "Leave Dates (Independent Publisher)",
+  "publisher": "Tiago Ramos (novalogica)",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_legalbotaitools",
+  "displayName": "LegalBot AI Tools",
+  "publisher": "LegalBot.io",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_legalesign",
+  "displayName": "Legalesign",
+  "publisher": "Legalesign",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_letterdrop",
+  "displayName": "Letterdrop (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lettria",
+  "displayName": "Lettria (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lettriagdprcompliance",
+  "displayName": "Lettria GDPR Compliance",
+  "publisher": "lettria",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lexpowersign",
+  "displayName": "Lex Power Sign",
+  "publisher": "Lex Persona",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_libraryofcongressip",
+  "displayName": "Library of Congress",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lifx",
+  "displayName": "LIFX",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_linkedinv2",
+  "displayName": "LinkedIn V2",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_linkly",
+  "displayName": "Linkly",
+  "publisher": "Linkly",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_linkmobility",
+  "displayName": "LINK Mobility",
+  "publisher": "LINK Mobility",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_literasearch",
+  "displayName": "Litera Search",
+  "publisher": "Litera",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_livechat",
+  "displayName": "LiveChat",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_livetilesbots",
+  "displayName": "LiveTiles Bots",
+  "publisher": "LiveTiles Pty Ltd.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lms365",
+  "displayName": "LMS365",
+  "publisher": "Zensai International Aps",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_lnkbio",
+  "displayName": "Lnk.Bio",
+  "publisher": "Lnk.Bio",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_logicflows",
+  "displayName": "Logic flows",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_loginllamaip",
+  "displayName": "LoginLlama",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_loopio",
+  "displayName": "Loopio",
+  "publisher": "Loopio",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_loopioeu",
+  "displayName": "Loopio-EU",
+  "publisher": "Loopio",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_loopioint01",
+  "displayName": "Loopio-Int01",
+  "publisher": "Loopio",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lseg",
+  "displayName": "LSEG",
+  "publisher": "LSEG Financial Analytics",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_lucidmcpserver",
+  "displayName": "Lucid MCP Server",
+  "publisher": "Lucid Software Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_luis",
+  "displayName": "LUIS",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_luwarenimbus",
+  "displayName": "Luware Nimbus",
+  "publisher": "Luware",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_m365messagecenter",
+  "displayName": "Microsoft 365 message center",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_m365updatesapp",
+  "displayName": "Updates App (Microsoft 365)",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_maersk",
+  "displayName": "Maersk (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mailchimp",
+  "displayName": "MailChimp",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mailform",
+  "displayName": "Mailform",
+  "publisher": "Mailform, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mailgun",
+  "displayName": "Mailgun",
+  "publisher": "Sinch Sweden AB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mailinatorip",
+  "displayName": "Mailinator",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mailparser",
+  "displayName": "MailParser",
+  "publisher": "SureSwift Capital, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_maintenancerequestox",
+  "displayName": "Maintenance Request - Oxmaint (Independent Publisher)",
+  "publisher": "JRS Innovation/Ram Upadhayay",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mandrill",
+  "displayName": "Mandrill",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mapboxip",
+  "displayName": "Mapbox (Independent Publisher)",
+  "publisher": "Simone Lin",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mappro",
+  "displayName": "Map Pro",
+  "publisher": "Witivio",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_maqtextanalytics",
+  "displayName": "Text Analytics",
+  "publisher": "MAQ Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_marketingintelligenc",
+  "displayName": "Marketing Intelligence",
+  "publisher": "Saifs AI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_marketoma",
+  "displayName": "Marketo MA (deprecated)",
+  "publisher": "Microsoft Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_marksign",
+  "displayName": "Mark Sign",
+  "publisher": "Mark ID, UAB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mavimai",
+  "displayName": "Mavim AI",
+  "publisher": "Mavim B.V",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mavimimprove",
+  "displayName": "Mavim-iMprove",
+  "publisher": "Mavim",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mavimintelligentxfor",
+  "displayName": "Mavim Intelligent Xformation",
+  "publisher": "Mavim B.V",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_maximizer",
+  "displayName": "Deprecated Integration",
+  "publisher": "Maximizer",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_maximizercrm",
+  "displayName": "Maximizer CRM",
+  "publisher": "Maximizer",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mcphivetintegration",
+  "displayName": "MCP Hive.T Integration",
+  "publisher": "Tesselate",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_medallia",
+  "displayName": "Medallia",
+  "publisher": "Medallia, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mediastack",
+  "displayName": "Mediastack (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_medium",
+  "displayName": "Medium",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_meekou",
+  "displayName": "Meekou Share (Independent Publisher)",
+  "publisher": "Meekou",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_meetingroommap",
+  "displayName": "MeetingRoomMap",
+  "publisher": "TNS Holding ApS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_meisterplan",
+  "displayName": "Meisterplan",
+  "publisher": "itdesign GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mensagia",
+  "displayName": "Mensagia",
+  "publisher": "Mensagia",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mentorcliqmcp",
+  "displayName": "MentorcliQ MCP",
+  "publisher": "Mentorcliq, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_microsoft365compliance",
+  "displayName": "Microsoft 365 compliance",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_microsoftacronyms",
+  "displayName": "Microsoft Acronyms",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_microsoftbookings",
+  "displayName": "Microsoft Bookings",
+  "publisher": "Microsoft Corporation",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_microsoftcopilotstudio",
+  "displayName": "Microsoft Copilot Studio",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_microsoftflowforadmins",
+  "displayName": "Power Automate for Admins",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_microsoftforms",
+  "displayName": "Microsoft Forms",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_microsoftformspro",
+  "displayName": "Dynamics 365 Customer Voice",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_microsoftgraphadduse",
+  "displayName": "Microsoft Graph Add Users (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_microsoftgraphsecurity",
+  "displayName": "Microsoft Graph Security (deprecated)",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_microsoftlearndocsmcpserver",
+  "displayName": "Microsoft Learn Docs MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_microsoftpartnercent",
+  "displayName": "Microsoft Partner Center",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_microsoftschooldatas",
+  "displayName": "Microsoft School Data Sync V2",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_microsoftsearch",
+  "displayName": "M365 Search (Deprecated)",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_microsofttranslator",
+  "displayName": "Microsoft Translator",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_microsofttranslatorv",
+  "displayName": "Microsoft Translator V3",
+  "publisher": "Microsoft Translator",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_mimeautomationip",
+  "displayName": "Mime Automation (Independent Publisher)",
+  "publisher": "Andreas Cieslik",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_minisouphtmlparser",
+  "displayName": "MiniSoup HTML Parser (Independent Publisher)",
+  "publisher": "Shogo Shindo",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mistral",
+  "displayName": "Mistral (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mitto",
+  "displayName": "Mitto",
+  "publisher": "Mitto AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mobaro",
+  "displayName": "Mobaro",
+  "publisher": "Mobaro connectors",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mobiletextalertsmcps",
+  "displayName": "Mobile Text Alerts MCP Server",
+  "publisher": "Mobile Text Alerts",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mobilistotele",
+  "displayName": "Mobili Stotele",
+  "publisher": "Tele2",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mobilyws",
+  "displayName": "MobilyWS",
+  "publisher": "MobilyWS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mobsimsendsms",
+  "displayName": "MOBSIM Send SMS",
+  "publisher": "MOBSIM Comunicacao Mobile SMS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mockarooip",
+  "displayName": "Mockaroo (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mockster",
+  "displayName": "Mockster",
+  "publisher": "Mockster",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_monday",
+  "displayName": "monday",
+  "publisher": "Plugin Genie",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mondaycom",
+  "displayName": "monday.com",
+  "publisher": "monday.com ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mongodb",
+  "displayName": "MongoDB",
+  "publisher": "MongoDB Corp",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_moreappforms",
+  "displayName": "MoreApp Forms",
+  "publisher": "MoreApp International",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_morf",
+  "displayName": "Morf",
+  "publisher": "AFTIA Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_morningstar",
+  "displayName": "Morningstar",
+  "publisher": "Morningstar, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_morta",
+  "displayName": "Morta",
+  "publisher": "Morta",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_motawordtranslations",
+  "displayName": "MotaWord Translations",
+  "publisher": "MotaWord",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_motimate",
+  "displayName": "Motimate",
+  "publisher": "Motimate AS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_msdschain",
+  "displayName": "MSDS Chain",
+  "publisher": "LAgentBot",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_msgraphgroupsanduser",
+  "displayName": "MS Graph Groups and Users",
+  "publisher": "Jay Jani",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_msnweather",
+  "displayName": "MSN Weather",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_mtarget",
+  "displayName": "Mtarget SMS",
+  "publisher": "Mtarget SAS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_muhimbi",
+  "displayName": "Nutrient Document Converter",
+  "publisher": "Muhimbi trading as Nutrient",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_muhimbipdf",
+  "displayName": "Muhimbi PDF",
+  "publisher": "Muhimbi trading as Nutrient",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mural",
+  "displayName": "MURAL",
+  "publisher": "MURAL",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_myacclaro",
+  "displayName": "My Acclaro",
+  "publisher": "Acclaro Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_myhours",
+  "displayName": "My Hours",
+  "publisher": "Spica International",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_mysql",
+  "displayName": "MySQL",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nablecloudcommander",
+  "displayName": "N-able Cloud Commander",
+  "publisher": "N-Able Technologies Ltd.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nableclouduserhub",
+  "displayName": "N-able Cloud User Hub",
+  "publisher": "N-able Cloud User Hub B.V.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nameapi",
+  "displayName": "NameAPI (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_narvar",
+  "displayName": "Narvar",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nasafirms",
+  "displayName": "NASA FIRMS (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nationalweatherservice",
+  "displayName": "National Weather Service (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nbold",
+  "displayName": "nBold",
+  "publisher": "nBold",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nceiclimatedata",
+  "displayName": "NCEI Climate Data (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_neimo",
+  "displayName": "neimo",
+  "publisher": "k-ID",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_netdocuments",
+  "displayName": "NetDocuments",
+  "publisher": "NetDocuments Software, Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_netvolution",
+  "displayName": "Netvolution",
+  "publisher": "Atcom S.A",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_neum",
+  "displayName": "Neum (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_newsdataio",
+  "displayName": "NewsData.io (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nexmo",
+  "displayName": "Nexmo",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nextcom",
+  "displayName": "Nextcom",
+  "publisher": "Nextcom Evolution AS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nimflow",
+  "displayName": "Nimflow",
+  "publisher": "Nimflow LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nintexworkflow",
+  "displayName": "Nintex Workflow",
+  "publisher": "Nintex USA LLC.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nitro",
+  "displayName": "Nitro",
+  "publisher": "Nitro Software, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nitropdfservices",
+  "displayName": "Nitro PDF Services",
+  "publisher": "Nitro PDF",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nitrosign",
+  "displayName": "Nitro Sign",
+  "publisher": "Nitro PDF",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nitrosignenterprisev",
+  "displayName": "Nitro Sign Enterprise Verified",
+  "publisher": "Nitro Software Belgium NV",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nodefusionportal",
+  "displayName": "Nodefusion Portal",
+  "publisher": "Nodefusion d.o.o",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nomasign",
+  "displayName": "NomaSign",
+  "publisher": "You Source SA",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nosco",
+  "displayName": "Nosco",
+  "publisher": "Nosco ApS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_notiivybrowsernotif",
+  "displayName": "Notiivy Browser Notifications",
+  "publisher": "Notiivy",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_noxtuasubmission",
+  "displayName": "Noxtua AI",
+  "publisher": "Xayn",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nozbe",
+  "displayName": "Nozbe",
+  "publisher": "NOZBE SP Z O O",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_npstoday",
+  "displayName": "nps.today",
+  "publisher": "nps.today",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nunify",
+  "displayName": "nunify",
+  "publisher": "nunify",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nutrientconverttopdf",
+  "displayName": "Nutrient - Convert to PDF",
+  "publisher": "Muhimbi trading as Nutrient",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nutrientextractfromp",
+  "displayName": "Nutrient - Extract from PDF",
+  "publisher": "Muhimbi trading as Nutrient",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nutrientpdfocr",
+  "displayName": "Nutrient - PDF OCR",
+  "publisher": "Muhimbi trading as Nutrient",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nutrientwatermarktop",
+  "displayName": "Nutrient - Watermark to PDF",
+  "publisher": "Muhimbi trading as Nutrient",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_nutrientworkflowauto",
+  "displayName": "Nutrient Workflow Automation",
+  "publisher": "Muhimbi trading as Nutrient",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_objectiveconnect",
+  "displayName": "Objective Connect",
+  "publisher": "Objective Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_occuspace",
+  "displayName": "Occuspace",
+  "publisher": "Occuspace Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_office365",
+  "displayName": "Office 365 Outlook",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_office365groups",
+  "displayName": "Office 365 Groups",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_office365groupsmail",
+  "displayName": "Office 365 Groups Mail",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_office365users",
+  "displayName": "Office 365 Users",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_office365video",
+  "displayName": "Office 365 Video",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_officeaiagent",
+  "displayName": "OfficeAi Agent",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_oncehub",
+  "displayName": "oncehub",
+  "publisher": "OnceHub",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_oneblink",
+  "displayName": "OneBlink",
+  "publisher": "OneBlink",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_onedeclarativeconn",
+  "displayName": "OneDeclarativeConn",
+  "publisher": "m1df_ingestionratingsbusiness",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_onedriveforbusiness",
+  "displayName": "OneDrive for Business",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_oneflow",
+  "displayName": "Oneflow",
+  "publisher": "Oneflow",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_onenote",
+  "displayName": "OneNote (Business)",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_oneplan",
+  "displayName": "OnePlan",
+  "publisher": "OnePlan, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_oodrivesign",
+  "displayName": "Oodrive Sign",
+  "publisher": "Oodrive Sign",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_openaiassistants",
+  "displayName": "OpenAI Assistants (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_openbrewerydb",
+  "displayName": "Open Brewery DB (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_openelevation",
+  "displayName": "Open-Elevation (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_openexperience",
+  "displayName": "Open Experience",
+  "publisher": "Open Experience GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_openlegacyibmias400",
+  "displayName": "OpenLegacy IBM I (AS400)",
+  "publisher": "OpenLegacy Technologies Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_openlegacyibmmainframe",
+  "displayName": "OpenLegacy IBM Mainframe",
+  "publisher": "OpenLegacy Technologies Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_openpm",
+  "displayName": "openpm (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_openqr",
+  "displayName": "OpenQR (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_openrouter",
+  "displayName": "OpenRouter (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_opentextcoreshare",
+  "displayName": "OpenText Core Share",
+  "publisher": "One Fox",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_opentextcsbyonefox",
+  "displayName": "OpenText Extended ECM",
+  "publisher": "One Fox",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_opentextdocumentum",
+  "displayName": "OpenText Documentum",
+  "publisher": "One Fox",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_opentextedocsbyonefox",
+  "displayName": "OpenText eDOCS",
+  "publisher": "One Fox",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_optiapi",
+  "displayName": "OptiAPI",
+  "publisher": "Busk",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_oqsha",
+  "displayName": "OQSHA",
+  "publisher": "Osmosys Software Solutions UK Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_oracle",
+  "displayName": "Oracle Database",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_orbusinfinity",
+  "displayName": "OrbusInfinity",
+  "publisher": "Orbus Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ordnancesurveyplaces",
+  "displayName": "Ordnance Survey Places",
+  "publisher": "Ordnance Survey",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ottobot",
+  "displayName": "Otto.bot",
+  "publisher": "Otto.bot, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_outlook",
+  "displayName": "Outlook.com",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_outlooktasks",
+  "displayName": "Outlook Tasks",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_outreach",
+  "displayName": "Outreach",
+  "publisher": "Outreach",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_outreachinsights",
+  "displayName": "Outreach Insights",
+  "publisher": "Outreach",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pagepixelsscreenshot",
+  "displayName": "PagePixels Screenshots",
+  "publisher": "PagePixels: Screenshots",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pagerduty",
+  "displayName": "PagerDuty",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_panviva",
+  "displayName": "Panviva",
+  "publisher": "Panviva",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pappers",
+  "displayName": "Pappers (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_parishsoftfamilysuit",
+  "displayName": "ParishSoft Family Suite",
+  "publisher": "Ministry Brands ParishSOFT",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_parserr",
+  "displayName": "Parserr",
+  "publisher": "Parserr LLC",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_parseur",
+  "displayName": "Parseur",
+  "publisher": "Parseur",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_partnercenterevents",
+  "displayName": "Partner Center Events",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_partnercenterref",
+  "displayName": "Partner Center Referrals",
+  "publisher": "Microsoft Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_partnerlinq",
+  "displayName": "PartnerLinq",
+  "publisher": "Visionet Systems Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_passageby1passwordau",
+  "displayName": "Passage by 1Password - Auth (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_passageby1passwordma",
+  "displayName": "Passage by 1Password - Manage (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_passimai",
+  "displayName": "Passim AI",
+  "publisher": "Passim AI LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_passlet",
+  "displayName": "Passlet",
+  "publisher": "Ambit IQ AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_patent",
+  "displayName": "Patent",
+  "publisher": "patent.dev",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_paylocity",
+  "displayName": "Paylocity",
+  "publisher": "Paylocity",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4me",
+  "displayName": "PDF4me",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4meai",
+  "displayName": "PDF4me AI",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4mebarcode",
+  "displayName": "PDF4me Barcode",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4meconnect",
+  "displayName": "PDF4me Connect",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4meconvert",
+  "displayName": "PDF4me Convert",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4meexcel",
+  "displayName": "PDF4me Excel",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4meimage",
+  "displayName": "PDF4me Image",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4mepdf",
+  "displayName": "PDF4me PDF",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4meswissqr",
+  "displayName": "PDF4me SwissQR",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdf4meword",
+  "displayName": "PDF4me Word",
+  "publisher": "Ynoox GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdfblocks",
+  "displayName": "PDF Blocks",
+  "publisher": "Modern Paper, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdfco",
+  "displayName": "PDFco",
+  "publisher": "PDF.co",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdfcross",
+  "displayName": "PDFcross",
+  "publisher": "PotCross GK.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdfless",
+  "displayName": "Pdfless",
+  "publisher": "Synapsium",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pdftools",
+  "displayName": "PDF Tools",
+  "publisher": "ConvertAPI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_peakboard",
+  "displayName": "Peakboard",
+  "publisher": "Peakboard GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_peltarion",
+  "displayName": "Peltarion AI",
+  "publisher": "Peltarion",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_penneosignproduction",
+  "displayName": "Penneo Sign Production",
+  "publisher": "Penneo Integration",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_penneosignsandbox",
+  "displayName": "Penneo Sign Sandbox",
+  "publisher": "Penneo Integration",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_perfectwiki",
+  "displayName": "Perfect Wiki",
+  "publisher": "OOO RD17",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_perplexityai",
+  "displayName": "Perplexity AI (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_personr",
+  "displayName": "Personr",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pilot",
+  "displayName": "Pilot",
+  "publisher": "Senpilot",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pilotthings",
+  "displayName": "Pilot Things",
+  "publisher": "Pilot Things",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pineconeip",
+  "displayName": "Pinecone",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pinterest",
+  "displayName": "Pinterest",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_pipedrive",
+  "displayName": "Pipedrive",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pipelinercrm",
+  "displayName": "Pipeliner CRM",
+  "publisher": "Pipelinersales Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pipwarekpis",
+  "displayName": "PIPware KPIs",
+  "publisher": "PIPware Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pitneybowes",
+  "displayName": "Pitney Bowes Data Validation",
+  "publisher": "Not Available",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pivotaltracker",
+  "displayName": "Pivotal Tracker",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_pixelmeip",
+  "displayName": "PixelMe",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pkisigning",
+  "displayName": "PKIsigning",
+  "publisher": "SBRS B.V.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_planful",
+  "displayName": "Planful",
+  "publisher": "Planful",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_planner",
+  "displayName": "Planner",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_playbookux",
+  "displayName": "PlaybookUX",
+  "publisher": "PlaybookUX LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pling",
+  "displayName": "Pling",
+  "publisher": "Fellowmind Denmark",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_plivo",
+  "displayName": "Plivo",
+  "publisher": "Plivo Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_plumsail",
+  "displayName": "Plumsail Documents",
+  "publisher": "Plumsail",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_plumsailforms",
+  "displayName": "Plumsail Forms",
+  "publisher": "Plumsail Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_plumsailhelpdesk",
+  "displayName": "Plumsail HelpDesk",
+  "publisher": "Plumsail Inc.",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_plumsailsp",
+  "displayName": "Plumsail Actions",
+  "publisher": "Plumsail",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_poka",
+  "displayName": "Poka",
+  "publisher": "Poka Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pokeapicore",
+  "displayName": "PokeAPI Core (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pokeapiworld",
+  "displayName": "PokeAPI World (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_polarispsa",
+  "displayName": "Polaris PSA",
+  "publisher": "Replicon Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_politemail",
+  "displayName": "PoliteMail",
+  "publisher": "PoliteMail Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_polygon",
+  "displayName": "Polygon (Independent Publisher)",
+  "publisher": "Itransition Group Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_postgresql",
+  "displayName": "PostgreSQL",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_powellteams",
+  "displayName": "Powell Teams",
+  "publisher": "Powell Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_powerappsforadmins",
+  "displayName": "Power Apps for Admins",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_powerappsforappmakers",
+  "displayName": "Power Apps for Makers",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_powerappsnotification",
+  "displayName": "Power Apps Notification",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_powerappsnotificationv2",
+  "displayName": "Power Apps Notification V2",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_powerassist",
+  "displayName": "Power Assist",
+  "publisher": "Elevate Digital",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_powerbi",
+  "displayName": "Power BI",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_powerform7",
+  "displayName": "Power Form 7",
+  "publisher": "Reenhanced LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_powerplatformadminv2",
+  "displayName": "Power Platform for Admins V2",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_powerplatformforadmins",
+  "displayName": "Power Platform for Admins",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_powertextor",
+  "displayName": "Power Textor",
+  "publisher": "Imperium Dynamics",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_powervirtualagents",
+  "displayName": "Power Virtual Agents",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_ppmexpress",
+  "displayName": "PPM Express",
+  "publisher": "PPM Express Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_preserve365",
+  "displayName": "Preserve365",
+  "publisher": "Preservica",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_prioritymatrix",
+  "displayName": "Priority Matrix",
+  "publisher": "Appfluence Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_prioritymatrixhipaa",
+  "displayName": "Priority Matrix HIPAA",
+  "publisher": "Appfluence Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_processmining",
+  "displayName": "Process Mining",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_processstreet",
+  "displayName": "Process Street",
+  "publisher": "Process Street",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_processstreetmcpserv",
+  "displayName": "Process Street MCP Server",
+  "publisher": "Process Street",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_profisee",
+  "displayName": "Profisee",
+  "publisher": "Profisee",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_progressusadvancedpr",
+  "displayName": "Progressus Advanced Projects",
+  "publisher": "Plumbline Consulting",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_projectonline",
+  "displayName": "Project Online",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_projectplace",
+  "displayName": "ProjectPlace",
+  "publisher": "Planview inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_projectroadmap",
+  "displayName": "Portfolio and Roadmap",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_projectum",
+  "displayName": "Projectum Present It",
+  "publisher": "Projectum",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_projectwiseshare",
+  "displayName": "Projectwise Share",
+  "publisher": "Bently Systems, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_prosaiforsalescopilo",
+  "displayName": "PROS AI",
+  "publisher": "PROS Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_prowfmauthentication",
+  "displayName": "UKG PRO WFM Authentication",
+  "publisher": "UKG, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_public360",
+  "displayName": "Public 360",
+  "publisher": "Tietoevry Norway",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_puggamifiedengagement",
+  "displayName": "PUG Gamified Engagement",
+  "publisher": "Pug Interactive Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pureleads",
+  "displayName": "Pure Leads",
+  "publisher": "Pure Digital Pte Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pushcut",
+  "displayName": "Pushcut",
+  "publisher": "Pushcut",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_pushtodisplay",
+  "displayName": "PushToDisplay",
+  "publisher": "Goban Source, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_qdrant",
+  "displayName": "Qdrant (Independent Publisher)",
+  "publisher": "Anush",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_qppngintegrationhub",
+  "displayName": "QPP NextGen",
+  "publisher": "Quark Software Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_qrstuff",
+  "displayName": "QRStuff",
+  "publisher": "QRStuff",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_quire3",
+  "displayName": "Quire",
+  "publisher": "Potix Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_rainbird",
+  "displayName": "Rainbird",
+  "publisher": "Rainbird Technologies ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ramquestactions",
+  "displayName": "RamQuest Actions",
+  "publisher": "Ramquest Software, Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ramquestevents",
+  "displayName": "RamQuest Events",
+  "publisher": "RamQuest Software, Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_rapidplatform",
+  "displayName": "RAPID Platform",
+  "publisher": "RAPID Platform",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_raptordocmanagement",
+  "displayName": "9A Raptor Document Warehouse",
+  "publisher": "9altitudes",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_realaccretive",
+  "displayName": "RealAccretive",
+  "publisher": "F9Analytics",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_realfavicongenerator",
+  "displayName": "RealFaviconGenerator (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_receptful",
+  "displayName": "Receptful",
+  "publisher": "Los Trigos, Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_recordedfuture",
+  "displayName": "Recorded Future",
+  "publisher": "Recorded Future",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_recordedfutureidenti",
+  "displayName": "Recorded Future Identity",
+  "publisher": "Recorded Future",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_recordedfuturesandbo",
+  "displayName": "Recorded Future Sandbox",
+  "publisher": "Recorded Future",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_recordedfuturev2",
+  "displayName": "Recorded Future V2",
+  "publisher": "Recorded Future",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_redjudiciallegal",
+  "displayName": "Red Judicial",
+  "publisher": "Red Judicial",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_redmine",
+  "displayName": "Redmine",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_redquesmartinvoiceca",
+  "displayName": "Redque",
+  "publisher": "Redque s.r.o.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_reecopediamcp",
+  "displayName": "Reecopedia MCP",
+  "publisher": "Stefano Cipriani Studio",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_reflectip",
+  "displayName": "Reflect",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_regexflowexecutepyth",
+  "displayName": "RegexFlow ExecutePython",
+  "publisher": "Epicycle",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_regexflowregularexpr",
+  "displayName": "RegexFlow Regular Expression",
+  "publisher": "Epicycle",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_regolink",
+  "displayName": "RegoLink for Clarity PPM",
+  "publisher": "Rego Consulting Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_rencore",
+  "displayName": "Rencore Code",
+  "publisher": "Rencore GmbH",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_rencoregovernance",
+  "displayName": "Rencore Governance",
+  "publisher": "Rencore GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_repfabricjob",
+  "displayName": "Repfabric Job Loader",
+  "publisher": "Repfabric LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_repfabricleadloader",
+  "displayName": "Repfabric Lead Loader",
+  "publisher": "Repfabric LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_replicon",
+  "displayName": "Replicon",
+  "publisher": "Replicon Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_requestor",
+  "displayName": "Requestor",
+  "publisher": "Requestor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_requests",
+  "displayName": "Repfabric Data Loader",
+  "publisher": "Repfabric LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_rescocloud",
+  "displayName": "Resco Cloud",
+  "publisher": "Resco",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_rescoreports",
+  "displayName": "Resco Reports",
+  "publisher": "Resco",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_responsivemcp",
+  "displayName": "Responsive MCP",
+  "publisher": "RFPIO Inc (dba Responsive)",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_revai",
+  "displayName": "Rev AI (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_revelationhelpdesk",
+  "displayName": "Revelation helpdesk",
+  "publisher": "Yellowfish Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_reversinglabsa1000",
+  "displayName": "ReversingLabs A1000",
+  "publisher": "ReversingLabs",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_riskiqdigitalfootprint",
+  "displayName": "RiskIQ Digital Footprint",
+  "publisher": "RiskIQ",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_riskiqintelligence",
+  "displayName": "RiskIQ",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_riskiqpassivetotal",
+  "displayName": "RiskIQ Illuminate",
+  "publisher": "RiskIQ",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_robolytix",
+  "displayName": "Robolytix",
+  "publisher": "Robolytix",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_robotsforpowerbi",
+  "displayName": "Robots for Power BI",
+  "publisher": "DevScope S.A.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_rowshare",
+  "displayName": "RowShare",
+  "publisher": "ROWSHARE",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_rsign",
+  "displayName": "RSign",
+  "publisher": "RPost US Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_rss",
+  "displayName": "RSS",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_safetyculture",
+  "displayName": "iAuditor",
+  "publisher": "SafetyCulture Pty Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_salesforce",
+  "displayName": "Salesforce",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_saperp",
+  "displayName": "SAP ERP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_saplingai",
+  "displayName": "Sapling.ai (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sapodata",
+  "displayName": "SAP OData",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sasdecisioning",
+  "displayName": "SAS Decisioning",
+  "publisher": "SAS Institute, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_savvly",
+  "displayName": "Savvly",
+  "publisher": "Savvly",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_scriveesign",
+  "displayName": "Scrive eSign",
+  "publisher": "Scrive",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_searchapigooglesearch",
+  "displayName": "SearchAPI - Google Search (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_secib",
+  "displayName": "SECIB",
+  "publisher": "SECIB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_secplugscan",
+  "displayName": "ScanCloud",
+  "publisher": "Scancloud",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_secretserver",
+  "displayName": "Secret Server",
+  "publisher": "Delinea, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_securemessagedelivery",
+  "displayName": "DataMotion",
+  "publisher": "DataMotion, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_securitycopilot",
+  "displayName": "Microsoft Security Copilot",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_seebotrunlink",
+  "displayName": "SeeBotRun - Link",
+  "publisher": "SeeBotRun",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seekout",
+  "displayName": "SeekOut",
+  "publisher": "SeekOut MCP",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seektable",
+  "displayName": "SeekTable",
+  "publisher": "SeekTable.com",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismic",
+  "displayName": "Seismic",
+  "publisher": "Seismic Software, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismicconfiguration",
+  "displayName": "Seismic Configuration",
+  "publisher": "Seismic",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismiccontentdiscov",
+  "displayName": "Seismic Content Discovery",
+  "publisher": "Seismic",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismicengagement",
+  "displayName": "Seismic Engagement",
+  "publisher": "Seismic",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismicforcopilotfor",
+  "displayName": "Seismic for Copilot for Sales",
+  "publisher": "Seismic Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismiclibrary",
+  "displayName": "Seismic Library",
+  "publisher": "Seismic",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismiclivedoc",
+  "displayName": "Seismic Livedoc",
+  "publisher": "Seismic",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismicmcp",
+  "displayName": "Seismic MCP",
+  "publisher": "Seismic Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismicplanner",
+  "displayName": "Seismic Planner",
+  "publisher": "Seismic",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismicprograms",
+  "displayName": "Seismic Programs",
+  "publisher": "Seismic Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_seismicworkspace",
+  "displayName": "Seismic Workspace",
+  "publisher": "Seismic",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sendansms",
+  "displayName": "TopMessage",
+  "publisher": "TOP X",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sendgrid",
+  "displayName": "SendGrid",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_sendmode",
+  "displayName": "Sendmode",
+  "publisher": "SendMode",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_senenergydatabysherp",
+  "displayName": "SEN Energy Data by Sherpas",
+  "publisher": "Sherpas",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sentinelmcp",
+  "displayName": "Microsoft Sentinel MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_serpapi",
+  "displayName": "SerpApi",
+  "publisher": "SerpApi",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_serverless360",
+  "displayName": "Serverless360 BAM & Tracking",
+  "publisher": "Kovai Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_service-now",
+  "displayName": "ServiceNow",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_servicebus",
+  "displayName": "Service Bus",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_servicebus-1",
+  "displayName": "Service Bus",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_servicedeskpluscloud",
+  "displayName": "ServiceDesk Plus Cloud",
+  "publisher": "ManageEngine (A division of Zoho Corporation)",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_serviceobjects",
+  "displayName": "Service Objects",
+  "publisher": "Service Objects",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_serwersms",
+  "displayName": "SerwerSMS",
+  "publisher": "SerwerSMS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sftp",
+  "displayName": "SFTP",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_sftpwithssh",
+  "displayName": "SFTP - SSH",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_shareeffect",
+  "displayName": "Share-Effect",
+  "publisher": "ShareEffect",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sharepointembedded",
+  "displayName": "SharePoint Embedded",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_sharepointonline",
+  "displayName": "SharePoint",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_sherpadigital",
+  "displayName": "Sherpa Digital",
+  "publisher": "Sherpa Digital",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_shifts",
+  "displayName": "Shifts for Microsoft Teams",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_shop",
+  "displayName": "Shop (Independent Publisher)",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_shopranos",
+  "displayName": "Shopranos",
+  "publisher": "SoftOne Technologies S.A",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_shorturl",
+  "displayName": "Short URL",
+  "publisher": "APPS 365 LTD",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_showcaseworkshop",
+  "displayName": "Showcase Workshop",
+  "publisher": "Showcase Software Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_showpad",
+  "displayName": "Showpad eOS",
+  "publisher": "Showpad",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_showpadmcp",
+  "displayName": "Showpad MCP",
+  "publisher": "Showpad",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sigmaconsocr",
+  "displayName": "Sigma Conso CR",
+  "publisher": "Sigma Conso",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signatureapi",
+  "displayName": "SignatureAPI",
+  "publisher": "SignatureAPI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signhost",
+  "displayName": "Signhost",
+  "publisher": "Signhost",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signi",
+  "displayName": "Signi.com",
+  "publisher": "NETWORG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signinghub",
+  "displayName": "SigningHub",
+  "publisher": "Ascertia Limited.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signinghubwebhooks",
+  "displayName": "SigningHub Webhooks",
+  "publisher": "Ascertia Limited.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signl4",
+  "displayName": "Derdack SIGNL4",
+  "publisher": "Derdack GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signl4mobilealerting",
+  "displayName": "SIGNL4 - Mobile Alerting",
+  "publisher": "Derdack",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signnow",
+  "displayName": "SignNow",
+  "publisher": "DaDaDocs",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signnoweu",
+  "displayName": "SignNow EU",
+  "publisher": "DaDaDocs",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_signrequest",
+  "displayName": "SignRequest",
+  "publisher": "SignRequest B.V.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_simpleedi",
+  "displayName": "Simple-EDI",
+  "publisher": "Weavo Liquid Loom",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_simplesurvey",
+  "displayName": "SimpleSurvey",
+  "publisher": "SimpleSurvey",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sinch",
+  "displayName": "Sinch",
+  "publisher": "Sinch Sweden AB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sirvarelocatingemplo",
+  "displayName": "Sirva Relocating Employee",
+  "publisher": "Sirva Relocation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_skribblesign",
+  "displayName": "Skribble Sign",
+  "publisher": "busitec GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_skypeforbiz",
+  "displayName": "Skype for Business Online",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_skypointcloud",
+  "displayName": "SkyPoint Cloud",
+  "publisher": "SkyPoint Cloud",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_slack",
+  "displayName": "Slack",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_slascone",
+  "displayName": "Slascone",
+  "publisher": "SLASCONE GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smapone",
+  "displayName": "smapOne",
+  "publisher": "smapOne AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smarp",
+  "displayName": "Smarp",
+  "publisher": "Smarp",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smartcommondemanddoc",
+  "displayName": "SmartCOMM DocGen",
+  "publisher": "Smart Communications",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smartdialog",
+  "displayName": "SmartDialog",
+  "publisher": "Arena Interactive Oy",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smarterdrafter",
+  "displayName": "Smarter Drafter",
+  "publisher": "Tensis Group",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smarterdraftermcp",
+  "displayName": "Smarter Drafter MCP",
+  "publisher": "Tensis",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smartsheet",
+  "displayName": "Smartsheet",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_smartsheetau",
+  "displayName": "Smartsheet AU",
+  "publisher": "Smartsheet Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smartsheeteu",
+  "displayName": "Smartsheet EU",
+  "publisher": "Smartsheet Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smartsheetus",
+  "displayName": "Smartsheet US",
+  "publisher": "Smartsheet Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sms77io",
+  "displayName": "sms77io",
+  "publisher": "sms77 e.K.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smsapi",
+  "displayName": "SMSAPI",
+  "publisher": "LINK Mobility Poland",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smsforapplications",
+  "displayName": "Retarus SMS",
+  "publisher": "retarus GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smslink",
+  "displayName": "SMSLink",
+  "publisher": "ASTINVEST COM SRL (SMSLink)",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_smtp",
+  "displayName": "SMTP",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_snapforms",
+  "displayName": "Snapforms",
+  "publisher": "Tiron Digital Pty Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_snowflakev2",
+  "displayName": "Snowflake",
+  "publisher": "Snowflake",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sociabble",
+  "displayName": "Sociabble",
+  "publisher": "Sociabble",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_socialinsider",
+  "displayName": "Socialinsider",
+  "publisher": "Socialinsider",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_socradarxtimcp",
+  "displayName": "SOCRadar XTI MCP",
+  "publisher": "SOCRadar Cyber Intelligence Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_soft1",
+  "displayName": "Soft1",
+  "publisher": "SoftOne Technologies S.A",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_softonewebcrm",
+  "displayName": "Softone Web CRM",
+  "publisher": "Softone Technologies",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_softools",
+  "displayName": "Softools",
+  "publisher": "Softools Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_solosign",
+  "displayName": "SoloSign HMAC Hash Creator",
+  "publisher": "Solort",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sparkpost",
+  "displayName": "SparkPost",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_sparsepowerboxtools",
+  "displayName": "Sparse Power Box Tools",
+  "publisher": "Sparse Development",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_spinpanel",
+  "displayName": "Spinpanel",
+  "publisher": "Spinpanel B.V.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_springglobal",
+  "displayName": "Spring Global",
+  "publisher": "Enavate",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sproofsign",
+  "displayName": "sproof Sign",
+  "publisher": "sproof GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sql",
+  "displayName": "SQL Server",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sqldw",
+  "displayName": "Azure SQL Data Warehouse",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_stablebaseline",
+  "displayName": "Stable Baseline",
+  "publisher": "Orixian Solutions Pty Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_stackiq",
+  "displayName": "STACK IQ",
+  "publisher": "STACK Construction Technologies",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_staffbase",
+  "displayName": "Staffbase",
+  "publisher": "Staffbase GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_staffcircle",
+  "displayName": "StaffCircle",
+  "publisher": "StaffCircle",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_starmind",
+  "displayName": "Starmind",
+  "publisher": "Starmind (inc)",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_starrezrestv1",
+  "displayName": "StarRez REST v1",
+  "publisher": "StarRez, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_staychartedaimodeltr",
+  "displayName": "StayCharted AI Model Trainer",
+  "publisher": "StayCharted",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_stormboard",
+  "displayName": "Stormboard",
+  "publisher": "Stormboard",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_strakerverify",
+  "displayName": "Straker Verify",
+  "publisher": "Straker Group",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_strategicportfoliomanager",
+  "displayName": "NH360 Portfolio Insights",
+  "publisher": "UMT Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_stratws",
+  "displayName": "Stratws",
+  "publisher": "Siteware",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_stripe",
+  "displayName": "Stripe",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_supermcp",
+  "displayName": "SuperMCP",
+  "publisher": "Supermetrics",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_surexerolite",
+  "displayName": "SureXeroLite  (Independent Publisher)",
+  "publisher": "The 848 Group",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_survalyzereu",
+  "displayName": "Survalyzer Eu",
+  "publisher": "Survalyzer AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_survalyzerswiss",
+  "displayName": "Survalyzer Swiss",
+  "publisher": "Survalyzer AG",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_survey123",
+  "displayName": "Survey123",
+  "publisher": "ArcGIS Survey123",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_surveymonkey",
+  "displayName": "SurveyMonkey",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_surveymonkeycanada",
+  "displayName": "SurveyMonkey Canada",
+  "publisher": "SurveyMonkey",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_sytex",
+  "displayName": "Sytex",
+  "publisher": "Sytex",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tabscannerreceiptocr",
+  "displayName": "Tabscanner Receipt OCR (Independent Publisher)",
+  "publisher": "Ben Smith",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tago",
+  "displayName": "Tago",
+  "publisher": "Tago LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_taktikalcore",
+  "displayName": "Taktikal Core",
+  "publisher": "Taktikal",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_talkdesk",
+  "displayName": "Talkdesk",
+  "publisher": "Talkdesk",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tallyfy",
+  "displayName": "Tallyfy",
+  "publisher": "Tallyfy, Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_talxisdatafeed",
+  "displayName": "TALXIS Data Feed",
+  "publisher": "TALXIS",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_taqnyat",
+  "displayName": "Taqnyat",
+  "publisher": "Taqnyat Network Operation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tavily",
+  "displayName": "Tavily (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tavilymcp",
+  "displayName": "Tavily MCP",
+  "publisher": "Tavily",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_taxgraph",
+  "displayName": "TaxGraph",
+  "publisher": "TaxGraph GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_taxidpro",
+  "displayName": "Tax ID Pro (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tdox",
+  "displayName": "TDox",
+  "publisher": "Seltris srl",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_teamflect",
+  "displayName": "Teamflect",
+  "publisher": "Teamflect",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_teamforms",
+  "displayName": "Team Forms",
+  "publisher": "VP LABS PTY LTD",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_teams",
+  "displayName": "Microsoft Teams",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_teamsspirit",
+  "displayName": "Teams-Spirit",
+  "publisher": "D.F.K. Digitalteamwork GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_teamsvirtualevents",
+  "displayName": "Microsoft Teams Virtual Events (deprecated)",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_teamwork",
+  "displayName": "Teamwork Projects",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tegolysign",
+  "displayName": "tegolySIGN",
+  "publisher": "tegoly GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_telephonyxtendedsrv",
+  "displayName": "Telephony Xtended Serv Interf",
+  "publisher": "BluIP, Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_telesignsms",
+  "displayName": "TeleSign SMS",
+  "publisher": "TeleSign Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_templafy",
+  "displayName": "Templafy",
+  "publisher": "Templafy",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_templionix",
+  "displayName": "TemplioniX",
+  "publisher": "TemplioniX",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tendocsdocuments",
+  "displayName": "Tendocs Documents",
+  "publisher": "Deepdale BV",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tenzoai",
+  "displayName": "Tenzo AI",
+  "publisher": "Salv AI Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_teradata",
+  "displayName": "Teradata",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tesseronasmbasicdata",
+  "displayName": "Tesseron Basic Data",
+  "publisher": "Tesseron by Luithle + Luithle GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tesseronasmticket",
+  "displayName": "Tesseron Ticket",
+  "publisher": "Tesseron by Luithle + Luithle GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tesseronasset",
+  "displayName": "Tesseron Asset Management",
+  "publisher": "Tesseron by Luithle + Luithle GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tesseroninvoice",
+  "displayName": "Tesseron Invoice",
+  "publisher": "Tesseron by Luithle + Luithle GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_textminemcp",
+  "displayName": "TextMine MCP",
+  "publisher": "TextMine",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_textrequest",
+  "displayName": "Text Request",
+  "publisher": "Text Request",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_thebotplatform",
+  "displayName": "The Bot Platform",
+  "publisher": "The Bot Platform",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_theeventscalendar",
+  "displayName": "The Events Calendar",
+  "publisher": "The Events Calendar",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_theguardian",
+  "displayName": "The Guardian (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ticketingevents",
+  "displayName": "Ticketing.events",
+  "publisher": "Ventipix",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ticketmaster",
+  "displayName": "Ticketmaster (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tikit",
+  "displayName": "Tikit",
+  "publisher": "Cireson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tilitervisionagents",
+  "displayName": "Tiliter Vision Agents",
+  "publisher": "Tiliter Pty Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tilkee",
+  "displayName": "Tilkee",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_timeapi",
+  "displayName": "TimeAPI (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_timeghost",
+  "displayName": "timeghost",
+  "publisher": "timeghost.io",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_timemachine",
+  "displayName": "Time Machine",
+  "publisher": "Time Machine AI",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_timeneye",
+  "displayName": "Timeneye",
+  "publisher": "DM Digital Software SRL",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tldrip",
+  "displayName": "TLDR",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tly",
+  "displayName": "T.LY (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_todo",
+  "displayName": "Microsoft To-Do (Business)",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_todoconsumer",
+  "displayName": "Microsoft To-Do (Consumer)",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_todoist",
+  "displayName": "Todoist",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_toodledo",
+  "displayName": "Toodledo",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_tophhiecloud",
+  "displayName": "Tophhie Cloud",
+  "publisher": "Chris Greenacre",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_touchsmsv2documentat",
+  "displayName": "touchSMS",
+  "publisher": "Edgility",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tpcportal",
+  "displayName": "TPC Portal",
+  "publisher": "The Portal Connector",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tractionguest",
+  "displayName": "Traction Guest",
+  "publisher": "Traction Guest",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tradegov",
+  "displayName": "Trade.Gov (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_transform2all",
+  "displayName": "Transform2All",
+  "publisher": "GAC Business Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_translatorv2",
+  "displayName": "Microsoft Translator V2",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_trello",
+  "displayName": "Trello",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_trialcommander",
+  "displayName": "Trial Commander",
+  "publisher": "iHOST LABS, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tribal",
+  "displayName": "Tribal - Platform",
+  "publisher": "Tribal Group",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tribalmaytas",
+  "displayName": "Tribal - Maytas",
+  "publisher": "Tribal Group",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tribalsits",
+  "displayName": "Tribal - SITS",
+  "publisher": "Tribal Group",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_triggercmd",
+  "displayName": "TRIGGERcmd",
+  "publisher": "VanderMey Consulting, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_truedialogsms",
+  "displayName": "TrueDialog SMS",
+  "publisher": "TrueDialog Dynamics",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_trustual",
+  "displayName": "Trustual",
+  "publisher": "Practical Crypto SpA",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tulip",
+  "displayName": "Tulip",
+  "publisher": "Tulip Interfaces",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tuxmailer",
+  "displayName": "TuxMailer",
+  "publisher": "TuxMailer",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_twilio",
+  "displayName": "Twilio",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_twitter",
+  "displayName": "X",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_txtsync",
+  "displayName": "TxtSync",
+  "publisher": "TxtSync Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tyntec2fa",
+  "displayName": "tyntec 2FA",
+  "publisher": "tyntec GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tyntecportabilitycheck",
+  "displayName": "tyntec Phone Verification",
+  "publisher": "tyntec GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tyntecsms",
+  "displayName": "tyntec SMS Business",
+  "publisher": "tyntec GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tyntecviber",
+  "displayName": "tyntec Viber Business",
+  "publisher": "tyntec GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_tyntecwa",
+  "displayName": "tyntec WhatsApp Business",
+  "publisher": "tyntec GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_typeform",
+  "displayName": "Typeform",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_uberfreight",
+  "displayName": "Uber Freight",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ubiqodbyskiply",
+  "displayName": "Ubiqod by Skiply",
+  "publisher": "Skiply",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ubiqodbyskiplyv2",
+  "displayName": "Ubiqod by Taqt",
+  "publisher": "Skiply",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_uiflow",
+  "displayName": "Desktop flows",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_uipath",
+  "displayName": "UiPath",
+  "publisher": "UiPath Incorporated",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_uipathorchestrator",
+  "displayName": "UiPath Orchestrator",
+  "publisher": "UiPath",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ukgprohcm",
+  "displayName": "UKG Pro HCM",
+  "publisher": "Dilip Chenani",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ukgprowfmemployee",
+  "displayName": "UKG Pro WFM Employee",
+  "publisher": "Ria Gupta",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ukgprowfmpeople",
+  "displayName": "UKG Pro WFM People",
+  "publisher": "Dilip Chenani",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ukgprowfmtimekeeping",
+  "displayName": "UKG Pro WFM Timekeeping",
+  "publisher": "Ria Gupta",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_uplandpanvivaus",
+  "displayName": "Upland Panviva US",
+  "publisher": "Upland Software Inc..",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_usajobs",
+  "displayName": "USAJOBS (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_usb4sap",
+  "displayName": "USB4SAP",
+  "publisher": "Ecoservity",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_usbanktreasurymanage",
+  "displayName": "U.S. Bank Treasury Management",
+  "publisher": "U.S. Bank",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_uscongresscrs",
+  "displayName": "US Congress CRS (Independent Publisher)",
+  "publisher": "Dan Romano",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_uservoice",
+  "displayName": "UserVoice",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_vantage365imaging",
+  "displayName": "Vantage 365 Imaging",
+  "publisher": "Vantage 365 LTD",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_varuna",
+  "displayName": "Varuna",
+  "publisher": "Univera Computer Systems Industry and Trade Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_vatcheckapiip",
+  "displayName": "vatcheckapi",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_vena",
+  "displayName": "Vena Solutions",
+  "publisher": "Vena Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_ventipixassetandinventory",
+  "displayName": "Ventipix Asset and Inventory",
+  "publisher": "Ventipix",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_verified",
+  "displayName": "Verified",
+  "publisher": "Crm - Konsulterna i Sverige AB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_veriskuwintelligence",
+  "displayName": "Verisk UW Intelligence",
+  "publisher": "Verisk Analytics",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_veteransaffairsfacil",
+  "displayName": "Veterans Affairs Facilities (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_veteransaffairsforms",
+  "displayName": "Veterans Affairs Forms (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_veteransaffairsprovi",
+  "displayName": "Veterans Affairs Providers (Independent Publisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_viafirma",
+  "displayName": "Viafirma",
+  "publisher": "Viafirma",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_videoindexer-v2",
+  "displayName": "Video Indexer (V2)",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_vimeo",
+  "displayName": "Vimeo",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_vineforce",
+  "displayName": "Trovve",
+  "publisher": "Trovve Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_virtproddynoauthdisc",
+  "displayName": "Yardi Virtuoso",
+  "publisher": "Yardi Systems LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_virtualdataplatform",
+  "displayName": "Virtual Data Platform",
+  "publisher": "Virtual Data Platform GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_virustotal",
+  "displayName": "Virus Total",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_visualstudioteamservices",
+  "displayName": "Azure DevOps",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_vivainsightsmcp",
+  "displayName": "Viva Insights Agent",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_vocean",
+  "displayName": "Vocean",
+  "publisher": "Vocean AB",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_voicemonkey",
+  "displayName": "Voice Monkey (Independent Pubshisher)",
+  "publisher": "Richard Wilson",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_voicerss",
+  "displayName": "VoiceRSS (Independent Pubisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_vome",
+  "displayName": "Vome",
+  "publisher": "Vome Volunteer",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_vonage",
+  "displayName": "Vonage",
+  "publisher": "Vonage",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_voxaide",
+  "displayName": "VoxAide",
+  "publisher": "Sovereign IT Solutions Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_waaila",
+  "displayName": "Waaila",
+  "publisher": "Cross Masters s.r.o.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wauld",
+  "displayName": "Wauld",
+  "publisher": "Wauld",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_waybackmachineip",
+  "displayName": "Wayback Machine (Independent Publisher)",
+  "publisher": "Fördős András",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_waywedo",
+  "displayName": "Way We Do",
+  "publisher": "Way We Do",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wdatp",
+  "displayName": "Microsoft Defender ATP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_weavoliquidloom",
+  "displayName": "Weavo Liquid Loom",
+  "publisher": "Weavo Liquid Loom",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_webcontents",
+  "displayName": "HTTP with Microsoft Entra ID (preauthorized)",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_webcontentsv2",
+  "displayName": "HTTP With Microsoft Entra ID",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_webex",
+  "displayName": "Webex",
+  "publisher": "Cisco",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_webhoodurlscanner",
+  "displayName": "Webhood URL Scanner",
+  "publisher": "Webhood",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_webmerge",
+  "displayName": "Formstack Documents",
+  "publisher": "Formstack LLC",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_websitecarbon",
+  "displayName": "Website Carbon (ndependent Publisher)",
+  "publisher": "Clement Olivier",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wendocslinker",
+  "displayName": "WenDocs Linker",
+  "publisher": "WenDocs Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_whoisfreaks",
+  "displayName": "WhoisFreaks",
+  "publisher": "Jfreaks Software Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_windows365",
+  "displayName": "Windows 365",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_windsorai",
+  "displayName": "Windsor.ai",
+  "publisher": "Windsor.ai",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_withoutwireinventory",
+  "displayName": "WithoutWire Inventory Platform",
+  "publisher": "Enavate",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_witivio",
+  "displayName": "Witivio",
+  "publisher": "Witivio",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wmata",
+  "displayName": "WMATA (Independent Publisher)",
+  "publisher": "Richard Wilson, Daniel Cox",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_woocommerce",
+  "displayName": "WooCommerce",
+  "publisher": "Reenhanced, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_woodpecker",
+  "displayName": "Woodpecker (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wordliftgraphql",
+  "displayName": "Default title",
+  "publisher": "WordLift",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wordonlinebusiness",
+  "displayName": "Word Online (Business)",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wordpress",
+  "displayName": "WordPress",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_workablemcp",
+  "displayName": "Workable MCP",
+  "publisher": "Workable",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workdayhcm",
+  "displayName": "Workday HCM",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workdaysoap",
+  "displayName": "Workday",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workiqmcp",
+  "displayName": "Work IQ MCP",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_workiqonedrive",
+  "displayName": "Work IQ OneDrive MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workiqsharepoint",
+  "displayName": "Work IQ SharePoint MCP",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workmobile",
+  "displayName": "WorkMobile",
+  "publisher": "eSAY Solutions Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workpoint",
+  "displayName": "WorkPoint",
+  "publisher": "WorkPoint",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workpoint365",
+  "displayName": "WorkPoint 365",
+  "publisher": "WorkPoint 365",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workpoint365mcp",
+  "displayName": "WorkPoint 365 MCP",
+  "publisher": "WorkPoint",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workspan",
+  "displayName": "WorkSpan",
+  "publisher": "WorkSpan",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workstemau",
+  "displayName": "Workstem AU",
+  "publisher": "OneJob Group Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_workstemhk",
+  "displayName": "Workstem HK",
+  "publisher": "OneJob Group Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wpconnectrforwordpre",
+  "displayName": "WP Connectr for WordPress",
+  "publisher": "Reenhanced, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wpformsbyreenhancedl",
+  "displayName": "WPForms by Reenhanced LLC",
+  "publisher": "Reenhanced, LLC",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wqrmriskforecastserv",
+  "displayName": "WQRM Risk Forecast Services",
+  "publisher": "Western QRM",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_wttrin",
+  "displayName": "wttr.in (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_xbridgerdocumentmanager",
+  "displayName": "Xbridger Document Manager",
+  "publisher": "Xbridger Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_xcgatepreview",
+  "displayName": "XC-Gate",
+  "publisher": "TECHNOTREE CO., LTD.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_xeroaccountingmagnet",
+  "displayName": "Xero Accounting - Magnetism",
+  "publisher": "Magnetism",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_xooablockchain",
+  "displayName": "Xooa Blockchain Database",
+  "publisher": "Xooa Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_xooadb",
+  "displayName": "Xooa Blockchain Smart Contract",
+  "publisher": "Xooa Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_xpertdoc",
+  "displayName": "Xpertdoc (Deprecated)",
+  "publisher": "Xpertdoc Technologies Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_xsspdfsolutionsinteg",
+  "displayName": "XSS PDF Solutions Integrations",
+  "publisher": "Cross-Service-Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_xssqrcodesolutions",
+  "displayName": "XSS QR Code Solutions",
+  "publisher": "Cross-Service-Solutions",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_yakchat",
+  "displayName": "YakChat",
+  "publisher": "YakChat Ltd.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_yammer",
+  "displayName": "Viva Engage",
+  "publisher": "Microsoft",
+  "tier": "Standard"
+ },
+ {
+  "name": "shared_yarado",
+  "displayName": "Yarado",
+  "publisher": "Yarado",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_yeeflow",
+  "displayName": "Yeeflow",
+  "publisher": "YEEFLOW SINGAPORE PTE LTD",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_yeelight",
+  "displayName": "Yeelight",
+  "publisher": "Qingdao Yeelink Information Technology Co., Ltd.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zahara",
+  "displayName": "Zahara",
+  "publisher": "Zahara Systems Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zanranscaffolder",
+  "displayName": "Zanran Scaffolder",
+  "publisher": "Zanran Ltd",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zapiermcp",
+  "displayName": "Zapier MCP",
+  "publisher": "Zapier Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zellis",
+  "displayName": "Zellis",
+  "publisher": "Zellis",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zendesk",
+  "displayName": "Zendesk",
+  "publisher": "Microsoft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zenkraft",
+  "displayName": "Zenkraft",
+  "publisher": "Zenkraft",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zenlogin",
+  "displayName": "Zenlogin (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zeptomail",
+  "displayName": "Zoho ZeptoMail",
+  "publisher": "Zoho Corporation Private Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zeroheight",
+  "displayName": "zeroheight",
+  "publisher": "ZERO HEIGHT LIMITED",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zerotrainaicore",
+  "displayName": "ZeroTrain AI Core",
+  "publisher": "Leonard Gambrell - DBA Gambrell Software",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zforms",
+  "displayName": "Zoho Forms",
+  "publisher": "Zoho Corporation Private Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zint",
+  "displayName": "Zint",
+  "publisher": "Zint",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zippydoc",
+  "displayName": "ZIPPYDOC",
+  "publisher": "ZippyDoc GmbH",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zohocalendar",
+  "displayName": "Zoho Calendar",
+  "publisher": "Zoho Mail",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zohoinvoicebasic",
+  "displayName": "Zoho Invoice Basic (Independent Publisher)",
+  "publisher": "Troy Taylor",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zohomail",
+  "displayName": "Zoho Mail",
+  "publisher": "Zoho Corporation Private Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zohosign",
+  "displayName": "Zoho Sign",
+  "publisher": "Zoho Corporation",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zohoteaminbox",
+  "displayName": "Zoho TeamInbox",
+  "publisher": "Zoho Corporation Private Limited",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zoominfogtm",
+  "displayName": "ZoomInfo GTM MCP",
+  "publisher": "Zoom Information, Inc",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zreports",
+  "displayName": "zReports",
+  "publisher": "zReports Software s.r.o.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zuvadocai",
+  "displayName": "Zuva DocAI",
+  "publisher": "Zuva Inc.",
+  "tier": "Premium"
+ },
+ {
+  "name": "shared_zvanuparvaldnieks",
+  "displayName": "Zvanu Parvaldnieks",
+  "publisher": "Latvijas Mobilais Telefons",
+  "tier": "Premium"
+ }
+]

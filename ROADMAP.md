@@ -17,7 +17,7 @@
 
 ## Power Automate
 
-Fait : validateur `flows-schema`, `pp flows` (état), `pp flows new`, `pp flows activate` ([docs/flows.md](docs/flows.md)). Reste : `pp flows connectors refresh | get` et la validation des opérations de connecteur, exemple de flow dans `pp init`. Spécification : [docs/pistes/flows.md](docs/pistes/flows.md).
+Fait : validateur `flows-schema`, `pp flows` (état), `pp flows new`, `pp flows activate`, `pp flows connectors` et validation des opérations de connecteur ([docs/flows.md](docs/flows.md)). Reste : exemple de flow dans `pp init`. Spécification : [docs/pistes/flows.md](docs/pistes/flows.md).
 
 ## Pistes
 

@@ -1,11 +1,13 @@
 all_actions:102:27 error structure Switch : 'case' de 'Case 2' doit être une chaîne ou un nombre (false trouvé)
 all_actions:93:27 error structure Switch : 'case' de 'Case' doit être une chaîne ou un nombre (true trouvé)
+broken:101:141 error connector shared_office365 : opération 'SendEmailV9' inconnue (SendEmailV2 ?)
+broken:110:135 error connector shared_office365/SendEmailV2 : paramètre 'emailMessage/Sujet' inconnu (emailMessage/Subject ?)
 broken:11:59 error connections référence 'pptst_outlook' : connecteur shared_teams, connections.yaml déclare shared_office365
+broken:121:104 warning reference body('Lire_mails')?['values'] : champ absent de la réponse (value ?)
 broken:45:37 error graph runAfter : statut 'Bof' invalide (Succeeded, Failed, Skipped, TimedOut)
 broken:47:38 error expression expression invalide : un nom attendu, fin de l'expression atteinte
 broken:48:27 error expression fonction inconnue 'foo'
 broken:49:24 error expression substring : 1 argument(s), attendu (text, startIndex, length?)
-broken:4:27 warning connections référence de connexion 'shared_office365' inutilisée
 broken:50:29 error reference outputs('Plus_tard') : 'Plus_tard' n'a pas encore tourné quand 'Erreurs' s'exécute (runAfter)
 broken:51:34 error reference body('Nulle_part') : action inconnue
 broken:52:27 error reference variables('absente') : variable non initialisée (InitializeVariable à la racine)
@@ -17,6 +19,9 @@ broken:71:37 error graph runAfter : 'Init' n'est pas au même niveau que 'Dans_b
 broken:74:31 error variables 'Init_imbriquee' : une variable s'initialise au niveau racine, pas dans 'Boucle'
 broken:78:26 error graph action 'Plus_tard' en double (les noms sont uniques dans tout le flow)
 broken:85:106 error connections connectionName 'shared_absent' absent de properties.connectionReferences
+broken:86:27 error connector shared_office365/SendEmailV2 : paramètre obligatoire 'emailMessage/Body' absent
+broken:86:27 error connector shared_office365/SendEmailV2 : paramètre obligatoire 'emailMessage/Subject' absent
+broken:86:27 error connector shared_office365/SendEmailV2 : paramètre obligatoire 'emailMessage/To' absent
 broken:92:21 error inputs SetVariable : entrée obligatoire 'name' absente
 broken:94:30 error structure type d'action inconnu 'Bidule'
 broken:96:53 error graph cycle runAfter entre 'Cycle_b' et 'Cycle_a'

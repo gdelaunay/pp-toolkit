@@ -1,6 +1,6 @@
 # Power Automate (spécification, en cours)
 
-Fait : référentiel (`reference/flows/`), parser d'expressions (`core/wdl/expression.mjs`), JSON avec positions (`core/json-pos.mjs`), validateur `flows-schema` (structure, graphe, expressions, connexions, flows enfants ; tests : `node validators/flows-schema/test.mjs`). Commandes `pp flows`, `new`, `activate`, intégrées à `push` et `check` ([docs/flows.md](../flows.md)). Reste : `pp flows connectors` et la validation des opérations de connecteur.
+Fait : référentiel (`reference/flows/`), parser d'expressions (`core/wdl/expression.mjs`), JSON avec positions (`core/json-pos.mjs`), validateur `flows-schema` (structure, graphe, expressions, connexions, flows enfants ; tests : `node validators/flows-schema/test.mjs`). Commandes `pp flows`, `new`, `activate`, intégrées à `push` et `check` ([docs/flows.md](../flows.md)). `pp flows connectors refresh | get` et validation des opérations. Reste : exemple de flow dans `pp init`.
 
 Objectif : écrire, valider et déployer des flows cloud depuis le repo, sans le designer, avec le même cycle que le reste (`validate` → `push` → `check`). Tous les connecteurs sont couverts, parce qu'une action de connecteur a toujours la même forme : seul le contenu (`operationId`, paramètres) varie.
 
@@ -84,7 +84,7 @@ Tout est figé dans `reference/flows/`, versionné, et lu hors ligne. L'API n'es
 reference/flows/
   functions.json            catalogue des fonctions d'expression (LogicAppsUX)
   builtins.json             entrées des built-ins par type WDL (Type ou Type/kind) (manifestes LogicAppsUX)
-  connectors.json           liste des connecteurs first-party (nom, titre, éditeur, tier)
+  connectors.json           connecteurs de l'environnement, hors custom (nom, titre, éditeur, tier)
   connectors/<nom>.json     opérations d'un connecteur, extraites du swagger (à la demande)
   UPSTREAM.md               commits sources, licences MIT, comment régénérer
 ```
@@ -201,8 +201,8 @@ pp flows connectors get <shared_x>  # swagger → reference/flows/connectors/<no
 4. ~~Validateur `flows-schema`~~.
 5. ~~`pp flows new` et modèles~~.
 6. ~~`pp flows activate`, intégration à `push` et `check`~~.
-7. **`pp flows connectors get`** et validation des opérations.
-8. `docs/flows.md` (usage, état actuel), mise à jour de la roadmap et de `pp init`.
+7. ~~`pp flows connectors get` et validation des opérations~~.
+8. ~~`docs/flows.md`, roadmap~~ ; reste un exemple de flow écrit par `pp init`.
 
 ## Plus tard
 
@@ -213,5 +213,4 @@ pp flows connectors get <shared_x>  # swagger → reference/flows/connectors/<no
 
 ## Questions ouvertes
 
-- L'URL et le format exacts de l'API pour le swagger d'un connecteur (`properties.swagger` ou `export=true`) : à tester.
 - `functions.json` contient quelques fonctions propres à Logic Apps (`xpath`, `formDataValue`…), donc acceptées à tort dans un flow : à filtrer si ça gêne.

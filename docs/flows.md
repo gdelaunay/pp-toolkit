@@ -9,6 +9,8 @@ pp flows                       # état de chaque flow dans l'environnement, réf
 pp flows new <Nom> [--template manual|schedule|dataverse]
 pp flows activate [Nom…]       # défaut : tous les flows désactivés
 pp push --activate             # importe, puis active les flows désactivés
+pp flows connectors refresh    # liste des connecteurs → reference/flows/connectors.json
+pp flows connectors get <shared_x…>   # opérations d'un connecteur → reference/flows/connectors/<nom>.json
 ```
 
 `--env` choisit l'environnement (défaut : dev). `pp check` affiche aussi l'état des flows.
@@ -29,6 +31,14 @@ Le modèle `dataverse` utilise la référence de `connections.yaml` sur `shared_
 
 Un flow importé peut rester désactivé tant que ses références de connexion ne sont pas liées. `pp flows activate` vérifie d'abord chaque référence utilisée (existe dans l'environnement, liée à une connexion active, voir [connections.md](connections.md)), puis active le flow. En cas d'échec, le message du moteur est affiché tel quel : il nomme en général l'action ou la connexion fautive. Le propriétaire du flow doit posséder les connexions ou en avoir le partage.
 
+## Connecteurs
+
+Pour écrire une action de connecteur, il faut son `operationId` et ses paramètres. `pp flows connectors get shared_office365` récupère le swagger du connecteur dans l'environnement et en garde, par opération : résumé, paramètres aplatis comme dans le JSON du flow (`emailMessage/To`), obligatoires, types, enums, visibilité (`advanced`, `internal`), dépréciation et champs de la réponse. Les paramètres définis par l'environnement (colonnes d'une table Dataverse sous `item/`) sont listés dans `dynamic` : leur contenu n'est pas vérifié.
+
+Les fichiers sont versionnés et lus hors ligne. Tout connecteur visible dans l'environnement marche, tiers compris ; les connecteurs custom ne sont pas dans `connectors.json`. Pour un connecteur tiers sans environnement sous la main : [microsoft/PowerPlatformConnectors](https://github.com/microsoft/PowerPlatformConnectors) (swagger de chaque connecteur certifié) ou la [référence des connecteurs](https://learn.microsoft.com/connectors/connector-reference/).
+
+API utilisée (jeton az pour `https://service.powerapps.com/`) : `GET https://api.powerapps.com/providers/Microsoft.PowerApps/apis[/<nom>]?api-version=2016-11-01&$filter=environment eq '<envId>'`, swagger dans `properties.swagger`.
+
 ## Validation (`flows-schema`)
 
 - Structure : un déclencheur, types connus, entrées des built-ins conformes à leur manifeste, valeurs `case` d'un `Switch` (chaîne ou nombre, sans doublon).
@@ -36,5 +46,4 @@ Un flow importé peut rester désactivé tant que ses références de connexion 
 - Expressions : syntaxe, fonctions connues et arité, `body('X')`/`outputs('X')` sur une action qui a déjà tourné, `items()` dans un `Foreach`, `variables()` initialisées à la racine, `parameters()` déclarés.
 - Connexions : `connectionName` déclaré, référence présente dans `connections.yaml` (comparée sans préfixe), même connecteur.
 - Flows enfants : flow appelé présent dans la solution.
-
-Les paramètres des actions de connecteur ne sont pas encore vérifiés.
+- Opérations de connecteur (si `reference/flows/connectors/<nom>.json` existe, sinon une note donne la commande `get`) : `operationId` connu, dépréciée ou interne (warning), paramètres obligatoires présents, aucun paramètre inconnu (avec suggestion), `body('X')?['champ']` présent dans la réponse (warning). Connecteur absent de `connectors.json` et sans fiche : warning.

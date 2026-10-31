@@ -6,6 +6,7 @@ import { styleText } from 'node:util';
 import { parseDocument } from 'yaml';
 import { environmentId, envReferences, linkState, readSpec } from '../../core/connections.mjs';
 import { connect } from '../../core/dataverse.mjs';
+import { fetchConnector, fetchConnectors, writeConnector, writeConnectors } from '../../core/flows-connectors.mjs';
 import { STATES, envFlows, localFlows, workflowsDir } from '../../core/flows.mjs';
 import { paConnections } from '../../core/pa.mjs';
 import { solutionSrc } from '../../core/solution.mjs';
@@ -94,6 +95,24 @@ export async function activate(project, names) {
   if (failed) throw new Error(`${failed} flow(s) non activé(s).`);
 }
 
+// Référentiel des connecteurs : liste (refresh) ou opérations d'un connecteur (get)
+async function connectors(project, [action, ...names]) {
+  if (!['refresh', 'get'].includes(action) || (action === 'get' && !names.length)) throw new Error('Usage : pp flows connectors refresh | get <shared_x…>');
+  console.log(styleText('gray', `
+Connexion à ${project.envUrl}…`));
+  const envId = await environmentId(await connect(project));
+  if (action === 'refresh') {
+    const list = await fetchConnectors(project, envId);
+    writeConnectors(list);
+    return console.log(styleText('green', `${list.length} connecteurs dans reference/flows/connectors.json.`));
+  }
+  for (const name of names) {
+    const connector = await fetchConnector(project, envId, name);
+    const file = writeConnector(connector);
+    console.log(`${styleText('green', '✓')} ${name} (${connector.displayName}) : ${Object.keys(connector.operations).length} opérations dans ${relative(project.root, file)}`);
+  }
+}
+
 // Référence Dataverse du modèle : celle de connections.yaml, sinon ajoutée (Name: Dataverse)
 function dataverseReference(project, prefix) {
   const { withPrefix } = naming(prefix);
@@ -169,5 +188,6 @@ export default async function flows(project, { args, template }) {
   if (action === 'plan') return plan(project);
   if (action === 'new') return create(project, rest, { template });
   if (action === 'activate') return activate(project, rest);
-  throw new Error(`Action inconnue : pp flows ${action} (plan, new ou activate)`);
+  if (action === 'connectors') return connectors(project, rest);
+  throw new Error(`Action inconnue : pp flows ${action} (plan, new, activate ou connectors)`);
 }

@@ -93,7 +93,32 @@
         },
         "Inconnu": { "type": "Bidule", "runAfter": { "Variable_sans_nom": ["Succeeded"] } },
         "Cycle_a": { "type": "Compose", "runAfter": { "Cycle_b": ["Succeeded"] }, "inputs": 1 },
-        "Cycle_b": { "type": "Compose", "runAfter": { "Cycle_a": ["Succeeded"] }, "inputs": 1 }
+        "Cycle_b": { "type": "Compose", "runAfter": { "Cycle_a": ["Succeeded"] }, "inputs": 1 },
+        "Operation_inconnue": {
+          "type": "OpenApiConnection",
+          "runAfter": { "Cycle_b": ["Succeeded"] },
+          "inputs": {
+            "host": { "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365", "connectionName": "shared_office365", "operationId": "SendEmailV9" },
+            "parameters": {}
+          }
+        },
+        "Parametre_inconnu": {
+          "type": "OpenApiConnection",
+          "runAfter": { "Operation_inconnue": ["Succeeded"] },
+          "inputs": {
+            "host": { "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365", "connectionName": "shared_office365", "operationId": "SendEmailV2" },
+            "parameters": { "emailMessage/To": "a@b.fr", "emailMessage/Subject": "x", "emailMessage/Body": "x", "emailMessage/Sujet": "x" }
+          }
+        },
+        "Lire_mails": {
+          "type": "OpenApiConnection",
+          "runAfter": { "Parametre_inconnu": ["Succeeded"] },
+          "inputs": {
+            "host": { "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365", "connectionName": "shared_office365", "operationId": "GetEmailsV3" },
+            "parameters": {}
+          }
+        },
+        "Champ_inconnu": { "type": "Compose", "runAfter": { "Lire_mails": ["Succeeded"] }, "inputs": "@body('Lire_mails')?['values']" }
       }
     }
   },

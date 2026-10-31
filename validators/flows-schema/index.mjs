@@ -2,9 +2,11 @@
 // Référentiel : reference/flows/functions.json et builtins.json (scripts/flows-upstream.mjs).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { styleText } from 'node:util';
 import { parseJson, pointer } from '../../core/json-pos.mjs';
 import { ExpressionError, functionCalls, parseTemplate } from '../../core/wdl/expression.mjs';
 import { readSpec } from '../../core/connections.mjs';
+import { readConnector, readConnectorList } from '../../core/flows-connectors.mjs';
 
 const ref = join(import.meta.dirname, '../../reference/flows');
 let reference;
@@ -28,6 +30,22 @@ function containers(action) {
   if (action.default?.actions) list.push([['default', 'actions'], 'default']);
   for (const [name, c] of Object.entries(action.cases ?? {})) if (c?.actions) list.push([['cases', name, 'actions'], name]);
   return list;
+}
+
+// Distance d'édition, pour suggérer le nom le plus proche
+function distance(a, b) {
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+function suggest(name, candidates) {
+  const lower = name.toLowerCase();
+  const [best] = candidates.map((c) => [c, distance(lower, c.toLowerCase())]).sort((x, y) => x[1] - y[1]);
+  return best && best[1] <= Math.max(2, name.length / 3) ? ` (${best[0]} ?)` : '';
 }
 
 const builtinKey = (a) => [`${a.type}/${a.kind}`, a.type].find((k) => loadReference().builtins[k]);
@@ -179,6 +197,12 @@ function checkFile(file, ctx) {
     return null;
   }
 
+  function operationOf(node) {
+    const host = connectorTypes.has(node.type) ? node.inputs?.host : null;
+    const api = host && (flow.properties.connectionReferences?.[host.connectionName]?.api?.name ?? host.apiId?.split('/').pop());
+    return api && readConnector(api)?.operations[host.operationId];
+  }
+
   function checkCall(call, path, owner) {
     const offset = call.start;
     const f = functions.get(call.name.toLowerCase());
@@ -200,6 +224,10 @@ function checkFile(file, ctx) {
       if (!owner) return report(path, 'error', 'reference', `${name}('${arg}') : le déclencheur ne peut pas référencer une action`, offset);
       const ok = visibleFrom(owner).has(arg) || (owner.action.type === 'Until' && descendants(owner.name).includes(arg));
       if (!ok) report(path, 'error', 'reference', `${name}('${arg}') : '${arg}' n'a pas encore tourné quand '${owner.name}' s'exécute (runAfter)`, offset);
+      // body('X')?['champ'] : champ de la réponse de l'opération, si elle est connue et non dynamique
+      const field = name === 'body' && call.dereferences[0]?.expression.type === 'string' ? call.dereferences[0].expression.value : null;
+      const fields = field && operationOf(actions.get(arg).action)?.response;
+      if (fields && !fields.includes(field)) report(path, 'warning', 'reference', `body('${arg}')?['${field}'] : champ absent de la réponse${suggest(field, fields)}`, offset);
     } else if (name === 'items' || name === 'iterationIndexes') {
       const loops = name === 'items' ? ['Foreach'] : ['Foreach', 'Until'];
       const target = actions.get(arg);
@@ -240,6 +268,42 @@ function checkFile(file, ctx) {
     used.add(name);
     if (!refs[name]) report(pointer(pointer(pointer(path, 'inputs'), 'host'), 'connectionName'), 'error', 'connections', `connectionName '${name}' absent de properties.connectionReferences`);
   }
+  // Opérations de connecteur, d'après reference/flows/connectors/<nom>.json
+  for (const [node, path] of hosts) {
+    const host = connectorTypes.has(node.type) ? node.inputs?.host : null;
+    const api = host && (refs[host.connectionName]?.api?.name ?? host.apiId?.split('/').pop());
+    if (!api || !host.operationId) continue;
+    const hostPath = pointer(pointer(path, 'inputs'), 'host');
+    const connector = readConnector(api);
+    // La liste de l'API omet quelques connecteurs masqués (shared_sendmail) : sans fiche, simple avertissement
+    const list = readConnectorList();
+    if (!connector && list && !list.some((c) => c.name === api)) {
+      report(pointer(hostPath, 'apiId'), 'warning', 'connector', `connecteur '${api}' absent de reference/flows/connectors.json${suggest(api, list.map((c) => c.name))}`);
+      continue;
+    }
+    if (!connector) {
+      ctx.missingConnectors?.add(api);
+      continue;
+    }
+    const op = connector.operations[host.operationId];
+    if (!op) {
+      report(pointer(hostPath, 'operationId'), 'error', 'connector', `${api} : opération '${host.operationId}' inconnue${suggest(host.operationId, Object.keys(connector.operations))}`);
+      continue;
+    }
+    if (op.deprecated) report(pointer(hostPath, 'operationId'), 'warning', 'connector', `${api} : '${host.operationId}' est dépréciée`);
+    else if (op.visibility === 'internal') report(pointer(hostPath, 'operationId'), 'warning', 'connector', `${api} : '${host.operationId}' est interne`);
+    const params = node.inputs?.parameters ?? {};
+    const paramsPath = pointer(pointer(path, 'inputs'), 'parameters');
+    for (const [name, p] of Object.entries(op.params)) {
+      if (p.required && params[name] === undefined) report(paramsPath, 'error', 'connector', `${api}/${host.operationId} : paramètre obligatoire '${name}' absent`);
+    }
+    const dynamic = op.dynamic ?? [];
+    for (const name of Object.keys(params)) {
+      if (op.params[name] || dynamic.some((d) => name.startsWith(`${d}/`))) continue;
+      report(pointer(paramsPath, name), 'error', 'connector', `${api}/${host.operationId} : paramètre '${name}' inconnu${suggest(name, Object.keys(op.params))}`);
+    }
+  }
+
   const spec = readSpec(ctx.project);
   for (const [key, r] of Object.entries(refs)) {
     const path = pointer(refsPath, key);
@@ -268,6 +332,12 @@ export default {
   description: 'Flows cloud : structure, graphe runAfter, expressions, références de connexion',
   match: (file) => /[\\/]Workflows[\\/][^\\/]+\.json$/i.test(file) && existsSync(join(dirname(dirname(file)), 'Other')),
   run(files, ctx) {
-    return files.flatMap((file) => checkFile(file, ctx));
+    const missingConnectors = new Set();
+    const diagnostics = files.flatMap((file) => checkFile(file, { ...ctx, missingConnectors }));
+    if (missingConnectors.size) {
+      const names = [...missingConnectors].sort().join(' ');
+      console.log(styleText('gray', `flows-schema : paramètres non vérifiés pour ${names} (\`pp flows connectors get ${names}\`)`));
+    }
+    return diagnostics;
   },
 };
