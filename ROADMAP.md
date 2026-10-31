@@ -12,20 +12,23 @@
 - Données Dataverse : `pp data` ([docs/data.md](docs/data.md)).
 - Références de connexion : `pp connections` ([docs/connections.md](docs/connections.md)).
 - Variables d'environnement : `pp variables` ([docs/variables.md](docs/variables.md)).
+- Flows Power Automate : `pp flows` (création, activation, fiches de connecteurs), validation du JSON et des opérations de connecteur ([docs/flows.md](docs/flows.md)).
 - Projet : `pp init`, `pp status`.
 - Le repo sert aussi de projet de test.
 
-## Power Automate
+## Plugins .NET
 
-Fait : validateur `flows-schema`, `pp flows` (état), `pp flows new`, `pp flows activate`, `pp flows connectors` et validation des opérations de connecteur ([docs/flows.md](docs/flows.md)).
-
-- **YAML d'écriture** (`flows/*.yaml`) compilé vers le JSON : actions en liste ordonnée (`runAfter` déduit de l'ordre), paramètres non aplatis, références par leur `Name`. Seulement si l'écriture du JSON s'avère pénible.
-- **`pp flows run --dry`** : évaluer les expressions sur des entrées fictives (`evaluator.ts` de LogicAppsUX).
-- **Complétion dans Zed** : JSON Schema tiré de `functions.json` et des fiches de connecteurs.
+- **`pp plugins`** : plugins simples (une classe, des étapes déclarées en YAML), build, enregistrement de l'assembly et des étapes dans la solution.
 
 ## Pistes
 
 - **Référentiel enrichi** avec la doc Microsoft (`_upstream/canvas-apps/references/` : dépannage Layout, GridLayout, Power Fx, erreurs YamlSyntax), si un besoin se confirme.
 - **Rôles de sécurité** : rôles et privilèges par table, déclarés en YAML, sur le modèle de `pp tables`.
 - **Tables, logique** : règles métier.
-- Lointain : `pp doc` (Markdown depuis `tables/*.yaml` et les apps), composants PCF, plugins .NET, ressources web.
+- **Lint transverse** : références cassées entre modules (colonne supprimée de `tables/` mais utilisée dans une vue, un formulaire, une formule Power Fx ou un flow).
+- **Templates de solution** : `pp init --template <nom>` démarre d'une base (table, MDA, canvas, flow).
+- **Partage** : une commande pour partager tout ce qui est partageable de la solution (canvas apps, flows, connexions…) avec un utilisateur ou un groupe.
+- **Déploiement** : lancer le pipeline Power Platform de la solution, ou au moins ouvrir sa page.
+- **CI** : `pp validate` et `pp check` à chaque PR.
+- **Flows** : YAML d'écriture compilé vers le JSON (si le JSON s'avère pénible), `pp flows run --dry` sur des entrées fictives, complétion dans Zed.
+- Lointain : `pp doc` (Markdown depuis `tables/*.yaml` et les apps), composants PCF, ressources web.
