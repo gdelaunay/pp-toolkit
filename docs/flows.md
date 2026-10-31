@@ -15,6 +15,15 @@ pp flows connectors get <shared_x…>   # opérations d'un connecteur → refere
 
 `--env` choisit l'environnement (défaut : dev). `pp check` affiche aussi l'état des flows. `pp validate --file <flow>.json` (ou son `.json.data.xml`) ne valide que ce flow.
 
+## Format
+
+- `properties.connectionReferences` est indexé par une clé locale (le `connectionName` de `inputs.host`) qui pointe vers la référence (`connectionReferenceLogicalName`), décrite dans `connections.yaml`.
+- Action de connecteur : `type: OpenApiConnection` (déclencheurs : `OpenApiConnectionWebhook`, `OpenApiConnectionNotification`), `inputs.host` (`apiId`, `connectionName`, `operationId`), `inputs.parameters` aplatis selon le swagger (`emailMessage/To`, `item/<colonne>`), `authentication: "@parameters('$authentication')"`.
+- Lookup Dataverse : `item/<NomDeNavigation>@odata.bind` = `/<entityset>(<id>)`.
+- Flow enfant : `type: Workflow`, `inputs.host.workflowReferenceName` = GUID du flow appelé.
+- Les statuts de `runAfter` peuvent être en majuscules (`SUCCEEDED`) : la casse est libre.
+- Métadonnées dans `<Nom>-<GUID>.json.data.xml` (`Category` 5 = flow moderne), pas dans `customizations.xml` ; le flow est déclaré par un `RootComponent type="29"` dans `Other/Solution.xml`.
+
 ## Créer un flow
 
 `pp flows new` copie `templates/flows/<modèle>.json`, écrit les deux fichiers dans `Workflows/` et déclare le flow dans `Other/Solution.xml`. Hors ligne.

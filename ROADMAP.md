@@ -17,7 +17,11 @@
 
 ## Power Automate
 
-Fait : validateur `flows-schema`, `pp flows` (état), `pp flows new`, `pp flows activate`, `pp flows connectors` et validation des opérations de connecteur ([docs/flows.md](docs/flows.md)). Reste : exemple de flow dans `pp init`. Spécification : [docs/pistes/flows.md](docs/pistes/flows.md).
+Fait : validateur `flows-schema`, `pp flows` (état), `pp flows new`, `pp flows activate`, `pp flows connectors` et validation des opérations de connecteur ([docs/flows.md](docs/flows.md)).
+
+- **YAML d'écriture** (`flows/*.yaml`) compilé vers le JSON : actions en liste ordonnée (`runAfter` déduit de l'ordre), paramètres non aplatis, références par leur `Name`. Seulement si l'écriture du JSON s'avère pénible.
+- **`pp flows run --dry`** : évaluer les expressions sur des entrées fictives (`evaluator.ts` de LogicAppsUX).
+- **Complétion dans Zed** : JSON Schema tiré de `functions.json` et des fiches de connecteurs.
 
 ## Pistes
 
