@@ -104,16 +104,18 @@ function componentDefinitions(files) {
 }
 
 export class AppModel {
-  constructor(appDir) {
+  // runtime : formules par défaut du catalogue (propriétés sans formule) et ordre des écrans, pour l'exécution
+  constructor(appDir, { runtime = false } = {}) {
     this.appDir = appDir;
+    this.runtime = runtime;
     this.catalog = loadCatalog();
     this.elements = [];
     this.rules = new Map(); // id → { file, owner, property, text, starts, lineCounter, node }
     this.enums = {};
   }
 
-  static load(appDir) {
-    const model = new AppModel(appDir);
+  static load(appDir, options) {
+    const model = new AppModel(appDir, options);
     const files = walk(join(appDir, 'Src')).filter((f) => f.endsWith('.pa.yaml'));
     // Composants des bibliothèques importées : définitions lues dans libraries/<Lib>/ (copie de l'app dans le .msapr, en JSON)
     model.components = componentDefinitions([...files, ...libraryComponentFiles(join(appDir, '..', '..', 'libraries'), appDir)]);
@@ -122,6 +124,7 @@ export class AppModel {
     model.collectEnums();
     model.dataSources = dataSources(appDir);
     model.powerFxV1 = powerFxV1(appDir);
+    if (model.runtime) model.screens = screensOrder(files);
     return model;
   }
 
@@ -246,6 +249,11 @@ export class AppModel {
       const params = def?.params && Object.fromEntries(def.params.map((p) => [p.name, p.type]));
       element.rules.push({ id, property, text, behavior, expected: unknownControl || behavior || !def ? null : typeOf(def), params });
     }
+    if (this.runtime) {
+      const set = new Set(element.rules.map((r) => r.property));
+      const defaults = Object.entries(inputs ?? {}).filter(([name, def]) => typeof def?.default === 'string' && !set.has(name));
+      if (defaults.length) element.defaults = Object.fromEntries(defaults.map(([name, def]) => [name, def.default]));
+    }
     this.elements.push(element);
   }
 
@@ -266,7 +274,7 @@ export class AppModel {
   toJSON() {
     const enums = Object.fromEntries(Object.entries(this.enums).map(([k, v]) => [k, [...v]]));
     return { elements: this.elements, enums, dataSources: this.dataSources.sources, optionSets: this.dataSources.optionSets,
-      booleanOptionSets: this.dataSources.booleanOptionSets, powerFxV1: this.powerFxV1 };
+      booleanOptionSets: this.dataSources.booleanOptionSets, powerFxV1: this.powerFxV1, screens: this.screens };
   }
 
   // Position (ligne, colonne) dans le fichier d'un décalage dans le texte de la formule
@@ -282,6 +290,14 @@ export class AppModel {
     const { line, col } = rule.lineCounter.linePos(at);
     return { file: rule.file, line, col };
   }
+}
+
+// Ordre des écrans de Studio (_EditorState.pa.yaml → ScreensOrder)
+function screensOrder(files) {
+  const file = files.find((f) => f.endsWith('_EditorState.pa.yaml'));
+  if (!file) return undefined;
+  const order = parseYaml(file).doc.toJS()?.EditorState?.ScreensOrder;
+  return Array.isArray(order) ? order.map(String) : undefined;
 }
 
 // ---- Sources de données (app.msapr → References/DataSources.json) ----

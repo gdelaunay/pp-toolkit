@@ -5,7 +5,7 @@
 - Cycle pull → validate → pack → push / check.
 - Canvas apps : validation sans Studio, `pp apps new` / `add-table` / `sync`, index des contrôles ([docs/canvas.md](docs/canvas.md)).
 - Bibliothèques de composants : `pp libraries new`, mise à jour des apps qui les importent ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)).
-- Tests Test Studio : `pp apps tests` ([docs/tests.md](docs/tests.md)).
+- Tests Test Studio : `pp apps tests`, exécution locale `pp apps tests run` ([docs/tests.md](docs/tests.md)).
 - Tables Dataverse : `pp tables`, diagramme `pp tables erd` ([docs/tables.md](docs/tables.md)).
 - Vues et formulaires : `pp views`, `pp forms`, dans les deux sens ([docs/views-forms.md](docs/views-forms.md)).
 - Apps model-driven : `pp mda` ([docs/model-apps.md](docs/model-apps.md)).
@@ -31,4 +31,5 @@
 - **Déploiement** : lancer le pipeline Power Platform de la solution, ou au moins ouvrir sa page.
 - **CI** : `pp validate` et `pp check` à chaque PR.
 - **Flows** : YAML d'écriture compilé vers le JSON (si le JSON s'avère pénible), `pp flows run --dry` sur des entrées fictives, complétion dans Zed.
+- **Runtime canvas complet** (galeries, formulaires, composants, sources réelles, rendu) : dépôt `pp-runtimes/canvas`.
 - Lointain : `pp doc` (Markdown depuis `tables/*.yaml` et les apps), composants PCF, ressources web.

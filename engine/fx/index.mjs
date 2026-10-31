@@ -41,15 +41,20 @@ function build() {
   return (ready = dotnet);
 }
 
-function run(input) {
+function exec(input) {
   const dotnet = build();
   const r = spawnSync(dotnet, [dll], { input: JSON.stringify(input), encoding: 'utf8', env: env(dotnet), maxBuffer: 256 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`moteur Power Fx : ${(r.stderr || r.stdout).trim().split('\n')[0]}`);
-  return JSON.parse(r.stdout).diagnostics;
+  return JSON.parse(r.stdout);
 }
+
+const run = (input) => exec(input).diagnostics;
 
 // model : voir engine/fx/Model.cs. Renvoie les diagnostics bruts du moteur.
 export const checkApp = (model) => run(model);
 
 // model : voir engine/fx/FormulaColumnChecker.cs (core/formula-columns.mjs)
 export const checkFormulaColumns = (model) => run({ formulaColumns: model });
+
+// Tests Test Studio exécutés sur le runtime (engine/fx/TestRunner.cs) : { app: modèle, properties, suites } → rapport par suite
+export const runTests = (tests) => exec({ tests }).suites;

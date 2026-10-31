@@ -8,8 +8,10 @@ import { styleText } from 'node:util';
 import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSources, removeTable, tableEntries, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
 import { libraryDependencies, libraryDirs, updateApp } from '../../core/canvas-libraries.mjs';
 import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
-import { applyTests, declaredAppTests, declaredTests, persistIds, readAppTests, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
+import { applyTests, caseId, declaredAppTests, declaredTests, persistIds, readAppTests, suiteId, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
 import { appNamespace } from '../../core/canvas-tests.mjs';
+import { runTests } from '../../engine/fx/index.mjs';
+import { AppModel } from '../../validators/pa-formulas/model.mjs';
 import { connect } from '../../core/dataverse.mjs';
 import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
@@ -124,6 +126,39 @@ function syncTestsOnly(project, names) {
     syncTests(project, dir);
   }
   console.log(styleText('green', '\n.msapr à jour.') + ' `pp pack` ou `pp push` pour les envoyer.');
+}
+
+// pp apps tests run [App…] : joue les tests sur le runtime local (moteur Power Fx), sans publier l'app
+function runTestsLocally(project, names) {
+  const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter((d) => existsSync(join(d, TESTS_DIR)));
+  if (!dirs.length) throw new Error(`Aucune app avec ${TESTS_DIR}/ : \`pp apps tests pull <App>\` extrait les tests créés dans Studio.`);
+  const totals = { passed: 0, failed: 0, skipped: 0 };
+  for (const dir of dirs) {
+    console.log(styleText('bold', `
+${relative(project.root, dir)}`));
+    const declared = declaredTests(dir) ?? [];
+    const ns = appNamespace(msaprOf(dir));
+    const suites = declared.map(({ suite }) => ({
+      id: suiteId(ns, suite), name: suite.Suite, description: suite.Description,
+      cases: suite.Cases.map((c) => ({ id: caseId(ns, suite, c), name: c.Name, description: c.Description,
+        steps: c.Steps.map((s) => ({ description: s.Description, formula: s.Formula })) })),
+    }));
+    const report = runTests({ app: AppModel.load(dir, { runtime: true }).toJSON(), properties: declaredAppTests(dir), suites });
+    for (const suite of report) {
+      console.log(`  ${suite.name}`);
+      for (const c of suite.cases) {
+        totals[c.status]++;
+        const mark = { passed: styleText('green', '✓'), failed: styleText('red', '✗'), skipped: styleText('gray', '-') }[c.status];
+        const detail = c.status === 'failed' ? styleText('red', ` — ${c.step ? `étape ${c.step} : ` : ''}${c.message}`)
+          : c.status === 'skipped' ? styleText('gray', ` (${c.message})`) : '';
+        console.log(`    ${mark} ${c.name}${detail}`);
+      }
+    }
+  }
+  const summary = `
+${totals.passed} réussi(s), ${totals.failed} échoué(s)${totals.skipped ? `, ${totals.skipped} ignoré(s)` : ''}`;
+  console.log(totals.failed ? styleText('red', summary) : styleText('green', summary));
+  if (totals.failed) process.exitCode = 1;
 }
 
 // Recopie dans l'app les composants des bibliothèques de libraries/ publiées depuis son dernier import
@@ -279,7 +314,8 @@ export default async function apps(project, { args, yes, refresh, format, templa
     const [sub = 'sync', ...subRest] = rest;
     if (sub === 'pull') return pullTests(project, subRest);
     if (sub === 'sync') return syncTestsOnly(project, subRest);
-    throw new Error(`Action inconnue : pp apps tests ${sub} (pull ou sync)`);
+    if (sub === 'run') return runTestsLocally(project, subRest);
+    throw new Error(`Action inconnue : pp apps tests ${sub} (pull, sync ou run)`);
   }
   throw new Error(`Action inconnue : ${action} (sync, add-table, new ou tests)`);
 }

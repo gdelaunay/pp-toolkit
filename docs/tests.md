@@ -51,6 +51,7 @@ Fonctions propres aux tests (doc : [Assert](https://learn.microsoft.com/power-pl
 | `pp apps tests pull <App>` | extrait les tests du `.msapr` dans `apps/<App>/tests/*.yaml` (tests créés ou modifiés dans Studio) |
 | `pp apps tests sync [App…]` | écrit `tests/*.yaml` dans le `.msapr` (défaut : toutes les apps qui ont un dossier `tests/`) |
 | `pp apps sync` | fait aussi la synchronisation des tests, avec les tables et les réglages |
+| `pp apps tests run [App…]` | joue les tests en local, sans publier l'app (voir « Exécution locale ») ; code de sortie 1 si un cas échoue |
 
 Ensuite `pp pack` / `pp push` comme d'habitude. **Pour que les tests soient jouables, l'app doit être publiée** : si Test Studio le demande au premier « Lire » (« Vous devez publier les changements de votre test avant de le lire »), publier depuis Studio. Test Studio s'ouvre depuis l'app en édition : Outils avancés → Ouvrir les tests ; le play link d'une suite ou d'un cas (Copier le lien de lecture) est stable et utilisable dans un navigateur ou un pipeline. Le lecteur joue les tests sans afficher de résultat : seuls `OnTestCaseComplete` / `OnTestSuiteComplete` (`_app.yaml`) les exposent, par exemple en les enregistrant dans une table. Un cas sans étape n'est pas jouable (Lire et le lien grisés).
 
@@ -63,6 +64,21 @@ Les formules (étapes et `_app.yaml`) sont typées par `pa-formulas` comme celle
 - `TestCaseResult` (`Traces` : `Message`, `Timestamp`) et `TestSuiteResult` : champs de la doc, typés (identifiants et noms en texte, dates, `Success` booléen, `TestsPassed` / `TestsFailed` nombres), chacun dans sa propriété ; ailleurs, nom inconnu, comme `TestCaseInfo`.
 
 Règles et messages relevés dans Studio (Test Studio et éditeur).
+
+## Exécution locale
+
+`pp apps tests run` joue les suites sur l'interpréteur Power Fx open source (`engine/fx/Runtime.cs`, `TestRunner.cs`), à partir des sources `Src/*.pa.yaml` : pas de publication, pas de navigateur, pas de réseau.
+
+Déroulé, par cas : app neuve (variables et collections vides, sources Dataverse vides en mémoire), `App.OnStart`, écran de départ (`App.StartScreen`, sinon le premier de `_EditorState`) et son `OnVisible`, `OnTestCaseStart`, étapes dans l'ordre. Le cas échoue au premier `Assert` faux (son message) ou à la première erreur (formule invalide, fonction non prise en charge) ; les étapes suivantes ne sont pas jouées. Puis `OnTestCaseComplete` (`TestCaseResult`), et `OnTestSuiteComplete` (`TestSuiteResult`) après le dernier cas. Un cas sans étape est ignoré.
+
+Pris en charge :
+
+- propriétés des contrôles évaluées à la lecture, avec `Self` et `Parent` ; propriété absente : défaut du catalogue des contrôles ;
+- saisie : `SetProperty(Ctrl.Prop, v)` ; une sortie (`TextInput.Text`, `Toggle.Value`…) vaut la valeur saisie, sinon son entrée (`Default`…) ; `Reset` efface la saisie ;
+- `Set`, `UpdateContext`, `Navigate` (avec contexte, `OnHidden` / `OnVisible`), `Back`, `Select` (son `OnSelect`), `Collect`, `ClearCollect`, `Patch`, `Remove`…, formules nommées de `App.Formulas` ;
+- `Trace` et `Notify` journalisés ; sans effet : `Launch`, `Copy`, `Download`, `Print`, `Exit`, `SetFocus`, `Concurrent` ; `Param` vide.
+
+Hors champ pour l'instant : galeries et formulaires (`ThisItem`, `Selected`, `SubmitForm`), composants, connecteurs et données Dataverse réelles, `App.ActiveScreen`. Une formule qui en dépend fait échouer le cas avec son erreur. Test du runtime : `node engine/fx/runtime-test.mjs` (app `engine/fx/fixtures/apps/Runtime`).
 
 ## Identifiants et stabilité
 
@@ -87,7 +103,7 @@ AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplet
 
 ## Limites
 
-- **Exécution en local : non**. Microsoft ne documente aucun lanceur local non déprécié ; les tests se jouent dans Studio ou via le play link (app publiée). Piste : lanceur local sur le moteur Power Fx open source ([pistes/runtime.md](pistes/runtime.md)).
+- **Exécution locale** : limitée à ce que couvre le runtime (« Exécution locale ») ; Studio et le play link restent la référence.
 - Les tests ne sont pas extraits en pa.yaml et n'apparaissent pas dans les sources `Src/` : tout passe par le `.msapr`.
 
-Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur).
+Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur), `engine/fx/Runtime.cs` et `TestRunner.cs` (exécution locale).

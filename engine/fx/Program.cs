@@ -1,7 +1,8 @@
 // Vérification de formules Power Fx. Entrée (stdin) en JSON :
 // - modèle d'une canvas app, produit par validators/pa-formulas (contrôles, propriétés typées, formules, sources de données, enums) ;
-// - { formulaColumns: … } : colonnes formule de tables/*.yaml, produit par core/formula-columns.mjs.
-// Sortie (stdout) : { diagnostics: [{ rule, start, end, severity, code, message }] }.
+// - { formulaColumns: … } : colonnes formule de tables/*.yaml, produit par core/formula-columns.mjs ;
+// - { tests: { app, properties, suites } } : tests à exécuter sur le runtime (TestRunner.cs).
+// Sortie (stdout) : { diagnostics: [{ rule, start, end, severity, code, message }] } ; pour les tests : { suites: [...] }.
 // Positions relatives au texte de la formule (sans le '=' initial).
 using System.Text;
 using System.Text.Json;
@@ -13,6 +14,12 @@ Console.OutputEncoding = Encoding.UTF8;
 try
 {
     using var input = JsonDocument.Parse(Console.In.ReadToEnd());
+    if (input.RootElement.TryGetProperty("tests", out var tests))
+    {
+        var run = tests.Deserialize<TestRun>(Json.Options) ?? throw new InvalidOperationException("entrée vide");
+        Console.Out.Write(JsonSerializer.Serialize(new { suites = await new TestRunner(run).RunAsync() }, Json.Options));
+        return 0;
+    }
     var diagnostics = input.RootElement.TryGetProperty("formulaColumns", out var columns)
         ? new FormulaColumnChecker(columns.Deserialize<FormulaColumnsModel>(Json.Options) ?? throw new InvalidOperationException("entrée vide")).Run()
         : new AppChecker(input.RootElement.Deserialize<AppModel>(Json.Options) ?? throw new InvalidOperationException("entrée vide")).Run();

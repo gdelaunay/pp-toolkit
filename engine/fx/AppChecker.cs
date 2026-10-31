@@ -81,12 +81,30 @@ sealed class AppChecker
 
     public List<Diagnostic> Run()
     {
+        InferTypes();
+        return Verify();
+    }
+
+    // Fonctions des composants et de l'utilisateur déclarées, types des variables, collections et Items inférés
+    public void InferTypes()
+    {
         AddComponentFunctions();
         AddUserFunctions();
         for (var pass = 0; pass < MaxPasses; pass++)
             if (!Infer()) break;
-        return Verify();
     }
+
+    // Pour le runtime (Runtime.cs), après InferTypes
+    public PowerFxConfig Config => _config;
+    public IReadOnlyDictionary<string, TableType> Tables => _tables;
+    public IReadOnlyDictionary<string, FormulaType?> GlobalTypes => _globals;
+    public IReadOnlyDictionary<string, FormulaType?> CollectionTypes => _collections;
+    public IReadOnlyDictionary<string, FormulaType?> NamedTypes => _named;
+    public IReadOnlyDictionary<string, Dictionary<string, FormulaType?>> ContextTypes => _contexts;
+    public RecordType RecordOf(Element e) => Record(e);
+    public static RecordType TestCaseResultType => TestCaseResult;
+    public static RecordType TestSuiteResultType => TestSuiteResult;
+    public static List<(string Name, string Text, int Offset)> NamedFormulas(Rule rule) => NamedFormulaTexts(rule, out _);
 
     // Fonctions des composants, dans l'espace de noms de la définition et/ou de chaque instance (Comp.Fn(x)) selon leur Scope :
     // hors de cet espace, l'appel est une fonction inconnue

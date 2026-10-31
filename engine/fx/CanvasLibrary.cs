@@ -1,15 +1,22 @@
 // Ce que Studio ajoute au moteur open source : fonctions canvas (Navigate, Notify, Choices…), enums globaux,
-// objets App, Host et signaux. Les fonctions sont des signatures sans implémentation : seul le typage compte.
+// objets App, Host et signaux. À l'exécution (Runtime.cs), les appels sont confiés à l'ICanvasHost du RuntimeConfig.
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Core.App.ErrorContainers;
 using Microsoft.PowerFx.Core.Errors;
 using Microsoft.PowerFx.Core.Functions;
 using Microsoft.PowerFx.Core.Localization;
 using Microsoft.PowerFx.Core.Types;
+using Microsoft.PowerFx.Functions;
 using Microsoft.PowerFx.Syntax;
 using Microsoft.PowerFx.Types;
 
 namespace PpFx;
+
+// Exécution des fonctions canvas : fournie par le runtime (service du RuntimeConfig)
+interface ICanvasHost
+{
+    Task<FormulaValue> InvokeAsync(string name, IReadOnlyList<FormulaValue> args, FormulaType returnType);
+}
 
 static class CanvasLibrary
 {
@@ -126,7 +133,7 @@ static class CanvasLibrary
             .Add("SessionID", FormulaType.String).Add("TenantID", FormulaType.String).Add("OfflineEnabled", FormulaType.Boolean));
     }
 
-    sealed class CanvasFunction : BuiltinFunction
+    sealed class CanvasFunction : BuiltinFunction, IFunctionInvoker
     {
         readonly Ret _ret;
         readonly bool _behavior;
@@ -147,6 +154,11 @@ static class CanvasLibrary
         public override bool IsSelfContained => !_behavior;
 
         public override IEnumerable<TexlStrings.StringGetter[]> GetSignatures() { yield break; }
+
+        public Task<FormulaValue> InvokeAsync(FunctionInvokeInfo info, CancellationToken cancel) =>
+            info.FunctionServices?.GetService(typeof(ICanvasHost)) is ICanvasHost host
+                ? host.InvokeAsync(Name, info.Args, info.ReturnType)
+                : Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Message = $"{Name} : pas de runtime", Kind = ErrorKind.NotSupported }, info.ReturnType));
 
         static DType StaticType(Ret ret) => ret switch
         {
