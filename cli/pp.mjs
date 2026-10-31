@@ -25,6 +25,7 @@ Options :
   --destructive      pp tables, pp views, pp forms, pp mda, pp data, pp connections, pp variables : supprime aussi ce qui manque dans les fichiers (données perdues)
   --detailed         pp tables erd : colonnes des tables dans le diagramme
   --open             pp tables erd : ouvre le diagramme dans le navigateur
+  --activate         pp push : active ensuite les flows désactivés (pp flows activate)
   --refresh          pp apps sync : régénère aussi les tables déjà dans l'app (schéma relu dans l'environnement)
 
 pp init [dossier]    prépare un projet (défaut : dossier courant)
@@ -48,6 +49,9 @@ pp connections [plan|push] [--destructive]   applique connections.yaml (référe
 pp connections pull   récupère les références de la solution dans connections.yaml
 pp connections link [ref…]   lie les références à une connexion existante ou nouvelle (pa, autre compte possible)
 pp variables [plan|push|pull] [--destructive]   applique variables.yaml (variables d'environnement, valeurs de --env hors solution) (défaut : plan)
+pp flows [plan]   flows de la solution : état dans l'environnement, références pas prêtes
+pp flows new <Nom> [--template manual|schedule|dataverse]   crée un flow dans la solution d'après templates/flows/
+pp flows activate [Nom…]   active les flows (défaut : tous les désactivés) après vérification des références
 pp data query <table> [--filter <odata>] [--top N] [--columns a,b]   affiche des enregistrements`;
 
 const { values, positionals } = parseArgs({
@@ -68,16 +72,17 @@ const { values, positionals } = parseArgs({
     csv: { type: 'boolean' },
     detailed: { type: 'boolean' },
     open: { type: 'boolean' },
+    activate: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
   },
 });
 
 // Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer.
-// `pp apps tests` et `pp tables erd` sont hors ligne : pas de profil exigé.
-const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'views', 'forms', 'mda', 'apps', 'libraries', 'data', 'connections', 'variables']);
+// `pp apps tests`, `pp tables erd` et `pp flows new` sont hors ligne : pas de profil exigé.
+const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'views', 'forms', 'mda', 'apps', 'libraries', 'data', 'connections', 'variables', 'flows']);
 
 const [name, ...rest] = positionals;
-const needsPac = online.has(name) && !(name === 'apps' && rest[0] === 'tests') && !(name === 'tables' && rest[0] === 'erd');
+const needsPac = online.has(name) && !(name === 'apps' && rest[0] === 'tests') && !(name === 'tables' && rest[0] === 'erd') && !(name === 'flows' && rest[0] === 'new');
 if (values.help || !name) {
   console.log(usage);
   process.exit(name || values.help ? 0 : 1);

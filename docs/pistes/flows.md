@@ -1,6 +1,6 @@
 # Power Automate (spécification, en cours)
 
-Fait : référentiel (`reference/flows/`), parser d'expressions (`core/wdl/expression.mjs`), JSON avec positions (`core/json-pos.mjs`), validateur `flows-schema` (structure, graphe, expressions, connexions, flows enfants ; tests : `node validators/flows-schema/test.mjs`). Reste : les commandes `pp flows`, `pp flows connectors` et la validation des opérations de connecteur.
+Fait : référentiel (`reference/flows/`), parser d'expressions (`core/wdl/expression.mjs`), JSON avec positions (`core/json-pos.mjs`), validateur `flows-schema` (structure, graphe, expressions, connexions, flows enfants ; tests : `node validators/flows-schema/test.mjs`). Commandes `pp flows`, `new`, `activate`, intégrées à `push` et `check` ([docs/flows.md](../flows.md)). Reste : `pp flows connectors` et la validation des opérations de connecteur.
 
 Objectif : écrire, valider et déployer des flows cloud depuis le repo, sans le designer, avec le même cycle que le reste (`validate` → `push` → `check`). Tous les connecteurs sont couverts, parce qu'une action de connecteur a toujours la même forme : seul le contenu (`operationId`, paramètres) varie.
 
@@ -199,8 +199,8 @@ pp flows connectors get <shared_x>  # swagger → reference/flows/connectors/<no
 2. ~~Référentiel~~ (reste `pp flows connectors refresh`).
 3. ~~Expressions~~.
 4. ~~Validateur `flows-schema`~~.
-5. **`pp flows new`** et modèles, aller-retour : new → push → pull sans diff.
-6. **`pp flows activate`**, intégration à `push` et `check`.
+5. ~~`pp flows new` et modèles~~.
+6. ~~`pp flows activate`, intégration à `push` et `check`~~.
 7. **`pp flows connectors get`** et validation des opérations.
 8. `docs/flows.md` (usage, état actuel), mise à jour de la roadmap et de `pp init`.
 

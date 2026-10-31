@@ -105,6 +105,16 @@ function checkFile(file, ctx) {
 
   for (const a of actions.values()) {
     checkType(a.action, a.path, 'd\'action');
+    // Refusé seulement à l'activation par le moteur : case de type chaîne ou nombre, sans doublon
+    if (a.action.type === 'Switch') {
+      const seen = new Set();
+      for (const [name, c] of Object.entries(a.action.cases ?? {})) {
+        const p = pointer(pointer(pointer(a.path, 'cases'), name), 'case');
+        if (!['string', 'number'].includes(typeof c?.case)) report(p, 'error', 'structure', `Switch : 'case' de '${name}' doit être une chaîne ou un nombre (${JSON.stringify(c?.case)} trouvé)`);
+        else if (seen.has(c.case)) report(p, 'error', 'structure', `Switch : valeur ${JSON.stringify(c.case)} en double`);
+        seen.add(c?.case);
+      }
+    }
     const runAfter = a.action.runAfter ?? {};
     for (const [prev, st] of Object.entries(runAfter)) {
       const p = pointer(pointer(a.path, 'runAfter'), prev);

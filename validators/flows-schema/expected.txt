@@ -1,3 +1,5 @@
+all_actions:102:27 error structure Switch : 'case' de 'Case 2' doit être une chaîne ou un nombre (false trouvé)
+all_actions:93:27 error structure Switch : 'case' de 'Case' doit être une chaîne ou un nombre (true trouvé)
 broken:11:59 error connections référence 'pptst_outlook' : connecteur shared_teams, connections.yaml déclare shared_office365
 broken:45:37 error graph runAfter : statut 'Bof' invalide (Succeeded, Failed, Skipped, TimedOut)
 broken:47:38 error expression expression invalide : un nom attendu, fin de l'expression atteinte
