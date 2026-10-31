@@ -6,7 +6,7 @@ import { styleText } from 'node:util';
 import { parseDocument } from 'yaml';
 import { environmentId, envReferences, linkState, readSpec } from '../../core/connections.mjs';
 import { connect } from '../../core/dataverse.mjs';
-import { fetchConnector, fetchConnectors, writeConnector, writeConnectors } from '../../core/flows-connectors.mjs';
+import { ensureConnectors, fetchConnector, fetchConnectors, writeConnector, writeConnectors } from '../../core/flows-connectors.mjs';
 import { STATES, envFlows, localFlows, workflowsDir } from '../../core/flows.mjs';
 import { paConnections } from '../../core/pa.mjs';
 import { solutionSrc } from '../../core/solution.mjs';
@@ -21,6 +21,7 @@ async function prepare(project) {
   const flows = localFlows(project);
   console.log(styleText('gray', `\nConnexion à ${project.envUrl}…`));
   const dv = await connect(project);
+  await ensureConnectors(project, flows, () => environmentId(dv));
   const ctx = await solutionContext(dv, project.solution);
   const [env, { refs }] = await Promise.all([envFlows(dv, flows.map((f) => f.id)), envReferences(dv, ctx.solution)]);
   let connections;

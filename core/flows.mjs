@@ -12,15 +12,14 @@ export function localFlows(project) {
   return readdirSync(dir).filter((f) => f.endsWith('.json.data.xml')).map((f) => {
     const xml = readFileSync(join(dir, f), 'utf8');
     const json = join(dir, f.replace(/\.data\.xml$/, ''));
-    const refs = existsSync(json)
-      ? Object.values(JSON.parse(readFileSync(json, 'utf8')).properties?.connectionReferences ?? {})
-        .map((r) => r.connection?.connectionReferenceLogicalName).filter(Boolean)
-      : [];
+    const connectionReferences = existsSync(json) ? Object.values(JSON.parse(readFileSync(json, 'utf8')).properties?.connectionReferences ?? {}) : [];
+    const refs = connectionReferences.map((r) => r.connection?.connectionReferenceLogicalName).filter(Boolean);
     return {
       name: xml.match(/<Workflow [^>]*Name="([^"]*)"/)?.[1] ?? f,
       id: xml.match(/WorkflowId="\{?([0-9a-f-]+)\}?"/i)?.[1].toLowerCase(),
       file: json,
       refs: [...new Set(refs.map((r) => r.toLowerCase()))],
+      connectors: [...new Set(connectionReferences.map((r) => r.api?.name).filter(Boolean))],
     };
   });
 }

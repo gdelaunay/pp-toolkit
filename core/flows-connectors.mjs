@@ -107,6 +107,22 @@ export function reduceSwagger(swagger) {
   return operations;
 }
 
+// Fiches manquantes des connecteurs utilisés par les flows (validation complète) ; ne fait rien si tout est là
+export async function ensureConnectors(project, flows, envId) {
+  const missing = [...new Set(flows.flatMap((f) => f.connectors))].filter((name) => !readConnector(name)).sort();
+  if (!missing.length) return;
+  const id = await envId();
+  for (const name of missing) {
+    try {
+      const file = writeConnector(await fetchConnector(project, id, name));
+      cache.delete(name);
+      console.log(`Fiche du connecteur ${name} récupérée : ${file.slice(project.root.length + 1)}`);
+    } catch (e) {
+      console.log(`Fiche du connecteur ${name} indisponible (${e.message.split('\n')[0]}) : paramètres non vérifiés.`);
+    }
+  }
+}
+
 export function writeConnectors(list) {
   writeFileSync(join(REFERENCE, 'connectors.json'), `${JSON.stringify(list, null, 1)}\n`);
 }
