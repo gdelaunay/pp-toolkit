@@ -67,21 +67,9 @@ Règles et messages relevés dans Studio (Test Studio et éditeur).
 
 ## Exécution locale
 
-`pp apps tests run` joue les suites sur l'interpréteur Power Fx open source (`engine/fx/Runtime.cs`, `TestRunner.cs`), à partir des sources `Src/*.pa.yaml` : pas de publication, pas de navigateur, pas de réseau.
+`pp apps tests run [App…]` joue les suites en local, sans publier l'app, sur l'interpréteur Power Fx open source. Fonctionnement, fonctions et contrôles pris en charge, limites : [powerfx.md](powerfx.md#exécution-locale).
 
-Déroulé, par cas : app neuve (variables et collections vides, sources Dataverse vides en mémoire), `App.OnStart`, écran de départ (`App.StartScreen`, sinon le premier de `_EditorState`) et son `OnVisible`, `OnTestCaseStart`, étapes dans l'ordre. Le cas échoue au premier `Assert` faux (son message) ou à la première erreur (formule invalide, fonction non prise en charge) ; les étapes suivantes ne sont pas jouées. Puis `OnTestCaseComplete` (`TestCaseResult`), et `OnTestSuiteComplete` (`TestSuiteResult`) après le dernier cas. Un cas sans étape est ignoré.
-
-Pris en charge :
-
-- propriétés des contrôles évaluées à la lecture, avec `Self` et `Parent` ; propriété absente : défaut du catalogue des contrôles ;
-- saisie : `SetProperty(Ctrl.Prop, v)`, puis `OnChange` (`OnCheck` / `OnUncheck` pour un booléen) ; une sortie (`TextInput.Text`, `Toggle.Value`, `Checkbox.Checked`, `DatePicker.SelectedDate`…, contrôles classiques et modernes) vaut la valeur saisie, sinon son entrée (`Default`, `DefaultDate`) ; `Reset` efface la saisie ;
-- listes (`DropDown`, `ComboBox`, `Radio`, `ListBox`, et leurs versions modernes, `TabList`) : `Selected` et `SelectedItems` d'après `Items` et l'entrée par défaut (`Default`, `DefaultSelectedItems`), la première ligne pour une liste déroulante ; `SetProperty(dd.Selected, {…})` ;
-- galeries : `ThisItem` (avec `IsSelected`), `Selected` (choisie, sinon `Default`, sinon la première ligne), `AllItems`, `AllItemsCount` ; `Select(galerie, ligne, contrôle?)` sélectionne la ligne et joue le `OnSelect` du contrôle dans cette ligne ; un contrôle de galerie lu hors de sa ligne vaut celui de la ligne sélectionnée ;
-- formulaires : `ThisItem` des cartes (`Item`, vide en mode New), `Mode`, `Updates` (`Update` de chaque carte, par `DataField`), `Unsaved`, `LastSubmit`, `Error` ; `SubmitForm` (`Patch` en mode Edit, `Collect` en mode New, puis `OnSuccess` ou `OnFailure` ; le formulaire passe en Edit sur l'enregistrement soumis), `NewForm`, `EditForm`, `ViewForm`, `ResetForm` ;
-- `Set`, `UpdateContext`, `Navigate` (avec contexte, `OnHidden` / `OnVisible`), `Back`, `Select`, `Collect`, `ClearCollect`, `Patch`, `Remove`, `Filter`…, formules nommées de `App.Formulas` ;
-- `Trace` et `Notify` journalisés ; sans effet : `Launch`, `Copy`, `Download`, `Print`, `Exit`, `SetFocus`, `Concurrent` ; `Param` vide.
-
-Hors champ pour l'instant : composants, timers, validation des formulaires (`Valid` toujours vrai), galeries imbriquées (`Items` de la galerie intérieure sans `ThisItem` de l'extérieure), connecteurs et données Dataverse réelles, `App.ActiveScreen`. Une formule qui en dépend fait échouer le cas avec son erreur. Test du runtime : `node engine/fx/runtime-test.mjs` (app `engine/fx/fixtures/apps/Runtime`).
+Par cas : app neuve (`App.OnStart`, écran de départ), `OnTestCaseStart`, étapes dans l'ordre, `OnTestCaseComplete` ; `OnTestSuiteComplete` après le dernier cas de la suite. Un cas échoue au premier `Assert` faux (son message) ou à la première erreur (formule invalide, fonction non prise en charge) ; les étapes suivantes ne sont pas jouées. Un cas sans étape est ignoré. Code de sortie 1 si un cas échoue.
 
 ## Identifiants et stabilité
 
@@ -106,7 +94,7 @@ AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplet
 
 ## Limites
 
-- **Exécution locale** : limitée à ce que couvre le runtime (« Exécution locale ») ; Studio et le play link restent la référence.
+- **Exécution locale** : limitée à ce que couvre le runtime ([powerfx.md](powerfx.md#limites-de-lexécution)) ; Studio et le play link restent la référence.
 - Les tests ne sont pas extraits en pa.yaml et n'apparaissent pas dans les sources `Src/` : tout passe par le `.msapr`.
 
-Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur), `engine/fx/Runtime.cs`, `RuntimeControls.cs` et `TestRunner.cs` (exécution locale).
+Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur), `engine/fx/` (exécution locale : [powerfx.md](powerfx.md#exécution-locale)).

@@ -16,6 +16,18 @@
 - Projet : `pp init`, `pp status`.
 - Le repo sert aussi de projet de test.
 
+## Test runtime : à compléter
+
+Exécution locale des tests ([docs/powerfx.md](docs/powerfx.md#exécution-locale)) ; reste à couvrir :
+
+- **Données de test** : lignes chargées dans les tables (`tests/data/<Table>.json`), colonnes Dataverse (choix, lookups, relations, clés pour `Patch`), pour vérifier galeries et formulaires sur de vraies tables (aujourd'hui des collections seulement).
+- **Composants** : propriétés d'entrée et de sortie, fonctions (`OutputFunction`, `Action`, `Event`).
+- **Timers**.
+- **Validation des formulaires** : `Valid` des cartes et du formulaire (aujourd'hui toujours vrai).
+- **Galeries imbriquées** : `ThisItem` de la galerie extérieure dans les `Items` de l'intérieure.
+- **`App.ActiveScreen`**, connecteurs et Dataverse réel.
+- Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes/canvas`.
+
 ## Plugins .NET
 
 - **`pp plugins`** : plugins simples (une classe, des étapes déclarées en YAML), build, enregistrement de l'assembly et des étapes dans la solution.
@@ -31,5 +43,4 @@
 - **Déploiement** : lancer le pipeline Power Platform de la solution, ou au moins ouvrir sa page.
 - **CI** : `pp validate` et `pp check` à chaque PR.
 - **Flows** : YAML d'écriture compilé vers le JSON (si le JSON s'avère pénible), `pp flows run --dry` sur des entrées fictives, complétion dans Zed.
-- **Runtime canvas complet** (galeries, formulaires, composants, sources réelles, rendu) : dépôt `pp-runtimes/canvas`.
 - Lointain : `pp doc` (Markdown depuis `tables/*.yaml` et les apps), composants PCF, ressources web.

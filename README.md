@@ -72,7 +72,7 @@ pp init
 | `tables [push\|pull]` | Compare `tables/*.yaml` à l'environnement, puis (`push`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution, ou (`pull`) récupère l'environnement dans le YAML ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation, `--destructive` supprime aussi ce qui manque dans le YAML |
 | `views [push\|pull]`, `forms [push\|pull]` | Compare `views/*.yaml` ou `forms/*.yaml` aux vues publiques ou aux formulaires principaux des tables, puis (`push`) ajoute ce qui manque dans la solution, sans écraser le reste (réglages et contrôles PCF ajoutés dans le maker) ; `pull` récupère l'environnement dans le YAML ([docs/views-forms.md](docs/views-forms.md)). `--yes` sans confirmation, `--destructive` retire aussi ce qui manque dans le YAML |
 | `mda [push]` | Compare `mda/*.yaml` aux apps model-driven, puis (`push`) crée ou met à jour l'app, son sitemap (généré) et ses tables, vues et formulaires, dans la solution ([docs/model-apps.md](docs/model-apps.md)). `--yes` sans confirmation, `--destructive` retire de l'app les composants absents du YAML |
-| `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml`, les réglages de `settings.yaml`, les tests de `tests/` et les composants mis à jour des bibliothèques, `add-table <App> <table…>` ajoute des tables, `tests pull <App>` / `tests sync [App…]` extraient ou écrivent les tests Test Studio ([docs/tests.md](docs/tests.md)), `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
+| `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml`, les réglages de `settings.yaml`, les tests de `tests/` et les composants mis à jour des bibliothèques, `add-table <App> <table…>` ajoute des tables, `tests pull <App>` / `tests sync [App…]` extraient ou écrivent les tests Test Studio, `tests run [App…]` les joue en local sans publier ([docs/tests.md](docs/tests.md)), `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
 | `libraries new <Nom>` | Crée une bibliothèque de composants vide dans la solution ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)) |
 | `data [push\|pull\|query]` | Compare `data/*.yaml` et `data/*.csv` à l'environnement `--env`, puis (`push`) crée ou met à jour les enregistrements, ou (`pull <table>`) écrit les enregistrements de l'environnement dans un fichier, ou (`query <table>`) les affiche ([docs/data.md](docs/data.md)). `--yes` sans confirmation, `--destructive` supprime aussi les enregistrements absents des fichiers |
 | `connections [push\|pull\|link]` | Compare `connections.yaml` aux références de connexion de la solution et affiche leurs liaisons, puis (`push`) les crée ou met à jour, (`pull`) récupère la solution dans le YAML, ou (`link [ref…]`) lie chaque référence à une connexion existante ou créée avec `pa`, sous un autre compte si besoin ([docs/connections.md](docs/connections.md)). `--yes` sans confirmation, `--destructive` supprime les références absentes du YAML |
@@ -88,8 +88,8 @@ Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s
 | Module | Doc |
 |---|---|
 | Canvas apps : cycle de travail, validateurs, tables Dataverse des apps, bibliothèques de composants | [docs/canvas.md](docs/canvas.md) |
-| Tests Test Studio : `apps/<App>/tests/*.yaml`, `pp apps tests` | [docs/tests.md](docs/tests.md) |
-| Formules Power Fx : validateur `pa-formulas`, moteur `engine/fx/` | [docs/powerfx.md](docs/powerfx.md) |
+| Tests Test Studio : `apps/<App>/tests/*.yaml`, `pp apps tests` (dont exécution locale) | [docs/tests.md](docs/tests.md) |
+| Formules Power Fx : validateur `pa-formulas`, moteur `engine/fx/`, exécution locale des tests | [docs/powerfx.md](docs/powerfx.md) |
 | Tables Dataverse : specs `tables/*.yaml`, `pp tables` | [docs/tables.md](docs/tables.md) |
 | Vues et formulaires : `views/*.yaml`, `forms/*.yaml`, `pp views`, `pp forms` | [docs/views-forms.md](docs/views-forms.md) |
 | Données Dataverse : `data/*.yaml` et `data/*.csv`, `pp data` | [docs/data.md](docs/data.md) |
@@ -104,7 +104,7 @@ cli/          point d'entrée et commandes
 core/         config projet, appels pac et pa, connexions, Web API Dataverse, solution, tables, données, références de connexion, variables d'environnement
 components/   transformations par type de composant (canvas-app)
 validators/   validateurs, découverts automatiquement
-engine/fx/    moteur de typage Power Fx (.NET)
+engine/fx/    moteur Power Fx (.NET) : typage des formules, exécution locale des tests
 reference/    schémas pa.yaml v3.0, tables et données, catalogue des contrôles, réglages des apps, doc pac et Web API
 templates/    fichiers copiés dans les projets : modèle de canvas app, exemples de specs de tables, de données, de références de connexion et de variables d'environnement
 scripts/      extraction du catalogue des contrôles, tests en ligne

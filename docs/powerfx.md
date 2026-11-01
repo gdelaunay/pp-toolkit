@@ -1,6 +1,9 @@
-# Validation des formules Power Fx
+# Formules Power Fx : validation et exécution
 
-Le validateur `pa-formulas` vérifie les formules des canvas apps (`apps/<App>/Src/*.pa.yaml`, et les tests `apps/<App>/tests/*.yaml` : [tests.md](tests.md)) sans Studio : noms, colonnes des tables, types attendus par les propriétés, fonctions d'action. Il s'appuie sur le moteur `engine/fx/`.
+Le moteur `engine/fx/` (.NET, interpréteur Power Fx open source) a deux usages :
+
+- **validation** : le validateur `pa-formulas` vérifie les formules des canvas apps (`apps/<App>/Src/*.pa.yaml`, et les tests `apps/<App>/tests/*.yaml` : [tests.md](tests.md)) sans Studio : noms, colonnes des tables, types attendus par les propriétés, fonctions d'action ;
+- **exécution** : `pp apps tests run` joue les tests Test Studio en local ([Exécution locale](#exécution-locale)).
 
 ```
 pp validate                                   # tout le projet
@@ -30,6 +33,9 @@ Le moteur open source de Microsoft (`Microsoft.PowerFx.Core`) fournit le langage
 ```
 *.pa.yaml + app.msapr ──► pa-formulas (Node) ──JSON──► engine/fx (.NET) ──JSON──► diagnostics
                           modèle de l'app                typage
+
++ tests/*.yaml ──► pp apps tests run ──JSON──► engine/fx (.NET) ──JSON──► rapport par cas
+                   modèle + suites              exécution
 ```
 
 ### Modèle de l'app (`validators/pa-formulas/model.mjs`)
@@ -74,12 +80,16 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 | `validators/pa-formulas/index.mjs` | Validateur : regroupement par app, appel du moteur, positions |
 | `validators/pa-formulas/model.mjs` | Modèle de l'app (YAML, catalogue, `app.msapr`) |
 | `validators/pa-formulas/test.mjs` | Test de non-régression |
-| `engine/fx/index.mjs` | Recherche de dotnet, compilation à la demande (`engine/fx/bin/out`), appel |
-| `engine/fx/AppChecker.cs` | Symboles, inférence, vérification, filtrage des erreurs |
-| `engine/fx/CanvasEngine.cs` | `Self`/`Parent`, `Filter` à plusieurs conditions |
-| `engine/fx/CanvasLibrary.cs` | Fonctions canvas, enums canvas, signaux |
+| `engine/fx/index.mjs` | Recherche de dotnet, compilation à la demande (`engine/fx/bin/out`), appel (`checkApp`, `runTests`) |
+| `engine/fx/AppChecker.cs` | Symboles, inférence, vérification, filtrage des erreurs ; types inférés repris par le runtime |
+| `engine/fx/CanvasEngine.cs` | `Self`/`Parent`, `Filter` à plusieurs conditions (typage) |
+| `engine/fx/CanvasLibrary.cs` | Fonctions canvas (signatures, appel confié à l'hôte `ICanvasHost`), enums canvas, signaux |
 | `engine/fx/Types.cs` | Types du catalogue et colonnes Dataverse → types Power Fx |
-| `engine/fx/Model.cs` | Format du JSON échangé |
+| `engine/fx/Model.cs` | Format du JSON échangé : app, tests |
+| `engine/fx/Runtime.cs` | Exécution : état, évaluation des formules, fonctions canvas à effets |
+| `engine/fx/RuntimeControls.cs` | Exécution : contrôles de saisie et de sélection, galeries, formulaires |
+| `engine/fx/TestRunner.cs` | Déroulé des suites et cas, rapport |
+| `engine/fx/runtime-test.mjs` | Test du runtime (app `engine/fx/fixtures/apps/Runtime`) |
 
 ## Règles
 
@@ -149,6 +159,41 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 
 Évolutions prévues : `ROADMAP.md`.
 
+## Exécution locale
+
+`pp apps tests run` ([tests.md](tests.md)) joue les tests Test Studio sur l'interpréteur Power Fx (`Microsoft.PowerFx.Interpreter`), à partir des sources de l'app. Pas de publication, de navigateur ni de réseau. `Runtime.cs` fournit ce que Studio ajoute au moteur pour exécuter : l'état de l'app, les contrôles, les fonctions canvas.
+
+### Entrée et sortie
+
+`validators/pa-formulas/model.mjs` construit le modèle de l'app avec `AppModel.load(dossier, { runtime: true })` : en plus de la validation, les formules par défaut du catalogue (`Defaults`, propriétés sans formule) et l'ordre des écrans de `_EditorState.pa.yaml` (`Screens`). `runTests({ app, properties, suites })` envoie le tout au moteur (`{ tests }` sur stdin, format dans `Model.cs`) et reçoit `{ suites }` : par cas, `status` (`passed`, `failed`, `skipped`), l'étape fautive, le message, les `Trace` et les `Notify`.
+
+### Principe
+
+- **Types** : ceux de `AppChecker` (`InferTypes` : variables, collections, contexte des écrans, formules nommées, `Items`), avec les mêmes règles que la validation.
+- **Moteur** : `Engine` standard, pas `CanvasEngine` (son `Filter` multi-conditions ne fait que du typage). Les fonctions canvas sont des `IFunctionInvoker` qui appellent le service `ICanvasHost` du `RuntimeConfig` (`Runtime`), `Trace` passe par `ITracer`.
+- **Réécriture** avant liaison : `Self` et `Parent` deviennent le nom du contrôle, la cible de `SetProperty(Ctrl.Prop, v)` un texte, `Filter(T, c1, c2)` un `Filter(T, (c1) && (c2))`.
+- **Évaluation** : formule liée une fois (clé : écran, élément, mode, type attendu, locaux, texte), évaluateur mis en cache, profondeur limitée à 64. Les formules nommées de `App.Formulas` sont recalculées avant chaque évaluation de premier niveau. Messages d'erreur en français.
+- **État** (`Reset` à chaque cas) : variables, collections, tables vides en mémoire ; contexte de chaque écran ; valeurs saisies (`SetProperty`, par contrôle, propriété et ligne de galerie) ; sélections de galeries ; état des formulaires.
+- **Contrôles** : chaque contrôle, écran et `App` est un `RecordValue` dont les champs sont évalués à chaque lecture (pas de recalcul en avance : inutile sans rendu). Ordre de résolution d'une propriété : calculée (galerie, formulaire, liste) → valeur saisie → formule → entrée qui l'initialise → défaut du catalogue → vide.
+- **Locaux** d'une formule : `ThisItem` (ligne de galerie, enregistrement de formulaire), `TestCaseResult` et `TestSuiteResult`, liés comme table de symboles propre à la formule.
+
+### Pris en charge
+
+- **Saisie** : `SetProperty`, puis `OnChange` (`OnCheck` / `OnUncheck` pour un booléen). La sortie d'un contrôle (`TextInput.Text`, `Toggle.Value`, `Checkbox.Checked`, `DatePicker.SelectedDate`…, classiques et modernes ; table `Inputs`) vaut la valeur saisie, sinon son entrée (`Default`, `DefaultDate`). `Reset` efface la saisie.
+- **Listes** (`DropDown`, `ComboBox`, `Radio`, `ListBox`, modernes, `TabList` ; table `Selections`) : `Selected` et `SelectedItems` d'après `Items` et l'entrée par défaut (`Default`, `DefaultSelectedItems`), première ligne pour une liste déroulante ; `SetProperty(dd.Selected, {…})`.
+- **Galeries** : `ThisItem` (avec `IsSelected` si la formule s'en sert), `Selected` (choisie, sinon `Default`, sinon première ligne), `AllItems`, `AllItemsCount`. `Select(galerie, ligne, contrôle?)` sélectionne la ligne et joue le `OnSelect` du contrôle dans cette ligne. Un contrôle lu hors de sa ligne vaut celui de la ligne sélectionnée.
+- **Formulaires** : `ThisItem` des cartes (`Item`, vide en mode New), `Mode`, `Updates` (`Update` de chaque carte, par `DataField`), `Unsaved`, `LastSubmit`, `Error`. `SubmitForm` : `Patch` en mode Edit, `Collect` en mode New, puis `OnSuccess` ou `OnFailure` ; le formulaire passe en Edit sur l'enregistrement soumis. `NewForm`, `EditForm`, `ViewForm`, `ResetForm`.
+- **Fonctions canvas** : `Set`, `UpdateContext`, `Navigate` (contexte, `OnHidden` / `OnVisible`), `Back`, `Select`, `Reset`, `Notify`, `Assert`, `SetProperty`, `Trace`, `Collect`, `ClearCollect`, `Patch`, `Remove`, `Filter`…. Sans effet : `Launch`, `Copy`, `Download`, `Print`, `Exit`, `SetFocus`, `RequestHide`, `Concurrent` ; `Param` vide. Les autres fonctions canvas donnent une erreur « non pris en charge par le runtime ».
+
+### Limites de l'exécution
+
+- Composants, timers, connecteurs, données Dataverse réelles (les tables partent vides), `App.ActiveScreen`.
+- `Valid` d'un formulaire toujours vrai ; pas de validation des cartes.
+- Galeries imbriquées : `Items` de la galerie intérieure sans `ThisItem` de l'extérieure.
+- Recalcul à la lecture : pas de notification de changement (nécessaire pour un rendu : `RecalcEngine`).
+- Galeries et formulaires testés sur des collections seulement (aucun pa.yaml réel de Studio avec une table Dataverse dans le dépôt) : comportement sur une vraie table à vérifier.
+- Une formule qui dépend d'un élément non géré fait échouer le cas avec son erreur.
+
 ## Maintenance
 
 ### Test de non-régression
@@ -158,6 +203,8 @@ node validators/pa-formulas/test.mjs [-v]
 ```
 
 App de test : `validators/pa-formulas/fixtures/apps/Test`. Chaque ligne marquée `attendu` (commentaire `#` en YAML, `//` en Power Fx) doit porter au moins une erreur, les autres aucune. Le `.msapr` est celui d'une app réelle avec trois tables Dataverse (`Projets pp`, `Tâches pp`, `Contacts`). Les dossiers `fixtures` sont exclus de `pp validate`.
+
+Runtime : `node engine/fx/runtime-test.mjs`, sur l'app `engine/fx/fixtures/apps/Runtime` (sources et `tests/*.yaml`, sans `.msapr` : tables en collections). Les cas dont le nom se termine par `(échec)` doivent échouer, les autres réussir.
 
 ### Vérification contre Studio
 
