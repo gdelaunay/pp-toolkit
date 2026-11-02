@@ -39,3 +39,13 @@ Cases:
       - Assert(urgent && chkUrgent.Value)
       - Reset(chkUrgent)
       - Assert(!chkUrgent.Value)
+  - Name: Formulaire invalide
+    Steps:
+      - Assert(!crdObligatoire.Valid && !frmObligatoire.Valid)
+      - SubmitForm(frmObligatoire)
+      - Assert(CountRows(Taches) = 2 && frmObligatoire.ErrorKind = ErrorKind.Validation && !IsBlank(frmObligatoire.Error))
+      - Assert(IsBlank(echec), "OnFailure joué")
+      - SetProperty(txtObligatoire.Text, "Remplie")
+      - Assert(frmObligatoire.Valid)
+      - SubmitForm(frmObligatoire)
+      - Assert(CountRows(Taches) = 3 && frmObligatoire.ErrorKind = ErrorKind.None)

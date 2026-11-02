@@ -34,6 +34,7 @@ sealed partial class Runtime
         public RecordValue? Record;      // enregistrement affiché après un SubmitForm (sinon Item)
         public RecordValue? LastSubmit;
         public string Error = "";
+        public string ErrorKind = "None";
     }
 
     // Ligne en cours d'évaluation par galerie (1 = première) ; état d'une exécution : ligne sélectionnée, formulaires
@@ -60,6 +61,8 @@ sealed partial class Runtime
         if (await ComponentPropertyAsync(e, property, type) is { } c) return c;
         if (IsGallery(e) && await GalleryPropertyAsync(e, property, type) is { } g) return g;
         if (IsForm(e) && await FormPropertyAsync(e, property, type) is { } f) return f;
+        if (property == "Valid" && e.Parent != null && _elements.TryGetValue(e.Parent, out var form) && IsForm(form) && Formula(e, "DataField") != null)
+            return FormulaValue.New(await CardValidAsync(e));
         if (e.Control != null && Selections.ContainsKey(e.Control) && property is "Selected" or "SelectedItems" or "SelectedText")
             return await SelectionPropertyAsync(e, property, type);
         if (_overrides.TryGetValue(await KeyAsync(e, property), out var value)) return Coerce(value, type);
@@ -264,18 +267,36 @@ sealed partial class Runtime
             case "Unsaved":
                 return FormulaValue.New(_overrides.Keys.Any(k => _elements.TryGetValue(k[..k.IndexOf('.')], out var e) && InForm(e, f)));
             case "Valid":
-                return FormulaValue.New(true);
+                return FormulaValue.New(await FormValidAsync(f));
             case "Error":
                 return FormulaValue.New(state.Error);
+            case "ErrorKind":
+                return await EvalAsync(null, $"ErrorKind.{state.ErrorKind}", false, type);
         }
         return null;
+    }
+
+    static IEnumerable<Element> Cards(Dictionary<string, Element> elements, Element f) =>
+        elements.Values.Where(e => e.Parent == f.Name && Formula(e, "DataField") != null);
+
+    // Carte invalide : Required et valeur de son Update vide (doc Microsoft : Card control, Form control)
+    async Task<bool> CardValidAsync(Element card) =>
+        !(Formula(card, "Required") is { } required && await EvalAsync(card, required, false, null) is BooleanValue { Value: true }
+            && card.Rules?.FirstOrDefault(r => r.Property == "Update") is { } update
+            && await EvalAsync(card, update.Text, false, null) is BlankValue or StringValue { Value: "" });
+
+    async Task<bool> FormValidAsync(Element f)
+    {
+        foreach (var card in Cards(_elements, f))
+            if (!await CardValidAsync(card)) return false;
+        return true;
     }
 
     // Modifications du formulaire : DataField de chaque carte → valeur de son Update
     async Task<RecordValue?> UpdatesAsync(Element f)
     {
         var fields = new List<NamedValue>();
-        foreach (var card in _elements.Values.Where(e => e.Parent == f.Name))
+        foreach (var card in Cards(_elements, f))
         {
             if (Formula(card, "DataField") is not { } dataField || card.Rules?.FirstOrDefault(r => r.Property == "Update") is not { } update) continue;
             var name = Text(await EvalAsync(card, dataField, false, null));
@@ -294,11 +315,11 @@ sealed partial class Runtime
             case "SubmitForm":
                 return await SubmitAsync(f, state);
             case "NewForm" or "EditForm" or "ViewForm":
-                (state.Mode, state.Record, state.Error) = (action[..^4], null, "");
+                (state.Mode, state.Record, state.Error, state.ErrorKind) = (action[..^4], null, "", "None");
                 ResetFormControls(f);
                 return FormulaValue.New(true);
             default:
-                (state.Mode, state.Record, state.Error) = (await DefaultModeAsync(f), null, "");
+                (state.Mode, state.Record, state.Error, state.ErrorKind) = (await DefaultModeAsync(f), null, "", "None");
                 ResetFormControls(f);
                 return await RunRuleAsync(f, "OnReset");
         }
@@ -309,11 +330,18 @@ sealed partial class Runtime
         foreach (var e in _elements.Values.Where(e => InForm(e, f))) ResetControl(e);
     }
 
-    // SubmitForm : Patch de l'enregistrement (mode Edit) ou Collect d'un nouveau (mode New) dans DataSource, puis OnSuccess
-    // (le formulaire passe en mode Edit sur l'enregistrement soumis) ou OnFailure
+    // SubmitForm : formulaire invalide, rien n'est écrit (Error, ErrorKind.Validation ; la doc ne joue OnFailure que sur un échec
+    // d'écriture). Sinon Patch de l'enregistrement (mode Edit) ou Collect d'un nouveau (mode New) dans DataSource, puis OnSuccess
+    // (le formulaire passe en mode Edit sur l'enregistrement soumis) ou OnFailure. Mode View : sans effet
     async Task<FormulaValue> SubmitAsync(Element f, FormState state)
     {
+        if (state.Mode == "View") return FormulaValue.New(true);
         if (Formula(f, "DataSource") is not { } source) return Error($"{f.Name} : DataSource absent", null);
+        if (!await FormValidAsync(f))
+        {
+            (state.Error, state.ErrorKind) = ("Champ obligatoire vide", "Validation");
+            return FormulaValue.New(true);
+        }
         var updates = await UpdatesAsync(f);
         FormulaValue result;
         if (updates == null) result = Error($"{f.Name} : une carte est en erreur", null);
@@ -328,9 +356,10 @@ sealed partial class Runtime
         if (result is not RecordValue submitted)
         {
             state.Error = result is ErrorValue error ? Errors(error) : "échec de l'enregistrement";
+            state.ErrorKind = "Sync";
             return await RunRuleAsync(f, "OnFailure");
         }
-        (state.Mode, state.Record, state.LastSubmit, state.Error) = ("Edit", submitted, submitted, "");
+        (state.Mode, state.Record, state.LastSubmit, state.Error, state.ErrorKind) = ("Edit", submitted, submitted, "", "None");
         ResetFormControls(f);
         return await RunRuleAsync(f, "OnSuccess");
     }
