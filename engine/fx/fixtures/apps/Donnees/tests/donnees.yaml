@@ -51,3 +51,10 @@ Cases:
         Patch('Tâches pp', First('Tâches pp'), {Projet: LookUp('Projets pp', Nom = "Beta")})
       - Assert(CountRows(First('Projets pp').'Tâches pp') = 1 && CountRows(Last('Projets pp').'Tâches pp') = 2)
       - Assert(First('Tâches pp').Projet.Nom = "Beta")
+  - Name: Contraintes de colonne
+    Steps:
+      - Assert(frmProjet.Valid && crdCode.Valid)
+      - SetProperty(txtCode.Text, Concat(Sequence(61), "x"))
+      - Assert(!crdCode.Valid && !frmProjet.Valid, "MaxLength 60 dépassé")
+      - SubmitForm(frmProjet)
+      - Assert(frmProjet.ErrorKind = ErrorKind.Validation)

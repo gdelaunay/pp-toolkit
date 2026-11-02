@@ -297,11 +297,32 @@ sealed partial class Runtime
     static IEnumerable<Element> Cards(Dictionary<string, Element> elements, Element f) =>
         elements.Values.Where(e => e.Parent == f.Name && Formula(e, "DataField") != null);
 
-    // Carte invalide : Required et valeur de son Update vide (doc Microsoft : Card control, Form control)
-    async Task<bool> CardValidAsync(Element card) =>
-        !(Formula(card, "Required") is { } required && await EvalAsync(card, required, false, null) is BooleanValue { Value: true }
-            && card.Rules?.FirstOrDefault(r => r.Property == "Update") is { } update
-            && await EvalAsync(card, update.Text, false, null) is BlankValue or StringValue { Value: "" });
+    // Carte invalide (doc Microsoft : Card control, Form control, Validate) : Required et valeur de son Update vide, ou valeur hors
+    // des contraintes de la colonne de la source (MaxLength, MinValue, MaxValue du .msapr)
+    async Task<bool> CardValidAsync(Element card)
+    {
+        if (card.Rules?.FirstOrDefault(r => r.Property == "Update") is not { } update) return true;
+        var value = await EvalAsync(card, update.Text, false, null);
+        if (value is BlankValue or StringValue { Value: "" })
+            return !(Formula(card, "Required") is { } required && await EvalAsync(card, required, false, null) is BooleanValue { Value: true });
+        if (await CardColumnAsync(card) is not { } column) return true;
+        return value switch
+        {
+            StringValue s => column.MaxLength is not { } max || s.Value.Length <= max,
+            NumberValue n => (column.MinValue is not { } min || n.Value >= min) && (column.MaxValue is not { } top || n.Value <= top),
+            _ => true,
+        };
+    }
+
+    // Colonne d'une carte : son DataField dans la source Dataverse du formulaire
+    async Task<Column?> CardColumnAsync(Element card)
+    {
+        if (card.Parent == null || !_elements.TryGetValue(card.Parent, out var form) || Formula(form, "DataSource") is not { } source
+            || Formula(card, "DataField") is not { } dataField) return null;
+        var name = Text(await EvalAsync(card, dataField, false, null));
+        return _model.DataSources?.FirstOrDefault(s => s.Name == FormSourceName(source) && s.Columns != null)?.Columns!
+            .FirstOrDefault(c => c.Name == name || c.Logical == name);
+    }
 
     async Task<bool> FormValidAsync(Element f)
     {
@@ -360,7 +381,7 @@ sealed partial class Runtime
         if (Formula(f, "DataSource") is not { } source) return Error($"{f.Name} : DataSource absent", null);
         if (!await FormValidAsync(f))
         {
-            (state.Error, state.ErrorKind) = ("Champ obligatoire vide", "Validation");
+            (state.Error, state.ErrorKind) = ("Valeur obligatoire absente ou hors des contraintes de la colonne", "Validation");
             SetSourceErrors(FormSourceName(source), state.Error, state.ErrorKind, await FormRecordAsync(f));
             return FormulaValue.New(true);
         }

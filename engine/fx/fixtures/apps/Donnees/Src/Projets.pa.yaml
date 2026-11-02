@@ -40,3 +40,15 @@ Screens:
                       Control: Classic/TextInput
                       Properties:
                         Default: =Parent.Default
+            - crdCode:
+                Control: TypedDataCard
+                Variant: ClassicTextualEdit
+                Properties:
+                  DataField: ="pptst_code"
+                  Default: =ThisItem.'Code (maker)'
+                  Update: =txtCode.Text
+                Children:
+                  - txtCode:
+                      Control: Classic/TextInput
+                      Properties:
+                        Default: =Parent.Default
