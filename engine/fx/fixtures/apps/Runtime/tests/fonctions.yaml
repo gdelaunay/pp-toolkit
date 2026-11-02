@@ -1,0 +1,30 @@
+# Fonctions canvas du runtime (node engine/fx/runtime-test.mjs)
+Suite: Fonctions
+Cases:
+  - Name: User et Param
+    Steps:
+      - Assert(User().FullName = "Ana Test" && User().Email = "ana@test.fr", User().FullName)
+      - Assert(Param("mode") = "demo" && IsBlank(Param("absent")))
+  - Name: Launch
+    Steps:
+      - Launch("https://example.com")
+  - Name: SaveData, LoadData, ClearData
+    Steps:
+      - SaveData(Taches, "cache")
+      - Clear(Taches)
+      - LoadData(Taches, "cache")
+      - Assert(CountRows(Taches) = 2)
+      - LoadData(Taches, "cache")
+      - Assert(CountRows(Taches) = 4, "LoadData ajoute")
+      - ClearData("cache")
+      - LoadData(Taches, "cache", true)
+  - Name: Stockage propre au cas (échec)
+    Steps:
+      - LoadData(Taches, "cache")
+  - Name: Errors et Revert
+    Steps:
+      - Assert(IsEmpty(Errors(Taches)))
+      - SubmitForm(frmObligatoire)
+      - Assert(CountRows(Errors(Taches)) = 1 && First(Errors(Taches)).Error = ErrorKind.Validation)
+      - Revert(Taches)
+      - Assert(IsEmpty(Errors(Taches)))

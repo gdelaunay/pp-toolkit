@@ -9,7 +9,7 @@ import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSour
 import { libraryDependencies, libraryDirs, updateApp } from '../../core/canvas-libraries.mjs';
 import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
 import { testData } from '../../core/canvas-test-data.mjs';
-import { applyTests, caseId, declaredAppTests, declaredTests, persistIds, readAppTests, suiteId, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
+import { applyTests, caseId, declaredAppTests, declaredRuntime, declaredTests, persistIds, readAppTests, suiteId, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
 import { appNamespace } from '../../core/canvas-tests.mjs';
 import { runTests } from '../../engine/fx/index.mjs';
 import { AppModel } from '../../validators/pa-formulas/model.mjs';
@@ -146,7 +146,7 @@ ${relative(project.root, dir)}`));
         steps: c.Steps.map((s) => ({ description: s.Description, formula: s.Formula })) })),
     }));
     const model = AppModel.load(dir, { runtime: true });
-    const report = runTests({ app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources) });
+    const report = runTests({ app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources), ...declaredRuntime(dir) });
     for (const suite of report) {
       console.log(`  ${suite.name}`);
       for (const c of suite.cases) {

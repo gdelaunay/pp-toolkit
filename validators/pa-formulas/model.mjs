@@ -185,7 +185,7 @@ export class AppModel {
         starts: lineStarts(ctx.source, node, node.value) });
       element.rules.push({ id, property, text: node.value, behavior: true, expected: null });
     };
-    for (const name of readdirSync(dir).filter((f) => f.endsWith('.yaml')).sort()) {
+    for (const name of readdirSync(dir).filter((f) => f.endsWith('.yaml') && f !== '_runtime.yaml').sort()) {
       const file = join(dir, name);
       let parsed;
       try { parsed = parseYaml(file); } catch { continue; }
@@ -409,6 +409,10 @@ export function dataSources(appDir) {
       // Colonnes techniques (xxxname, identifiant d'une image…) : absentes des formules, sauf l'image elle-même
       if (a.IsValidForRead === false || (a.AttributeOf && type !== 'Image')) continue;
       const column = { name: a.LogicalName, display: displayOf(a.LogicalName, label(a.DisplayName)), type };
+      // DataSourceInfo (runtime)
+      if (['ApplicationRequired', 'SystemRequired'].includes(a.RequiredLevel?.Value)) column.required = true;
+      for (const [key, value] of [['maxLength', a.MaxLength], ['minValue', a.MinValue], ['maxValue', a.MaxValue]])
+        if (typeof value === 'number') column[key] = value;
       if (type === 'Lookup') {
         column.targets = a.Targets ?? [];
         // Dans les formules, un lookup porte le nom de sa propriété de navigation (pptst_Projet)

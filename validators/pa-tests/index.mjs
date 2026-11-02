@@ -8,7 +8,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 import { msaprOf } from '../../core/canvas-datasources.mjs';
 import {
-  appNamespace, caseId, declaredAppTests, declaredTests, normalizeSuite, planTests, suiteId, TESTS_DIR,
+  appNamespace, caseId, declaredAppTests, declaredRuntime, declaredTests, normalizeSuite, planTests, suiteId, TESTS_DIR,
 } from '../../core/canvas-tests.mjs';
 import { checkYaml } from '../../core/yaml-schema.mjs';
 
@@ -44,6 +44,7 @@ function diagnostics(dir) {
   try {
     declared = declaredTests(dir) ?? [];
     appProps = declaredAppTests(dir);
+    declaredRuntime(dir);
   } catch (e) {
     // Erreur de forme : le fichier en cause est nommé dans le message
     const name = e.message.split(' : ')[0];

@@ -7,13 +7,13 @@ using Microsoft.PowerFx.Types;
 
 namespace PpFx;
 
-record CaseReport(string Id, string Name, string Status, int? Step, string? Message, List<TraceReport> Traces, List<string> Notifications);
+record CaseReport(string Id, string Name, string Status, int? Step, string? Message, List<TraceReport> Traces, List<string> Notifications, List<string> Launches);
 record TraceReport(string Message, DateTime Timestamp);
 record SuiteReport(string Id, string Name, int Passed, int Failed, List<CaseReport> Cases, string? Error = null);
 
 sealed class TestRunner(TestRun run)
 {
-    readonly Runtime _runtime = new(run.App, run.Data);
+    readonly Runtime _runtime = new(run.App, run.Data, run.User, run.Params);
 
     string? Property(string name) => run.Properties?.TryGetValue(name, out var text) == true ? text : null;
 
@@ -52,7 +52,7 @@ sealed class TestRunner(TestRun run)
         _runtime.Reset();
         var start = DateTime.UtcNow;
         CaseReport Report(string status, int? step, string? message) => new(c.Id, c.Name, status, step, message,
-            _runtime.Traces.Select(t => new TraceReport(t.Message, t.Timestamp)).ToList(), [.. _runtime.Notifications]);
+            _runtime.Traces.Select(t => new TraceReport(t.Message, t.Timestamp)).ToList(), [.. _runtime.Notifications], [.. _runtime.Launches]);
 
         // Cas sans étape : non jouable dans Test Studio
         if (c.Steps.Count == 0) return Report("skipped", null, "aucune étape");

@@ -17,6 +17,7 @@
     <PackageReference Include="Microsoft.PowerFx.Interpreter" Version="1.8.1" />
     <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="all" />
     <Publicize Include="Microsoft.PowerFx.Core" />
+    <Publicize Include="Microsoft.PowerFx.Interpreter" />
   </ItemGroup>
 
 </Project>

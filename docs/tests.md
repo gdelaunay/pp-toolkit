@@ -71,6 +71,19 @@ Règles et messages relevés dans Studio (Test Studio et éditeur).
 
 Par cas : app neuve (`App.OnStart`, écran de départ), `OnTestCaseStart`, étapes dans l'ordre, `OnTestCaseComplete` ; `OnTestSuiteComplete` après le dernier cas de la suite. Les timers avancent d'un cycle après chaque étape ([powerfx.md](powerfx.md#pris-en-charge)). Un cas échoue au premier `Assert` faux (son message) ou à la première erreur (formule invalide, fonction non prise en charge) ; les étapes suivantes ne sont pas jouées. Un cas sans étape est ignoré. Code de sortie 1 si un cas échoue.
 
+### Réglages
+
+`tests/_runtime.yaml`, propre à l'exécution locale (ni envoyé dans le `.msapr` par `sync`, ni touché par `pull`) :
+
+```yaml
+User:                        # User() ; par défaut « Utilisateur de test », test@example.com
+  FullName: Ana Test
+  Email: ana@test.fr
+  EntraObjectId: 00000000-0000-0000-0000-000000000001
+Params:                      # Param("mode") ; paramètre absent : vide
+  mode: demo
+```
+
 ### Données de test
 
 Les tables Dataverse de l'app partent des lignes de `tests/data/*.yaml` ou `*.csv`, rechargées au début de chaque cas ; sans fichier, elles sont vides. Format de [`pp data`](data.md) (un fichier par table, nom de fichier ou `Table:`), lu hors ligne d'après les tables du `.msapr` :

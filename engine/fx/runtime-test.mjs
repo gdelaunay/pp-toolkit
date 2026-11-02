@@ -4,7 +4,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { testData } from '../../core/canvas-test-data.mjs';
-import { declaredAppTests, declaredTests } from '../../core/canvas-tests.mjs';
+import { declaredAppTests, declaredRuntime, declaredTests } from '../../core/canvas-tests.mjs';
 import { AppModel } from '../../validators/pa-formulas/model.mjs';
 import { runTests } from './index.mjs';
 
@@ -18,7 +18,7 @@ for (const app of readdirSync(apps)) {
     cases: suite.Cases.map((c) => ({ id: c.Name, name: c.Name, steps: c.Steps.map((s) => ({ formula: s.Formula })) })),
   }));
   const model = AppModel.load(dir, { runtime: true });
-  for (const suite of runTests({ app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources) })) {
+  for (const suite of runTests({ app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources), ...declaredRuntime(dir) })) {
     if (suite.error) { failures++; console.log(`ÉCART  ${suite.name} : ${suite.error}`); }
     for (const c of suite.cases) {
       const expected = c.name.endsWith('(échec)') ? 'failed' : 'passed';

@@ -1,0 +1,119 @@
+// Fonctions canvas du runtime hors navigation, saisie et formulaires : User() et Param() (tests/_runtime.yaml), Launch (noté
+// dans le rapport), SaveData / LoadData / ClearData (stockage en mémoire, propre au cas), Errors et Revert (erreurs du dernier
+// SubmitForm en échec par source), Choices (valeurs d'un choix), DataSourceInfo (métadonnées du .msapr).
+using Microsoft.PowerFx;
+using Microsoft.PowerFx.Types;
+
+namespace PpFx;
+
+sealed partial class Runtime
+{
+    readonly Dictionary<string, string> _user;
+    readonly Dictionary<string, string> _params;
+    readonly Dictionary<string, List<RecordValue>> _saved = new(StringComparer.Ordinal);
+    // Erreurs du dernier enregistrement en échec, par source
+    readonly Dictionary<string, List<(string Message, string Kind, RecordValue? Record)>> _sourceErrors = new(StringComparer.Ordinal);
+
+    async Task<FormulaValue?> InvokeMoreAsync(string name, IReadOnlyList<FormulaValue> args, FormulaType returnType)
+    {
+        var ok = FormulaValue.New(true);
+        switch (name)
+        {
+            case "User":
+                return User();
+            case "Param" when args is [var p]:
+                return _params.TryGetValue(Text(p), out var value) ? FormulaValue.New(value) : FormulaValue.NewBlank(returnType);
+            case "Launch" when args.Count > 0:
+                Launches.Add(string.Join(" ", args.Select(Text)));
+                return ok;
+            case "SaveData" when args is [TableValue table, var key]:
+                _saved[Text(key)] = Rows(table);
+                return ok;
+            case "LoadData" when args is [TableValue table, var key, ..]:
+                if (!_saved.TryGetValue(Text(key), out var saved))
+                    return args.Count > 2 && args[2] is BooleanValue { Value: true } ? ok : Error($"LoadData : aucune donnée enregistrée sous « {Text(key)} »", returnType);
+                // Lignes ajoutées à la collection (doc Microsoft)
+                foreach (var row in saved)
+                    if (await table.AppendAsync(Coerce(row, table.Type.ToRecord()) as RecordValue ?? row, CancellationToken.None) is { IsError: true } failed)
+                        return failed.Error;
+                return ok;
+            case "ClearData":
+                if (args.Count == 0) _saved.Clear();
+                else _saved.Remove(Text(args[0]));
+                return ok;
+            case "Errors" when args.Count > 0 && returnType is TableType errors:
+                return FormulaValue.NewTable(errors.ToRecord(), SourceErrors(args[0], args.Count > 1 ? args[1] as RecordValue : null)
+                    .Select(e => Conform(FormulaValue.NewRecordFromFields(
+                        new NamedValue("Record", e.Record as FormulaValue ?? FormulaValue.NewBlank(errors.ToRecord().GetFieldType("Record"))),
+                        new NamedValue("Column", FormulaValue.NewBlank(FormulaType.String)),
+                        new NamedValue("Message", FormulaValue.New(e.Message)),
+                        new NamedValue("Error", ErrorKindValue(e.Kind, errors.ToRecord().GetFieldType("Error")))), errors.ToRecord())));
+            // Sans serveur, Revert vide seulement les erreurs de la source
+            case "Revert" when args.Count > 0:
+                if (SourceName(args[0]) is { } source) _sourceErrors.Remove(source);
+                return ok;
+            case "Choices" when returnType is TableType choices && choices.ToRecord().GetFieldType("Value") is OptionSetValueType os:
+                return FormulaValue.NewTable(choices.ToRecord(), os.LogicalNames
+                    .Select(n => os.TryGetValue(n.Value, out var option) ? option : null).OfType<OptionSetValue>()
+                    .Select(o => FormulaValue.NewRecordFromFields(choices.ToRecord(), new NamedValue("Value", o))));
+            // Colonne réécrite en texte (Runtime.Rewrite), évaluée comme argument de portée
+            case "DataSourceInfo" when args.Count > 1:
+                var info = args[1] is LambdaFormulaValue l1 ? await l1.EvalAsync() : args[1];
+                var column = args.Count > 2 ? args[2] is LambdaFormulaValue l2 ? await l2.EvalAsync() : args[2] : null;
+                return info is OptionSetValue o ? DataSourceInfo(SourceName(args[0]), o.Option, column == null ? null : Text(column), returnType) : null;
+        }
+        return null;
+    }
+
+    RecordValue User()
+    {
+        string Field(string name, string fallback) => _user.TryGetValue(name, out var v) ? v : fallback;
+        return FormulaValue.NewRecordFromFields(CanvasLibrary.UserRecord,
+            new NamedValue("FullName", FormulaValue.New(Field("FullName", "Utilisateur de test"))),
+            new NamedValue("Email", FormulaValue.New(Field("Email", "test@example.com"))),
+            new NamedValue("Image", FormulaValue.New(Field("Image", ""))),
+            new NamedValue("EntraObjectId", FormulaValue.New(Guid.TryParse(Field("EntraObjectId", ""), out var id) ? id : Guid.Empty)));
+    }
+
+    // Nom de la source (table Dataverse ou collection) dont la valeur est passée en argument
+    string? SourceName(FormulaValue table)
+    {
+        foreach (var symbol in _globals.SymbolNames)
+            if (_globals.TryLookupSlot(symbol.Name.Value, out var slot) && ReferenceEquals(_globalValues.Get(slot), table)) return symbol.Name.Value;
+        return null;
+    }
+
+    IEnumerable<(string Message, string Kind, RecordValue? Record)> SourceErrors(FormulaValue table, RecordValue? record) =>
+        SourceName(table) is { } source && _sourceErrors.TryGetValue(source, out var list)
+            ? list.Where(e => record == null || e.Record != null && Same(record, e.Record))
+            : [];
+
+    static FormulaValue ErrorKindValue(string kind, FormulaType type) =>
+        type is OptionSetValueType os && os.TryGetValue(kind, out var value) ? value : FormulaValue.NewBlank(type);
+
+    // Enregistrement en échec (SubmitForm) : erreurs de la source remplacées ; réussi : effacées
+    void SetSourceErrors(string? source, string? message, string kind, RecordValue? record)
+    {
+        if (source == null) return;
+        if (message == null) _sourceErrors.Remove(source);
+        else _sourceErrors[source] = [(message, kind, record)];
+    }
+
+    FormulaValue DataSourceInfo(string? source, string info, string? columnName, FormulaType type)
+    {
+        var table = _model.DataSources?.FirstOrDefault(s => s.Name == source && s.Columns != null);
+        var column = table?.Columns!.FirstOrDefault(c => c.Name == columnName || c.Display == columnName || c.Logical == columnName);
+        // Collections et sources sans métadonnées : tout est permis
+        if (info.EndsWith("Permission")) return FormulaValue.New(true);
+        if (column == null) return FormulaValue.NewBlank(type);
+        return info switch
+        {
+            "DisplayName" => FormulaValue.New(column.Display ?? column.Name),
+            "Required" => FormulaValue.New(column.Required == true),
+            "MaxLength" when column.MaxLength is { } n => FormulaValue.New(n),
+            "MaxValue" when column.MaxValue is { } n => FormulaValue.New(n),
+            "MinValue" when column.MinValue is { } n => FormulaValue.New(n),
+            _ => FormulaValue.NewBlank(type),
+        };
+    }
+}

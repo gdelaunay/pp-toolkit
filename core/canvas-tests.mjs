@@ -12,6 +12,9 @@ import { readZipEntry, upsertZipEntry, zipEntryNames } from './zip.mjs';
 
 export const TESTS_DIR = 'tests';
 const APP_FILE = '_app.yaml';
+// Réglages de l'exécution locale (User(), Param()) : propres à pp, ni envoyés dans le .msapr ni touchés par pull
+export const RUNTIME_FILE = '_runtime.yaml';
+const USER_FIELDS = ['FullName', 'Email', 'Image', 'EntraObjectId'];
 
 // Propriétés de l'objet test : noms affichés dans Studio et la doc → noms internes du format (règles du nœud AppTest)
 export const APP_PROPS = {
@@ -171,11 +174,33 @@ export function normalizeSuite(data) {
 
 // ---- YAML : apps/<App>/tests/ ----
 
-// Fichiers de suite (tous les .yaml sauf _app.yaml)
+// Fichiers de suite (tous les .yaml sauf _app.yaml et _runtime.yaml)
 export function testFiles(appDir) {
   const dir = join(appDir, TESTS_DIR);
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => f.endsWith('.yaml') && f !== APP_FILE).sort().map((f) => join(dir, f));
+  return readdirSync(dir).filter((f) => f.endsWith('.yaml') && f !== APP_FILE && f !== RUNTIME_FILE).sort().map((f) => join(dir, f));
+}
+
+// Réglages de _runtime.yaml : { User?: { FullName, Email, Image, EntraObjectId }, Params?: { nom: valeur } }, {} sans fichier.
+// Erreurs de forme levées
+export function declaredRuntime(appDir) {
+  const file = join(appDir, TESTS_DIR, RUNTIME_FILE);
+  if (!existsSync(file)) return {};
+  const data = parse(readFileSync(file, 'utf8')) ?? {};
+  const fail = (message) => { throw new Error(`${RUNTIME_FILE} : ${message}`); };
+  const map = (value, key) => {
+    if (value === undefined) return undefined;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${key} : clés et valeurs attendues`);
+    for (const [k, v] of Object.entries(value)) if (v === null || typeof v === 'object') fail(`${key}.${k} : valeur simple attendue`);
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, String(v)]));
+  };
+  if (!data || typeof data !== 'object' || Array.isArray(data)) fail('clés attendues (User, Params)');
+  const unknown = Object.keys(data).filter((k) => k !== 'User' && k !== 'Params');
+  if (unknown.length) fail(`clé(s) inconnue(s) ${unknown.join(', ')} (User, Params)`);
+  const user = map(data.User, 'User');
+  const extra = Object.keys(user ?? {}).filter((k) => !USER_FIELDS.includes(k));
+  if (extra.length) fail(`User : champ(s) inconnu(s) ${extra.join(', ')} (${USER_FIELDS.join(', ')})`);
+  return { user, params: map(data.Params, 'Params') };
 }
 
 // Suites déclarées : [{ file, suite }], undefined sans dossier tests/. Erreurs de forme levées.
@@ -459,7 +484,7 @@ export function writeTestsYaml(appDir, msapr) {
   }
   for (const f of readdirSync(dir)) {
     const file = join(dir, f);
-    if (f.endsWith('.yaml') && !written.includes(file)) rmSync(file);
+    if (f.endsWith('.yaml') && f !== RUNTIME_FILE && !written.includes(file)) rmSync(file);
   }
   return written;
 }

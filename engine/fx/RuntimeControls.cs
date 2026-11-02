@@ -350,6 +350,9 @@ sealed partial class Runtime
     // SubmitForm : formulaire invalide, rien n'est écrit (Error, ErrorKind.Validation ; la doc ne joue OnFailure que sur un échec
     // d'écriture). Sinon Patch de l'enregistrement (mode Edit) ou Collect d'un nouveau (mode New) dans DataSource, puis OnSuccess
     // (le formulaire passe en mode Edit sur l'enregistrement soumis) ou OnFailure. Mode View : sans effet
+    // Nom de la source d'un formulaire (DataSource : =Taches, ='Projets pp')
+    static string FormSourceName(string formula) => formula.Trim() is var t && t.StartsWith('\'') && t.EndsWith('\'') ? t[1..^1].Replace("''", "'") : formula.Trim();
+
     async Task<FormulaValue> SubmitAsync(Element f, FormState state)
     {
         if (state.Mode == "View") return FormulaValue.New(true);
@@ -357,6 +360,7 @@ sealed partial class Runtime
         if (!await FormValidAsync(f))
         {
             (state.Error, state.ErrorKind) = ("Champ obligatoire vide", "Validation");
+            SetSourceErrors(FormSourceName(source), state.Error, state.ErrorKind, await FormRecordAsync(f));
             return FormulaValue.New(true);
         }
         var updates = await UpdatesAsync(f);
@@ -374,9 +378,11 @@ sealed partial class Runtime
         {
             state.Error = result is ErrorValue error ? Errors(error) : "échec de l'enregistrement";
             state.ErrorKind = "Sync";
+            SetSourceErrors(FormSourceName(source), state.Error, state.ErrorKind, await FormRecordAsync(f));
             return await RunRuleAsync(f, "OnFailure");
         }
         (state.Mode, state.Record, state.LastSubmit, state.Error, state.ErrorKind) = ("Edit", submitted, submitted, "", "None");
+        SetSourceErrors(FormSourceName(source), null, "None", null);
         ResetFormControls(f);
         return await RunRuleAsync(f, "OnSuccess");
     }

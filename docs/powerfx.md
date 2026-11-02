@@ -128,6 +128,7 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 - Choix comparé à un texte (`Statut = "Actif"` ; avertissement dans Studio, non signalé ici).
 - `Table.Colonne`.
 - Nom logique d'une colonne (`ThisItem.pptst_nom`).
+- `Errors(T)` : table de `Record` (ligne de `T`), `Column`, `Message`, `Error` (`ErrorKind`) ; `DataSourceInfo(T, DataSourceInfo.MaxLength, Colonne)` : colonne par son nom (syntaxe de Studio depuis 3.24042), type du résultat selon l'information.
 - Comparaison de contrôles ou d'écrans (`App.ActiveScreen = Ecran1`, `lbl1 <> lbl2`) ; records littéraux refusés, comme dans Studio.
 - `App.ActiveScreen` : propriétés d'un écran et `Name`.
 
@@ -189,12 +190,21 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 - **Timers** (`RuntimeTimers.cs`), sur une horloge virtuelle : le temps n'avance qu'après chaque étape de test. Un timer démarre (`OnTimerStart`) quand son écran s'affiche avec `AutoStart` ou `Start` vrai, ou quand `Start` passe à vrai ; il s'arrête quand `Start` passe à faux ou sur `Reset`. À chaque avancée, chaque timer en cours de l'écran courant se termine une fois (`OnTimerEnd`) et redémarre s'il est en `Repeat`. `Duration` ignorée ; timers des autres écrans en pause.
 - **Tables Dataverse** : une ligne est retrouvée par sa clé primaire (`Patch`, `Remove`, `SubmitForm`), sinon par ses champs de valeur simple ; clé générée à l'ajout.
 - **Formulaires** : `ThisItem` des cartes (`Item`, vide en mode New), `Mode`, `Updates` (`Update` de chaque carte, par `DataField`), `Unsaved`, `LastSubmit`, `Error`, `ErrorKind`. Validation : une carte est invalide si elle est `Required` et que son `Update` est vide ; `Valid` du formulaire si toutes ses cartes le sont. `SubmitForm` : formulaire invalide, rien n'est écrit, `Error` et `ErrorKind.Validation` renseignés, sans `OnFailure` (la doc Microsoft ne le joue que sur un échec d'écriture) ; sinon `Patch` en mode Edit, `Collect` en mode New, puis `OnSuccess` ou `OnFailure` (`ErrorKind.Sync`) ; le formulaire passe en Edit sur l'enregistrement soumis. Sans effet en mode View. `NewForm`, `EditForm`, `ViewForm`, `ResetForm`.
-- **Fonctions canvas** : `Set`, `UpdateContext`, `Navigate` (contexte, `OnHidden` / `OnVisible`), `Back`, `Select`, `Reset`, `Notify`, `Assert`, `SetProperty`, `Trace`, `Collect`, `ClearCollect`, `Patch`, `Remove`, `Filter`…. Sans effet : `Launch`, `Copy`, `Download`, `Print`, `Exit`, `SetFocus`, `RequestHide`, `Concurrent` ; `Param` vide. Les autres fonctions canvas donnent une erreur « non pris en charge par le runtime ».
+- **Fonctions canvas** : `Set`, `UpdateContext`, `Navigate` (contexte, `OnHidden` / `OnVisible`), `Back`, `Select`, `Reset`, `Notify`, `Assert`, `SetProperty`, `Trace`, `Collect`, `ClearCollect`, `Patch`, `Remove`, `Filter`…. Dans `RuntimeFunctions.cs` :
+  - `User()` et `Param(nom)` : d'après `tests/_runtime.yaml` ([tests.md](tests.md#réglages)), utilisateur fictif par défaut ;
+  - `Launch` : noté dans le rapport (`launches` du cas) ;
+  - `SaveData`, `LoadData` (lignes ajoutées à la collection ; erreur si rien n'est enregistré sous ce nom, sauf 3e argument vrai), `ClearData` : stockage en mémoire, vidé à chaque cas ;
+  - `Errors(source, record?)` : erreurs du dernier `SubmitForm` en échec sur la source (`Record`, `Message`, `Error`), table vide sinon ; `Revert` les efface ;
+  - `Choices(Table.Colonne)` : valeurs du choix (réécrit en `ShowColumns`, `Table.Colonne` étant refusé par le moteur) ;
+  - `DataSourceInfo(T, info, Colonne)` : `DisplayName`, `Required`, `MaxLength`, `MinValue`, `MaxValue` d'après les métadonnées du `.msapr` ; permissions toujours vraies.
+
+  Sans effet : `Copy`, `Download`, `Print`, `Exit`, `SetFocus`, `RequestHide`, `Concurrent`. Les autres fonctions canvas donnent une erreur « non pris en charge par le runtime ».
 
 ### Limites de l'exécution
 
 - Composants de bibliothèque, connecteurs, Dataverse en direct.
 - Données de test : lookups et relations copiés au chargement, non mis à jour par un `Patch` de la ligne visée.
+- `Errors` : erreurs de `SubmitForm` seulement, pas d'un `Patch` en échec.
 - Validation des formulaires : `Required` seulement (pas les contraintes de la source : longueur, bornes).
 - Recalcul à la lecture : pas de notification de changement (nécessaire pour un rendu : `RecalcEngine`).
 - Une formule qui dépend d'un élément non géré fait échouer le cas avec son erreur.

@@ -39,12 +39,16 @@ sealed partial class Runtime : ICanvasHost, ITracer
     public string? CurrentScreen { get; private set; }
     public List<(string Message, DateTime Timestamp)> Traces { get; } = [];
     public List<string> Notifications { get; } = [];
+    public List<string> Launches { get; } = [];
     public List<string> AssertFailures { get; } = [];
 
-    public Runtime(AppModel model, Dictionary<string, List<Dictionary<string, JsonElement>>>? data = null)
+    public Runtime(AppModel model, Dictionary<string, List<Dictionary<string, JsonElement>>>? data = null,
+        Dictionary<string, string>? user = null, Dictionary<string, string>? parameters = null)
     {
         _model = model;
         _data = data ?? [];
+        _user = user ?? [];
+        _params = parameters ?? [];
         _types = new AppChecker(model);
         _types.InferTypes();
         CanvasLibrary.AddRuntimeFunctions(_types.Config);
@@ -97,7 +101,10 @@ sealed partial class Runtime : ICanvasHost, ITracer
         CurrentScreen = null;
         Traces.Clear();
         Notifications.Clear();
+        Launches.Clear();
         AssertFailures.Clear();
+        _saved.Clear();
+        _sourceErrors.Clear();
     }
 
     // Démarrage : App.OnStart, puis l'écran de départ (App.StartScreen, sinon le premier) et son OnVisible
@@ -206,7 +213,8 @@ sealed partial class Runtime : ICanvasHost, ITracer
 
     // Réécritures propres à l'exécution : Self et Parent → nom du contrôle ; SetProperty(Ctrl.Prop, v) → SetProperty("Ctrl.Prop", v)
     // (la cible doit rester un nom, pas une valeur) ; Set(v, x) → __Set("v", x) (record aux champs différents accepté, comme Studio) ;
-    // Filter(T, c1, c2) → Filter(T, (c1) && (c2)) (une condition pour le moteur) ; comparaison de contrôles ou d'écrans
+    // Filter(T, c1, c2) → Filter(T, (c1) && (c2)) (une condition pour le moteur) ; Choices(T.Col) → Choices(ShowColumns(T, Col))
+    // (T.Col refusé par le moteur en Power Fx 1.0) ; DataSourceInfo(T, info, Col) → colonne en texte ; comparaison de contrôles ou d'écrans
     // (App.ActiveScreen = Ecran1, acceptée par Studio) → comparaison de leurs noms
     string Rewrite(string text, Element? owner, bool behavior)
     {
@@ -234,6 +242,13 @@ sealed partial class Runtime : ICanvasHost, ITracer
             if (owner?.Parent != null && !compared.Contains(node)) edits.Add((node.GetCompleteSpan(), owner.Parent));
         foreach (var target in visitor.SetPropertyTargets)
             edits.Add((target.GetCompleteSpan(), $"\"{target.Left}.{target.Right.Name.Value}\""));
+        foreach (var column in visitor.ChoicesColumns)
+        {
+            var left = column.Left.GetCompleteSpan();
+            edits.Add((column.GetCompleteSpan(), $"ShowColumns({text[left.Min..left.Lim]}, {text[column.Right.Token.Span.Min..column.Right.Token.Span.Lim]})"));
+        }
+        foreach (var column in visitor.DataSourceColumns)
+            edits.Add((column.GetCompleteSpan(), $"\"{column.Ident.Name.Value}\""));
         foreach (var (head, variable) in visitor.SetTargets)
             if (_globals.TryLookupSlot(variable.Ident.Name.Value, out _))
             {
@@ -260,12 +275,18 @@ sealed partial class Runtime : ICanvasHost, ITracer
         public readonly List<DottedNameNode> SetPropertyTargets = [];
         public readonly List<TexlNode[]> FilterConditions = [];
         public readonly List<(Identifier Head, FirstNameNode Variable)> SetTargets = [];
+        public readonly List<FirstNameNode> DataSourceColumns = [];
+        public readonly List<DottedNameNode> ChoicesColumns = [];
         public override void Visit(SelfNode node) => Self.Add(node);
         public override void Visit(ParentNode node) => Parent.Add(node);
         public override bool PreVisit(CallNode node)
         {
             if (node.Head.Name.Value == "SetProperty" && node.Args.ChildNodes is [DottedNameNode { Left: FirstNameNode } target, ..])
                 SetPropertyTargets.Add(target);
+            if (node.Head.Name.Value == "Choices" && node.Args.ChildNodes is [DottedNameNode choiceColumn, ..])
+                ChoicesColumns.Add(choiceColumn);
+            if (node.Head.Name.Value == "DataSourceInfo" && node.Args.ChildNodes is [_, _, FirstNameNode column])
+                DataSourceColumns.Add(column);
             if (node.Head.Name.Value == "Set" && node.Head.Namespace.IsRoot && node.Args.ChildNodes is [FirstNameNode variable, _])
                 SetTargets.Add((node.Head, variable));
             if (node.Head.Name.Value == "Filter" && node.Args.ChildNodes.Count > 2)
@@ -347,11 +368,10 @@ sealed partial class Runtime : ICanvasHost, ITracer
                 if (args[0] is not BooleanValue { Value: true })
                     AssertFailures.Add(args.Count > 1 ? Text(args[1]) : args[0] is ErrorValue err ? Errors(err) : "Assert");
                 return ok;
-            case "Param":
-                return FormulaValue.NewBlank(returnType);
-            case "Concurrent" or "Launch" or "Copy" or "Download" or "Print" or "Exit" or "SetFocus" or "RequestHide":
+            case "Concurrent" or "Copy" or "Download" or "Print" or "Exit" or "SetFocus" or "RequestHide":
                 return ok;
         }
+        if (await InvokeMoreAsync(name, args, returnType) is { } more) return more;
         return Error($"{name} : non pris en charge par le runtime", returnType);
     }
 

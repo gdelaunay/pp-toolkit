@@ -29,12 +29,12 @@ static class Types
         "Hyperlink" => FormulaType.Hyperlink,
         "Blob" => FormulaType.Blob,
         _ when type.StartsWith("Enum:") && enums.TryGetValue(type[5..], out var os) => os.FormulaType,
-        "Enum:ErrorKind" => ErrorKind,
+        "Enum:ErrorKind" => ErrorKindType,
         _ => Opaque,
     };
 
     // Enum du moteur (Form.ErrorKind), absent du catalogue des contrôles
-    static readonly FormulaType ErrorKind = new Engine(new PowerFxConfig()).Check("ErrorKind.None").ReturnType;
+    public static readonly FormulaType ErrorKindType = new Engine(new PowerFxConfig()).Check("ErrorKind.None").ReturnType;
 
     // Type attendu d'une formule de propriété, null si non vérifié (enums, images, records, tables…)
     public static FormulaType? Expected(string? type) => type switch

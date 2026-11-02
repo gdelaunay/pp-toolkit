@@ -59,14 +59,18 @@ record DataSource(string Name, string Kind, string? LogicalName, List<Column>? C
 
 // Type : Text, Number, Boolean, DateTime, Date, Guid, Image, File, Untyped, Lookup et Relation (Targets : tables liées),
 // Choice / Choices (OptionSet)
-record Column(string Name, string? Display, string Type, List<string>? Targets, string? OptionSet);
+// Logical : nom logique d'un lookup (Name : sa propriété de navigation). Required, MaxLength, MinValue, MaxValue : DataSourceInfo
+record Column(string Name, string? Display, string Type, List<string>? Targets, string? OptionSet, string? Logical = null,
+    bool? Required = null, double? MaxLength = null, double? MinValue = null, double? MaxValue = null);
 
 record Diagnostic(string Rule, int Start, int End, string Severity, string Code, string Message);
 
 // Tests à exécuter (runtime) : propriétés globales de _app.yaml, suites de tests/*.yaml, données de tests/data
-// (core/canvas-test-data.mjs : lignes par source, choix en libellé, lookup en GUID de la ligne visée)
+// (core/canvas-test-data.mjs : lignes par source, choix en libellé, lookup en GUID de la ligne visée), réglages de
+// tests/_runtime.yaml (User(), Param())
 record TestRun(AppModel App, Dictionary<string, string>? Properties, List<TestSuite> Suites,
-    Dictionary<string, List<Dictionary<string, JsonElement>>>? Data = null);
+    Dictionary<string, List<Dictionary<string, JsonElement>>>? Data = null,
+    Dictionary<string, string>? User = null, Dictionary<string, string>? Params = null);
 record TestSuite(string Id, string Name, string? Description, List<TestCase> Cases);
 record TestCase(string Id, string Name, string? Description, List<TestStep> Steps);
 record TestStep(string? Description, string Formula);

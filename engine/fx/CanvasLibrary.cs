@@ -20,7 +20,7 @@ interface ICanvasHost
 
 static class CanvasLibrary
 {
-    enum Ret { Bool, Text, Number, DateTime, Untyped, UntypedTable, UserRecord, RowOfArg0, ChoicesOfArg0, SameAsArg0 }
+    enum Ret { Bool, Text, Number, DateTime, Untyped, UntypedTable, UserRecord, RowOfArg0, ChoicesOfArg0, SameAsArg0, ErrorsOfArg0, InfoOfArg1 }
 
     // Nom, arité min et max (-1 : illimitée), retour, fonction de comportement, arguments attendus.
     // Arguments, un caractère par position (le dernier vaut pour les suivants) :
@@ -60,8 +60,9 @@ static class CanvasLibrary
         ("RequestHide", 0, 0, Ret.Bool, true, "*"),
         ("Param", 1, 1, Ret.Text, false, "S"),
         ("User", 0, 0, Ret.UserRecord, false, "*"),
-        ("Errors", 1, 2, Ret.UntypedTable, false, "TR"),
-        ("DataSourceInfo", 2, 3, Ret.Untyped, false, "TSS"),
+        ("Errors", 1, 2, Ret.ErrorsOfArg0, false, "TR"),
+        // Colonne par son nom, dans la portée de la table (Studio 3.24042+ : DataSourceInfo(T, DataSourceInfo.MaxLength, Nom))
+        ("DataSourceInfo", 2, 3, Ret.InfoOfArg1, false, "TSL"),
         ("RecordInfo", 2, 2, Ret.Bool, false, "RS"),
         ("Validate", 1, 3, Ret.Text, false, "T*"),
         ("Choices", 1, 2, Ret.ChoicesOfArg0, false, "*"),
@@ -95,7 +96,7 @@ static class CanvasLibrary
     {
         ["ScreenTransition"] = ["Cover", "CoverRight", "Fade", "None", "UnCover", "UnCoverRight"],
         ["NotificationType"] = ["Error", "Information", "Success", "Warning"],
-        ["DataSourceInfo"] = ["AllowedValues", "CreatePermission", "DeletePermission", "DisplayName", "EditPermission", "IsRequired", "MaxLength", "MaxValue", "MinValue", "ReadPermission"],
+        ["DataSourceInfo"] = ["AllowedValues", "CreatePermission", "DeletePermission", "DisplayName", "EditPermission", "MaxLength", "MaxValue", "MinValue", "ReadPermission", "Required"],
         ["RecordInfo"] = ["DeletePermission", "EditPermission", "ReadPermission"],
         ["ScreenSize"] = ["Small", "Medium", "Large", "ExtraLarge"],
         ["FormMode"] = ["Edit", "New", "View"],
@@ -214,6 +215,20 @@ static class CanvasLibrary
             }
             if (!ok) return false;
             if (_ret == Ret.RowOfArg0 && arg0.IsTable) returnType = arg0.ToRecord();
+            // Errors(T) : Record (ligne de T), Column, Message, Error (doc Microsoft, fonction Errors)
+            if (_ret == Ret.ErrorsOfArg0)
+                returnType = DType.CreateTable(new TypedName(arg0.IsTable ? arg0.ToRecord() : DType.EmptyRecord, new Microsoft.PowerFx.Core.Utils.DName("Record")),
+                    new TypedName(DType.String, new Microsoft.PowerFx.Core.Utils.DName("Column")), new TypedName(DType.String, new Microsoft.PowerFx.Core.Utils.DName("Message")),
+                    new TypedName(Types.ErrorKindType._type, new Microsoft.PowerFx.Core.Utils.DName("Error")));
+            // DataSourceInfo(T, DataSourceInfo.X, colonne) : type selon l'information demandée
+            if (_ret == Ret.InfoOfArg1 && args.Length > 1 && args[1] is DottedNameNode { Right.Name.Value: var info })
+                returnType = info switch
+                {
+                    "DisplayName" => DType.String,
+                    "MaxLength" or "MaxValue" or "MinValue" => DType.Number,
+                    "AllowedValues" => StaticType(Ret.UntypedTable),
+                    _ => DType.Boolean,
+                };
             if (_ret == Ret.ChoicesOfArg0)
             {
                 // Choices(Table.Colonne) : la colonne est une table à une colonne de valeurs de choix

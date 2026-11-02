@@ -35,3 +35,10 @@ Cases:
       - Assert(First('Projets pp').Nom = "Alpha 2" && CountRows('Projets pp') = 2)
       - Remove('Projets pp', galProjets.Selected)
       - Assert(CountRows('Projets pp') = 1 && First('Projets pp').Nom = "Beta")
+  - Name: Choices et DataSourceInfo
+    Steps:
+      - Assert(CountRows(Choices('Projets pp'.Statut)) = 4)
+      - Assert(DataSourceInfo('Projets pp', DataSourceInfo.MaxLength, Nom) = 200)
+      - Assert(DataSourceInfo('Projets pp', DataSourceInfo.Required, Nom) && !DataSourceInfo('Projets pp', DataSourceInfo.Required, 'Code (maker)'))
+      - Assert(DataSourceInfo('Projets pp', DataSourceInfo.DisplayName, 'Code (maker)') = "Code (maker)")
+      - Assert(DataSourceInfo('Projets pp', DataSourceInfo.EditPermission))
