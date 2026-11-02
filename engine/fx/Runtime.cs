@@ -214,7 +214,8 @@ sealed partial class Runtime : ICanvasHost, ITracer
     // Réécritures propres à l'exécution : Self et Parent → nom du contrôle ; SetProperty(Ctrl.Prop, v) → SetProperty("Ctrl.Prop", v)
     // (la cible doit rester un nom, pas une valeur) ; Set(v, x) → __Set("v", x) (record aux champs différents accepté, comme Studio) ;
     // Filter(T, c1, c2) → Filter(T, (c1) && (c2)) (une condition pour le moteur) ; Choices(T.Col) → Choices(ShowColumns(T, Col))
-    // (T.Col refusé par le moteur en Power Fx 1.0) ; DataSourceInfo(T, info, Col) → colonne en texte ; comparaison de contrôles ou d'écrans
+    // (T.Col refusé par le moteur en Power Fx 1.0) ; DataSourceInfo(T, info, Col) → colonne en texte ; Patch, Remove, Collect sur
+    // une source → __Track("T", …) (erreurs pour Errors) ; comparaison de contrôles ou d'écrans
     // (App.ActiveScreen = Ecran1, acceptée par Studio) → comparaison de leurs noms
     string Rewrite(string text, Element? owner, bool behavior)
     {
@@ -242,6 +243,13 @@ sealed partial class Runtime : ICanvasHost, ITracer
             if (owner?.Parent != null && !compared.Contains(node)) edits.Add((node.GetCompleteSpan(), owner.Parent));
         foreach (var target in visitor.SetPropertyTargets)
             edits.Add((target.GetCompleteSpan(), $"\"{target.Left}.{target.Right.Name.Value}\""));
+        // Écriture dans une source : __Track (Errors). Insertions seulement : les réécritures à l'intérieur de l'appel restent valables
+        foreach (var (call, source) in visitor.Writes.Where(w => _types.Tables.ContainsKey(w.Source) || _types.CollectionTypes.ContainsKey(w.Source)))
+        {
+            var span = call.GetCompleteSpan();
+            edits.Add((new Span(span.Min, span.Min), $"__Track(\"{source.Replace("\"", "\"\"")}\", "));
+            edits.Add((new Span(span.Lim, span.Lim), ")"));
+        }
         foreach (var column in visitor.ChoicesColumns)
         {
             var left = column.Left.GetCompleteSpan();
@@ -277,12 +285,15 @@ sealed partial class Runtime : ICanvasHost, ITracer
         public readonly List<(Identifier Head, FirstNameNode Variable)> SetTargets = [];
         public readonly List<FirstNameNode> DataSourceColumns = [];
         public readonly List<DottedNameNode> ChoicesColumns = [];
+        public readonly List<(CallNode Call, string Source)> Writes = [];
         public override void Visit(SelfNode node) => Self.Add(node);
         public override void Visit(ParentNode node) => Parent.Add(node);
         public override bool PreVisit(CallNode node)
         {
             if (node.Head.Name.Value == "SetProperty" && node.Args.ChildNodes is [DottedNameNode { Left: FirstNameNode } target, ..])
                 SetPropertyTargets.Add(target);
+            if (node.Head.Name.Value is "Patch" or "Remove" or "Collect" && node.Head.Namespace.IsRoot && node.Args.ChildNodes is [FirstNameNode source, ..])
+                Writes.Add((node, source.Ident.Name.Value));
             if (node.Head.Name.Value == "Choices" && node.Args.ChildNodes is [DottedNameNode choiceColumn, ..])
                 ChoicesColumns.Add(choiceColumn);
             if (node.Head.Name.Value == "DataSourceInfo" && node.Args.ChildNodes is [_, _, FirstNameNode column])

@@ -194,7 +194,7 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
   - `User()` et `Param(nom)` : d'après `tests/_runtime.yaml` ([tests.md](tests.md#réglages)), utilisateur fictif par défaut ;
   - `Launch` : noté dans le rapport (`launches` du cas) ;
   - `SaveData`, `LoadData` (lignes ajoutées à la collection ; erreur si rien n'est enregistré sous ce nom, sauf 3e argument vrai), `ClearData` : stockage en mémoire, vidé à chaque cas ;
-  - `Errors(source, record?)` : erreurs du dernier `SubmitForm` en échec sur la source (`Record`, `Message`, `Error`), table vide sinon ; `Revert` les efface ;
+  - `Errors(source, record?)` : erreurs de la dernière écriture en échec sur la source (`SubmitForm`, ou `Patch`, `Remove`, `Collect` réécrits en `__Track("T", …)`, fonction non stricte qui reçoit l'erreur) : `Record` (pour `SubmitForm`), `Message`, `Error` ; table vide après une écriture réussie. `Revert` les efface ;
   - `Choices(Table.Colonne)` : valeurs du choix (réécrit en `ShowColumns`, `Table.Colonne` étant refusé par le moteur) ;
   - `DataSourceInfo(T, info, Colonne)` : `DisplayName`, `Required`, `MaxLength`, `MinValue`, `MaxValue` d'après les métadonnées du `.msapr` ; permissions toujours vraies.
 
@@ -204,7 +204,6 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 
 - Composants de bibliothèque, connecteurs, Dataverse en direct.
 - Données de test : lookups et relations copiés au chargement, non mis à jour par un `Patch` de la ligne visée.
-- `Errors` : erreurs de `SubmitForm` seulement, pas d'un `Patch` en échec.
 - Validation des formulaires : `Required` seulement (pas les contraintes de la source : longueur, bornes).
 - Recalcul à la lecture : pas de notification de changement (nécessaire pour un rendu : `RecalcEngine`).
 - Une formule qui dépend d'un élément non géré fait échouer le cas avec son erreur.

@@ -20,7 +20,7 @@ interface ICanvasHost
 
 static class CanvasLibrary
 {
-    enum Ret { Bool, Text, Number, DateTime, Untyped, UntypedTable, UserRecord, RowOfArg0, ChoicesOfArg0, SameAsArg0, ErrorsOfArg0, InfoOfArg1 }
+    enum Ret { Bool, Text, Number, DateTime, Untyped, UntypedTable, UserRecord, RowOfArg0, ChoicesOfArg0, SameAsArg0, SameAsArg1, ErrorsOfArg0, InfoOfArg1 }
 
     // Nom, arité min et max (-1 : illimitée), retour, fonction de comportement, arguments attendus.
     // Arguments, un caractère par position (le dernier vaut pour les suivants) :
@@ -119,9 +119,13 @@ static class CanvasLibrary
             config.AddFunction(new CanvasFunction(f.Name, f.Min, f.Max, f.Ret, f.Behavior, f.Args));
     }
 
-    // Fonctions du runtime seulement, cibles des réécritures de Runtime.cs : __Set("v", valeur) (Set aux règles de Studio)
-    public static void AddRuntimeFunctions(PowerFxConfig config) =>
+    // Fonctions du runtime seulement, cibles des réécritures de Runtime.cs : __Set("v", valeur) (Set aux règles de Studio),
+    // __Track("T", Patch(T, …)) (erreurs d'écriture notées pour Errors(T), valeur renvoyée telle quelle)
+    public static void AddRuntimeFunctions(PowerFxConfig config)
+    {
         config.AddFunction(new CanvasFunction("__Set", 2, 2, Ret.Bool, true, "S*"));
+        config.AddFunction(new CanvasFunction("__Track", 2, 2, Ret.SameAsArg1, true, "S*"));
+    }
 
     public static readonly RecordType UserRecord = RecordType.Empty()
         .Add("FullName", FormulaType.String).Add("Email", FormulaType.String)
@@ -157,6 +161,9 @@ static class CanvasLibrary
         }
 
         public override bool IsSelfContained => !_behavior;
+
+        // __Track reçoit l'erreur de l'écriture au lieu de la propager sans être appelée
+        public override bool IsStrict => Name != "__Track";
 
         public override IEnumerable<TexlStrings.StringGetter[]> GetSignatures() { yield break; }
 
@@ -215,6 +222,7 @@ static class CanvasLibrary
             }
             if (!ok) return false;
             if (_ret == Ret.RowOfArg0 && arg0.IsTable) returnType = arg0.ToRecord();
+            if (_ret == Ret.SameAsArg1 && argTypes.Length > 1) returnType = argTypes[1];
             // Errors(T) : Record (ligne de T), Column, Message, Error (doc Microsoft, fonction Errors)
             if (_ret == Ret.ErrorsOfArg0)
                 returnType = DType.CreateTable(new TypedName(arg0.IsTable ? arg0.ToRecord() : DType.EmptyRecord, new Microsoft.PowerFx.Core.Utils.DName("Record")),

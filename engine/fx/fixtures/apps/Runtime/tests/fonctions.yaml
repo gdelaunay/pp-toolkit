@@ -28,3 +28,11 @@ Cases:
       - Assert(CountRows(Errors(Taches)) = 1 && First(Errors(Taches)).Error = ErrorKind.Validation)
       - Revert(Taches)
       - Assert(IsEmpty(Errors(Taches)))
+  - Name: Errors d'une écriture en échec
+    Steps:
+      - |-
+        IfError(Remove(Taches, {Nom: "Absente", Fait: false}), Notify("échec"))
+      - Assert(CountRows(Errors(Taches)) = 1 && !IsBlank(First(Errors(Taches)).Message))
+      - |-
+        Patch(Taches, First(Taches), {Fait: true})
+      - Assert(IsEmpty(Errors(Taches)), "erreurs effacées par une écriture réussie")

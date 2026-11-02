@@ -1,6 +1,6 @@
 // Fonctions canvas du runtime hors navigation, saisie et formulaires : User() et Param() (tests/_runtime.yaml), Launch (noté
 // dans le rapport), SaveData / LoadData / ClearData (stockage en mémoire, propre au cas), Errors et Revert (erreurs du dernier
-// SubmitForm en échec par source), Choices (valeurs d'un choix), DataSourceInfo (métadonnées du .msapr).
+// SubmitForm, Patch, Remove ou Collect en échec par source), Choices (valeurs d'un choix), DataSourceInfo (métadonnées du .msapr).
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Types;
 
@@ -19,6 +19,11 @@ sealed partial class Runtime
         var ok = FormulaValue.New(true);
         switch (name)
         {
+            case "__Track" when args is [StringValue tracked, var result]:
+                if (result is ErrorValue error)
+                    SetSourceErrors(tracked.Value, Errors(error), error.Errors.FirstOrDefault()?.Kind.ToString() ?? "Unknown", null);
+                else SetSourceErrors(tracked.Value, null, "None", null);
+                return result;
             case "User":
                 return User();
             case "Param" when args is [var p]:
