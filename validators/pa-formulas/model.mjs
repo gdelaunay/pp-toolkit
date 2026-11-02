@@ -349,7 +349,7 @@ function optionSetInfos(dataSources) {
   const sets = {};
   for (const s of dataSources) {
     if (s?.Type !== 'OptionSetInfo' || !s.DisplayName) continue;
-    sets[s.DisplayName] = { values: Object.values(s.OptionSetInfoNameMapping ?? {}), boolean: !!s.OptionSetIsBooleanValued };
+    sets[s.DisplayName] = { values: Object.values(s.OptionSetInfoNameMapping ?? {}), mapping: s.OptionSetInfoNameMapping ?? {}, boolean: !!s.OptionSetIsBooleanValued };
     const refs = Object.values(s.OptionSetReference ?? {});
     if (!refs.length) refs.push({ OptionSetReferenceEntityName: s.RelatedEntityName, OptionSetReferenceColumnName: s.RelatedColumnInvariantName });
     for (const r of refs) byColumn.set(`${r.OptionSetReferenceEntityName}|${r.OptionSetReferenceColumnName}`, s.DisplayName);
@@ -367,9 +367,10 @@ function powerFxV1(appDir) {
   }
 }
 
-// Sources de données de l'app (app.msapr → References/DataSources.json, au format écrit par Studio)
+// Sources de données de l'app (app.msapr → References/DataSources.json, au format écrit par Studio).
+// optionValues (données de test) : valeur Dataverse → libellé, par choix
 export function dataSources(appDir) {
-  const result = { sources: [], optionSets: {}, booleanOptionSets: [] };
+  const result = { sources: [], optionSets: {}, booleanOptionSets: [], optionValues: {} };
   const msapr = readdirSync(appDir).find((f) => f.endsWith('.msapr'));
   if (!msapr) return result;
   const read = (path) => parseJson(stripBom(readZipEntry(join(appDir, msapr), path)?.toString('utf8')));
@@ -381,6 +382,7 @@ export function dataSources(appDir) {
   const choices = optionSetInfos(DataSources);
   for (const [name, set] of Object.entries(choices.sets)) {
     result.optionSets[name] = set.values;
+    result.optionValues[name] = set.mapping;
     if (set.boolean) result.booleanOptionSets.push(name);
   }
 
@@ -406,7 +408,7 @@ export function dataSources(appDir) {
         column.targets = a.Targets ?? [];
         // Dans les formules, un lookup porte le nom de sa propriété de navigation (pptst_Projet)
         const nav = meta.ManyToOneRelationships?.find((r) => r.ReferencingAttribute === a.LogicalName)?.ReferencingEntityNavigationPropertyName;
-        if (nav && names[nav]) column.name = nav;
+        if (nav && names[nav]) { column.name = nav; column.logical = a.LogicalName; }
         column.display = displayOf(column.name, column.display);
       }
       if (type === 'Choice' || type === 'Choices' || type === 'Boolean') {
@@ -425,7 +427,8 @@ export function dataSources(appDir) {
       const nav = r.ReferencedEntityNavigationPropertyName;
       if (nav && names[nav]) columns.push({ name: nav, display: names[nav], type: 'Relation', targets: [r.ReferencingEntity] });
     }
-    result.sources.push({ name: s.Name, kind: 'cds', logicalName: s.LogicalName ?? meta.LogicalName, columns });
+    result.sources.push({ name: s.Name, kind: 'cds', logicalName: s.LogicalName ?? meta.LogicalName, entitySet: s.EntitySetName,
+      primaryKey: meta.PrimaryIdAttribute, primaryName: meta.PrimaryNameAttribute, columns });
   }
   return result;
 }

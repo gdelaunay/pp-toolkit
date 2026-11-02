@@ -71,6 +71,31 @@ Règles et messages relevés dans Studio (Test Studio et éditeur).
 
 Par cas : app neuve (`App.OnStart`, écran de départ), `OnTestCaseStart`, étapes dans l'ordre, `OnTestCaseComplete` ; `OnTestSuiteComplete` après le dernier cas de la suite. Un cas échoue au premier `Assert` faux (son message) ou à la première erreur (formule invalide, fonction non prise en charge) ; les étapes suivantes ne sont pas jouées. Un cas sans étape est ignoré. Code de sortie 1 si un cas échoue.
 
+### Données de test
+
+Les tables Dataverse de l'app partent des lignes de `tests/data/*.yaml` ou `*.csv`, rechargées au début de chaque cas ; sans fichier, elles sont vides. Format de [`pp data`](data.md) (un fichier par table, nom de fichier ou `Table:`), lu hors ligne d'après les tables du `.msapr` :
+
+```yaml
+# apps/<App>/tests/data/Projets.yaml
+Table: Projets pp            # nom de la source dans l'app, nom logique ou nom du jeu d'entités
+Records:
+  - Nom: Alpha               # nom d'affichage, nom logique, ou nom logique sans préfixe (Code → pptst_code)
+    Code: P1
+    Statut: Actif            # choix : libellé ou valeur ; Oui/Non : aussi true / false
+    Tags: [A, C]             # choix multiple (CSV : A;C)
+    DateDebut: 2026-11-01
+```
+
+```csv
+pptst_titre,pptst_projet
+Écrire,Alpha
+```
+
+- lookup : GUID de la ligne visée (sa clé primaire), valeur de son nom principal, ou `{ colonne: valeur }` ; la ligne visée doit être dans les données de test ;
+- clé primaire : `Id` (YAML) ou colonne `<table>id`, générée si absente ; les relations 1-N (`Projet.'Tâches pp'`) sont déduites des lookups ;
+- colonnes image, fichier et non typées : non prises en charge ;
+- une table, une colonne ou une valeur qui ne correspond pas au schéma arrête l'exécution, avec le fichier, la ligne et la colonne.
+
 ## Identifiants et stabilité
 
 - **Suites et cas** : identifiés dans l'app par un GUID, qui fait le play link (`__PATestSuiteId` / `__PATestCaseId`). `Id` dans le YAML le fixe ; absent, il est **dérivé du nom** (UUID v5 de l'Id de l'app et du nom) : même YAML sur deux machines = mêmes liens. Renommer une suite ou un cas sans `Id` explicite change son GUID ; `pp apps sync` écrit l'`Id` dérivé dans le fichier pour figer le lien.

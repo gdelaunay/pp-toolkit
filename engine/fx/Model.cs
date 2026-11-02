@@ -50,8 +50,8 @@ record Parameter(string Name, string Type);
 // Params : paramètres en portée (corps d'une fonction de composant).
 record Rule(string Id, string Property, string Text, bool Behavior, string? Expected, Dictionary<string, string>? Params = null);
 
-// Source de données : table Dataverse typée (columns) ou source opaque (connecteur, Excel…)
-record DataSource(string Name, string Kind, string? LogicalName, List<Column>? Columns);
+// Source de données : table Dataverse typée (columns) ou source opaque (connecteur, Excel…). PrimaryKey : nom logique de la clé
+record DataSource(string Name, string Kind, string? LogicalName, List<Column>? Columns, string? PrimaryKey = null);
 
 // Type : Text, Number, Boolean, DateTime, Date, Guid, Image, File, Untyped, Lookup et Relation (Targets : tables liées),
 // Choice / Choices (OptionSet)
@@ -59,8 +59,10 @@ record Column(string Name, string? Display, string Type, List<string>? Targets, 
 
 record Diagnostic(string Rule, int Start, int End, string Severity, string Code, string Message);
 
-// Tests à exécuter (runtime) : propriétés globales de _app.yaml et suites de tests/*.yaml
-record TestRun(AppModel App, Dictionary<string, string>? Properties, List<TestSuite> Suites);
+// Tests à exécuter (runtime) : propriétés globales de _app.yaml, suites de tests/*.yaml, données de tests/data
+// (core/canvas-test-data.mjs : lignes par source, choix en libellé, lookup en GUID de la ligne visée)
+record TestRun(AppModel App, Dictionary<string, string>? Properties, List<TestSuite> Suites,
+    Dictionary<string, List<Dictionary<string, JsonElement>>>? Data = null);
 record TestSuite(string Id, string Name, string? Description, List<TestCase> Cases);
 record TestCase(string Id, string Name, string? Description, List<TestStep> Steps);
 record TestStep(string? Description, string Formula);

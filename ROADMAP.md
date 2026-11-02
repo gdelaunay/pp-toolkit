@@ -20,7 +20,6 @@
 
 Exécution locale des tests ([docs/powerfx.md](docs/powerfx.md#exécution-locale)) ; reste à couvrir :
 
-- **Données de test** : lignes chargées dans les tables (`tests/data/<Table>.json`), colonnes Dataverse (choix, lookups, relations, clés pour `Patch`), pour vérifier galeries et formulaires sur de vraies tables (aujourd'hui des collections seulement).
 - **Composants** : propriétés d'entrée et de sortie, fonctions (`OutputFunction`, `Action`, `Event`).
 - **Timers**.
 - **Validation des formulaires** : `Valid` des cartes et du formulaire (aujourd'hui toujours vrai).

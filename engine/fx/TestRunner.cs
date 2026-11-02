@@ -12,7 +12,7 @@ record SuiteReport(string Id, string Name, int Passed, int Failed, List<CaseRepo
 
 sealed class TestRunner(TestRun run)
 {
-    readonly Runtime _runtime = new(run.App);
+    readonly Runtime _runtime = new(run.App, run.Data);
 
     string? Property(string name) => run.Properties?.TryGetValue(name, out var text) == true ? text : null;
 

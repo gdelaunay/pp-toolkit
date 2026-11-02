@@ -2,6 +2,7 @@
 // écrans, valeurs saisies), propriétés des contrôles évaluées à la lecture, fonctions canvas à effets (ICanvasHost).
 // Types : ceux inférés par AppChecker. Contrôles (saisie, sélection, galeries, formulaires) : RuntimeControls.cs.
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Logging;
 using Microsoft.PowerFx.Syntax;
@@ -40,9 +41,10 @@ sealed partial class Runtime : ICanvasHost, ITracer
     public List<string> Notifications { get; } = [];
     public List<string> AssertFailures { get; } = [];
 
-    public Runtime(AppModel model)
+    public Runtime(AppModel model, Dictionary<string, List<Dictionary<string, JsonElement>>>? data = null)
     {
         _model = model;
+        _data = data ?? [];
         _types = new AppChecker(model);
         _types.InferTypes();
         CanvasLibrary.AddRuntimeFunctions(_types.Config);
@@ -71,7 +73,7 @@ sealed partial class Runtime : ICanvasHost, ITracer
         try { table.AddVariable(name, type, mutable); } catch (ArgumentException) { }
     }
 
-    // État initial : variables et collections vides, sources vides en mémoire, aucune saisie
+    // État initial : variables et collections vides, sources en mémoire avec les données de test, aucune saisie
     public void Reset()
     {
         _globalValues = new SymbolValues(_globals);
@@ -81,7 +83,7 @@ sealed partial class Runtime : ICanvasHost, ITracer
             var type = _globals.GetTypeFromSlot(slot);
             _globalValues.Set(slot, name == "App" ? new ControlRecord(this, _elements.Values.First(e => e.Kind == "app"), (RecordType)type)
                 : _elements.TryGetValue(name, out var e) ? new ControlRecord(this, e, (RecordType)type)
-                : type is TableType table ? FormulaValue.NewTable(table.ToRecord())
+                : type is TableType table ? _types.Tables.ContainsKey(name) ? DataTable(name, table) : FormulaValue.NewTable(table.ToRecord())
                 : FormulaValue.NewBlank(type));
         }
         _contextValues = _contexts.ToDictionary(c => c.Key, c => new SymbolValues(c.Value), StringComparer.Ordinal);

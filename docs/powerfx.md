@@ -165,7 +165,7 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 
 ### Entrée et sortie
 
-`validators/pa-formulas/model.mjs` construit le modèle de l'app avec `AppModel.load(dossier, { runtime: true })` : en plus de la validation, les formules par défaut du catalogue (`Defaults`, propriétés sans formule) et l'ordre des écrans de `_EditorState.pa.yaml` (`Screens`). Un `pa.yaml` invalide arrête l'exécution (fichier et ligne), au lieu d'être ignoré comme en validation. `runTests({ app, properties, suites })` envoie le tout au moteur (`{ tests }` sur stdin, format dans `Model.cs`) et reçoit `{ suites }` : par cas, `status` (`passed`, `failed`, `skipped`), l'étape fautive, le message, les `Trace` et les `Notify` ; par suite, `error` si `OnTestSuiteComplete` est en erreur (sortie en code 1). Une erreur de `OnTestCaseComplete` fait échouer le cas.
+`validators/pa-formulas/model.mjs` construit le modèle de l'app avec `AppModel.load(dossier, { runtime: true })` : en plus de la validation, les formules par défaut du catalogue (`Defaults`, propriétés sans formule) et l'ordre des écrans de `_EditorState.pa.yaml` (`Screens`). Un `pa.yaml` invalide arrête l'exécution (fichier et ligne), au lieu d'être ignoré comme en validation. `runTests({ app, properties, suites, data })` (data : `testData` de `core/canvas-test-data.mjs`) envoie le tout au moteur (`{ tests }` sur stdin, format dans `Model.cs`) et reçoit `{ suites }` : par cas, `status` (`passed`, `failed`, `skipped`), l'étape fautive, le message, les `Trace` et les `Notify` ; par suite, `error` si `OnTestSuiteComplete` est en erreur (sortie en code 1). Une erreur de `OnTestCaseComplete` fait échouer le cas.
 
 ### Principe
 
@@ -173,7 +173,7 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 - **Moteur** : `Engine` standard, pas `CanvasEngine` (son `Filter` multi-conditions ne fait que du typage). Les fonctions canvas sont des `IFunctionInvoker` qui appellent le service `ICanvasHost` du `RuntimeConfig` (`Runtime`), `Trace` passe par `ITracer`.
 - **Réécriture** avant liaison : `Self` et `Parent` deviennent le nom du contrôle, la cible de `SetProperty(Ctrl.Prop, v)` un texte, `Set(v, x)` un `__Set("v", x)` (fonction du runtime : record complété aux champs du type de la variable, union de ses `Set` comme dans Studio, champs absents vides), `Filter(T, c1, c2)` un `Filter(T, (c1) && (c2))`.
 - **Évaluation** : formule liée une fois (clé : écran, élément, mode, type attendu, locaux, texte), évaluateur mis en cache, profondeur limitée à 64. Les formules nommées de `App.Formulas` sont recalculées avant chaque évaluation de premier niveau. Messages d'erreur en français.
-- **État** (`Reset` à chaque cas) : variables, collections, tables vides en mémoire ; contexte de chaque écran ; valeurs saisies (`SetProperty`, par contrôle, propriété et ligne de galerie) ; sélections de galeries ; état des formulaires.
+- **État** (`Reset` à chaque cas) : variables, collections, tables en mémoire avec les données de test ([tests.md](tests.md#données-de-test), `core/canvas-test-data.mjs` puis `RuntimeData.cs` : lignes typées, lookups et relations construits jusqu'à la profondeur du type) ; contexte de chaque écran ; valeurs saisies (`SetProperty`, par contrôle, propriété et ligne de galerie) ; sélections de galeries ; état des formulaires.
 - **Contrôles** : chaque contrôle, écran et `App` est un `RecordValue` dont les champs sont évalués à chaque lecture (pas de recalcul en avance : inutile sans rendu). Ordre de résolution d'une propriété : calculée (galerie, formulaire, liste) → valeur saisie → formule → entrée qui l'initialise → défaut du catalogue → vide. Valeur convertie vers le type de la propriété, comme Studio (`Text: =unNombre` → texte).
 - **Locaux** d'une formule : `ThisItem` (ligne de galerie, enregistrement de formulaire), `TestCaseResult` et `TestSuiteResult`, liés comme table de symboles propre à la formule.
 
@@ -182,16 +182,17 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 - **Saisie** : `SetProperty`, puis `OnChange` (`OnCheck` / `OnUncheck` pour un booléen). La sortie d'un contrôle (`TextInput.Text`, `Toggle.Value`, `Checkbox.Checked`, `DatePicker.SelectedDate`…, classiques et modernes ; table `Inputs`) vaut la valeur saisie, sinon son entrée (`Default`, `DefaultDate`). `Reset` efface la saisie.
 - **Listes** (`DropDown`, `ComboBox`, `Radio`, `ListBox`, modernes, `TabList` ; table `Selections`) : `Selected` et `SelectedItems` d'après `Items` et l'entrée par défaut (`Default`, `DefaultSelectedItems`), première ligne pour une liste déroulante ; `SetProperty(dd.Selected, {…})`.
 - **Galeries** : `ThisItem` (avec `IsSelected` si la formule s'en sert), `Selected` (choisie, sinon `Default`, sinon première ligne), `AllItems`, `AllItemsCount`. `Select(galerie, ligne, contrôle?)` sélectionne la ligne et joue le `OnSelect` du contrôle dans cette ligne. Un contrôle lu hors de sa ligne vaut celui de la ligne sélectionnée.
+- **Tables Dataverse** : une ligne est retrouvée par sa clé primaire (`Patch`, `Remove`, `SubmitForm`), sinon par ses champs de valeur simple ; clé générée à l'ajout.
 - **Formulaires** : `ThisItem` des cartes (`Item`, vide en mode New), `Mode`, `Updates` (`Update` de chaque carte, par `DataField`), `Unsaved`, `LastSubmit`, `Error`. `SubmitForm` : `Patch` en mode Edit, `Collect` en mode New, puis `OnSuccess` ou `OnFailure` ; le formulaire passe en Edit sur l'enregistrement soumis. `NewForm`, `EditForm`, `ViewForm`, `ResetForm`.
 - **Fonctions canvas** : `Set`, `UpdateContext`, `Navigate` (contexte, `OnHidden` / `OnVisible`), `Back`, `Select`, `Reset`, `Notify`, `Assert`, `SetProperty`, `Trace`, `Collect`, `ClearCollect`, `Patch`, `Remove`, `Filter`…. Sans effet : `Launch`, `Copy`, `Download`, `Print`, `Exit`, `SetFocus`, `RequestHide`, `Concurrent` ; `Param` vide. Les autres fonctions canvas donnent une erreur « non pris en charge par le runtime ».
 
 ### Limites de l'exécution
 
-- Composants, timers, connecteurs, données Dataverse réelles (les tables partent vides), `App.ActiveScreen`.
+- Composants, timers, connecteurs, Dataverse en direct, `App.ActiveScreen`.
+- Données de test : lookups et relations copiés au chargement, non mis à jour par un `Patch` de la ligne visée.
 - `Valid` d'un formulaire toujours vrai ; pas de validation des cartes.
 - Galeries imbriquées : `Items` de la galerie intérieure sans `ThisItem` de l'extérieure.
 - Recalcul à la lecture : pas de notification de changement (nécessaire pour un rendu : `RecalcEngine`).
-- Galeries et formulaires testés sur des collections seulement (aucun pa.yaml réel de Studio avec une table Dataverse dans le dépôt) : comportement sur une vraie table à vérifier.
 - Une formule qui dépend d'un élément non géré fait échouer le cas avec son erreur.
 
 ## Maintenance
