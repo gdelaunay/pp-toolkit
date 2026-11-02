@@ -1,5 +1,6 @@
 // Exécution des tests Test Studio sur le runtime. Chaque cas part d'une app neuve (OnStart, écran de départ), joue
-// OnTestCaseStart, ses étapes dans l'ordre (arrêt au premier Assert faux ou à la première erreur), puis OnTestCaseComplete.
+// OnTestCaseStart, ses étapes dans l'ordre (arrêt au premier Assert faux ou à la première erreur ; timers avancés après chaque
+// étape, RuntimeTimers.cs), puis OnTestCaseComplete.
 // OnTestSuiteComplete après le dernier cas de la suite. Erreur de OnTestCaseComplete : le cas échoue ; de OnTestSuiteComplete :
 // champ error de la suite.
 using Microsoft.PowerFx.Types;
@@ -63,7 +64,8 @@ sealed class TestRunner(TestRun run)
             failure = $"OnTestCaseStart : {e}";
         else
             for (var i = 0; i < c.Steps.Count; i++)
-                if (Failure(await _runtime.EvalAsync(null, c.Steps[i].Formula, true, null)) is { } message)
+                if ((Failure(await _runtime.EvalAsync(null, c.Steps[i].Formula, true, null))
+                    ?? Failure(await _runtime.AdvanceTimersAsync())) is { } message)
                 {
                     (failedStep, failure) = (i + 1, message);
                     break;

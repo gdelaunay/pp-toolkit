@@ -47,6 +47,7 @@ sealed partial class Runtime
         _rows.Clear();
         _selected = new(StringComparer.Ordinal);
         _forms = new(StringComparer.Ordinal);
+        ResetTimers();
     }
 
     static bool IsGallery(Element e) => e.Control == "Gallery";
@@ -91,9 +92,10 @@ sealed partial class Runtime
         return value is BooleanValue b ? await RunRuleAsync(e, b.Value ? "OnCheck" : "OnUncheck") : FormulaValue.New(true);
     }
 
-    // Reset : valeurs saisies effacées ; galerie : sélection par défaut
+    // Reset : valeurs saisies effacées ; galerie : sélection par défaut ; timer : arrêté
     void ResetControl(Element e)
     {
+        _running.Remove(e.Name);
         foreach (var key in _overrides.Keys.Where(k => k.StartsWith(e.Name + ".", StringComparison.Ordinal)).ToList()) _overrides.Remove(key);
         foreach (var key in _selected.Keys.Where(k => k == e.Name || k.StartsWith(e.Name + "#", StringComparison.Ordinal)).ToList()) _selected.Remove(key);
     }

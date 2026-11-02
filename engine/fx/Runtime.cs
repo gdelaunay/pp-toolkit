@@ -114,7 +114,7 @@ sealed partial class Runtime : ICanvasHost, ITracer
     async Task<FormulaValue> ShowAsync(string screen)
     {
         CurrentScreen = screen;
-        return await RunRuleAsync(_elements[screen], "OnVisible");
+        return await RunRuleAsync(_elements[screen], "OnVisible") is ErrorValue error ? error : await ShowTimersAsync(screen);
     }
 
     Task<FormulaValue> RunRuleAsync(Element e, string property) =>

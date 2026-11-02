@@ -9,3 +9,15 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             OnSelect: =Back()
+      - tmrAuto:
+          Control: Timer
+          Properties:
+            AutoStart: =true
+            OnTimerStart: =Set(gDebuts, gDebuts + 1)
+            OnTimerEnd: =Set(gFins, gFins + 1)
+      - tmrRepete:
+          Control: Timer
+          Properties:
+            Start: =gLancer
+            Repeat: =true
+            OnTimerEnd: =Set(gTours, gTours + 1)

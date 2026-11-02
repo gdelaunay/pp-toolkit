@@ -1,0 +1,24 @@
+# Timers sur l'horloge virtuelle : le temps avance après chaque étape (node engine/fx/runtime-test.mjs)
+Suite: Timers
+Cases:
+  - Name: AutoStart à l'affichage de l'écran
+    Steps:
+      - Assert(gDebuts = 0)
+      - Select(btnDetail)
+      - Assert(gDebuts = 1 && gFins = 1, Text(gDebuts) & "/" & Text(gFins))
+      - Assert(gFins = 1, "un timer sans Repeat ne se termine qu'une fois")
+  - Name: Start et Repeat
+    Steps:
+      - Select(btnDetail)
+      - Set(gLancer, true)
+      - Assert(gTours = 1, Text(gTours))
+      - Assert(gTours = 2, Text(gTours))
+      - Set(gLancer, false)
+      - Assert(gTours = 3, Text(gTours))
+      - Assert(gTours = 3, "arrêté quand Start passe à faux")
+  - Name: Écran quitté
+    Steps:
+      - Select(btnDetail)
+      - Select(btnRetour)
+      - Set(gLancer, true)
+      - Assert(gTours = 0, Text(gTours))
