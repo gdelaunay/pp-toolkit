@@ -1,6 +1,6 @@
 // Catalogue des contrôles canvas : interroge le serveur MCP canvas-authoring en stdio (JSON-RPC),
 // list_controls puis describe_control pour chacun, sorties brutes dans reference/controls/raw/.
-// Prérequis : .NET 10 (dnx), une app ouverte dans Studio avec la coédition activée.
+// Prérequis : .NET 10 (dotnet dnx, dotnet dans le PATH), une app ouverte dans Studio avec la coédition activée.
 // Usage : node scripts/controls-dump.mjs <environment_id> <app_id> [login_hint]   puis node scripts/controls-parse.mjs
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -9,8 +9,7 @@ const [envId, appId, loginHint = ''] = process.argv.slice(2);
 if (!appId) throw new Error('Usage : node scripts/controls-dump.mjs <environment_id> <app_id> [login_hint]');
 const out = join(import.meta.dirname, '../reference/controls/raw');
 mkdirSync(out, { recursive: true });
-const dir = join(process.env.LOCALAPPDATA, 'Microsoft', 'dotnet');
-const srv = spawn('cmd.exe', ['/d', '/c', join(dir, 'dnx.cmd'), 'Microsoft.PowerApps.CanvasAuthoring.McpServer', '--yes'], { env: { ...process.env, DOTNET_ROOT: dir } });
+const srv = spawn('dotnet', ['dnx', 'Microsoft.PowerApps.CanvasAuthoring.McpServer', '--yes']);
 let buf = ''; const pending = new Map(); let id = 0;
 srv.stdout.on('data', (d) => {
   buf += d; let i;
