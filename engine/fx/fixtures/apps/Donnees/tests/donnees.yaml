@@ -51,6 +51,18 @@ Cases:
         Patch('Tâches pp', First('Tâches pp'), {Projet: LookUp('Projets pp', Nom = "Beta")})
       - Assert(CountRows(First('Projets pp').'Tâches pp') = 1 && CountRows(Last('Projets pp').'Tâches pp') = 2)
       - Assert(First('Tâches pp').Projet.Nom = "Beta")
+  - Name: Defaults sur une table Dataverse
+    Steps:
+      - |-
+        Assert(IsBlank(Defaults('Projets pp').Nom) && IsBlank(Defaults('Projets pp').'Projet pp') && IsBlank(Defaults('Projets pp').Statut), "colonnes sans valeur par défaut : vides")
+      - |-
+        Assert(Defaults('Projets pp').Actif = 'Actif (Projets pp)'.'Actif (oui)', "valeur par défaut de la colonne (.msapr)")
+      - |-
+        Set(gLigne, Patch('Projets pp', Defaults('Projets pp'), {Nom: "Delta", 'Code (maker)': "P9"}))
+      - |-
+        Assert(CountRows('Projets pp') = 3 && !IsBlank(gLigne.'Projet pp') && LookUp('Projets pp', 'Projet pp' = gLigne.'Projet pp').Nom = "Delta", "ligne ajoutée, clé générée")
+      - |-
+        Assert(LookUp('Projets pp', Nom = "Delta").'Code (maker)' = "P9" && LookUp('Projets pp', Nom = "Delta").Actif = 'Actif (Projets pp)'.'Actif (oui)')
   - Name: Errors et Revert sur une table Dataverse
     Steps:
       - Assert(IsEmpty(Errors('Projets pp')))

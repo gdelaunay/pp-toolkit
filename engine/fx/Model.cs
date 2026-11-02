@@ -59,9 +59,10 @@ record DataSource(string Name, string Kind, string? LogicalName, List<Column>? C
 
 // Type : Text, Number, Boolean, DateTime, Date, Guid, Image, File, Untyped, Lookup et Relation (Targets : tables liées),
 // Choice / Choices (OptionSet)
-// Logical : nom logique d'un lookup (Name : sa propriété de navigation). Required, MaxLength, MinValue, MaxValue : DataSourceInfo
+// Logical : nom logique d'un lookup (Name : sa propriété de navigation). Required, MaxLength, MinValue, MaxValue : DataSourceInfo.
+// Default : valeur par défaut (Defaults) ; booléen, ou libellé d'un choix
 record Column(string Name, string? Display, string Type, List<string>? Targets, string? OptionSet, string? Logical = null,
-    bool? Required = null, double? MaxLength = null, double? MinValue = null, double? MaxValue = null);
+    bool? Required = null, double? MaxLength = null, double? MinValue = null, double? MaxValue = null, JsonElement? Default = null);
 
 record Diagnostic(string Rule, int Start, int End, string Severity, string Code, string Message);
 

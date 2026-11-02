@@ -429,6 +429,13 @@ export function dataSources(appDir) {
           column.type = 'Untyped';
         }
       }
+      // Valeur par défaut (Defaults, runtime) : booléen, choix en libellé (DefaultFormValue -1 : aucune)
+      const fallback = a.DefaultValue ?? (a.DefaultFormValue === -1 ? undefined : a.DefaultFormValue);
+      if (column.type === 'Boolean' && typeof fallback === 'boolean') column.default = fallback;
+      if (column.type === 'Choice' && fallback != null) {
+        const label = choices.sets[column.optionSet]?.mapping[typeof fallback === 'boolean' ? (fallback ? '1' : '0') : String(fallback)];
+        if (label) column.default = label;
+      }
       columns.push(column);
     }
     // Relations 1-N : table des lignes liées (Projet.'Tâches pp')

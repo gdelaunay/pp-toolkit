@@ -23,6 +23,16 @@ sealed partial class Runtime
         return new KeyedTable(record, rows.Select(row => Row(source!, row, record)), source?.PrimaryKey, changes => Reject(source, changes));
     }
 
+    // Defaults(T) : record de la forme de T, valeurs par défaut des colonnes d'après le .msapr, vide sinon (clé générée à l'ajout)
+    RecordValue Defaults(FormulaValue table, RecordType type)
+    {
+        var source = _model.DataSources?.FirstOrDefault(s => s.Name == SourceName(table) && s.Columns != null);
+        var row = source?.Columns!.Where(c => c.Default is { } d).ToDictionary(c => c.Name, c => c.Default!.Value) ?? [];
+        return source == null
+            ? FormulaValue.NewRecordFromFields(type, type.FieldNames.Select(n => new NamedValue(n, EmptyOf(type.GetFieldType(n)))))
+            : Row(source, row, type);
+    }
+
     // Colonne de chaque écriture rejetée (Errors : Column), attachée à son erreur et relevée par __Track
     readonly ConditionalWeakTable<ExpressionError, string> _rejectedColumns = new();
 
@@ -204,8 +214,19 @@ sealed partial class Runtime
             return true;
         }
 
-        public override Task<DValue<RecordValue>> PatchCoreAsync(RecordValue baseRecord, RecordValue changeRecord, CancellationToken cancel) =>
-            reject(changeRecord) is { } rejected ? Task.FromResult(DValue<RecordValue>.Of(rejected)) : base.PatchCoreAsync(baseRecord, changeRecord, cancel);
+        // Enregistrement de base sans clé (Patch(T, Defaults(T), …)) : ajout de la ligne, comme Dataverse
+        public override Task<DValue<RecordValue>> PatchCoreAsync(RecordValue baseRecord, RecordValue changeRecord, CancellationToken cancel)
+        {
+            if (reject(changeRecord) is { } rejected) return Task.FromResult(DValue<RecordValue>.Of(rejected));
+            if (Key is { } k && baseRecord.Type.FieldNames.Contains(k) && baseRecord.GetField(k) is BlankValue)
+            {
+                var record = Type.ToRecord();
+                return AppendAsync(FormulaValue.NewRecordFromFields(record, record.FieldNames.Select(n => new NamedValue(n,
+                    changeRecord.Type.FieldNames.Contains(n) ? changeRecord.GetField(n)
+                    : baseRecord.Type.FieldNames.Contains(n) ? baseRecord.GetField(n) : FormulaValue.NewBlank(record.GetFieldType(n))))), cancel);
+            }
+            return base.PatchCoreAsync(baseRecord, changeRecord, cancel);
+        }
 
         // Clé générée à l'ajout (Collect, SubmitForm en création), comme Dataverse
         public override Task<DValue<RecordValue>> AppendAsync(RecordValue record, CancellationToken cancel)

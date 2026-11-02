@@ -1,6 +1,7 @@
 // Fonctions canvas du runtime hors navigation, saisie et formulaires : User() et Param() (tests/_runtime.yaml), Launch (noté
 // dans le rapport), SaveData / LoadData / ClearData (stockage en mémoire, propre au cas), Errors et Revert (erreurs du dernier
-// SubmitForm, Patch ou Collect en échec par source), Choices (valeurs d'un choix), DataSourceInfo (métadonnées du .msapr).
+// SubmitForm, Patch ou Collect en échec par source), Choices (valeurs d'un choix), DataSourceInfo (métadonnées du .msapr),
+// Defaults (RuntimeData.cs).
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Types;
 
@@ -54,6 +55,8 @@ sealed partial class Runtime
                         new NamedValue("Column", e.Column == null ? FormulaValue.NewBlank(FormulaType.String) : FormulaValue.New(e.Column)),
                         new NamedValue("Message", FormulaValue.New(e.Message)),
                         new NamedValue("Error", ErrorKindValue(e.Kind, errors.ToRecord().GetFieldType("Error")))), errors.ToRecord())));
+            case "Defaults" when args is [var table] && returnType is RecordType defaults:
+                return Defaults(table, defaults);
             // Sans serveur, Revert vide seulement les erreurs de la source
             case "Revert" when args.Count > 0:
                 if (SourceName(args[0]) is { } source) _sourceErrors.Remove(source);
