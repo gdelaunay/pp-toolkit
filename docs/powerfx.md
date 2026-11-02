@@ -176,7 +176,7 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 - **Moteur** : `Engine` standard, pas `CanvasEngine` (son `Filter` multi-conditions ne fait que du typage). Les fonctions canvas sont des `IFunctionInvoker` qui appellent le service `ICanvasHost` du `RuntimeConfig` (`Runtime`), `Trace` passe par `ITracer`.
 - **Réécriture** avant liaison : `Self` et `Parent` deviennent le nom du contrôle, la cible de `SetProperty(Ctrl.Prop, v)` un texte, `Set(v, x)` un `__Set("v", x)` (fonction du runtime : record complété aux champs du type de la variable, union de ses `Set` comme dans Studio, champs absents vides), `Filter(T, c1, c2)` un `Filter(T, (c1) && (c2))`.
 - **Évaluation** : formule liée une fois (clé : écran, élément, mode, type attendu, locaux, texte), évaluateur mis en cache, profondeur limitée à 64. Les formules nommées de `App.Formulas` sont recalculées avant chaque évaluation de premier niveau. Messages d'erreur en français.
-- **État** (`Reset` à chaque cas) : variables, collections, tables en mémoire avec les données de test ([tests.md](tests.md#données-de-test), `core/canvas-test-data.mjs` puis `RuntimeData.cs` : lignes typées, lookups et relations construits jusqu'à la profondeur du type) ; contexte de chaque écran ; valeurs saisies (`SetProperty`, par contrôle, propriété et ligne de galerie) ; sélections de galeries ; état des formulaires.
+- **État** (`Reset` à chaque cas) : variables, collections, tables en mémoire avec les données de test ([tests.md](tests.md#données-de-test), `core/canvas-test-data.mjs` puis `RuntimeData.cs` : lignes typées ; lookups et relations lus dans l'état courant de la table liée, ramenés au type demandé champ par champ) ; contexte de chaque écran ; valeurs saisies (`SetProperty`, par contrôle, propriété et ligne de galerie) ; sélections de galeries ; état des formulaires.
 - **Contrôles** : chaque contrôle, écran et `App` est un `RecordValue` dont les champs sont évalués à chaque lecture (pas de recalcul en avance : inutile sans rendu). Ordre de résolution d'une propriété : calculée (galerie, formulaire, liste) → valeur saisie → formule → entrée qui l'initialise → défaut du catalogue → vide. Valeur convertie vers le type de la propriété, comme Studio (`Text: =unNombre` → texte).
 - **Locaux** d'une formule : `ThisItem` (ligne de galerie, enregistrement de formulaire), `TestCaseResult` et `TestSuiteResult`, liés comme table de symboles propre à la formule.
 
@@ -203,7 +203,6 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 ### Limites de l'exécution
 
 - Composants de bibliothèque, connecteurs, Dataverse en direct.
-- Données de test : lookups et relations copiés au chargement, non mis à jour par un `Patch` de la ligne visée.
 - Validation des formulaires : `Required` seulement (pas les contraintes de la source : longueur, bornes).
 - Recalcul à la lecture : pas de notification de changement (nécessaire pour un rendu : `RecalcEngine`).
 - Une formule qui dépend d'un élément non géré fait échouer le cas avec son erreur.

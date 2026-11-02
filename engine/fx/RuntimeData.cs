@@ -1,6 +1,7 @@
 // Tables Dataverse du runtime : lignes des données de test (tests/data, core/canvas-test-data.mjs) typées d'après la table de
-// Types.DataSources (choix, lookups, relations 1-N), rechargées à chaque Reset. Ligne retrouvée par sa clé primaire (Patch, Remove,
-// formulaires), clé générée à l'ajout.
+// Types.DataSources (choix, lookups, relations 1-N), rechargées à chaque Reset. Lookups et relations lus dans l'état courant de la
+// table liée (un Patch de la ligne visée s'y voit). Ligne retrouvée par sa clé primaire (Patch, Remove, formulaires), clé générée
+// à l'ajout.
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.PowerFx;
@@ -24,7 +25,7 @@ sealed partial class Runtime
     DataSource? SourceOf(string logicalName) =>
         _model.DataSources?.FirstOrDefault(s => s.Columns != null && string.Equals(s.LogicalName, logicalName, StringComparison.OrdinalIgnoreCase));
 
-    // Lookups et relations : lignes liées construites au type du champ, dont la profondeur est bornée (Types.LinkDepth)
+    // Lookups et relations : lignes liées lues au type du champ, dont la profondeur est bornée (Types.LinkDepth)
     RecordValue Row(DataSource source, Dictionary<string, JsonElement> row, RecordType type) =>
         FormulaValue.NewRecordFromFields(type, type.FieldNames.Select(n => new NamedValue(n, Field(source, row, n, type.GetFieldType(n)))));
 
@@ -37,21 +38,16 @@ sealed partial class Runtime
         if (column?.Type == "Relation")
         {
             if (type is not TableType related || column.Targets is not [var t] || SourceOf(t) is not { } target
-                || !_data.TryGetValue(target.Name, out var targetRows) || Text(row, source.PrimaryKey) is not { } key)
+                || !Guid.TryParse(Text(row, source.PrimaryKey), out var key))
                 return Empty();
-            var lookups = target.Columns!.Where(c => c.Type == "Lookup" && c.Targets is [var x]
-                && string.Equals(x, source.LogicalName, StringComparison.OrdinalIgnoreCase)).Select(c => c.Name).ToList();
-            return FormulaValue.NewTable(related.ToRecord(), targetRows
-                .Where(r => lookups.Any(l => string.Equals(Text(r, l), key, StringComparison.OrdinalIgnoreCase)))
-                .Select(r => Row(target, r, related.ToRecord())));
+            return new RelatedTable(this, source, target, key, related.ToRecord());
         }
         if (column == null || !row.TryGetValue(name, out var json) || json.ValueKind == JsonValueKind.Null) return Empty();
         switch (column.Type)
         {
-            case "Lookup" when type is RecordType linked && column.Targets is [var t] && SourceOf(t) is { } target
-                && _data.TryGetValue(target.Name, out var targetRows):
-                var found = targetRows.FirstOrDefault(r => string.Equals(Text(r, target.PrimaryKey), json.GetString(), StringComparison.OrdinalIgnoreCase));
-                return found == null ? Empty() : Row(target, found, linked);
+            case "Lookup" when type is RecordType linked && column.Targets is [var t] && SourceOf(t) is { PrimaryKey: not null } target
+                && Guid.TryParse(json.GetString(), out var id):
+                return new LinkedRecord(this, target, id, linked);
             case "Choice" when type is OptionSetValueType os && os.TryGetValue(json.GetString()!, out var option):
                 return option;
             case "Choices" when type is TableType choices && choices.ToRecord().GetFieldType("Value") is OptionSetValueType os:
@@ -72,6 +68,65 @@ sealed partial class Runtime
                 return FormulaValue.New(DateTime.Parse(json.GetString()!, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal));
         }
         return Empty();
+    }
+
+    // Ligne actuelle d'une table, par sa clé
+    IEnumerable<RecordValue> CurrentRows(DataSource table) =>
+        _globals.TryLookupSlot(table.Name, out var slot) && _globalValues.Get(slot) is TableValue t ? t.Rows.Where(r => r.IsValue).Select(r => r.Value) : [];
+
+    static bool HasKey(RecordValue row, string? key, Guid id) =>
+        key != null && row.Type.FieldNames.Contains(key) && row.GetField(key) is GuidValue g && g.Value == id;
+
+    static FormulaValue EmptyOf(FormulaType type) => type is TableType t ? FormulaValue.NewTable(t.ToRecord()) : FormulaValue.NewBlank(type);
+
+    // Lookup : ligne visée lue à chaque accès ; sa clé seule si la ligne a été supprimée
+    sealed class LinkedRecord(Runtime runtime, DataSource target, Guid id, RecordType type) : RecordValue(type)
+    {
+        public override bool TryGetField(FormulaType fieldType, string fieldName, out FormulaValue result)
+        {
+            var row = fieldName == target.PrimaryKey ? null : runtime.CurrentRows(target).FirstOrDefault(r => HasKey(r, target.PrimaryKey, id));
+            result = fieldName == target.PrimaryKey ? FormulaValue.New(id)
+                : row != null && row.Type.FieldNames.Contains(fieldName) ? Lazy(row.GetField(fieldName), fieldType) : EmptyOf(fieldType);
+            return true;
+        }
+
+        public override object ToObject() => id;
+    }
+
+    // Valeur liée ramenée au type demandé à la lecture de chaque champ : une conversion immédiate suivrait sans fin les lookups et
+    // les relations (projet → tâches → projet…), la profondeur ne décroît qu'au fil des lectures
+    static FormulaValue Lazy(FormulaValue value, FormulaType type) => (value, type) switch
+    {
+        _ when value.Type == type => value,
+        (RecordValue r, RecordType rt) => new RecordView(r, rt),
+        (RelatedTable t, TableType tt) => t.As(tt.ToRecord()),
+        _ => Coerce(value, type),
+    };
+
+    sealed class RecordView(RecordValue inner, RecordType type) : RecordValue(type)
+    {
+        public override bool TryGetField(FormulaType fieldType, string fieldName, out FormulaValue result)
+        {
+            result = inner.Type.FieldNames.Contains(fieldName) ? Lazy(inner.GetField(fieldName), fieldType) : EmptyOf(fieldType);
+            return true;
+        }
+
+        // Comparaison (Same) : celle de la ligne d'origine ; parcourir les champs suivrait les relations sans fin
+        public override object ToObject() => inner.ToObject();
+    }
+
+    // Relation 1-N : lignes actuelles de la table liée dont un lookup vise la ligne
+    sealed class RelatedTable(Runtime runtime, DataSource source, DataSource target, Guid id, RecordType type) : TableValue(type)
+    {
+        readonly List<string> _lookups = target.Columns!.Where(c => c.Type == "Lookup" && c.Targets is [var x]
+            && string.Equals(x, source.LogicalName, StringComparison.OrdinalIgnoreCase)).Select(c => c.Name).ToList();
+
+        public override IEnumerable<DValue<RecordValue>> Rows => runtime.CurrentRows(target)
+            .Where(r => _lookups.Any(l => r.Type.FieldNames.Contains(l) && r.GetField(l) is RecordValue linked && HasKey(linked, source.PrimaryKey, id)))
+            .Select(r => DValue<RecordValue>.Of(r.Type == Type.ToRecord() ? r : new RecordView(r, Type.ToRecord())))
+            .ToList();
+
+        public RelatedTable As(RecordType type) => new(runtime, source, target, id, type);
     }
 
     static string? Text(Dictionary<string, JsonElement> row, string? name) =>

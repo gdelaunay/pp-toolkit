@@ -42,3 +42,12 @@ Cases:
       - Assert(DataSourceInfo('Projets pp', DataSourceInfo.Required, Nom) && !DataSourceInfo('Projets pp', DataSourceInfo.Required, 'Code (maker)'))
       - Assert(DataSourceInfo('Projets pp', DataSourceInfo.DisplayName, 'Code (maker)') = "Code (maker)")
       - Assert(DataSourceInfo('Projets pp', DataSourceInfo.EditPermission))
+  - Name: Lookups et relations suivent les Patch
+    Steps:
+      - |-
+        Patch('Projets pp', First('Projets pp'), {Nom: "Alpha 2"})
+      - Assert(First('Tâches pp').Projet.Nom = "Alpha 2" && lblTacheProjet.Text = "Alpha 2", lblTacheProjet.Text)
+      - |-
+        Patch('Tâches pp', First('Tâches pp'), {Projet: LookUp('Projets pp', Nom = "Beta")})
+      - Assert(CountRows(First('Projets pp').'Tâches pp') = 1 && CountRows(Last('Projets pp').'Tâches pp') = 2)
+      - Assert(First('Tâches pp').Projet.Nom = "Beta")
