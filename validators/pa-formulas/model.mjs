@@ -1,7 +1,7 @@
 // Modèle d'une canvas app pour le moteur Power Fx (engine/fx/Model.cs) : éléments (App, écrans, contrôles) avec
 // leurs propriétés typées d'après reference/controls/, formules, sources de données de app.msapr, enums du catalogue.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { isMap, isSeq, isScalar } from 'yaml';
 import { parseYaml } from '../../core/yaml-schema.mjs';
 import { walk } from '../../core/fs.mjs';
@@ -136,6 +136,11 @@ export class AppModel {
 
   addFile(file) {
     const { doc, lineCounter } = parseYaml(file);
+    // Validation : signalé par ailleurs (pp validate). Exécution : l'app sans ce fichier échouerait loin de la cause
+    if (doc.errors.length && this.runtime) {
+      const { message, pos } = doc.errors[0];
+      throw new Error(`${relative(this.appDir, file)}:${lineCounter.linePos(pos[0]).line} : YAML invalide, ${message.split('\n')[0]}`);
+    }
     if (doc.errors.length) return;
     const ctx = { file, lineCounter, source: readFileSync(file, 'utf8') };
     const root = doc.contents;

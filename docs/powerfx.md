@@ -165,7 +165,7 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 
 ### Entrée et sortie
 
-`validators/pa-formulas/model.mjs` construit le modèle de l'app avec `AppModel.load(dossier, { runtime: true })` : en plus de la validation, les formules par défaut du catalogue (`Defaults`, propriétés sans formule) et l'ordre des écrans de `_EditorState.pa.yaml` (`Screens`). `runTests({ app, properties, suites })` envoie le tout au moteur (`{ tests }` sur stdin, format dans `Model.cs`) et reçoit `{ suites }` : par cas, `status` (`passed`, `failed`, `skipped`), l'étape fautive, le message, les `Trace` et les `Notify`.
+`validators/pa-formulas/model.mjs` construit le modèle de l'app avec `AppModel.load(dossier, { runtime: true })` : en plus de la validation, les formules par défaut du catalogue (`Defaults`, propriétés sans formule) et l'ordre des écrans de `_EditorState.pa.yaml` (`Screens`). Un `pa.yaml` invalide arrête l'exécution (fichier et ligne), au lieu d'être ignoré comme en validation. `runTests({ app, properties, suites })` envoie le tout au moteur (`{ tests }` sur stdin, format dans `Model.cs`) et reçoit `{ suites }` : par cas, `status` (`passed`, `failed`, `skipped`), l'étape fautive, le message, les `Trace` et les `Notify` ; par suite, `error` si `OnTestSuiteComplete` est en erreur (sortie en code 1). Une erreur de `OnTestCaseComplete` fait échouer le cas.
 
 ### Principe
 
@@ -174,7 +174,7 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 - **Réécriture** avant liaison : `Self` et `Parent` deviennent le nom du contrôle, la cible de `SetProperty(Ctrl.Prop, v)` un texte, `Filter(T, c1, c2)` un `Filter(T, (c1) && (c2))`.
 - **Évaluation** : formule liée une fois (clé : écran, élément, mode, type attendu, locaux, texte), évaluateur mis en cache, profondeur limitée à 64. Les formules nommées de `App.Formulas` sont recalculées avant chaque évaluation de premier niveau. Messages d'erreur en français.
 - **État** (`Reset` à chaque cas) : variables, collections, tables vides en mémoire ; contexte de chaque écran ; valeurs saisies (`SetProperty`, par contrôle, propriété et ligne de galerie) ; sélections de galeries ; état des formulaires.
-- **Contrôles** : chaque contrôle, écran et `App` est un `RecordValue` dont les champs sont évalués à chaque lecture (pas de recalcul en avance : inutile sans rendu). Ordre de résolution d'une propriété : calculée (galerie, formulaire, liste) → valeur saisie → formule → entrée qui l'initialise → défaut du catalogue → vide.
+- **Contrôles** : chaque contrôle, écran et `App` est un `RecordValue` dont les champs sont évalués à chaque lecture (pas de recalcul en avance : inutile sans rendu). Ordre de résolution d'une propriété : calculée (galerie, formulaire, liste) → valeur saisie → formule → entrée qui l'initialise → défaut du catalogue → vide. Valeur convertie vers le type de la propriété, comme Studio (`Text: =unNombre` → texte).
 - **Locaux** d'une formule : `ThisItem` (ligne de galerie, enregistrement de formulaire), `TestCaseResult` et `TestSuiteResult`, liés comme table de symboles propre à la formule.
 
 ### Pris en charge

@@ -23,3 +23,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: =Titre & " — " & utilisateur & " — " & visites
+      - lblNombre:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gNum

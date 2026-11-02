@@ -1,13 +1,14 @@
 // Exécution des tests Test Studio sur le runtime. Chaque cas part d'une app neuve (OnStart, écran de départ), joue
 // OnTestCaseStart, ses étapes dans l'ordre (arrêt au premier Assert faux ou à la première erreur), puis OnTestCaseComplete.
-// OnTestSuiteComplete après le dernier cas de la suite.
+// OnTestSuiteComplete après le dernier cas de la suite. Erreur de OnTestCaseComplete : le cas échoue ; de OnTestSuiteComplete :
+// champ error de la suite.
 using Microsoft.PowerFx.Types;
 
 namespace PpFx;
 
 record CaseReport(string Id, string Name, string Status, int? Step, string? Message, List<TraceReport> Traces, List<string> Notifications);
 record TraceReport(string Message, DateTime Timestamp);
-record SuiteReport(string Id, string Name, int Passed, int Failed, List<CaseReport> Cases);
+record SuiteReport(string Id, string Name, int Passed, int Failed, List<CaseReport> Cases, string? Error = null);
 
 sealed class TestRunner(TestRun run)
 {
@@ -25,6 +26,7 @@ sealed class TestRunner(TestRun run)
             foreach (var c in suite.Cases) cases.Add(await RunCaseAsync(suite, c));
             var passed = cases.Count(c => c.Status == "passed");
             var failed = cases.Count(c => c.Status == "failed");
+            string? error = null;
             if (Property("OnTestSuiteComplete") is { } onComplete)
             {
                 var result = FormulaValue.NewRecordFromFields(AppChecker.TestSuiteResultType,
@@ -35,9 +37,11 @@ sealed class TestRunner(TestRun run)
                     new NamedValue("EndTime", FormulaValue.New(DateTime.UtcNow)),
                     new NamedValue("TestsPassed", FormulaValue.New((double)passed)),
                     new NamedValue("TestsFailed", FormulaValue.New((double)failed)));
-                await _runtime.EvalAsync(null, onComplete, true, null, Locals("TestSuiteResult", result));
+                _runtime.AssertFailures.Clear();
+                if (Failure(await _runtime.EvalAsync(null, onComplete, true, null, Locals("TestSuiteResult", result))) is { } hookError)
+                    error = $"OnTestSuiteComplete : {hookError}";
             }
-            suites.Add(new SuiteReport(suite.Id, suite.Name, passed, failed, cases));
+            suites.Add(new SuiteReport(suite.Id, suite.Name, passed, failed, cases, error));
         }
         return suites;
     }
@@ -81,7 +85,8 @@ sealed class TestRunner(TestRun run)
                 new NamedValue("Traces", FormulaValue.NewTable((RecordType)((TableType)AppChecker.TestCaseResultType.GetFieldType("Traces")).ToRecord(), traces)),
                 new NamedValue("Success", FormulaValue.New(failure == null)),
                 new NamedValue("TestFailureMessage", FormulaValue.New(failure ?? "")));
-            await _runtime.EvalAsync(null, onComplete, true, null, Locals("TestCaseResult", result));
+            if (Failure(await _runtime.EvalAsync(null, onComplete, true, null, Locals("TestCaseResult", result))) is { } hookError && failure == null)
+                failure = $"OnTestCaseComplete : {hookError}";
         }
         return Report(failure == null ? "passed" : "failed", failedStep, failure);
     }

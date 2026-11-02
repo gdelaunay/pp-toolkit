@@ -12,6 +12,10 @@ Cases:
       - Assert(CountRows(Taches) = 3 && Last(Taches).Nom = "Tester")
       - Assert(txtNom.Text = "Nouvelle", "Reset")
       - Assert(Total = 3 && lblTitre.Text = "Tâches (3) — Ana — 1", lblTitre.Text)
+  - Name: Texte d'une formule numérique
+    Steps:
+      - Set(gNum, 1)
+      - Assert(lblNombre.Text = "1", lblNombre.Text)
   - Name: Self
     Steps:
       - Assert(btnAjouter.Text = "Ajouter", btnAjouter.Text)
@@ -38,3 +42,6 @@ Cases:
   - Name: Formule invalide (échec)
     Steps:
       - Assert(inconnu = 1)
+  - Name: Erreur de OnTestCaseComplete (échec)
+    Steps:
+      - Assert(true)

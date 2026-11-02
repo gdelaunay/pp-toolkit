@@ -133,6 +133,7 @@ function runTestsLocally(project, names) {
   const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter((d) => existsSync(join(d, TESTS_DIR)));
   if (!dirs.length) throw new Error(`Aucune app avec ${TESTS_DIR}/ : \`pp apps tests pull <App>\` extrait les tests créés dans Studio.`);
   const totals = { passed: 0, failed: 0, skipped: 0 };
+  let hookErrors = 0;
   for (const dir of dirs) {
     console.log(styleText('bold', `
 ${relative(project.root, dir)}`));
@@ -153,12 +154,13 @@ ${relative(project.root, dir)}`));
           : c.status === 'skipped' ? styleText('gray', ` (${c.message})`) : '';
         console.log(`    ${mark} ${c.name}${detail}`);
       }
+      if (suite.error) { hookErrors++; console.log(styleText('red', `    ✗ ${suite.error}`)); }
     }
   }
   const summary = `
 ${totals.passed} réussi(s), ${totals.failed} échoué(s)${totals.skipped ? `, ${totals.skipped} ignoré(s)` : ''}`;
   console.log(totals.failed ? styleText('red', summary) : styleText('green', summary));
-  if (totals.failed) process.exitCode = 1;
+  if (totals.failed || hookErrors) process.exitCode = 1;
 }
 
 // Recopie dans l'app les composants des bibliothèques de libraries/ publiées depuis son dernier import
