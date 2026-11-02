@@ -1,8 +1,9 @@
 // Tables Dataverse du runtime : lignes des données de test (tests/data, core/canvas-test-data.mjs) typées d'après la table de
 // Types.DataSources (choix, lookups, relations 1-N), rechargées à chaque Reset. Lookups et relations lus dans l'état courant de la
 // table liée (un Patch de la ligne visée s'y voit). Ligne retrouvée par sa clé primaire (Patch, Remove, formulaires), clé générée
-// à l'ajout.
+// à l'ajout. Texte plus long que la longueur maximale de la colonne rejeté à l'écriture.
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Core.IR;
@@ -19,7 +20,29 @@ sealed partial class Runtime
         var source = _model.DataSources?.FirstOrDefault(s => s.Name == name && s.Columns != null);
         var rows = source != null && _data.TryGetValue(name, out var r) ? r : [];
         var record = type.ToRecord();
-        return new KeyedTable(record, rows.Select(row => Row(source!, row, record)), source?.PrimaryKey);
+        return new KeyedTable(record, rows.Select(row => Row(source!, row, record)), source?.PrimaryKey, changes => Reject(source, changes));
+    }
+
+    // Colonne de chaque écriture rejetée (Errors : Column), attachée à son erreur et relevée par __Track
+    readonly ConditionalWeakTable<ExpressionError, string> _rejectedColumns = new();
+
+    // Écriture rejetée comme par Dataverse : texte plus long que la longueur maximale de la colonne (ErrorKind.ConstraintViolated,
+    // Column renseignée, vérifié dans Power Apps)
+    ErrorValue? Reject(DataSource? source, RecordValue changes)
+    {
+        foreach (var column in source?.Columns ?? [])
+            if (column.MaxLength is { } max && changes.Type.FieldNames.Contains(column.Name)
+                && changes.GetField(column.Name) is StringValue text && text.Value.Length > max)
+            {
+                var error = new ExpressionError
+                {
+                    Kind = ErrorKind.ConstraintViolated,
+                    Message = $"{column.Display ?? column.Name} : {text.Value.Length} caractères, {max} au maximum",
+                };
+                _rejectedColumns.AddOrUpdate(error, column.Name);
+                return FormulaValue.NewError(error);
+            }
+        return null;
     }
 
     DataSource? SourceOf(string logicalName) =>
@@ -134,7 +157,7 @@ sealed partial class Runtime
 
     // Table en mémoire dont une ligne est retrouvée par sa clé primaire (Patch, Remove, formulaires), sinon par ses champs de
     // valeur simple : la comparaison du moteur, champ à champ, refuse les colonnes Dataverse (image, fichier, relations…)
-    sealed class KeyedTable(RecordType type, IEnumerable<RecordValue> rows, string? key)
+    sealed class KeyedTable(RecordType type, IEnumerable<RecordValue> rows, string? key, Func<RecordValue, ErrorValue?> reject)
         : InMemoryTableValue(IRContext.NotInSource(type.ToTable()), rows.Select(DValue<RecordValue>.Of))
     {
         string? Key => key != null && Type.ToRecord().FieldNames.Contains(key) ? key : null;
@@ -177,13 +200,17 @@ sealed partial class Runtime
         // Copie faite par le moteur avant une modification : reste une KeyedTable
         public override bool TryShallowCopy(out FormulaValue copy)
         {
-            copy = new KeyedTable(Type.ToRecord(), _sourceMutableIndex.Where(r => r.IsValue).Select(r => r.Value), key);
+            copy = new KeyedTable(Type.ToRecord(), _sourceMutableIndex.Where(r => r.IsValue).Select(r => r.Value), key, reject);
             return true;
         }
+
+        public override Task<DValue<RecordValue>> PatchCoreAsync(RecordValue baseRecord, RecordValue changeRecord, CancellationToken cancel) =>
+            reject(changeRecord) is { } rejected ? Task.FromResult(DValue<RecordValue>.Of(rejected)) : base.PatchCoreAsync(baseRecord, changeRecord, cancel);
 
         // Clé générée à l'ajout (Collect, SubmitForm en création), comme Dataverse
         public override Task<DValue<RecordValue>> AppendAsync(RecordValue record, CancellationToken cancel)
         {
+            if (reject(record) is { } rejected) return Task.FromResult(DValue<RecordValue>.Of(rejected));
             if (Key is { } k && (!record.Type.FieldNames.Contains(k) || record.GetField(k) is BlankValue))
                 record = FormulaValue.NewRecordFromFields(record.Fields.Where(f => f.Name != k).Append(new NamedValue(k, FormulaValue.New(Guid.NewGuid()))));
             return base.AppendAsync(record, cancel);

@@ -1,6 +1,6 @@
 // Fonctions canvas du runtime hors navigation, saisie et formulaires : User() et Param() (tests/_runtime.yaml), Launch (noté
 // dans le rapport), SaveData / LoadData / ClearData (stockage en mémoire, propre au cas), Errors et Revert (erreurs du dernier
-// SubmitForm, Patch, Remove ou Collect en échec par source), Choices (valeurs d'un choix), DataSourceInfo (métadonnées du .msapr).
+// SubmitForm, Patch ou Collect en échec par source), Choices (valeurs d'un choix), DataSourceInfo (métadonnées du .msapr).
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Types;
 
@@ -12,7 +12,7 @@ sealed partial class Runtime
     readonly Dictionary<string, string> _params;
     readonly Dictionary<string, List<RecordValue>> _saved = new(StringComparer.Ordinal);
     // Erreurs du dernier enregistrement en échec, par source
-    readonly Dictionary<string, List<(string Message, string Kind, RecordValue? Record)>> _sourceErrors = new(StringComparer.Ordinal);
+    readonly Dictionary<string, List<(string Message, string Kind, RecordValue? Record, string? Column)>> _sourceErrors = new(StringComparer.Ordinal);
 
     async Task<FormulaValue?> InvokeMoreAsync(string name, IReadOnlyList<FormulaValue> args, FormulaType returnType)
     {
@@ -21,7 +21,8 @@ sealed partial class Runtime
         {
             case "__Track" when args is [StringValue tracked, var result]:
                 if (result is ErrorValue error)
-                    SetSourceErrors(tracked.Value, Errors(error), error.Errors.FirstOrDefault()?.Kind.ToString() ?? "Unknown", null);
+                    SetSourceErrors(tracked.Value, Errors(error), error.Errors.FirstOrDefault()?.Kind.ToString() ?? "Unknown", null,
+                        error.Errors.Select(e => _rejectedColumns.TryGetValue(e, out var column) ? column : null).FirstOrDefault(c => c != null));
                 else SetSourceErrors(tracked.Value, null, "None", null);
                 return result;
             case "User":
@@ -50,7 +51,7 @@ sealed partial class Runtime
                 return FormulaValue.NewTable(errors.ToRecord(), SourceErrors(args[0], args.Count > 1 ? args[1] as RecordValue : null)
                     .Select(e => Conform(FormulaValue.NewRecordFromFields(
                         new NamedValue("Record", e.Record as FormulaValue ?? FormulaValue.NewBlank(errors.ToRecord().GetFieldType("Record"))),
-                        new NamedValue("Column", FormulaValue.NewBlank(FormulaType.String)),
+                        new NamedValue("Column", e.Column == null ? FormulaValue.NewBlank(FormulaType.String) : FormulaValue.New(e.Column)),
                         new NamedValue("Message", FormulaValue.New(e.Message)),
                         new NamedValue("Error", ErrorKindValue(e.Kind, errors.ToRecord().GetFieldType("Error")))), errors.ToRecord())));
             // Sans serveur, Revert vide seulement les erreurs de la source
@@ -88,7 +89,7 @@ sealed partial class Runtime
         return null;
     }
 
-    IEnumerable<(string Message, string Kind, RecordValue? Record)> SourceErrors(FormulaValue table, RecordValue? record) =>
+    IEnumerable<(string Message, string Kind, RecordValue? Record, string? Column)> SourceErrors(FormulaValue table, RecordValue? record) =>
         SourceName(table) is { } source && _sourceErrors.TryGetValue(source, out var list)
             ? list.Where(e => record == null || e.Record != null && Same(record, e.Record))
             : [];
@@ -97,12 +98,12 @@ sealed partial class Runtime
         type is OptionSetValueType os && os.TryGetValue(kind, out var value) ? value : FormulaValue.NewBlank(type);
 
     // Enregistrement en échec (SubmitForm) : erreurs de la source remplacées ; réussi : effacées
-    void SetSourceErrors(string? source, string? message, string kind, RecordValue? record)
+    void SetSourceErrors(string? source, string? message, string kind, RecordValue? record, string? column = null)
     {
         // Collections : aucune erreur de source (Errors reste vide, vérifié dans Power Apps)
         if (source == null || !_types.Tables.ContainsKey(source)) return;
         if (message == null) _sourceErrors.Remove(source);
-        else _sourceErrors[source] = [(message, kind, record)];
+        else _sourceErrors[source] = [(message, kind, record, column)];
     }
 
     FormulaValue DataSourceInfo(string? source, string info, string? columnName, FormulaType type)

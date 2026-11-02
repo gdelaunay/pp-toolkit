@@ -55,11 +55,35 @@ Cases:
     Steps:
       - Assert(IsEmpty(Errors('Projets pp')))
       - |-
-        IfError(Remove('Projets pp', {Nom: "Absent"}), Notify("échec"))
+        IfError(Collect('Projets pp', {'Code (maker)': Concat(Sequence(61), "x")}), Notify("échec"))
       - Assert(CountRows(Errors('Projets pp')) = 1 && !IsBlank(First(Errors('Projets pp')).Message))
+      - Assert(First(Errors('Projets pp')).Column = "pptst_code" && First(Errors('Projets pp')).Error = ErrorKind.ConstraintViolated)
+      - |-
+        Patch('Projets pp', First('Projets pp'), {'Code (maker)': "C1"})
+      - Assert(IsEmpty(Errors('Projets pp')), "vidé par une écriture réussie")
+      - |-
+        IfError(Patch('Projets pp', First('Projets pp'), {'Code (maker)': Concat(Sequence(61), "x")}), Notify("échec"))
+      - Assert(CountRows(Errors('Projets pp')) = 1 && First('Projets pp').'Code (maker)' = "C1", "écriture rejetée, ligne inchangée")
       - Revert('Projets pp')
       - Assert(IsEmpty(Errors('Projets pp')))
+  - Name: Column propre à chaque erreur
+    Steps:
+      - |-
+        IfError(ClearCollect('Projets pp', {'Code (maker)': "C0"}, {'Code (maker)': Concat(Sequence(61), "x")}), Notify("rejet hors __Track"))
+      - Assert(CountRows('Projets pp') = 1 && IsEmpty(Errors('Projets pp')))
+      - |-
+        IfError(Patch('Projets pp', First(Filter('Projets pp', 1/0 = 1)), {'Code (maker)': "C1"}), Notify("échec sans colonne"))
+      - Assert(CountRows(Errors('Projets pp')) = 1 && IsBlank(First(Errors('Projets pp')).Column), Text(CountRows(Errors('Projets pp'))) & " [" & First(Errors('Projets pp')).Column & "]")
+  - Name: Remove en échec sans Errors
+    Steps:
+      - Set(gLigne, First('Projets pp'))
+      - Remove('Projets pp', gLigne)
+      - Assert(IsError(Remove('Projets pp', gLigne)), "l'erreur revient à l'appelant")
+      - Assert(IsEmpty(Errors('Projets pp')) && IsEmpty(Errors('Projets pp', gLigne)))
   - Name: Contraintes de colonne sans rejet
     Steps:
       - SetProperty(txtCode.Text, Concat(Sequence(61), "x"))
       - Assert(crdCode.Valid && frmProjet.Valid, "Studio tronque la saisie, il ne la rejette pas")
+      - SubmitForm(frmProjet)
+      - |-
+        Assert(frmProjet.ErrorKind = ErrorKind.Sync && CountRows(Errors('Projets pp')) = 1 && First('Projets pp').'Code (maker)' <> Concat(Sequence(61), "x"), "rejeté à l'écriture par le runtime (non vérifié dans Studio)")

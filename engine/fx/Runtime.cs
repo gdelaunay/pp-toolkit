@@ -214,9 +214,9 @@ sealed partial class Runtime : ICanvasHost, ITracer
     // Réécritures propres à l'exécution : Self et Parent → nom du contrôle ; SetProperty(Ctrl.Prop, v) → SetProperty("Ctrl.Prop", v)
     // (la cible doit rester un nom, pas une valeur) ; Set(v, x) → __Set("v", x) (record aux champs différents accepté, comme Studio) ;
     // Filter(T, c1, c2) → Filter(T, (c1) && (c2)) (une condition pour le moteur) ; Choices(T.Col) → Choices(ShowColumns(T, Col))
-    // (T.Col refusé par le moteur en Power Fx 1.0) ; DataSourceInfo(T, info, Col) → colonne en texte ; Patch, Remove, Collect sur
-    // une source → __Track("T", …) (erreurs pour Errors) ; comparaison de contrôles ou d'écrans
-    // (App.ActiveScreen = Ecran1, acceptée par Studio) → comparaison de leurs noms
+    // (T.Col refusé par le moteur en Power Fx 1.0) ; DataSourceInfo(T, info, Col) → colonne en texte ; Patch, Collect sur une
+    // source → __Track("T", …) (erreurs pour Errors ; le Remove d'une ligne introuvable n'y figure pas, vérifié dans Power Apps) ;
+    // comparaison de contrôles ou d'écrans (App.ActiveScreen = Ecran1, acceptée par Studio) → comparaison de leurs noms
     string Rewrite(string text, Element? owner, bool behavior)
     {
         var parse = _engine.Parse(text, Options(behavior));
@@ -292,7 +292,7 @@ sealed partial class Runtime : ICanvasHost, ITracer
         {
             if (node.Head.Name.Value == "SetProperty" && node.Args.ChildNodes is [DottedNameNode { Left: FirstNameNode } target, ..])
                 SetPropertyTargets.Add(target);
-            if (node.Head.Name.Value is "Patch" or "Remove" or "Collect" && node.Head.Namespace.IsRoot && node.Args.ChildNodes is [FirstNameNode source, ..])
+            if (node.Head.Name.Value is "Patch" or "Collect" && node.Head.Namespace.IsRoot && node.Args.ChildNodes is [FirstNameNode source, ..])
                 Writes.Add((node, source.Ident.Name.Value));
             if (node.Head.Name.Value == "Choices" && node.Args.ChildNodes is [DottedNameNode choiceColumn, ..])
                 ChoicesColumns.Add(choiceColumn);
