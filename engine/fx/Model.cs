@@ -37,10 +37,12 @@ record Element(
     List<Rule>? Rules,
     Dictionary<string, ComponentFunction?>? Functions,
     Dictionary<string, string>? Defaults = null,
-    string? Component = null);
+    string? Component = null,
+    string? OuterScope = null);
 
 // Defaults : formules par défaut du catalogue des propriétés sans formule (runtime seulement ; instance de composant : Default
-// des entrées et des fonctions de l'instance). Component : définition d'une instance de composant.
+// des entrées et des fonctions de l'instance). Component : définition d'une instance de composant. OuterScope : galerie
+// imbriquée, portée de ses Items (galerie ou formulaire qui l'englobe).
 // Screens : ordre des écrans (_EditorState), le premier est l'écran de départ à défaut de App.StartScreen.
 
 // Fonction d'un composant (Comp.Fn(x)) : type de retour et paramètres, tous obligatoires. Behavior : action ou événement

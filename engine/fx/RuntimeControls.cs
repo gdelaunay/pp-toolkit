@@ -76,7 +76,7 @@ sealed partial class Runtime
     async Task<string> KeyAsync(Element e, string property)
     {
         var key = e.ItemScope is { } scope && _elements.TryGetValue(scope, out var g) && IsGallery(g)
-            ? $"{e.Name}.{property}#{await RowAsync(g)}"
+            ? $"{e.Name}.{property}{await OuterRowsAsync(g)}#{await RowAsync(g)}"
             : $"{e.Name}.{property}";
         return CurrentInstance(e) is { } instance ? $"{instance.Name}/{key}" : key;
     }
@@ -95,7 +95,7 @@ sealed partial class Runtime
     void ResetControl(Element e)
     {
         foreach (var key in _overrides.Keys.Where(k => k.StartsWith(e.Name + ".", StringComparison.Ordinal)).ToList()) _overrides.Remove(key);
-        _selected.Remove(e.Name);
+        foreach (var key in _selected.Keys.Where(k => k == e.Name || k.StartsWith(e.Name + "#", StringComparison.Ordinal)).ToList()) _selected.Remove(key);
     }
 
     // Select(contrôle) : son OnSelect. Select(galerie, ligne, contrôle?) : sélectionne la ligne, puis OnSelect du contrôle
@@ -105,10 +105,10 @@ sealed partial class Runtime
         if (IsGallery(e))
         {
             var index = row ?? await RowAsync(e);
-            _selected[e.Name] = index;
+            _selected[await SelectionKeyAsync(e)] = index;
             return await InRowAsync(e.Name, index, () => RunRuleAsync(child ?? e, "OnSelect"));
         }
-        if (e.ItemScope is { } scope && _elements.TryGetValue(scope, out var g) && IsGallery(g)) _selected[g.Name] = await RowAsync(g);
+        if (e.ItemScope is { } scope && _elements.TryGetValue(scope, out var g) && IsGallery(g)) _selected[await SelectionKeyAsync(g)] = await RowAsync(g);
         return await RunRuleAsync(e, "OnSelect");
     }
 
@@ -168,12 +168,23 @@ sealed partial class Runtime
     async Task<int> SelectedRowAsync(Element g)
     {
         var rows = Rows(await ItemsAsync(g));
-        if (_selected.TryGetValue(g.Name, out var index)) return Math.Min(index, rows.Count);
+        if (_selected.TryGetValue(await SelectionKeyAsync(g), out var index)) return Math.Min(index, rows.Count);
         if (Formula(g, "Default") is { } text && await EvalAsync(g, text, false, null, rowScope: false) is RecordValue d
             && rows.FindIndex(r => Same(d, r)) is var found and >= 0)
             return found + 1;
         return rows.Count > 0 ? 1 : 0;
     }
+
+    // Galerie imbriquée : lignes en cours des galeries qui l'englobent (« #2#1 »), une sélection et des saisies par ligne extérieure
+    async Task<string> OuterRowsAsync(Element g)
+    {
+        var rows = "";
+        for (var s = g.OuterScope; s != null && _elements.TryGetValue(s, out var outer) && IsGallery(outer); s = outer.OuterScope)
+            rows = $"#{await RowAsync(outer)}{rows}";
+        return rows;
+    }
+
+    async Task<string> SelectionKeyAsync(Element g) => g.Name + await OuterRowsAsync(g);
 
     async Task<T> InRowAsync<T>(string gallery, int row, Func<Task<T>> action)
     {

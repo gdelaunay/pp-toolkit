@@ -49,3 +49,16 @@ Cases:
       - Assert(frmObligatoire.Valid)
       - SubmitForm(frmObligatoire)
       - Assert(CountRows(Taches) = 3 && frmObligatoire.ErrorKind = ErrorKind.None)
+  - Name: Galeries imbriquées
+    Steps:
+      - Assert(galSous.AllItemsCount = 2 && galSous.Selected.Titre = "a")
+      - |-
+        Assert(lblCompte.Text = "P1 : 2", lblCompte.Text)
+      - Select(galSous, 2)
+      - SetProperty(txtSous.Text, "b modifié")
+      - Select(galProjets, 2)
+      - Assert(galSous.AllItemsCount = 1 && galSous.Selected.Titre = "c" && txtSous.Text = "c", txtSous.Text)
+      - |-
+        Assert(lblCompte.Text = "P2 : 1", lblCompte.Text)
+      - Select(galProjets, 1)
+      - Assert(galSous.Selected.Titre = "b" && txtSous.Text = "b modifié", txtSous.Text)

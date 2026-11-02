@@ -79,3 +79,24 @@ Screens:
                       Control: Classic/TextInput
                       Properties:
                         Default: =""
+      - galProjets:
+          Control: Gallery
+          Variant: Vertical
+          Properties:
+            Items: =Projets
+          Children:
+            - lblCompte:
+                Control: Label
+                Properties:
+                  Text: |-
+                    =ThisItem.Nom & " : " & CountRows(galSous.AllItems)
+            - galSous:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  Items: =Filter(SousTaches, Projet = ThisItem.Nom)
+                Children:
+                  - txtSous:
+                      Control: Classic/TextInput
+                      Properties:
+                        Default: =ThisItem.Titre

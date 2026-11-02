@@ -128,11 +128,11 @@ sealed partial class Runtime : ICanvasHost, ITracer
 
     // Formule évaluée dans l'état courant. Owner : élément de la formule (Self, Parent, contexte de son écran) ; null : test,
     // sur l'écran courant. Locals : enregistrements propres à la formule (TestCaseResult…) ; à défaut, ThisItem de la galerie ou
-    // du formulaire de l'élément (sauf rowScope = false : Items de la galerie elle-même)
+    // du formulaire de l'élément (rowScope = false : Items de la galerie elle-même, ThisItem de la galerie qui l'englobe)
     public async Task<FormulaValue> EvalAsync(Element? owner, string text, bool behavior, FormulaType? expected, RecordValue? locals = null, bool rowScope = true)
     {
         if (_depth >= MaxDepth) return Error("référence circulaire ou imbrication trop profonde", expected);
-        if (locals == null && rowScope && owner?.ItemScope is { } scope && await ThisItemAsync(scope, text.Contains("IsSelected")) is { } row)
+        if (locals == null && (rowScope ? owner?.ItemScope : owner?.OuterScope) is { } scope && await ThisItemAsync(scope, text.Contains("IsSelected")) is { } row)
             locals = FormulaValue.NewRecordFromFields(new NamedValue("ThisItem", row));
         var screen = owner?.Screen ?? CurrentScreen;
         var key = $"{screen}\u0001{owner?.Name}\u0001{behavior}\u0001{expected?._type}\u0001{locals?.Type._type}\u0001{text}";

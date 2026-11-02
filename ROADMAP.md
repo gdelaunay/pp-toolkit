@@ -21,7 +21,6 @@
 Exécution locale des tests ([docs/powerfx.md](docs/powerfx.md#exécution-locale)) ; reste à couvrir :
 
 - **Timers**.
-- **Galeries imbriquées** : `ThisItem` de la galerie extérieure dans les `Items` de l'intérieure.
 - **`App.ActiveScreen`**, connecteurs et Dataverse réel.
 - Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes/canvas`.
 

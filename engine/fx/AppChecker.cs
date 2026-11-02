@@ -227,7 +227,7 @@ sealed class AppChecker
 
         var unknownRow = false;
         var scope = e.ItemScope;
-        if (scope == e.Name && rule.Property == e.Items) scope = null;
+        if (scope == e.Name && rule.Property == e.Items) scope = e.OuterScope;
         if (scope != null)
         {
             if (Items(scope) is { } items)

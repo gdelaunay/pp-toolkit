@@ -241,8 +241,9 @@ export class AppModel {
     // Galerie : ThisItem pour ses propres formules (sauf Items) et ses descendants ; formulaire : pour ses cartes
     const ownScope = replicates && items === 'Items' ? name : parent.scope;
     const childScope = replicates ? name : parent.scope;
+    // outerScope : portée des Items d'une galerie (ThisItem de la galerie qui l'englobe)
     this.add(ctx, { name, kind: 'control', control: control?.name ?? null, parent: parent.name, screen: parent.screen,
-      itemScope: ownScope, items, props }, node.get('Properties', true), inputs, !control);
+      itemScope: ownScope, ...(ownScope === name && parent.scope && { outerScope: parent.scope }), items, props }, node.get('Properties', true), inputs, !control);
     this.children(ctx, node.get('Children', true), { name, screen: parent.screen, scope: childScope, control, variant });
   }
 

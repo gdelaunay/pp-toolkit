@@ -8,4 +8,6 @@ App:
       Set(gTotal, 0); Set(gReset, ""); Set(gFini, "");
       Set(v, {Nom: "x", Age: 3});
       Set(v, {Nom: "y", Ville: "Brest"});
-      ClearCollect(Taches, {Nom: "Écrire", Fait: false}, {Nom: "Relire", Fait: true})
+      ClearCollect(Taches, {Nom: "Écrire", Fait: false}, {Nom: "Relire", Fait: true});
+      ClearCollect(Projets, {Nom: "P1"}, {Nom: "P2"});
+      ClearCollect(SousTaches, {Projet: "P1", Titre: "a"}, {Projet: "P1", Titre: "b"}, {Projet: "P2", Titre: "c"})
