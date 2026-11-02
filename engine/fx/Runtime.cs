@@ -206,17 +206,32 @@ sealed partial class Runtime : ICanvasHost, ITracer
 
     // Réécritures propres à l'exécution : Self et Parent → nom du contrôle ; SetProperty(Ctrl.Prop, v) → SetProperty("Ctrl.Prop", v)
     // (la cible doit rester un nom, pas une valeur) ; Set(v, x) → __Set("v", x) (record aux champs différents accepté, comme Studio) ;
-    // Filter(T, c1, c2) → Filter(T, (c1) && (c2)) (une condition pour le moteur)
+    // Filter(T, c1, c2) → Filter(T, (c1) && (c2)) (une condition pour le moteur) ; comparaison de contrôles ou d'écrans
+    // (App.ActiveScreen = Ecran1, acceptée par Studio) → comparaison de leurs noms
     string Rewrite(string text, Element? owner, bool behavior)
     {
         var parse = _engine.Parse(text, Options(behavior));
         var visitor = new RewriteCollector();
         parse.Root.Accept(visitor);
         var edits = new List<(Span Span, string Text)>();
+        var compared = new HashSet<TexlNode>();
+        foreach (var (_, operands) in AppChecker.ControlComparisons(parse.Root, _elements.ContainsKey))
+            foreach (var operand in operands)
+            {
+                compared.Add(operand);
+                var name = operand switch
+                {
+                    FirstNameNode f => $"\"{f.Ident.Name.Value}\"",
+                    SelfNode => $"\"{owner?.Name}\"",
+                    ParentNode => $"\"{owner?.Parent}\"",
+                    _ => "App.ActiveScreen.Name",
+                };
+                edits.Add((operand.GetCompleteSpan(), name));
+            }
         foreach (var node in visitor.Self)
-            if (owner != null) edits.Add((node.GetCompleteSpan(), owner.Name));
+            if (owner != null && !compared.Contains(node)) edits.Add((node.GetCompleteSpan(), owner.Name));
         foreach (var node in visitor.Parent)
-            if (owner?.Parent != null) edits.Add((node.GetCompleteSpan(), owner.Parent));
+            if (owner?.Parent != null && !compared.Contains(node)) edits.Add((node.GetCompleteSpan(), owner.Parent));
         foreach (var target in visitor.SetPropertyTargets)
             edits.Add((target.GetCompleteSpan(), $"\"{target.Left}.{target.Right.Name.Value}\""));
         foreach (var (head, variable) in visitor.SetTargets)

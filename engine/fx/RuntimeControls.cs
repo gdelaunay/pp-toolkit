@@ -60,6 +60,10 @@ sealed partial class Runtime
     public async Task<FormulaValue> PropertyAsync(Element e, string property, FormulaType type)
     {
         if (await ComponentPropertyAsync(e, property, type) is { } c) return c;
+        // App.ActiveScreen : écran courant, avec son nom
+        if (e.Kind == "app" && property == "ActiveScreen")
+            return CurrentScreen != null && type is RecordType screen ? new ControlRecord(this, _elements[CurrentScreen], screen) : FormulaValue.NewBlank(type);
+        if (e.Kind == "screen" && property == "Name") return FormulaValue.New(e.Name);
         if (IsGallery(e) && await GalleryPropertyAsync(e, property, type) is { } g) return g;
         if (IsForm(e) && await FormPropertyAsync(e, property, type) is { } f) return f;
         if (property == "Valid" && e.Parent != null && _elements.TryGetValue(e.Parent, out var form) && IsForm(form) && Formula(e, "DataField") != null)

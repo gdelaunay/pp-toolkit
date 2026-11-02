@@ -48,3 +48,10 @@ Cases:
   - Name: Set d'un record aux champs différents
     Steps:
       - Assert(v.Nom = "y" && v.Ville = "Brest" && IsBlank(v.Age))
+  - Name: App.ActiveScreen
+    Steps:
+      - Assert(App.ActiveScreen.Name = "Accueil", App.ActiveScreen.Name)
+      - Assert(App.ActiveScreen = Accueil && App.ActiveScreen <> Detail)
+      - Navigate(Detail)
+      - Assert(App.ActiveScreen.Name = "Detail", App.ActiveScreen.Name)
+      - Assert(App.ActiveScreen = Detail)

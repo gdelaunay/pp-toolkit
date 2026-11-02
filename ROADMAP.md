@@ -20,7 +20,7 @@
 
 Exécution locale des tests ([docs/powerfx.md](docs/powerfx.md#exécution-locale)) ; reste à couvrir :
 
-- **`App.ActiveScreen`**, connecteurs et Dataverse réel.
+- Connecteurs et Dataverse réel.
 - Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes/canvas`.
 
 ## Plugins .NET

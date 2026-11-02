@@ -206,6 +206,7 @@ sealed class AppChecker
         {
             var t = (prop, items) switch
             {
+                ("ActiveScreen", _) when e.Kind == "app" => ScreenRecord(),
                 ("Selected" or "LastSubmit" or "Updates", not null) => items.ToRecord(),
                 ("SelectedItems" or "AllItems", not null) => items,
                 _ => Types.Property(type, _enums),
@@ -215,6 +216,10 @@ sealed class AppChecker
         if (e.Kind == "app" && !(e.Props ?? []).ContainsKey("ActiveScreen")) record = record.Add("ActiveScreen", Types.Opaque);
         return _records[e.Name] = record;
     }
+
+    // App.ActiveScreen : propriétés d'un écran et Name (vérifié par compile_canvas)
+    FormulaType ScreenRecord() =>
+        _model.Elements.FirstOrDefault(s => s.Kind == "screen") is { } screen ? Record(screen).Add("Name", FormulaType.String) : Types.Opaque;
 
     // Portée d'une formule : ThisItem (Studio n'expose pas les colonnes de la ligne sans ThisItem.), variables de contexte de l'écran ; Self et Parent via le moteur
     (ReadOnlySymbolTable Symbols, bool UnknownRow) Scope(Element e, Rule rule, ReadOnlySymbolTable globals)
@@ -422,9 +427,15 @@ sealed class AppChecker
         var fuzzy = binding != null ? FuzzySpans(check.Parse.Root, binding, unknownRow) : [];
         var errors = check.Errors.Where(e => !e.IsWarning && !Ignored.Contains(e.MessageKey)).ToList();
         var calls = Calls(check.Parse.Root);
+        var controlComparisons = ControlComparisons(check.Parse.Root, n => _model.Elements.Any(e => e.Name == n && e.Kind is "control" or "screen"))
+            .Select(c => c.Node.GetCompleteSpan()).ToList();
         foreach (var error in errors)
         {
             var span = error.Span;
+            // Comparaison de contrôles ou d'écrans (App.ActiveScreen = Ecran1) : acceptée par Studio (vérifié par compile_canvas)
+            if (error.MessageKey == "ErrIncompatibleTypesForEquality_Left_Right" && span != null
+                && controlComparisons.Any(c => c.Min <= span.Min && span.Lim <= c.Lim))
+                continue;
             if (span != null && fuzzy.Any(f => span.Min < f.Lim && f.Min < span.Lim)) continue;
             // « Arguments non valides » : redondant avec l'erreur précise de l'argument, qui est signalée (ou ignorée)
             if (error.MessageKey == "ErrInvalidArgs_Func" && span != null
@@ -599,6 +610,27 @@ sealed class AppChecker
         try { check = Check(e, sub, text, Options(behavior), globals, expected, out _); }
         catch (Exception) { yield break; }
         foreach (var d in Report(sub, check, false, offset)) yield return d with { Rule = rule.Id };
+    }
+
+    // Comparaisons (=, <>) de deux références de contrôle ou d'écran : nom d'un élément, App.ActiveScreen, Self, Parent
+    public static List<(BinaryOpNode Node, TexlNode[] Operands)> ControlComparisons(TexlNode root, Func<string, bool> isElement)
+    {
+        var visitor = new ComparisonCollector();
+        root.Accept(visitor);
+        bool IsControl(TexlNode n) => n is SelfNode or ParentNode
+            || n is FirstNameNode f && isElement(f.Ident.Name.Value)
+            || n is DottedNameNode { Left: FirstNameNode { Ident.Name.Value: "App" }, Right.Name.Value: "ActiveScreen" };
+        return visitor.Comparisons.Where(c => IsControl(c.Left) && IsControl(c.Right)).Select(c => (c, new[] { c.Left, c.Right })).ToList();
+    }
+
+    sealed class ComparisonCollector : IdentityTexlVisitor
+    {
+        public readonly List<BinaryOpNode> Comparisons = [];
+        public override bool PreVisit(BinaryOpNode node)
+        {
+            if (node.Op is BinaryOp.Equal or BinaryOp.NotEqual) Comparisons.Add(node);
+            return true;
+        }
     }
 
     sealed class NodeCollector : IdentityTexlVisitor
