@@ -21,3 +21,16 @@ Screens:
             Start: =gLancer
             Repeat: =true
             OnTimerEnd: =Set(gTours, gTours + 1)
+      - tmrCourt:
+          Control: Timer
+          Properties:
+            Start: =gDurees
+            Duration: =1000
+            Repeat: =true
+            OnTimerEnd: =Set(gCourt, gCourt + 1)
+      - tmrLong:
+          Control: Timer
+          Properties:
+            Start: =gDurees
+            Duration: =2500
+            OnTimerEnd: =Set(gLong, gLong + 1)

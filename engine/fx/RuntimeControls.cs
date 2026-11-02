@@ -60,6 +60,7 @@ sealed partial class Runtime
     public async Task<FormulaValue> PropertyAsync(Element e, string property, FormulaType type)
     {
         if (await ComponentPropertyAsync(e, property, type) is { } c) return c;
+        if (TimerProperty(e, property) is { } timer) return timer;
         // App.ActiveScreen : écran courant, avec son nom
         if (e.Kind == "app" && property == "ActiveScreen")
             return CurrentScreen != null && type is RecordType screen ? new ControlRecord(this, _elements[CurrentScreen], screen) : FormulaValue.NewBlank(type);

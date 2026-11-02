@@ -69,7 +69,7 @@ Règles et messages relevés dans Studio (Test Studio et éditeur).
 
 `pp apps tests run [App…]` joue les suites en local, sans publier l'app, sur l'interpréteur Power Fx open source. Fonctionnement, fonctions et contrôles pris en charge, limites : [powerfx.md](powerfx.md#exécution-locale).
 
-Par cas : app neuve (`App.OnStart`, écran de départ), `OnTestCaseStart`, étapes dans l'ordre, `OnTestCaseComplete` ; `OnTestSuiteComplete` après le dernier cas de la suite. Les timers avancent d'un cycle après chaque étape ([powerfx.md](powerfx.md#pris-en-charge)). Un cas échoue au premier `Assert` faux (son message) ou à la première erreur (formule invalide, fonction non prise en charge) ; les étapes suivantes ne sont pas jouées. Un cas sans étape est ignoré. Code de sortie 1 si un cas échoue.
+Par cas : app neuve (`App.OnStart`, écran de départ), `OnTestCaseStart`, étapes dans l'ordre, `OnTestCaseComplete` ; `OnTestSuiteComplete` après le dernier cas de la suite. Après chaque étape, le temps avance jusqu'à la prochaine échéance d'un timer ([powerfx.md](powerfx.md#pris-en-charge)). Un cas échoue au premier `Assert` faux (son message) ou à la première erreur (formule invalide, fonction non prise en charge) ; les étapes suivantes ne sont pas jouées. Un cas sans étape est ignoré. Code de sortie 1 si un cas échoue.
 
 ### Réglages
 

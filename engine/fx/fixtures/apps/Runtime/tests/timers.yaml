@@ -22,3 +22,11 @@ Cases:
       - Select(btnRetour)
       - Set(gLancer, true)
       - Assert(gTours = 0, Text(gTours))
+  - Name: Duration
+    Steps:
+      - Select(btnDetail)
+      - Set(gDurees, true)
+      - Assert(gCourt = 1 && gLong = 0 && tmrLong.Value = 1000, Text(gCourt) & "/" & Text(gLong) & "/" & Text(tmrLong.Value))
+      - Assert(gCourt = 2 && gLong = 0, Text(gCourt) & "/" & Text(gLong))
+      - Assert(gCourt = 2 && gLong = 1, "tmrLong à 2500 ms, avant le 3e tour de tmrCourt")
+      - Assert(gCourt = 3 && gLong = 1, Text(gCourt) & "/" & Text(gLong))
