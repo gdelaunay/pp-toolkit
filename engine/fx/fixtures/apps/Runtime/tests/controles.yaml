@@ -44,7 +44,7 @@ Cases:
       - Assert(!crdObligatoire.Valid && !frmObligatoire.Valid)
       - SubmitForm(frmObligatoire)
       - Assert(CountRows(Taches) = 2 && frmObligatoire.ErrorKind = ErrorKind.Validation && !IsBlank(frmObligatoire.Error))
-      - Assert(IsBlank(echec), "OnFailure joué")
+      - Assert(echec, "OnFailure joué sur un formulaire invalide (vérifié dans Power Apps)")
       - SetProperty(txtObligatoire.Text, "Remplie")
       - Assert(frmObligatoire.Valid)
       - SubmitForm(frmObligatoire)

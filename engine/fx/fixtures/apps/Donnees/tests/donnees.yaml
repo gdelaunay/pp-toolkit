@@ -51,10 +51,15 @@ Cases:
         Patch('Tâches pp', First('Tâches pp'), {Projet: LookUp('Projets pp', Nom = "Beta")})
       - Assert(CountRows(First('Projets pp').'Tâches pp') = 1 && CountRows(Last('Projets pp').'Tâches pp') = 2)
       - Assert(First('Tâches pp').Projet.Nom = "Beta")
-  - Name: Contraintes de colonne
+  - Name: Errors et Revert sur une table Dataverse
     Steps:
-      - Assert(frmProjet.Valid && crdCode.Valid)
+      - Assert(IsEmpty(Errors('Projets pp')))
+      - |-
+        IfError(Remove('Projets pp', {Nom: "Absent"}), Notify("échec"))
+      - Assert(CountRows(Errors('Projets pp')) = 1 && !IsBlank(First(Errors('Projets pp')).Message))
+      - Revert('Projets pp')
+      - Assert(IsEmpty(Errors('Projets pp')))
+  - Name: Contraintes de colonne sans rejet
+    Steps:
       - SetProperty(txtCode.Text, Concat(Sequence(61), "x"))
-      - Assert(!crdCode.Valid && !frmProjet.Valid, "MaxLength 60 dépassé")
-      - SubmitForm(frmProjet)
-      - Assert(frmProjet.ErrorKind = ErrorKind.Validation)
+      - Assert(crdCode.Valid && frmProjet.Valid, "Studio tronque la saisie, il ne la rejette pas")

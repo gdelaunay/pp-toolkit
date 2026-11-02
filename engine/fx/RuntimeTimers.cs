@@ -1,7 +1,7 @@
 // Timers du runtime, sur une horloge virtuelle (en ms) : le temps n'avance qu'à la fin d'une étape de test, quand le runtime
 // n'a plus rien à faire, jusqu'à la prochaine échéance. Un timer démarre (OnTimerStart) quand son écran s'affiche avec AutoStart,
 // ou quand Start passe à vrai ; son échéance est son démarrage plus Duration. À l'échéance : OnTimerEnd, puis redémarrage s'il
-// est en Repeat. Value : temps écoulé depuis le démarrage. Timers des autres écrans en pause (AutoPause).
+// est en Repeat. Value : temps écoulé depuis le démarrage, relevé à chaque avancée. Timers des autres écrans en pause (AutoPause).
 using Microsoft.PowerFx.Types;
 
 namespace PpFx;
@@ -12,12 +12,15 @@ sealed partial class Runtime
     // Timer en cours → (démarrage, échéance) ; Start lu à la dernière observation
     Dictionary<string, (double Start, double End)> _running = null!;
     Dictionary<string, bool> _starts = null!;
+    // Value affichée : mise à jour à chaque avancée du temps seulement (dans Power Apps, jamais de valeur intermédiaire relevée)
+    Dictionary<string, double> _values = null!;
 
     void ResetTimers()
     {
         _now = 0;
         _running = new(StringComparer.Ordinal);
         _starts = new(StringComparer.Ordinal);
+        _values = new(StringComparer.Ordinal);
     }
 
     IEnumerable<Element> TimersOn(string screen) => _elements.Values.Where(e => e.Control == "Timer" && e.Screen == screen).ToList();
@@ -29,13 +32,14 @@ sealed partial class Runtime
         if (_running.ContainsKey(timer.Name)) return FormulaValue.New(true);
         var duration = await PropertyAsync(timer, "Duration", FormulaType.Number) is NumberValue n ? Math.Max(n.Value, 0) : 60000;
         _running[timer.Name] = (_now, _now + duration);
+        _values[timer.Name] = 0;
         return await RunRuleAsync(timer, "OnTimerStart");
     }
 
     // Value d'un timer : temps écoulé depuis son démarrage, 0 à l'arrêt
     FormulaValue? TimerProperty(Element e, string property) =>
         e.Control == "Timer" && property == "Value"
-            ? FormulaValue.New(_running.TryGetValue(e.Name, out var t) ? _now - t.Start : 0)
+            ? FormulaValue.New(_values.GetValueOrDefault(e.Name))
             : null;
 
     // Écran affiché : timers en AutoStart ou dont Start est vrai
@@ -66,11 +70,15 @@ sealed partial class Runtime
         var running = timers.Where(t => _running.ContainsKey(t.Name)).ToList();
         if (running.Count == 0) return FormulaValue.New(true);
         _now = running.Min(t => _running[t.Name].End);
+        foreach (var timer in running) _values[timer.Name] = _now - _running[timer.Name].Start;
         foreach (var timer in running.Where(t => _running[t.Name].End <= _now))
         {
             _running.Remove(timer.Name);
+            var shown = _values[timer.Name];
             if (await RunRuleAsync(timer, "OnTimerEnd") is ErrorValue end) return end;
             if (await IsTrueAsync(timer, "Repeat") && await StartTimerAsync(timer) is ErrorValue restart) return restart;
+            // Un timer qui redémarre garde la valeur de fin de cycle (Power Apps : 1000 relevé pour Duration 1000)
+            _values[timer.Name] = shown;
         }
         return FormulaValue.New(true);
     }

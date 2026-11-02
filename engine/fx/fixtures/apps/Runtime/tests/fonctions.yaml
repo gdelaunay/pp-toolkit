@@ -21,18 +21,10 @@ Cases:
   - Name: Stockage propre au cas (échec)
     Steps:
       - LoadData(Taches, "cache")
-  - Name: Errors et Revert
-    Steps:
-      - Assert(IsEmpty(Errors(Taches)))
-      - SubmitForm(frmObligatoire)
-      - Assert(CountRows(Errors(Taches)) = 1 && First(Errors(Taches)).Error = ErrorKind.Validation)
-      - Revert(Taches)
-      - Assert(IsEmpty(Errors(Taches)))
-  - Name: Errors d'une écriture en échec
+  - Name: Errors vide sur une collection
     Steps:
       - |-
         IfError(Remove(Taches, {Nom: "Absente", Fait: false}), Notify("échec"))
-      - Assert(CountRows(Errors(Taches)) = 1 && !IsBlank(First(Errors(Taches)).Message))
-      - |-
-        Patch(Taches, First(Taches), {Fait: true})
-      - Assert(IsEmpty(Errors(Taches)), "erreurs effacées par une écriture réussie")
+      - Assert(IsEmpty(Errors(Taches)), "Errors ne voit que les sources Dataverse")
+      - SubmitForm(frmObligatoire)
+      - Assert(IsEmpty(Errors(Taches)))

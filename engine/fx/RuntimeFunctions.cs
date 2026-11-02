@@ -99,7 +99,8 @@ sealed partial class Runtime
     // Enregistrement en échec (SubmitForm) : erreurs de la source remplacées ; réussi : effacées
     void SetSourceErrors(string? source, string? message, string kind, RecordValue? record)
     {
-        if (source == null) return;
+        // Collections : aucune erreur de source (Errors reste vide, vérifié dans Power Apps)
+        if (source == null || !_types.Tables.ContainsKey(source)) return;
         if (message == null) _sourceErrors.Remove(source);
         else _sourceErrors[source] = [(message, kind, record)];
     }

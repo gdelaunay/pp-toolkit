@@ -244,7 +244,7 @@ sealed partial class Runtime : ICanvasHost, ITracer
         foreach (var target in visitor.SetPropertyTargets)
             edits.Add((target.GetCompleteSpan(), $"\"{target.Left}.{target.Right.Name.Value}\""));
         // Écriture dans une source : __Track (Errors). Insertions seulement : les réécritures à l'intérieur de l'appel restent valables
-        foreach (var (call, source) in visitor.Writes.Where(w => _types.Tables.ContainsKey(w.Source) || _types.CollectionTypes.ContainsKey(w.Source)))
+        foreach (var (call, source) in visitor.Writes.Where(w => _types.Tables.ContainsKey(w.Source)))
         {
             var span = call.GetCompleteSpan();
             edits.Add((new Span(span.Min, span.Min), $"__Track(\"{source.Replace("\"", "\"\"")}\", "));
