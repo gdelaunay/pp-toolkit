@@ -34,3 +34,17 @@ Screens:
             Start: =gDurees
             Duration: =2500
             OnTimerEnd: =Set(gLong, gLong + 1)
+      - tmrCycle:
+          Control: Timer
+          Properties:
+            Start: =gCycle
+            Duration: =2500
+            Repeat: =gCycleRepete
+            OnTimerStart: =Set(gDebutCycle, tmrCycle.Value)
+            OnTimerEnd: =Set(gFinCycle, tmrCycle.Value); Set(gFinsCycle, gFinsCycle + 1)
+      - tmrPas:
+          Control: Timer
+          Properties:
+            Start: =gPas
+            Duration: =1000
+            Repeat: =true
