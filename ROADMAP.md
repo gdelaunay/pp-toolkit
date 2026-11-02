@@ -20,7 +20,6 @@
 
 Exécution locale des tests ([docs/powerfx.md](docs/powerfx.md#exécution-locale)) ; reste à couvrir :
 
-- **Composants** : propriétés d'entrée et de sortie, fonctions (`OutputFunction`, `Action`, `Event`).
 - **Timers**.
 - **Validation des formulaires** : `Valid` des cartes et du formulaire (aujourd'hui toujours vrai).
 - **Galeries imbriquées** : `ThisItem` de la galerie extérieure dans les `Items` de l'intérieure.

@@ -182,13 +182,14 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 - **Saisie** : `SetProperty`, puis `OnChange` (`OnCheck` / `OnUncheck` pour un booléen). La sortie d'un contrôle (`TextInput.Text`, `Toggle.Value`, `Checkbox.Checked`, `DatePicker.SelectedDate`…, classiques et modernes ; table `Inputs`) vaut la valeur saisie, sinon son entrée (`Default`, `DefaultDate`). `Reset` efface la saisie.
 - **Listes** (`DropDown`, `ComboBox`, `Radio`, `ListBox`, modernes, `TabList` ; table `Selections`) : `Selected` et `SelectedItems` d'après `Items` et l'entrée par défaut (`Default`, `DefaultSelectedItems`), première ligne pour une liste déroulante ; `SetProperty(dd.Selected, {…})`.
 - **Galeries** : `ThisItem` (avec `IsSelected` si la formule s'en sert), `Selected` (choisie, sinon `Default`, sinon première ligne), `AllItems`, `AllItemsCount`. `Select(galerie, ligne, contrôle?)` sélectionne la ligne et joue le `OnSelect` du contrôle dans cette ligne. Un contrôle lu hors de sa ligne vaut celui de la ligne sélectionnée.
+- **Composants locaux** (`RuntimeComponents.cs`) : une formule de la définition s'évalue pour l'instance en cours, que le nom de la définition (`cmpX.Prop`) désigne. Entrée : formule de l'instance, sinon `Default` de la définition. Sortie, `OutputFunction` et `Action` : corps dans la définition. `InputFunction` et `Event` : corps sur l'instance, sinon `Default`. Paramètres en portée, saisies des contrôles internes propres à chaque instance. `Reset(instance)` efface ces saisies et joue `OnReset`. Composants de bibliothèque : opaques.
 - **Tables Dataverse** : une ligne est retrouvée par sa clé primaire (`Patch`, `Remove`, `SubmitForm`), sinon par ses champs de valeur simple ; clé générée à l'ajout.
 - **Formulaires** : `ThisItem` des cartes (`Item`, vide en mode New), `Mode`, `Updates` (`Update` de chaque carte, par `DataField`), `Unsaved`, `LastSubmit`, `Error`. `SubmitForm` : `Patch` en mode Edit, `Collect` en mode New, puis `OnSuccess` ou `OnFailure` ; le formulaire passe en Edit sur l'enregistrement soumis. `NewForm`, `EditForm`, `ViewForm`, `ResetForm`.
 - **Fonctions canvas** : `Set`, `UpdateContext`, `Navigate` (contexte, `OnHidden` / `OnVisible`), `Back`, `Select`, `Reset`, `Notify`, `Assert`, `SetProperty`, `Trace`, `Collect`, `ClearCollect`, `Patch`, `Remove`, `Filter`…. Sans effet : `Launch`, `Copy`, `Download`, `Print`, `Exit`, `SetFocus`, `RequestHide`, `Concurrent` ; `Param` vide. Les autres fonctions canvas donnent une erreur « non pris en charge par le runtime ».
 
 ### Limites de l'exécution
 
-- Composants, timers, connecteurs, Dataverse en direct, `App.ActiveScreen`.
+- Composants de bibliothèque, timers, connecteurs, Dataverse en direct, `App.ActiveScreen`.
 - Données de test : lookups et relations copiés au chargement, non mis à jour par un `Patch` de la ligne visée.
 - `Valid` d'un formulaire toujours vrai ; pas de validation des cartes.
 - Galeries imbriquées : `Items` de la galerie intérieure sans `ThisItem` de l'extérieure.

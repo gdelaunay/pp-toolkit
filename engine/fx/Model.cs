@@ -36,9 +36,11 @@ record Element(
     Dictionary<string, string>? Props,
     List<Rule>? Rules,
     Dictionary<string, ComponentFunction?>? Functions,
-    Dictionary<string, string>? Defaults = null);
+    Dictionary<string, string>? Defaults = null,
+    string? Component = null);
 
-// Defaults : formules par défaut du catalogue des propriétés sans formule (runtime seulement).
+// Defaults : formules par défaut du catalogue des propriétés sans formule (runtime seulement ; instance de composant : Default
+// des entrées et des fonctions de l'instance). Component : définition d'une instance de composant.
 // Screens : ordre des écrans (_EditorState), le premier est l'écran de départ à défaut de App.StartScreen.
 
 // Fonction d'un composant (Comp.Fn(x)) : type de retour et paramètres, tous obligatoires. Behavior : action ou événement

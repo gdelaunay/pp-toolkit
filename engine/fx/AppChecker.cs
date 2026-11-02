@@ -9,6 +9,7 @@ using Microsoft.PowerFx.Core.Localization;
 using Microsoft.PowerFx.Core.Parser;
 using Microsoft.PowerFx.Core.Types;
 using Microsoft.PowerFx.Core.Utils;
+using Microsoft.PowerFx.Functions;
 using Microsoft.PowerFx.Syntax;
 using Microsoft.PowerFx.Types;
 
@@ -122,10 +123,16 @@ sealed class AppChecker
     }
 
     // Arguments vérifiés et convertis comme pour une fonction standard (Text et Boolean acceptés pour Number, vérifié par compile_canvas)
+    // Exécution (runtime) : confiée à l'ICanvasHost sous le nom « composant.fonction »
     sealed class ComponentFunction(string component, string name, DType returns, DType[] parameters, bool behavior)
         : BuiltinFunction(new DPath().Append(new DName(component)), name, name, (_) => name, FunctionCategories.Behavior,
-            returns, 0, parameters.Length, parameters.Length, parameters)
+            returns, 0, parameters.Length, parameters.Length, parameters), IFunctionInvoker
     {
+        public Task<FormulaValue> InvokeAsync(FunctionInvokeInfo info, CancellationToken cancel) =>
+            info.FunctionServices?.GetService(typeof(ICanvasHost)) is ICanvasHost host
+                ? host.InvokeAsync($"{component}.{name}", info.Args, info.ReturnType)
+                : Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Message = $"{component}.{name} : pas de runtime", Kind = ErrorKind.NotSupported }, info.ReturnType));
+
         public override bool IsSelfContained => !behavior;
 
         public override IEnumerable<TexlStrings.StringGetter[]> GetSignatures()

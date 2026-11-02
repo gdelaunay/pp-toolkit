@@ -301,9 +301,13 @@ sealed partial class Runtime : ICanvasHost, ITracer
                 return ok;
             case "SetProperty" when args is [StringValue target, var value]:
                 return await SetPropertyAsync(target.Value, value) is ErrorValue setError ? setError : ok;
+            case "Reset" when args is [ControlRecord { Element.Component: not null } component]:
+                return await ResetComponentAsync(component.Element) is ErrorValue resetError ? resetError : ok;
             case "Reset" when args is [ControlRecord c]:
                 ResetControl(c.Element);
                 return ok;
+            case var call when call.IndexOf('.') is > 0 and var dot:
+                return await CallComponentAsync(call[..dot], call[(dot + 1)..], args, returnType);
             case "SubmitForm" or "NewForm" or "EditForm" or "ViewForm" or "ResetForm" when args is [ControlRecord { Element.Items: "DataSource" } form]:
                 return await FormActionAsync(name, form.Element) is ErrorValue formError ? formError : ok;
             case "Navigate" when args is [ControlRecord { Element.Kind: "screen" } screen, ..]:

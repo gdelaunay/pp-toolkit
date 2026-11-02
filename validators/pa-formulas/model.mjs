@@ -83,9 +83,12 @@ function componentDefinitions(files) {
         const type = COMPONENT_TYPES[p.value?.get?.('DataType')] ?? 'Untyped';
         const params = parameters(p);
         const returns = COMPONENT_TYPES[p.value?.get?.('ReturnType')] ?? 'Untyped';
+        // Valeur par défaut d'une entrée ou corps par défaut d'une fonction de l'instance (runtime : formule de l'instance à défaut)
+        const fallback = p.value?.get?.('Default');
+        const byDefault = typeof fallback === 'string' && fallback.startsWith('=') ? { default: fallback.slice(1) } : {};
         if (kind === 'Input') {
           props[prop] = type;
-          instanceInputs[prop] = { type };
+          instanceInputs[prop] = { type, ...byDefault };
         } else if (kind === 'Output') {
           props[prop] = type;
           definitionInputs[prop] = { type };
@@ -97,10 +100,10 @@ function componentDefinitions(files) {
           definitionInputs[prop] = { type: 'Behavior', params };
         } else if (kind === 'InputFunction') {
           functions[prop] = { returns: type, params, scope: 'definition' };
-          instanceInputs[prop] = { type, params };
+          instanceInputs[prop] = { type, params, ...byDefault };
         } else if (kind === 'Event') {
           functions[prop] = { returns, params, behavior: true, scope: 'definition' };
-          instanceInputs[prop] = { type: 'Behavior', params };
+          instanceInputs[prop] = { type: 'Behavior', params, ...byDefault };
         }
       }
       components.set(keyOf(pair), { props, instanceInputs, definitionInputs, functions });
@@ -219,9 +222,10 @@ export class AppModel {
     let props = {};
     let inputs = {};
     // Instance d'un composant local ou d'une bibliothèque du projet ; sinon : opaque
-    const component = typeName === 'CanvasComponent' ? this.components.get(String(node.get('ComponentName') ?? '')) : null;
+    const componentName = String(node.get('ComponentName') ?? '');
+    const component = typeName === 'CanvasComponent' ? this.components.get(componentName) : null;
     if (component) {
-      this.add(ctx, { name, kind: 'control', control: 'CanvasComponent', parent: parent.name, screen: parent.screen,
+      this.add(ctx, { name, kind: 'control', control: 'CanvasComponent', component: componentName, parent: parent.name, screen: parent.screen,
         itemScope: parent.scope, items: null, props: component.props, functions: component.functions }, node.get('Properties', true), component.instanceInputs);
       return;
     }

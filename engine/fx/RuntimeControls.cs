@@ -53,9 +53,11 @@ sealed partial class Runtime
 
     // ---- Propriétés ----
 
-    // Propriétés calculées (galerie, formulaire, sélection), sinon valeur saisie, formule, entrée qui l'initialise, défaut du catalogue
+    // Propriétés calculées (galerie, formulaire, sélection), sinon valeur saisie, formule, entrée qui l'initialise, défaut du catalogue ;
+    // composant : RuntimeComponents.cs
     public async Task<FormulaValue> PropertyAsync(Element e, string property, FormulaType type)
     {
+        if (await ComponentPropertyAsync(e, property, type) is { } c) return c;
         if (IsGallery(e) && await GalleryPropertyAsync(e, property, type) is { } g) return g;
         if (IsForm(e) && await FormPropertyAsync(e, property, type) is { } f) return f;
         if (e.Control != null && Selections.ContainsKey(e.Control) && property is "Selected" or "SelectedItems" or "SelectedText")
@@ -67,11 +69,14 @@ sealed partial class Runtime
         return FormulaValue.NewBlank(type);
     }
 
-    // Clé d'une valeur saisie : contrôle et propriété, et ligne pour un contrôle de galerie
-    async Task<string> KeyAsync(Element e, string property) =>
-        e.ItemScope is { } scope && _elements.TryGetValue(scope, out var g) && IsGallery(g)
+    // Clé d'une valeur saisie : contrôle et propriété, ligne pour un contrôle de galerie, instance pour un contrôle de composant
+    async Task<string> KeyAsync(Element e, string property)
+    {
+        var key = e.ItemScope is { } scope && _elements.TryGetValue(scope, out var g) && IsGallery(g)
             ? $"{e.Name}.{property}#{await RowAsync(g)}"
             : $"{e.Name}.{property}";
+        return CurrentInstance(e) is { } instance ? $"{instance.Name}/{key}" : key;
+    }
 
     // SetProperty(Ctrl.Prop, v) : valeur saisie, puis OnChange (OnCheck / OnUncheck pour un booléen)
     async Task<FormulaValue> SetPropertyAsync(string target, FormulaValue value)
