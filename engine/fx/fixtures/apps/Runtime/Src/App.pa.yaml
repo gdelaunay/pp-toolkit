@@ -5,4 +5,6 @@ App:
       Titre = "Tâches (" & Total & ")";
     OnStart: |-
       =Set(utilisateur, "Ana");
+      Set(v, {Nom: "x", Age: 3});
+      Set(v, {Nom: "y", Ville: "Brest"});
       ClearCollect(Taches, {Nom: "Écrire", Fait: false}, {Nom: "Relire", Fait: true})

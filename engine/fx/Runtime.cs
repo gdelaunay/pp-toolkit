@@ -45,6 +45,7 @@ sealed partial class Runtime : ICanvasHost, ITracer
         _model = model;
         _types = new AppChecker(model);
         _types.InferTypes();
+        CanvasLibrary.AddRuntimeFunctions(_types.Config);
         _engine = new Engine(_types.Config);
         _elements = model.Elements.Where(e => e.Kind != "test").GroupBy(e => e.Name).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         _namedFormulas = model.Elements.Where(e => e.Kind == "app").SelectMany(e => e.Rules ?? []).Where(r => r.Property == "Formulas").ToList();
@@ -202,7 +203,8 @@ sealed partial class Runtime : ICanvasHost, ITracer
     }
 
     // Réécritures propres à l'exécution : Self et Parent → nom du contrôle ; SetProperty(Ctrl.Prop, v) → SetProperty("Ctrl.Prop", v)
-    // (la cible doit rester un nom, pas une valeur) ; Filter(T, c1, c2) → Filter(T, (c1) && (c2)) (une condition pour le moteur)
+    // (la cible doit rester un nom, pas une valeur) ; Set(v, x) → __Set("v", x) (record aux champs différents accepté, comme Studio) ;
+    // Filter(T, c1, c2) → Filter(T, (c1) && (c2)) (une condition pour le moteur)
     string Rewrite(string text, Element? owner, bool behavior)
     {
         var parse = _engine.Parse(text, Options(behavior));
@@ -215,6 +217,12 @@ sealed partial class Runtime : ICanvasHost, ITracer
             if (owner?.Parent != null) edits.Add((node.GetCompleteSpan(), owner.Parent));
         foreach (var target in visitor.SetPropertyTargets)
             edits.Add((target.GetCompleteSpan(), $"\"{target.Left}.{target.Right.Name.Value}\""));
+        foreach (var (head, variable) in visitor.SetTargets)
+            if (_globals.TryLookupSlot(variable.Ident.Name.Value, out _))
+            {
+                edits.Add((head.Token.Span, "__Set"));
+                edits.Add((variable.GetCompleteSpan(), $"\"{variable.Ident.Name.Value}\""));
+            }
         foreach (var conditions in visitor.FilterConditions)
         {
             var spans = conditions.Select(c => c.GetCompleteSpan()).ToList();
@@ -234,12 +242,15 @@ sealed partial class Runtime : ICanvasHost, ITracer
         public readonly List<ParentNode> Parent = [];
         public readonly List<DottedNameNode> SetPropertyTargets = [];
         public readonly List<TexlNode[]> FilterConditions = [];
+        public readonly List<(Identifier Head, FirstNameNode Variable)> SetTargets = [];
         public override void Visit(SelfNode node) => Self.Add(node);
         public override void Visit(ParentNode node) => Parent.Add(node);
         public override bool PreVisit(CallNode node)
         {
             if (node.Head.Name.Value == "SetProperty" && node.Args.ChildNodes is [DottedNameNode { Left: FirstNameNode } target, ..])
                 SetPropertyTargets.Add(target);
+            if (node.Head.Name.Value == "Set" && node.Head.Namespace.IsRoot && node.Args.ChildNodes is [FirstNameNode variable, _])
+                SetTargets.Add((node.Head, variable));
             if (node.Head.Name.Value == "Filter" && node.Args.ChildNodes.Count > 2)
                 FilterConditions.Add([.. node.Args.ChildNodes.Skip(1)]);
             return true;
@@ -281,6 +292,11 @@ sealed partial class Runtime : ICanvasHost, ITracer
             case "Select" when args is [ControlRecord c, ..]:
                 return await SelectAsync(c.Element, args.Count > 1 && args[1] is NumberValue n ? (int)n.Value : null,
                     args.Count > 2 && args[2] is ControlRecord child ? child.Element : null) is ErrorValue error ? error : ok;
+            case "__Set" when args is [StringValue variable, var value]:
+                if (!_globals.TryLookupSlot(variable.Value, out var slot)) return Error($"Set : {variable.Value} inconnu", returnType);
+                if (value is ErrorValue setValueError) return setValueError;
+                _globalValues.Set(slot, Coerce(value, _globals.GetTypeFromSlot(slot)));
+                return ok;
             case "SetProperty" when args is [StringValue target, var value]:
                 return await SetPropertyAsync(target.Value, value) is ErrorValue setError ? setError : ok;
             case "Reset" when args is [ControlRecord c]:

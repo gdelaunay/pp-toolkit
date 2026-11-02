@@ -45,3 +45,6 @@ Cases:
   - Name: Erreur de OnTestCaseComplete (échec)
     Steps:
       - Assert(true)
+  - Name: Set d'un record aux champs différents
+    Steps:
+      - Assert(v.Nom = "y" && v.Ville = "Brest" && IsBlank(v.Age))

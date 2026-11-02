@@ -118,6 +118,10 @@ static class CanvasLibrary
             config.AddFunction(new CanvasFunction(f.Name, f.Min, f.Max, f.Ret, f.Behavior, f.Args));
     }
 
+    // Fonctions du runtime seulement, cibles des réécritures de Runtime.cs : __Set("v", valeur) (Set aux règles de Studio)
+    public static void AddRuntimeFunctions(PowerFxConfig config) =>
+        config.AddFunction(new CanvasFunction("__Set", 2, 2, Ret.Bool, true, "S*"));
+
     public static readonly RecordType UserRecord = RecordType.Empty()
         .Add("FullName", FormulaType.String).Add("Email", FormulaType.String)
         .Add("Image", FormulaType.String).Add("EntraObjectId", FormulaType.Guid);
