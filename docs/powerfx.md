@@ -230,7 +230,7 @@ Toute règle ajoutée se vérifie avec `compile_canvas` (MCP `canvas-authoring`,
 
 ### Montée de version du moteur
 
-`Krafs.Publicizer` donne accès aux membres internes de `Microsoft.PowerFx.Core` (`TexlFunction`, `DType`, binder), nécessaires aux fonctions canvas, à `Self`/`Parent` et à `Filter`. Après une mise à jour du paquet, vérifier `CanvasEngine.cs` (dérivé de `FilterFunction`), `CanvasLibrary.cs` et `Types.cs`, puis relancer le test de non-régression.
+`Krafs.Publicizer` donne accès, à la compilation, aux membres internes de `Microsoft.PowerFx.Core` (`TexlFunction`, `DType`, binder, `InMemoryTableValue`), nécessaires aux fonctions canvas, à `Self`/`Parent`, à `Filter` et aux tables du runtime, et de `Microsoft.PowerFx.Interpreter` (`LambdaFormulaValue`, pour `DataSourceInfo`). Les DLL restent celles de NuGet (licence MIT), mais ces membres ne sont pas une API stable. Après une mise à jour du paquet, vérifier `CanvasEngine.cs` (dérivé de `FilterFunction`), `CanvasLibrary.cs`, `Types.cs`, `RuntimeData.cs` (`KeyedTable`) et `RuntimeFunctions.cs`, puis relancer les tests de non-régression (`validators/pa-formulas/test.mjs`, `engine/fx/runtime-test.mjs`).
 
 ### Notes
 
