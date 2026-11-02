@@ -43,7 +43,7 @@ Le moteur open source de Microsoft (`Microsoft.PowerFx.Core`) fournit le langage
 Toute l'app est chargée, car une formule peut référencer les contrôles des autres écrans. Seuls les fichiers demandés sont signalés.
 
 - **Éléments** (App, écrans, contrôles) : type, parent, écran, propriétés lisibles et leur type (catalogue `reference/controls/`), texte des formules.
-- **Portée `ThisItem`** : galerie englobante (lignes de `Items`) ou formulaire englobant (lignes de `DataSource`).
+- **Portée `ThisItem`** : galerie englobante (lignes de `Items`) ou formulaire englobant (lignes de `DataSource`) ; pour les `Items` d'une galerie, celle qui l'englobe.
 - **Sources** (`app.msapr` → `References/DataSources.json`, écrit par Studio ; format : [canvas.md](canvas.md#format-corecanvas-datasourcesmjs)) :
   - tables Dataverse (`NativeCDSDataSourceInfo`) : colonnes des métadonnées embarquées, noms d'affichage de Studio (`NativeCDSDataSourceInfoNameMapping`), lookups (nom de navigation), relations 1-N, colonnes image et fichier ;
   - choix (`OptionSetInfo`) : nom dans les formules (« Statut (Projets pp) » ; choix global : son nom d'affichage), valeurs, choix Oui/Non ;
