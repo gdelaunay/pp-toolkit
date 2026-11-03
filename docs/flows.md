@@ -15,6 +15,37 @@ pp flows connectors get <shared_x…>   # opérations d'un connecteur → refere
 
 `--env` choisit l'environnement (défaut : dev). `pp check` affiche aussi l'état des flows. `pp validate --file <flow>.json` (ou son `.json.data.xml`) ne valide que ce flow.
 
+## Écrire un flow
+
+Le JSON de `Workflows/` s'écrit directement (le `.data.xml` ne bouge pas). Références, hors ligne :
+
+| Besoin | Où |
+|---|---|
+| Nom d'un connecteur (`shared_x`) | `reference/flows/connectors.json` |
+| Opérations d'un connecteur : `operationId`, paramètres (chemin aplati, obligatoires, `advanced`), champs de la réponse | `reference/flows/connectors/<nom>.json` (`pp flows connectors get <nom>` s'il manque) |
+| Built-ins (`If`, `Foreach`, `Until`, `Switch`, `Scope`, variables, `Compose`, `ParseJson`, `Select`, `Http`…) : entrées | `reference/flows/builtins.json` |
+| Fonctions d'expression et signatures | `reference/flows/functions.json` |
+
+Syntaxe :
+
+- Actions dans `definition.actions`, indexées par leur nom (`Envoyer_un_mail`, sans espaces), qui sert aux références.
+- Ordre : `runAfter: { "Action_précédente": ["Succeeded"] }` ; `{}` = première action de son niveau. Statuts : `Succeeded`, `Failed`, `Skipped`, `TimedOut` (gestion d'erreur : `["Failed", "TimedOut"]`).
+- Imbrication : `actions` d'un `If`, `Foreach`, `Until`, `Scope` ; `else.actions` d'un `If` ; `cases.<nom>.actions` et `default.actions` d'un `Switch`.
+- Expressions : `"@expr"` (valeur typée), `"texte @{expr}"` (chaîne), `"@@"` (`@` littéral). Chaînes `'…'` (`''` échappe), accès `?['champ']`, pas d'opérateurs (`equals()`, `add()`, `and()`…).
+- Valeurs : `triggerBody()`, `body('Action')`, `outputs('Action')`, `items('Boucle')` dans un `Foreach`, `variables('v')` (`InitializeVariable` à la racine).
+
+```json
+"Condition": {
+  "type": "If",
+  "expression": { "and": [{ "equals": ["@triggerBody()?['statut']", "ok"] }] },
+  "actions": { … },
+  "else": { "actions": { … } },
+  "runAfter": { "Envoyer_un_mail": ["Succeeded"] }
+}
+```
+
+Boucle : écrire → `pp validate --file <flow>.json` → `pp push --activate` → déclencher et lire l'exécution dans le portail. Après une modification dans le designer : `pp pull`.
+
 ## Format
 
 - `properties.connectionReferences` est indexé par une clé locale (le `connectionName` de `inputs.host`) qui pointe vers la référence (`connectionReferenceLogicalName`), décrite dans `connections.yaml`.
