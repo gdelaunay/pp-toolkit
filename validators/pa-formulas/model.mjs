@@ -133,6 +133,7 @@ export class AppModel {
     model.collectEnums();
     model.dataSources = dataSources(appDir);
     model.powerFxV1 = powerFxV1(appDir);
+    model.connectorFiles = connectorFiles(appDir);
     if (model.runtime) model.screens = screensOrder(files);
     return model;
   }
@@ -290,7 +291,8 @@ export class AppModel {
   toJSON() {
     const enums = Object.fromEntries(Object.entries(this.enums).map(([k, v]) => [k, [...v]]));
     return { elements: this.elements, enums, dataSources: this.dataSources.sources, optionSets: this.dataSources.optionSets,
-      booleanOptionSets: this.dataSources.booleanOptionSets, powerFxV1: this.powerFxV1, screens: this.screens };
+      booleanOptionSets: this.dataSources.booleanOptionSets, powerFxV1: this.powerFxV1, screens: this.screens,
+      connectors: this.dataSources.connectors, connectorFiles: this.connectorFiles };
   }
 
   // Position (ligne, colonne) dans le fichier d'un décalage dans le texte de la formule
@@ -372,10 +374,18 @@ function powerFxV1(appDir) {
   }
 }
 
+// Réponses simulées des connecteurs (tests/connectors/*.yaml, sauf « _… ») : chemin relatif à l'app et texte, lus par le moteur
+export function connectorFiles(appDir) {
+  const dir = join(appDir, 'tests', 'connectors');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => /\.ya?ml$/i.test(f) && !f.startsWith('_')).sort()
+    .map((f) => ({ file: `tests/connectors/${f}`, text: readFileSync(join(dir, f), 'utf8') }));
+}
+
 // Sources de données de l'app (app.msapr → References/DataSources.json, au format écrit par Studio).
-// optionValues (données de test) : valeur Dataverse → libellé, par choix
+// optionValues (données de test) : valeur Dataverse → libellé, par choix. connectors : connecteurs d'action et leur WADL
 export function dataSources(appDir) {
-  const result = { sources: [], optionSets: {}, booleanOptionSets: [], optionValues: {} };
+  const result = { sources: [], optionSets: {}, booleanOptionSets: [], optionValues: {}, connectors: [] };
   const msapr = readdirSync(appDir).find((f) => f.endsWith('.msapr'));
   if (!msapr) return result;
   const read = (path) => parseJson(stripBom(readZipEntry(join(appDir, msapr), path)?.toString('utf8')));
@@ -393,6 +403,10 @@ export function dataSources(appDir) {
 
   for (const s of DataSources) {
     if (!s?.Name || s.Type === 'OptionSetInfo' || s.Type === 'ViewInfo') continue;
+    if (s.Type === 'ServiceInfo' && s.WadlMetadata?.WadlXml) {
+      result.connectors.push({ name: s.Name, api: s.ApiId?.split('/').at(-1) ?? s.Name, wadl: s.WadlMetadata.WadlXml });
+      continue;
+    }
     const definition = s.Type === 'NativeCDSDataSourceInfo' ? parseJson(s.TableDefinition) : undefined;
     const meta = parseJson(definition?.EntityMetadata);
     if (!meta?.Attributes) {

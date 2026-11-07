@@ -44,6 +44,8 @@ function build() {
 function exec(input) {
   const dotnet = build();
   const r = spawnSync(dotnet, [dll], { input: JSON.stringify(input), encoding: 'utf8', env: env(dotnet), maxBuffer: 256 * 1024 * 1024 });
+  // 2 : données de test invalides, message complet
+  if (r.status === 2) throw new Error(r.stderr.trim());
   if (r.status !== 0) throw new Error(`moteur Power Fx : ${(r.stderr || r.stdout).trim().split('\n')[0]}`);
   return JSON.parse(r.stdout);
 }

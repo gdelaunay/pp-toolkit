@@ -109,6 +109,29 @@ pptst_titre,pptst_projet
 - colonnes image, fichier et non typées : non prises en charge ;
 - une table, une colonne ou une valeur qui ne correspond pas au schéma arrête l'exécution, avec le fichier, la ligne et la colonne.
 
+### Connecteurs simulés
+
+Les opérations des connecteurs d'action (Office 365 Users, connecteurs personnalisés…) renvoient les réponses de `tests/connectors/*.yaml`, un fichier par connecteur (fichiers commençant par `_` ignorés). Ni envoyés dans le `.msapr` par `sync`, ni touchés par `pull`. Sans cas pour un appel : erreur de la formule, avec ses arguments.
+
+```yaml
+# apps/<App>/tests/connectors/Office365Users.yaml
+Connector: office365users            # nom dans l'app ou de l'API ; défaut : nom du fichier
+Operations:
+  MyProfileV2:                       # un cas, ou une liste de cas
+    Response:
+      displayName: Alice Martin
+      hireDate: 2024-03-01T08:00:00Z
+      businessPhones: [01 02 03 04 05]
+  UserProfileV2:
+    - Args: { id: bob@contoso.com }  # paramètres, obligatoires ou optionnels ; sans Args : tout appel
+      Response: { displayName: Bob Durand }
+    - Error: Utilisateur introuvable # appel refusé : erreur ErrorKind.Network
+  UpdateMyProfile: {}                # opération sans réponse : true
+```
+
+- Premier cas dont les `Args` sont tous égaux aux arguments passés.
+- Vérifié d'après la description du connecteur dans le `.msapr` (WADL) par `pa-formulas`, dès `pp validate`, et au lancement de `pp apps tests run` : connecteur de l'app, opérations et paramètres connus, champs et types de `Response` ; `Response` partielle acceptée (champs absents vides).
+
 ## Identifiants et stabilité
 
 - **Suites et cas** : identifiés dans l'app par un GUID, qui fait le play link (`__PATestSuiteId` / `__PATestCaseId`). `Id` dans le YAML le fixe ; absent, il est **dérivé du nom** (UUID v5 de l'Id de l'app et du nom) : même YAML sur deux machines = mêmes liens. Renommer une suite ou un cas sans `Id` explicite change son GUID ; `pp apps sync` écrit l'`Id` dérivé dans le fichier pour figer le lien.
@@ -128,11 +151,11 @@ AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplet
 - `TestStepsMetadata` : littéral Power Fx contenant un JSON `[{Description, Rule: "StepN", ScreenId: null}]` — les descriptions affichées dans la grille de Test Studio. Studio recopie la formule comme description quand elle est laissée vide, dans la locale de l'éditeur (`;` en français) : `pp apps tests pull` ne reprend pas ces copies dans le YAML, `pp apps sync` les conserve tant que la formule ne change pas et laisse vide la description d'une nouvelle étape qui n'en a pas. Studio l'affiche vide (la colonne Action montre la formule) ; le volet de lecture ne montre alors que le numéro de l'étape.
 - Les noms internes des propriétés globales sont `OnTestStart`, `OnTestComplete`, `OnTestSuiteComplete` (pas de propriété par suite : le panneau « Tester » de Studio est global à l'app, malgré ce que dit la doc).
 - Studio écrit le fichier en CRLF, sans BOM, avec un ordre de `ControlPropertyState` qui lui est propre (reproduit pour des fichiers identiques octet pour octet).
-- Aller-retour vérifié hors ligne par `node scripts/canvas-tests-roundtrip.mjs` : pull → YAML → sync reproduit le sample octet pour octet ; `node scripts/pa-tests-validator-test.mjs` couvre le validateur.
+- Aller-retour vérifié hors ligne par `node scripts/canvas-tests-roundtrip.mjs` : pull → YAML → sync reproduit le sample octet pour octet ; `node scripts/pa-tests-validator-test.mjs` couvre le validateur, `node scripts/pa-formulas-connectors-test.mjs` la vérification des connecteurs.
 
 ## Limites
 
 - **Exécution locale** : limitée à ce que couvre le runtime ([powerfx.md](powerfx.md#limites-de-lexécution)) ; Studio et le play link restent la référence.
 - Les tests ne sont pas extraits en pa.yaml et n'apparaissent pas dans les sources `Src/` : tout passe par le `.msapr`.
 
-Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur), `engine/fx/` (exécution locale : [powerfx.md](powerfx.md#exécution-locale)).
+Code : `core/canvas-tests.mjs` (YAML ↔ JSON), `cli/commands/apps.mjs` (commandes), `validators/pa-tests/` (validateur), `validators/pa-formulas/` (formules, réponses simulées), `engine/fx/` (exécution locale : [powerfx.md](powerfx.md#exécution-locale)).

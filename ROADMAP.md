@@ -5,7 +5,7 @@
 - Cycle pull → validate → pack → push / check.
 - Canvas apps : validation sans Studio, `pp apps new` / `add-table` / `sync`, index des contrôles ([docs/canvas.md](docs/canvas.md)).
 - Bibliothèques de composants : `pp libraries new`, mise à jour des apps qui les importent ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)).
-- Tests Test Studio : `pp apps tests`, exécution locale `pp apps tests run` ([docs/tests.md](docs/tests.md)).
+- Tests Test Studio : `pp apps tests`, exécution locale `pp apps tests run`, connecteurs simulés ([docs/tests.md](docs/tests.md)) ; limites : [docs/powerfx.md](docs/powerfx.md#limites-de-lexécution). Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes/canvas`.
 - Tables Dataverse : `pp tables`, diagramme `pp tables erd` ([docs/tables.md](docs/tables.md)).
 - Vues et formulaires : `pp views`, `pp forms`, dans les deux sens ([docs/views-forms.md](docs/views-forms.md)).
 - Apps model-driven : `pp mda` ([docs/model-apps.md](docs/model-apps.md)).
@@ -15,13 +15,6 @@
 - Flows Power Automate : `pp flows` (création, activation, fiches de connecteurs), validation du JSON et des opérations de connecteur ([docs/flows.md](docs/flows.md)).
 - Projet : `pp init`, `pp status`.
 - Le repo sert aussi de projet de test.
-
-## Test runtime : à compléter
-
-Exécution locale des tests ([docs/powerfx.md](docs/powerfx.md#exécution-locale)) ; reste à couvrir :
-
-- Connecteurs (réponses simulées).
-- Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes/canvas`.
 
 ## Plugins .NET
 

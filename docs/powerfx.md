@@ -47,12 +47,14 @@ Toute l'app est chargée, car une formule peut référencer les contrôles des a
 - **Sources** (`app.msapr` → `References/DataSources.json`, écrit par Studio ; format : [canvas.md](canvas.md#format-corecanvas-datasourcesmjs)) :
   - tables Dataverse (`NativeCDSDataSourceInfo`) : colonnes des métadonnées embarquées, noms d'affichage de Studio (`NativeCDSDataSourceInfoNameMapping`), lookups (nom de navigation), relations 1-N, colonnes image et fichier ;
   - choix (`OptionSetInfo`) : nom dans les formules (« Statut (Projets pp) » ; choix global : son nom d'affichage), valeurs, choix Oui/Non ;
-  - autres sources (connecteurs, Excel…) et thèmes (`ModernThemes.json`) : noms connus, non typés.
+  - connecteurs d'action (`ServiceInfo`, Office 365 Users, connecteurs personnalisés…) : description WADL que Studio enregistre (`WadlMetadata`) ;
+  - autres sources (connecteurs tabulaires, Excel…) et thèmes (`ModernThemes.json`) : noms connus, non typés.
+- **Réponses simulées des connecteurs** : `tests/connectors/*.yaml` ([tests.md](tests.md#connecteurs-simulés)).
 - **Enums** du catalogue des contrôles.
 
 ### Typage (`engine/fx/`, `Microsoft.PowerFx.Core` 1.8.1)
 
-1. Symboles : contrôles et écrans (records de leurs propriétés), `App`, tables, signaux (`Location`, `Connection`, `Host`…), enums, fonctions canvas, fonctions utilisateur de `App.Formulas`.
+1. Symboles : contrôles et écrans (records de leurs propriétés), `App`, tables, signaux (`Location`, `Connection`, `Host`…), enums, fonctions canvas, opérations des connecteurs, fonctions utilisateur de `App.Formulas`.
 2. Inférence, en passes successives jusqu'à stabilité :
    - `Set` → variables globales ;
    - `UpdateContext` et 3e argument de `Navigate` → variables de contexte de l'écran ;
@@ -84,10 +86,13 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 | `engine/fx/AppChecker.cs` | Symboles, inférence, vérification, filtrage des erreurs ; types inférés repris par le runtime |
 | `engine/fx/CanvasEngine.cs` | `Self`/`Parent`, `Filter` à plusieurs conditions (typage) |
 | `engine/fx/CanvasLibrary.cs` | Fonctions canvas (signatures, appel confié à l'hôte `ICanvasHost`), enums canvas, signaux |
+| `engine/fx/Connectors.cs` | WADL d'un connecteur → opérations typées (fonctions dans l'espace de noms du connecteur) |
+| `engine/fx/ConnectorData.cs` | Réponses simulées (`tests/connectors`) : lecture, vérification d'après la WADL |
 | `engine/fx/Types.cs` | Types du catalogue et colonnes Dataverse → types Power Fx |
 | `engine/fx/Model.cs` | Format du JSON échangé : app, tests |
 | `engine/fx/Runtime.cs` | Exécution : état, évaluation des formules, fonctions canvas à effets |
 | `engine/fx/RuntimeControls.cs` | Exécution : contrôles de saisie et de sélection, galeries, formulaires |
+| `engine/fx/RuntimeConnectors.cs` | Exécution : appel d'une opération, réponse simulée |
 | `engine/fx/TestRunner.cs` | Déroulé des suites et cas, rapport |
 | `engine/fx/runtime-test.mjs` | Test du runtime (app `engine/fx/fixtures/apps/Runtime`) |
 
@@ -111,6 +116,8 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 - Relation 1-N employée comme valeur simple (table dans une propriété Text).
 - Record passé là où une table est attendue (`CountRows({a:1})`).
 - Appel d'un connecteur absent de l'app.
+- Connecteurs d'action, d'après leur WADL : opération inconnue, arguments obligatoires (dans l'ordre de la WADL), options du dernier argument record (champ inconnu ou de mauvais type), champ inconnu de la réponse, opération d'écriture (méthode autre que GET) hors propriété d'action.
+- Réponses simulées (`tests/connectors/*.yaml`) : connecteur absent de l'app, opération ou paramètre inconnu, champ inconnu ou de mauvais type dans `Response` ([tests.md](tests.md#connecteurs-simulés)).
 - Erreurs dans les formules nommées de `App.Formulas`.
 - Fonctions utilisateur : appel avec de mauvais arguments, erreur dans le corps (paramètres en portée), corps incompatible avec le type de retour. Fonctions impératives (`Nom(): Void = { … }`) vérifiées comme des propriétés d'action.
 - Types utilisateur (`Personne := Type({Nom: Text})`) : champ inconnu, record incompatible.
@@ -137,7 +144,7 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 Une erreur qui touche un élément non modélisé n'est pas signalée, pour éviter les faux positifs :
 
 - champ non typé (records et tables du catalogue sans structure) ;
-- source non Dataverse, connecteur ajouté à l'app ;
+- source non Dataverse (connecteur tabulaire, Excel…), opération de connecteur à corps binaire (`UpdateMyPhoto`), connecteur sans WADL ;
 - composant d'une bibliothèque absente de `libraries/`, partie non typée d'un composant (voir Limites), contrôle hors catalogue ;
 - variable dont le type n'a pas pu être inféré ;
 - ligne de galerie dont `Items` n'a pas pu être typé.
@@ -199,11 +206,13 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
   - `Defaults(T)` : record de la forme de `T`, avec la valeur par défaut de la colonne d'après le `.msapr` (`DefaultValue` d'un booléen ou d'un Oui/Non, `DefaultFormValue` d'un choix ; non vérifié dans Studio), vide sinon ; clé générée à l'ajout ;
   - `DataSourceInfo(T, info, Colonne)` : `DisplayName`, `Required`, `MaxLength`, `MinValue`, `MaxValue` d'après les métadonnées du `.msapr` ; permissions toujours vraies.
 
+- **Connecteurs d'action** (`RuntimeConnectors.cs`) : réponses simulées de `tests/connectors` ([tests.md](tests.md#connecteurs-simulés)). Réponse lue d'après le type de l'opération (record, table, tableau de valeurs en table à une colonne `Value`, objet non typé) : champs absents vides. Opération sans réponse : `true`. Appel non simulé ou cas `Error` : erreur `ErrorKind.Network` avec son message.
+
   Sans effet : `Copy`, `Download`, `Print`, `Exit`, `SetFocus`, `RequestHide`, `Concurrent`. Les autres fonctions canvas donnent une erreur « non pris en charge par le runtime ».
 
 ### Limites de l'exécution
 
-- Composants de bibliothèque, connecteurs, Dataverse en direct.
+- Composants de bibliothèque, connecteurs tabulaires, appels réels des connecteurs, Dataverse en direct.
 - Contraintes de Dataverse : seule la longueur maximale d'un texte est vérifiée à l'écriture (pas `Required`, `MinValue`, `MaxValue`). `Message` d'une erreur d'écriture propre au runtime, pas celui du serveur.
 - Un `Patch` sur une ligne introuvable réussit sans rien écrire (Studio : erreur) : limite du moteur Power Fx 1.8.1.
 - Recalcul à la lecture : pas de notification de changement (nécessaire pour un rendu : `RecalcEngine`).
@@ -219,7 +228,7 @@ node validators/pa-formulas/test.mjs [-v]
 
 App de test : `validators/pa-formulas/fixtures/apps/Test`. Chaque ligne marquée `attendu` (commentaire `#` en YAML, `//` en Power Fx) doit porter au moins une erreur, les autres aucune. Le `.msapr` est celui d'une app réelle avec trois tables Dataverse (`Projets pp`, `Tâches pp`, `Contacts`). Les dossiers `fixtures` sont exclus de `pp validate`.
 
-Runtime : `node engine/fx/runtime-test.mjs`, sur l'app `engine/fx/fixtures/apps/Runtime` (sources et `tests/*.yaml`, sans `.msapr` : tables en collections). Les cas dont le nom se termine par `(échec)` doivent échouer, les autres réussir.
+Runtime : `node engine/fx/runtime-test.mjs`, sur l'app `engine/fx/fixtures/apps/Runtime` (sources et `tests/*.yaml`, sans `.msapr` : tables en collections). Les cas dont le nom se termine par `(échec)` doivent échouer, les autres réussir. Connecteurs : app `engine/fx/fixtures/apps/Connecteurs` (Office 365 Users, `tests/connectors`) ; validation : `node scripts/pa-formulas-connectors-test.mjs`.
 
 ### Vérification contre Studio
 

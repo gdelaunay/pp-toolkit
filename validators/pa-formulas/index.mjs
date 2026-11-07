@@ -1,7 +1,8 @@
 // Formules des sources canvas (*.pa.yaml), typées par le moteur Power Fx open source (engine/fx, .NET) :
 // noms (contrôles, variables, sources, colonnes), types attendus par les propriétés, fonctions de comportement
 // hors propriétés d'action, arguments. L'app entière est chargée (symboles de tous les écrans) ; seuls les fichiers
-// demandés sont signalés. Ce qui n'est pas modélisé (connecteurs, composants, champs non typés) n'est pas signalé.
+// demandés sont signalés. Ce qui n'est pas modélisé (composants, champs non typés) n'est pas signalé.
+// Connecteurs d'action : opérations typées d'après leur WADL ; réponses simulées (tests/connectors/*.yaml) vérifiées.
 import { checkApp } from '../../engine/fx/index.mjs';
 import { AppModel } from './model.mjs';
 
@@ -13,9 +14,9 @@ function appDirOf(file) {
 
 export default {
   id: 'pa-formulas',
-  description: 'Formules Power Fx des canvas apps : noms, colonnes et types (moteur open source Microsoft)',
+  description: 'Formules Power Fx des canvas apps : noms, colonnes et types (moteur open source Microsoft) ; réponses simulées des connecteurs',
   match: (file) => appDirOf(file) !== null
-    && ((file.endsWith('.pa.yaml') && !file.endsWith('_EditorState.pa.yaml')) || /[\\/]tests[\\/][^\\/]+\.yaml$/.test(file)),
+    && ((file.endsWith('.pa.yaml') && !file.endsWith('_EditorState.pa.yaml')) || /[\\/]tests[\\/](?:connectors[\\/])?[^\\/]+\.ya?ml$/.test(file)),
   run(files) {
     const byApp = Map.groupBy(files, appDirOf);
     const diagnostics = [];
@@ -37,6 +38,12 @@ export default {
         continue;
       }
       for (const d of results) {
+        // Erreur d'un fichier de tests/connectors (chemin relatif à l'app)
+        if (d.file) {
+          const file = targets.find((f) => f.replace(/\\/g, '/').endsWith(`/${d.file}`));
+          if (file) diagnostics.push({ file, line: d.line, severity: 'error', rule: d.code, message: d.message });
+          continue;
+        }
         const rule = model.rules.get(d.rule);
         if (!rule || !wanted.has(rule.file)) continue;
         const { file, line, col } = model.position(d.rule, d.start);

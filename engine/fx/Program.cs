@@ -26,6 +26,12 @@ try
     Console.Out.Write(JsonSerializer.Serialize(new { diagnostics }, Json.Options));
     return 0;
 }
+catch (InvalidDataException e)
+{
+    // Données de test invalides : message complet, sans pile
+    Console.Error.Write(e.Message);
+    return 2;
+}
 catch (Exception e)
 {
     Console.Error.WriteLine(e);

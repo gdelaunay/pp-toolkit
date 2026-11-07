@@ -21,7 +21,12 @@ record AppModel(
     Dictionary<string, List<string>>? OptionSets,
     List<string>? BooleanOptionSets,
     bool PowerFxV1 = false,
-    List<string>? Screens = null);
+    List<string>? Screens = null,
+    List<ConnectorSource>? Connectors = null,
+    List<ConnectorFile>? ConnectorFiles = null);
+
+// Connecteur d'action de l'app (source ServiceInfo du .msapr) : nom dans les formules, API (shared_office365users), WADL
+record ConnectorSource(string Name, string Api, string Wadl);
 
 // App, écran ou contrôle. Props : propriétés lisibles (entrées et sorties) et leur type du catalogue
 // (Text, Number, Boolean, Color, Enum:<nom>, Record, Table…). Control null : type inconnu ou non décrit (composant).
@@ -64,7 +69,8 @@ record DataSource(string Name, string Kind, string? LogicalName, List<Column>? C
 record Column(string Name, string? Display, string Type, List<string>? Targets, string? OptionSet, string? Logical = null,
     bool? Required = null, double? MaxLength = null, double? MinValue = null, double? MaxValue = null, JsonElement? Default = null);
 
-record Diagnostic(string Rule, int Start, int End, string Severity, string Code, string Message);
+// File, Line : erreur d'un fichier de l'app hors formule (tests/connectors), Rule vide
+record Diagnostic(string Rule, int Start, int End, string Severity, string Code, string Message, string? File = null, int? Line = null);
 
 // Tests à exécuter (runtime) : propriétés globales de _app.yaml, suites de tests/*.yaml, données de tests/data
 // (core/canvas-test-data.mjs : lignes par source, choix en libellé, lookup en GUID de la ligne visée), réglages de

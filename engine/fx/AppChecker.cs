@@ -35,6 +35,8 @@ sealed class AppChecker
     readonly HashSet<string> _opaque = new(StringComparer.Ordinal);
     // Choix Oui/Non de Dataverse
     readonly HashSet<string> _booleanSets;
+    // Connecteurs d'action, par nom : opérations typées (Connectors.cs)
+    readonly Dictionary<string, Connector> _connectors = new(StringComparer.Ordinal);
 
     // Inféré au fil des passes ; un nom déclaré sans type connu est différé (erreurs qui en dépendent ignorées)
     readonly Dictionary<string, FormulaType?> _globals = new(StringComparer.Ordinal);
@@ -77,13 +79,23 @@ sealed class AppChecker
         foreach (var e in model.Elements.Where(e => e.Kind == "control" && e.Control == null)) _opaque.Add(e.Name);
 
         CanvasLibrary.AddFunctions(_config, new CanvasEngine(_config));
+        // WADL illisible : connecteur gardé en source opaque, appels non vérifiés
+        foreach (var c in model.Connectors ?? [])
+        {
+            try { _connectors[c.Name] = Wadl.Read(c.Name, c.Api, c.Wadl); }
+            catch (Exception) { _opaque.Add(c.Name); continue; }
+            foreach (var operation in _connectors[c.Name].Operations)
+                try { _config.AddFunction(ConnectorFunction.Create(_connectors[c.Name], operation)); } catch (Exception) { }
+        }
         _engine = new CanvasEngine(_config);
     }
 
     public List<Diagnostic> Run()
     {
         InferTypes();
-        return Verify();
+        var errors = new List<ConnectorDataError>();
+        ConnectorData.Load(_model.ConnectorFiles ?? [], Connectors, errors);
+        return [.. Verify(), .. errors.Select(e => new Diagnostic("", 0, 0, "error", "connectors", e.Message, e.File, e.Line))];
     }
 
     // Fonctions des composants et de l'utilisateur déclarées, types des variables, collections et Items inférés
@@ -97,6 +109,7 @@ sealed class AppChecker
 
     // Pour le runtime (Runtime.cs), après InferTypes
     public PowerFxConfig Config => _config;
+    public IReadOnlyList<Connector> Connectors => [.. _connectors.Values];
     public IReadOnlyDictionary<string, TableType> Tables => _tables;
     public IReadOnlyDictionary<string, FormulaType?> GlobalTypes => _globals;
     public IReadOnlyDictionary<string, FormulaType?> CollectionTypes => _collections;
@@ -563,7 +576,8 @@ sealed class AppChecker
         }
     }
 
-    // Noeuds dont le type n'est pas connu (sources opaques, champs non typés, ligne inconnue) : erreurs qui les touchent ignorées
+    // Noeuds dont le type n'est pas connu (sources opaques, champs non typés, ligne inconnue, opération de connecteur non prise en
+    // charge) : erreurs qui les touchent ignorées
     List<Span> FuzzySpans(TexlNode root, TexlBinding binding, bool unknownRow)
     {
         var visitor = new NodeCollector();
@@ -576,7 +590,8 @@ sealed class AppChecker
                 || (node is FirstNameNode f && (_opaque.Contains(f.Ident.Name.Value) || (unknownRow && type.IsError)))
                 || (node is DottedNameNode d && fuzzy.Contains(d.Left))
                 || (node is CallNode c && !c.Head.Namespace.IsRoot
-                    && (CanvasLibrary.Namespaces.Contains(c.Head.Namespace.Name.Value) || _opaque.Contains(c.Head.Namespace.Name.Value)));
+                    && (CanvasLibrary.Namespaces.Contains(c.Head.Namespace.Name.Value) || _opaque.Contains(c.Head.Namespace.Name.Value)
+                        || _connectors.GetValueOrDefault(c.Head.Namespace.Name.Value)?.Unsupported.Contains(c.Head.Name.Value) == true));
             if (isFuzzy) fuzzy.Add(node);
         }
         return fuzzy.Select(n => n.GetCompleteSpan()).ToList();
