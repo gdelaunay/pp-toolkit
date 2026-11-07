@@ -20,7 +20,7 @@
 
 Exécution locale des tests ([docs/powerfx.md](docs/powerfx.md#exécution-locale)) ; reste à couvrir :
 
-- Connecteurs et Dataverse réel.
+- Connecteurs (réponses simulées).
 - Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes/canvas`.
 
 ## Plugins .NET
@@ -38,4 +38,5 @@ Exécution locale des tests ([docs/powerfx.md](docs/powerfx.md#exécution-locale
 - **Déploiement** : lancer le pipeline Power Platform de la solution, ou au moins ouvrir sa page.
 - **CI** : `pp validate` et `pp check` à chaque PR.
 - **Flows** : YAML d'écriture compilé vers le JSON (si le JSON s'avère pénible), `pp flows run --dry` sur des entrées fictives, complétion dans Zed.
+- **Tests sur DataWorld** : exécuter `pp apps tests run` sur un environnement DataWorld local (`http://localhost:5555`, déjà appelé par `pp data`) au lieu de `tests/data`.
 - Lointain : `pp doc` (Markdown depuis `tables/*.yaml` et les apps), composants PCF, ressources web.
