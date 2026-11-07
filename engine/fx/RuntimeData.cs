@@ -20,7 +20,9 @@ sealed partial class Runtime
         var source = _model.DataSources?.FirstOrDefault(s => s.Name == name && s.Columns != null);
         var rows = source != null && _data.TryGetValue(name, out var r) ? r : [];
         var record = type.ToRecord();
-        return new KeyedTable(record, rows.Select(row => Row(source!, row, record)), source?.PrimaryKey, changes => Reject(source, changes));
+        return new KeyedTable(record, rows.Select(row => Row(source!, row, record)), source?.PrimaryKey, changes => Reject(source, changes),
+            id => "Erreur réseau lors de l'utilisation de la fonction Remove : L'enregistrement spécifié est introuvable."
+                + (source?.LogicalName is { } entity && id is { } g ? $" Réponse du serveur : [{name}] Entity '{entity}' With Id = {g} Does Not Exist" : ""));
     }
 
     // Defaults(T) : record de la forme de T, valeurs par défaut des colonnes d'après le .msapr, vide sinon (clé générée à l'ajout)
@@ -167,7 +169,7 @@ sealed partial class Runtime
 
     // Table en mémoire dont une ligne est retrouvée par sa clé primaire (Patch, Remove, formulaires), sinon par ses champs de
     // valeur simple : la comparaison du moteur, champ à champ, refuse les colonnes Dataverse (image, fichier, relations…)
-    sealed class KeyedTable(RecordType type, IEnumerable<RecordValue> rows, string? key, Func<RecordValue, ErrorValue?> reject)
+    sealed class KeyedTable(RecordType type, IEnumerable<RecordValue> rows, string? key, Func<RecordValue, ErrorValue?> reject, Func<Guid?, string> notFound)
         : InMemoryTableValue(IRContext.NotInSource(type.ToTable()), rows.Select(DValue<RecordValue>.Of))
     {
         string? Key => key != null && Type.ToRecord().FieldNames.Contains(key) ? key : null;
@@ -201,7 +203,11 @@ sealed partial class Runtime
             {
                 var index = IndexOf(record);
                 if (index < 0)
-                    return Task.FromResult(DValue<BooleanValue>.Of(FormulaValue.NewError(new ExpressionError { Kind = ErrorKind.NotFound, Message = "Remove : ligne introuvable" })));
+                    return Task.FromResult(DValue<BooleanValue>.Of(FormulaValue.NewError(new ExpressionError
+                    {
+                        Kind = ErrorKind.NotFound,
+                        Message = notFound(Key is { } k && record.Type.FieldNames.Contains(k) && record.GetField(k) is GuidValue id ? id.Value : null),
+                    })));
                 _sourceMutableIndex.RemoveAt(index);
             }
             return Task.FromResult(DValue<BooleanValue>.Of(FormulaValue.New(true)));
@@ -210,15 +216,16 @@ sealed partial class Runtime
         // Copie faite par le moteur avant une modification : reste une KeyedTable
         public override bool TryShallowCopy(out FormulaValue copy)
         {
-            copy = new KeyedTable(Type.ToRecord(), _sourceMutableIndex.Where(r => r.IsValue).Select(r => r.Value), key, reject);
+            copy = new KeyedTable(Type.ToRecord(), _sourceMutableIndex.Where(r => r.IsValue).Select(r => r.Value), key, reject, notFound);
             return true;
         }
 
-        // Enregistrement de base sans clé (Patch(T, Defaults(T), …)) : ajout de la ligne, comme Dataverse
+        // Enregistrement de base sans clé (Patch(T, Defaults(T), …)) ou ligne introuvable (supprimée, clé inventée) : ajout de la
+        // ligne, avec la clé de l'enregistrement s'il en a une ; Dataverse fait un upsert, sans erreur (vérifié dans Power Apps)
         public override Task<DValue<RecordValue>> PatchCoreAsync(RecordValue baseRecord, RecordValue changeRecord, CancellationToken cancel)
         {
             if (reject(changeRecord) is { } rejected) return Task.FromResult(DValue<RecordValue>.Of(rejected));
-            if (Key is { } k && baseRecord.Type.FieldNames.Contains(k) && baseRecord.GetField(k) is BlankValue)
+            if (Key is { } k && baseRecord.Type.FieldNames.Contains(k) && baseRecord.GetField(k) is BlankValue || IndexOf(baseRecord) < 0)
             {
                 var record = Type.ToRecord();
                 return AppendAsync(FormulaValue.NewRecordFromFields(record, record.FieldNames.Select(n => new NamedValue(n,
