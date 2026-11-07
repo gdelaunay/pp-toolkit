@@ -1,4 +1,4 @@
-// Client minimal de la Web API Dataverse, authentifié par un jeton az
+// Client minimal de la Web API Dataverse, authentifié par un jeton az (sauf adresse locale)
 import tls from 'node:tls';
 import { azToken } from './auth.mjs';
 
@@ -16,11 +16,13 @@ export class DataverseError extends Error {
 // version : celle de la Web API (les sources de données canvas reproduisent des réponses v9.0)
 export async function connect(project, { version = '9.2' } = {}) {
   const base = `${new URL(project.envUrl).origin}/api/data/v${version}/`;
-  const token = await azToken(project.envUrl, project.tenant);
+  // Adresse locale (DataWorld, émulateur) : pas de jeton, comme le runtime canvas
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(project.envUrl).hostname);
+  const token = local ? undefined : await azToken(project.envUrl, project.tenant);
 
   async function request(method, path, { body, solution, mergeLabels, raw, headers: extra } = {}) {
     const headers = {
-      Authorization: `Bearer ${token}`,
+      ...(token && { Authorization: `Bearer ${token}` }),
       Accept: 'application/json',
       'OData-MaxVersion': '4.0',
       'OData-Version': '4.0',
@@ -33,7 +35,7 @@ export async function connect(project, { version = '9.2' } = {}) {
     Object.assign(headers, extra);
 
     // Lien de page suivante (@odata.nextLink) : URL absolue
-    const res = await fetch(path.startsWith('https://') ? path : base + path, { method, headers, body: body && JSON.stringify(body) });
+    const res = await fetch(/^https?:\/\//.test(path) ? path : base + path, { method, headers, body: body && JSON.stringify(body) });
     const text = await res.text();
     const data = text ? JSON.parse(text) : undefined;
     if (!res.ok) throw new DataverseError(res.status, data?.error?.message ?? `${method} ${path} : HTTP ${res.status}`);

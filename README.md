@@ -54,6 +54,8 @@ pp init
 }
 ```
 
+Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp data` l'appelle sans jeton az.
+
 `pac` : compte du profil pac choisi à l'init. Le profil pac actif est global à la machine : chaque commande resélectionne celui du projet s'il en est actif un autre.
 
 ## Commandes

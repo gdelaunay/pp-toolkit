@@ -18,20 +18,28 @@ function defaultColumns(table, ctx) {
 }
 
 // Enregistrements d'une table : { table, columns, rows, more }. Lookups relus avec la valeur qui désigne leur cible
-// (clé alternative d'une colonne, sinon nom principal), comme les attend pp data push.
+// (clé alternative d'une colonne, sinon nom principal), comme les attend pp data push. skipped : lookups écartés.
 export async function readRecords(dv, ctx, name, { filter, top, columns: names } = {}) {
   const tables = tableCache(dv, ctx);
   const table = await tables.find(name);
   if (!table) throw new Error(`Table '${name}' introuvable dans l'environnement.`);
-  const columns = names
+  let columns = names
     ? names.map((n) => findColumn(table, n, ctx) ?? (() => { throw new Error(`Colonne '${n}' inconnue dans ${table.logicalName}.`); })())
     : defaultColumns(table, ctx);
 
+  // Lookup vers une table absente de l'environnement : erreur si la colonne est demandée, sinon colonne écartée
   const lookups = new Map();
+  const skipped = [];
   for (const column of columns.filter((c) => c.type === 'Lookup' && c.target)) {
     const target = await tables.load(column.target);
+    if (!target) {
+      if (names) throw new Error(`Colonne '${column.logicalName}' : table visée '${column.target}' introuvable dans l'environnement.`);
+      skipped.push(column);
+      continue;
+    }
     lookups.set(column, target.columns.get(singleKey(target) ?? target.primaryName).logicalName);
   }
+  columns = columns.filter((c) => !skipped.includes(c));
   const select = [table.primaryId, ...columns.filter((c) => c.type !== 'Lookup').map((c) => c.logicalName), ...[...lookups.keys()].map((c) => `_${c.logicalName}_value`)];
   const expand = [...lookups].map(([c, field]) => `${c.navigation}($select=${field})`);
   let path = `${table.entitySet}?$select=${[...new Set(select)].join(',')}`;
@@ -40,7 +48,7 @@ export async function readRecords(dv, ctx, name, { filter, top, columns: names }
   const max = top ? Number(top) + 1 : Infinity;
   const rows = await dv.getAll(path, { headers: { Prefer: `odata.include-annotations="${FORMATTED}"` }, max });
   const more = rows.length > (top ?? Infinity);
-  return { table, columns, lookups, rows: more ? rows.slice(0, Number(top)) : rows, more };
+  return { table, columns, lookups, skipped, rows: more ? rows.slice(0, Number(top)) : rows, more };
 }
 
 // Valeur relue → valeur écrite dans le fichier (libellés pour les choix, valeur de la cible pour les lookups)

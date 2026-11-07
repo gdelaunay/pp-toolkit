@@ -61,10 +61,16 @@ async function planData(project, args, { yes, destructive }, write) {
   console.log(styleText('green', `\r${done}/${total} requête(s) en ${seconds(start)}.`));
 }
 
+// Lookups écartés par readRecords (table visée absente de l'environnement)
+function warnSkipped({ skipped }) {
+  for (const c of skipped) console.log(styleText('yellow', `Colonne ${c.logicalName} ignorée : table visée '${c.target}' introuvable dans l'environnement.`));
+}
+
 async function pullData(project, [table], options) {
   if (!table) throw new Error('Usage : pp data pull <table> [--filter <odata>] [--top N] [--columns a,b] [--csv]');
   const { dv, ctx } = await connectTo(project);
   const result = await readRecords(dv, ctx, table, query(options));
+  warnSkipped(result);
   const file = pullFile(project, ctx, result, options);
   console.log(`${result.rows.length} enregistrement(s) écrit(s) dans ${relative(project.root, file)}${result.more ? styleText('yellow', ` (limité à --top ${options.top})`) : ''}.`);
   if (/\.ya?ml$/.test(file) && await validate(project, [file])) throw new Error('Fichier écrit invalide : corrige les erreurs ci-dessus.');
@@ -74,6 +80,7 @@ async function queryData(project, [table], options) {
   if (!table) throw new Error('Usage : pp data query <table> [--filter <odata>] [--top N] [--columns a,b]');
   const { dv, ctx } = await connectTo(project);
   const result = await readRecords(dv, ctx, table, { ...query(options), top: options.top ?? 20 });
+  warnSkipped(result);
   console.log();
   console.log(formatTable(result));
   console.log(styleText('gray', `\n${result.rows.length} enregistrement(s)${result.more ? ` (d'autres suivent : --top, --filter)` : ''}`));
