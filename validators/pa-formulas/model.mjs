@@ -126,9 +126,11 @@ export class AppModel {
   static load(appDir, options) {
     const model = new AppModel(appDir, options);
     const files = walk(join(appDir, 'Src')).filter((f) => f.endsWith('.pa.yaml'));
-    // Composants des bibliothèques importées : définitions lues dans libraries/<Lib>/ (copie de l'app dans le .msapr, en JSON)
-    model.components = componentDefinitions([...files, ...libraryComponentFiles(join(appDir, '..', '..', 'libraries'), appDir)]);
-    for (const file of files) model.addFile(file);
+    // Composants des bibliothèques importées : définitions lues dans libraries/<Lib>/ (copie de l'app dans le .msapr, en JSON).
+    // Exécution : leurs définitions s'ajoutent à l'app, comme des composants locaux
+    const libraries = libraryComponentFiles(join(appDir, '..', '..', 'libraries'), files);
+    model.components = componentDefinitions([...files, ...libraries]);
+    for (const file of [...files, ...(model.runtime ? libraries : [])]) model.addFile(file);
     model.addTests();
     model.collectEnums();
     model.dataSources = dataSources(appDir);

@@ -119,7 +119,7 @@ Une bibliothèque est une canvas app de type bibliothèque (`CanvasAppType` 1 da
 Une app qui importe un composant en garde une copie dans son `.msapr` (`msapp/Components/<id>.json`, absente des `.pa.yaml`), liée à la bibliothèque par `LibraryDependencies` (`Properties.json`) ; dans le `.pa.yaml`, l'instance porte `ComponentLibraryUniqueName`. Doc Microsoft : [Component library ALM](https://learn.microsoft.com/power-apps/maker/canvas-apps/component-library-alm).
 
 - **Mise à jour** : une fois la bibliothèque publiée dans Studio et récupérée par `pp pull`, `pp apps sync` recopie sa définition dans les apps qui l'importent, comme le bouton « Mettre à jour » de Studio (définition, copies portées par les instances, modèle, version notée dans `LibraryDependencies`). La copie vient du `.msapr` de la bibliothèque : une modification de ses sources non publiée n'est pas propagée. `pa-libraries` signale une app en retard.
-- **Typage** : `pa-formulas` type les instances d'après les sources de la bibliothèque (`libraries/<Lib>/Src/Components/`). Bibliothèque hors du projet : instances non typées.
+- **Typage et tests** : `pa-formulas` type les instances (repérées par `ComponentLibraryUniqueName`) d'après les sources de la bibliothèque (`libraries/<Lib>/Src/Components/`) ; `pp apps tests run` les exécute d'après ces mêmes sources. Bibliothèque hors du projet : instances non typées, opaques à l'exécution.
 - **Import et retrait** d'un composant dans une app : dans Studio.
 
 Code : `core/canvas-libraries.mjs`.

@@ -158,15 +158,10 @@ export function updateApp(project, appDir) {
   return changes;
 }
 
-// Fichiers .pa.yaml des composants des bibliothèques du projet que l'app importe (typage de leurs instances)
-export function libraryComponentFiles(librariesRoot, appDir) {
-  let deps;
-  try {
-    deps = libraryDependencies(msaprOf(appDir));
-  } catch {
-    return [];
-  }
-  return [...new Set(deps.map((d) => d.LibraryLogicalName))].flatMap((name) => {
+// Fichiers .pa.yaml des composants des bibliothèques du projet dont l'app a des instances (ComponentLibraryUniqueName)
+export function libraryComponentFiles(librariesRoot, files) {
+  const names = new Set(files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^\s*ComponentLibraryUniqueName:\s*['"]?([^'"\s]+)/gm)].map((m) => m[1])));
+  return [...names].flatMap((name) => {
     const dir = join(librariesRoot, name, 'Src', 'Components');
     return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.pa.yaml')).map((f) => join(dir, f)) : [];
   });

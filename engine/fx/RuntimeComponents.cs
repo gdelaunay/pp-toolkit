@@ -1,7 +1,7 @@
-// Composants locaux du runtime. Une formule de la définition (sortie, corps d'OutputFunction ou d'Action, contrôles internes)
+// Composants du runtime : locaux, ou de bibliothèque (définition ajoutée à l'app par validators/pa-formulas/model.mjs). Une formule de la définition (sortie, corps d'OutputFunction ou d'Action, contrôles internes)
 // s'évalue pour une instance : la définition (cmpX.Prop) y désigne l'instance en cours. Entrée : formule de l'instance, sinon
 // Default de la définition. InputFunction et Event : corps sur l'instance. Saisies des contrôles internes : par instance.
-// Composants de bibliothèque : définition absente des sources de l'app, instance opaque.
+// Bibliothèque absente de libraries/ : instance opaque.
 using Microsoft.PowerFx.Types;
 
 namespace PpFx;
