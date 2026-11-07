@@ -35,5 +35,4 @@ Thumbs.db
 .claude/settings.local.json
 desktop.ini
 
-_upstream/canvas-apps/
-_upstream/logic-apps/
+_upstream/
