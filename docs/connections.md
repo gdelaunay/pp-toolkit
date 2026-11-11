@@ -48,3 +48,8 @@ Le connecteur d'une référence existante ne change pas : en changer demande une
 Les connexions sont lues et créées avec la CLI Power Apps (`pa`, dépendance npm du toolkit), connectée par `pa auth login`. Une création demande souvent une connexion dans le navigateur (OAuth).
 
 Une connexion appartient au compte qui l'a créée. Pour activer un flow, son propriétaire doit posséder les connexions de ses références, ou en avoir le partage.
+
+## Périmètre
+
+- Fait : création, mise à jour et suppression (`--destructive`) des références, pull, liaison à une connexion existante ou créée avec `pa` (y compris sous un autre compte).
+- Hors périmètre : changement du connecteur d'une référence existante (nouvelle référence nécessaire), gestion des connexions elles-mêmes (partage, suppression).

@@ -14,7 +14,7 @@ pp validate apps/MonApp/Src/Accueil.pa.yaml   # un fichier (l'app entière est c
 apps/MonApp/Src/Accueil.pa.yaml:16:17: error: lblTitre.X : Le nom n'est pas valide. « lblInconnu » n'est pas reconnu. [pa-formulas/ErrInvalidName]
 ```
 
-Prérequis : SDK .NET 10. `dotnet` est cherché dans le PATH, `DOTNET_ROOT`, `%LOCALAPPDATA%\Microsoft\dotnet` puis `~/.dotnet`. Sans SDK, ou si le moteur ne compile pas, le validateur émet une erreur par app (formules non vérifiées : pack et push bloqués) et les autres validateurs s'exécutent normalement.
+Prérequis : SDK .NET 10. `dotnet` est cherché dans `DOTNET_ROOT`, le PATH, `%LOCALAPPDATA%\Microsoft\dotnet` puis `~/.dotnet` ; une installation n'est retenue que si son SDK sait compiler le moteur (le premier capable l'emporte). Sans SDK, ou si le moteur ne compile pas, le validateur émet une seule erreur (formules non vérifiées : pack et push bloqués), sans la répéter par app ; les autres validateurs s'exécutent normalement.
 
 ## Principe
 
@@ -82,7 +82,7 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 | `validators/pa-formulas/index.mjs` | Validateur : regroupement par app, appel du moteur, positions |
 | `validators/pa-formulas/model.mjs` | Modèle de l'app (YAML, catalogue, `app.msapr`) |
 | `validators/pa-formulas/test.mjs` | Test de non-régression |
-| `engine/fx/index.mjs` | Recherche de dotnet, compilation à la demande (`engine/fx/bin/out`), appel (`checkApp`, `runTests`) |
+| `engine/fx/index.mjs` | Recherche de dotnet, compilation à la demande (`engine/fx/bin/out`), appel (`checkApps`, `runTests`) |
 | `engine/fx/AppChecker.cs` | Symboles, inférence, vérification, filtrage des erreurs ; types inférés repris par le runtime |
 | `engine/fx/CanvasEngine.cs` | `Self`/`Parent`, `Filter` à plusieurs conditions (typage) |
 | `engine/fx/CanvasLibrary.cs` | Fonctions canvas (signatures, appel confié à l'hôte `ICanvasHost`), enums canvas, signaux |

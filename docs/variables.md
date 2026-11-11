@@ -39,3 +39,8 @@ Schéma : `reference/schemas/variables.schema.yaml` (associé à `variables.yaml
 - Le type d'une variable existante ne change pas : en changer demande une nouvelle variable (autre nom).
 - `Secret` : la valeur est la référence du secret Azure Key Vault (`/subscriptions/…/vaults/…/secrets/…`), jamais le secret.
 - Le type source de données (site, liste SharePoint…) n'est pas géré.
+
+## Périmètre
+
+- Fait : définitions (création, mise à jour, suppression avec `--destructive`), valeur de l'environnement ciblé (hors solution), pull.
+- Hors périmètre : changement du type d'une variable existante (nouvelle variable nécessaire), type source de données, valeurs des autres environnements (fournies par l'ALM au déploiement).

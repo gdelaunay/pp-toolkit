@@ -164,6 +164,8 @@ Les références (`Targets`, `GlobalOptionSet`, `KeyAttributes`) visent d'abord 
 
 Relations générées : nommées `<préfixe>_<table>_<colonne>_<cible>` (ex. `pptst_pptache_projet_ppprojet`), `RelationshipSchemaName` pour forcer un autre nom. Relations N:N : `<préfixe>_<table>_<cible>` (ex. `pptst_projet_contact`), `SchemaName` pour forcer un autre nom ; une relation existante est reconnue par son nom, quel que soit le côté qui la déclare.
 
+Propriétés de niveau table : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, OrganizationOwned), `HasActivities`, `HasNotes`, `ChangeTrackingEnabled`, `IsAuditEnabled`, `IsQuickCreateEnabled`, `EntityColor` (tous à false ou vides par défaut), `PrimaryName` (obligatoire ; `RequiredLevel` par défaut ApplicationRequired, `MaxLength` 100), `Keys`, `ManyToMany`.
+
 ## Types de colonnes
 
 | AttributeType | Options | Défauts |
@@ -199,8 +201,6 @@ Communs : `SchemaName`, `DisplayName`, `Description`, `RequiredLevel` (None, Rec
 - Le type du résultat ne peut pas changer (refusé par Dataverse). Une colonne simple ne devient pas colonne formule, ni l'inverse (signalé seulement).
 - `pull` récupère la formule ; une colonne formule sans formule (créée avant `Formula`) est ignorée, avec un message. Sans formule, la solution ne se réimporte plus (`Error while importing Formula fields`) : écrire `Formula` dans le YAML puis `pp tables push`.
 - Dans la solution, les formules sont dans `Entities/<table>/Formulas/<table>-FormulaDefinitions.yaml`.
-
-Tables : `DisplayCollectionName`, `Description`, `OwnershipType` (UserOwned, OrganizationOwned), `HasActivities`, `HasNotes`, `ChangeTrackingEnabled`, `IsAuditEnabled`, `IsQuickCreateEnabled`, `EntityColor` (tous à false ou vides par défaut), `PrimaryName` (obligatoire ; `RequiredLevel` par défaut ApplicationRequired, `MaxLength` 100), `Keys`, `ManyToMany`.
 
 ## Périmètre
 

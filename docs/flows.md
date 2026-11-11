@@ -87,3 +87,8 @@ API utilisée (jeton az pour `https://service.powerapps.com/`) : `GET https://ap
 - Connexions : `connectionName` déclaré, référence présente dans `connections.yaml` (comparée sans préfixe), même connecteur.
 - Flows enfants : flow appelé présent dans la solution.
 - Opérations de connecteur (si `reference/flows/connectors/<nom>.json` existe, sinon une note donne la commande `get`) : `operationId` connu, dépréciée ou interne (warning), paramètres obligatoires présents, aucun paramètre inconnu (avec suggestion), `body('X')?['champ']` présent dans la réponse (warning). Connecteur absent de `connectors.json` et sans fiche : warning.
+
+## Périmètre
+
+- Fait : état des flows, création depuis les modèles (manual, schedule, dataverse), activation après vérification des références, fiches de connecteurs, validation hors ligne, import par `pp push`.
+- Hors périmètre : déclenchement et suivi des exécutions (portail), édition graphique (designer du maker ; les modifications sont récupérées par `pp pull`).
