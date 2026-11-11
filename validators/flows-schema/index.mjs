@@ -52,6 +52,18 @@ const builtinKey = (a) => [`${a.type}/${a.kind}`, a.type].find((k) => loadRefere
 const jsonType = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : Number.isInteger(v) ? 'integer' : typeof v);
 const isExpression = (v) => typeof v === 'string' && v.includes('@');
 
+// Parcours récursif des actions (y compris dans les conteneurs) ; remplit actions et signale les doublons
+function collect(map, path, ancestors, { actions, report }) {
+  if (!map || typeof map !== 'object') return;
+  const siblings = Object.keys(map);
+  for (const [name, action] of Object.entries(map)) {
+    const actionPath = pointer(path, name);
+    if (actions.has(name)) report(actionPath, 'error', 'graph', `action '${name}' en double (les noms sont uniques dans tout le flow)`);
+    actions.set(name, { name, action, path: actionPath, siblings, ancestors });
+    for (const [rel] of containers(action)) collect(rel.reduce((o, k) => o?.[k], action), rel.reduce(pointer, actionPath), [name, ...ancestors], { actions, report });
+  }
+}
+
 function checkFile(file, ctx) {
   const diagnostics = [];
   let doc;
@@ -78,17 +90,7 @@ function checkFile(file, ctx) {
 
   // Inventaire des actions : nom → { action, path, siblings, ancestors (conteneurs englobants, du plus proche au plus lointain) }
   const actions = new Map();
-  function collect(map, path, ancestors) {
-    if (!map || typeof map !== 'object') return;
-    const siblings = Object.keys(map);
-    for (const [name, action] of Object.entries(map)) {
-      const actionPath = pointer(path, name);
-      if (actions.has(name)) report(actionPath, 'error', 'graph', `action '${name}' en double (les noms sont uniques dans tout le flow)`);
-      actions.set(name, { name, action, path: actionPath, siblings, ancestors });
-      for (const [rel] of containers(action)) collect(rel.reduce((o, k) => o?.[k], action), rel.reduce(pointer, actionPath), [name, ...ancestors]);
-    }
-  }
-  collect(definition.actions, pointer(defPath, 'actions'), []);
+  collect(definition.actions, pointer(defPath, 'actions'), [], { actions, report });
 
   // Type, entrées des built-ins, runAfter
   const { builtins, functions } = loadReference();

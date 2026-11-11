@@ -339,6 +339,39 @@ async function lookupRef(target, raw, ctx) {
 
 const refText = (ref) => ref.id ?? [...ref.columns.values()].join(' / ');
 
+// Cible d'un lookup : d'abord un enregistrement des fichiers, sinon l'environnement.
+// units : enregistrements chargés, queries : cache de requêtes dv.getAll, dv : client Web API.
+export async function resolveRef(ref, units, queries, dv) {
+  if (ref.id) return ref.id;
+  const matches = (r) => [...ref.columns].every(([c, v]) => r.values.has(c) && keyText(r.values.get(c)) === keyText(v));
+  const found = units.filter((u) => u.meta.logicalName === ref.target.logicalName).flatMap((u) => u.records).filter(matches);
+  const candidates = found.filter((r, i) => !r.current || found.findIndex((o) => o.current && o.id === r.id) === i);
+  if (candidates.length > 1) throw new Error(`plusieurs enregistrements ${ref.target.logicalName} '${refText(ref)}' dans les fichiers`);
+  if (candidates.length === 1) {
+    if (!candidates[0].located) throw new Error(`${ref.target.logicalName} '${refText(ref)}' : sa clé contient un lookup, le désigner par son Id`);
+    return candidates[0].id;
+  }
+  const filter = [...ref.columns].map(([c, v]) => `${readName(c)} eq ${literal(c, v)}`).join(' and ');
+  const id = `${ref.target.logicalName}|${filter}`;
+  if (!queries.has(id)) queries.set(id, dv.getAll(`${ref.target.entitySet}?$select=${ref.target.primaryId}&$filter=${encodeURIComponent(filter)}&$top=2`));
+  const rows = await queries.get(id);
+  if (!rows.length) throw new Error(`${ref.target.logicalName} '${refText(ref)}' introuvable`);
+  if (rows.length > 1) throw new Error(`plusieurs ${ref.target.logicalName} '${refText(ref)}' : donner une clé`);
+  return rows[0][ref.target.primaryId];
+}
+
+// Résout une colonne lookup d'un enregistrement ; échec marqué (undefined) pour éviter les doubles erreurs.
+export async function resolveLookup(unit, record, column, { tables, ctx, report, resolve }) {
+  const raw = record.lookups.get(column);
+  try {
+    record.lookupIds.set(column, raw === null ? null : await resolve(await lookupRef(await tables.load(column.target), raw, ctx)));
+  } catch (e) {
+    // Échec marqué : pas de nouvelle tentative (ni d'erreur en double), colonne laissée de côté
+    record.lookupIds.set(column, undefined);
+    report.error(unit.file, `enregistrement ${record.label} : ${column.logicalName} : ${e.message}`);
+  }
+}
+
 // destructive : enregistrements des tables visées absents des fichiers supprimés, associations N:N absentes retirées
 export async function plan(dv, files, ctx, { destructive = false } = {}) {
   const errors = [];
@@ -350,37 +383,9 @@ export async function plan(dv, files, ctx, { destructive = false } = {}) {
   const tables = tableCache(dv, ctx);
   const units = await resolveFiles(files, tables, ctx, report);
 
-  // Cible d'un lookup : d'abord un enregistrement des fichiers (créé ou retrouvé par ce push), sinon l'environnement
   const queries = new Map();
-  async function resolveRef(ref) {
-    if (ref.id) return ref.id;
-    const matches = (r) => [...ref.columns].every(([c, v]) => r.values.has(c) && keyText(r.values.get(c)) === keyText(v));
-    const found = units.filter((u) => u.meta.logicalName === ref.target.logicalName).flatMap((u) => u.records).filter(matches);
-    // Un même enregistrement peut figurer dans deux fichiers (YAML et export CSV) : un seul s'il a été retrouvé dans l'environnement
-    const candidates = found.filter((r, i) => !r.current || found.findIndex((o) => o.current && o.id === r.id) === i);
-    if (candidates.length > 1) throw new Error(`plusieurs enregistrements ${ref.target.logicalName} '${refText(ref)}' dans les fichiers`);
-    if (candidates.length === 1) {
-      if (!candidates[0].located) throw new Error(`${ref.target.logicalName} '${refText(ref)}' : sa clé contient un lookup, le désigner par son Id`);
-      return candidates[0].id;
-    }
-    const filter = [...ref.columns].map(([c, v]) => `${readName(c)} eq ${literal(c, v)}`).join(' and ');
-    const id = `${ref.target.logicalName}|${filter}`;
-    if (!queries.has(id)) queries.set(id, dv.getAll(`${ref.target.entitySet}?$select=${ref.target.primaryId}&$filter=${encodeURIComponent(filter)}&$top=2`));
-    const rows = await queries.get(id);
-    if (!rows.length) throw new Error(`${ref.target.logicalName} '${refText(ref)}' introuvable`);
-    if (rows.length > 1) throw new Error(`plusieurs ${ref.target.logicalName} '${refText(ref)}' : donner une clé`);
-    return rows[0][ref.target.primaryId];
-  }
-  async function resolveLookup(unit, record, column) {
-    const raw = record.lookups.get(column);
-    try {
-      record.lookupIds.set(column, raw === null ? null : await resolveRef(await lookupRef(await tables.load(column.target), raw, ctx)));
-    } catch (e) {
-      // Échec marqué : pas de nouvelle tentative (ni d'erreur en double), colonne laissée de côté
-      record.lookupIds.set(column, undefined);
-      report.error(unit.file, `enregistrement ${record.label} : ${column.logicalName} : ${e.message}`);
-    }
-  }
+  const resolve = (ref) => resolveRef(ref, units, queries, dv);
+  const resolveCol = (unit, record, column) => resolveLookup(unit, record, column, { tables, ctx, report, resolve });
 
   // 1. Enregistrements existants, par Id ou par la clé. Les tables dont la clé contient un lookup passent après
   // les autres : ce lookup peut viser un enregistrement des fichiers, qui doit être retrouvé avant.
@@ -390,7 +395,7 @@ export async function plan(dv, files, ctx, { destructive = false } = {}) {
     unit.select = [...new Set([...key, ...unit.records.flatMap((r) => [...r.values.keys(), ...r.lookups.keys()])].map(readName))];
     for (const record of unit.records) {
       record.lookupIds = new Map();
-      for (const column of key.filter((c) => c.type === 'Lookup' && record.lookups.has(c))) await resolveLookup(unit, record, column);
+      for (const column of key.filter((c) => c.type === 'Lookup' && record.lookups.has(c))) await resolveCol(unit, record, column);
     }
     const keyValue = (record, column) => (column.type === 'Lookup' ? record.lookupIds.get(column) : record.values.get(column));
     const byId = unit.records.filter((r) => r.id);
@@ -419,7 +424,7 @@ export async function plan(dv, files, ctx, { destructive = false } = {}) {
   // 2. Autres lookups, relations N:N (seulement les associations absentes)
   for (const unit of units) {
     for (const record of unit.records) {
-      for (const column of record.lookups.keys()) if (!record.lookupIds.has(column)) await resolveLookup(unit, record, column);
+      for (const column of record.lookups.keys()) if (!record.lookupIds.has(column)) await resolveCol(unit, record, column);
       record.associations = [];
       record.dissociations = [];
       for (const [name, list] of Object.entries(record.manyToMany ?? {})) {
@@ -433,7 +438,7 @@ export async function plan(dv, files, ctx, { destructive = false } = {}) {
           const wanted = new Set();
           for (const raw of [list].flat()) {
             const ref = await lookupRef(relation.target, raw, ctx);
-            const id = await resolveRef(ref);
+            const id = await resolve(ref);
             wanted.add(id);
             if (!existing.has(id)) record.associations.push({ relation, ref, id });
           }
