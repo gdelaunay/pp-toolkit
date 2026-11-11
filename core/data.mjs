@@ -6,10 +6,10 @@ import { basename, extname, join, resolve } from 'node:path';
 import { parse } from 'yaml';
 import { parseCsv } from './csv.mjs';
 import { naming, quote } from './tables.mjs';
+import { parallel } from './parallel.mjs';
 
 const CRM = 'Microsoft.Dynamics.CRM.';
 export const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PARALLEL = 8;
 
 // Fichiers en _ ignorés (ex. _exemple.yaml copié par pp init) : validés, jamais poussés.
 // only : fichiers donnés en argument (pp data push data/Projet.yaml)
@@ -227,23 +227,6 @@ function display(column, value, ctx) {
   return String(value).split(',').map(label).join(', ');
 }
 const targetText = (raw) => (raw === null ? '∅' : typeof raw === 'object' ? Object.values(raw).join(' / ') : String(raw));
-
-async function parallel(items, run) {
-  const queue = [...items];
-  let failure;
-  const worker = async () => {
-    while (queue.length && !failure) {
-      const item = queue.shift();
-      try {
-        await run(item);
-      } catch (e) {
-        failure ??= e;
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: PARALLEL }, worker));
-  if (failure) throw failure;
-}
 
 // Enregistrements d'une table qui vérifient l'un des filtres (par paquets, pour rester sous la limite d'URL)
 async function queryByFilters(dv, table, filters, select) {

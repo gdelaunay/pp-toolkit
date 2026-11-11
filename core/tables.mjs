@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { checkFormulas } from './formula-columns.mjs';
 import { languageCode, lcid } from './languages.mjs';
+import { parallel } from './parallel.mjs';
 
 const CRM = 'Microsoft.Dynamics.CRM.';
 
@@ -413,17 +414,18 @@ export async function readTable(dv, logicalName, yamlTypes = []) {
 
 // État actuel dans l'environnement des tables et choix du YAML
 export async function readEnvironment(dv, model) {
+  // Lectures en parallèle (pool de 8) : une table / un choix par worker. Les écritures du push restent séquentielles.
   const tables = new Map();
-  for (const table of model.tables) {
+  await parallel(model.tables, async (table) => {
     const found = await readTable(dv, table.logicalName, table.attributes.map((a) => a.spec.AttributeType));
     if (found) tables.set(table.logicalName, found);
-  }
+  });
   const optionSets = new Map();
   const referenced = new Set([...model.optionSets.map((o) => o.name), ...model.tables.flatMap((t) => t.attributes.map((a) => a.optionSet).filter(Boolean))]);
-  for (const name of referenced) {
+  await parallel(referenced, async (name) => {
     const found = await dv.find(`GlobalOptionSetDefinitions(Name=${quote(name)})`);
     if (found) optionSets.set(name, found);
-  }
+  });
   return { tables, optionSets };
 }
 
