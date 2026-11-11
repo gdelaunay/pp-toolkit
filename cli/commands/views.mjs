@@ -2,7 +2,7 @@
 import { relative } from 'node:path';
 import { styleText } from 'node:util';
 import { connect } from '../../core/dataverse.mjs';
-import { confirm } from '../../core/prompt.mjs';
+import { confirmApply } from '../../core/prompt.mjs';
 import { solutionContext } from '../../core/tables.mjs';
 import { plan, publish, readEnvironment, readSpecs, specFiles } from '../../core/views-forms.mjs';
 import { pull } from '../../core/views-forms-pull.mjs';
@@ -34,10 +34,7 @@ export async function run(kind, project, { args, yes, destructive }) {
   if (errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
   if (action !== 'push' || !steps.length) return;
 
-  if (!yes) {
-    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
-    if (!(await confirm('\nAppliquer ces changements ?', 'n'))) return;
-  }
+  if (!(await confirmApply('\nAppliquer ces changements ?', { yes }))) return;
   console.log();
   for (const [i, step] of steps.entries()) {
     process.stdout.write(`[${i + 1}/${steps.length}] ${step.label}… `);
@@ -79,10 +76,9 @@ Connexion à ${project.envUrl}…`));
   // Absent de l'environnement : supprimé dans le maker, ou ajouté au YAML sans push
   const removals = changes.filter((c) => c.op === '-').length;
   if (removals && !yes) {
-    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
     console.log(styleText('yellow', `
 ${removals} élément(s) absent(s) de l'environnement seront retirés du YAML. S'ils ont été ajoutés au YAML sans \`pp ${kind} push\`, ils seront perdus.`));
-    if (!(await confirm('Écrire ces changements ?', 'n'))) return;
+    if (!(await confirmApply('Écrire ces changements ?', { yes }))) return;
   }
   const written = write();
   console.log(`

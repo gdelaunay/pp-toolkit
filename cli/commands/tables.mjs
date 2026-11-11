@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { styleText } from 'node:util';
 import { connect } from '../../core/dataverse.mjs';
-import { confirm } from '../../core/prompt.mjs';
+import { confirmApply } from '../../core/prompt.mjs';
 import { plan, publish, readSpecs, resolveSpecs, solutionContext, specFiles } from '../../core/tables.mjs';
 import { erd } from '../../core/tables-erd.mjs';
 import { pull } from '../../core/tables-pull.mjs';
@@ -55,12 +55,9 @@ function show({ steps, warnings, errors }) {
 }
 
 async function pushTables(project, dv, { steps, touched }, { yes }) {
-  if (!yes) {
-    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
-    const removals = steps.filter((s) => s.op === '-').length;
-    if (removals) console.log(styleText('red', `\n${removals} suppression(s) : les données des colonnes supprimées ou recréées sont perdues.`));
-    if (!(await confirm('\nAppliquer ces changements ?', 'n'))) return;
-  }
+  const removals = steps.filter((s) => s.op === '-').length;
+  if (!yes && removals) console.log(styleText('red', `\n${removals} suppression(s) : les données des colonnes supprimées ou recréées sont perdues.`));
+  if (!(await confirmApply('\nAppliquer ces changements ?', { yes }))) return;
   console.log();
   const total = Date.now();
   for (const [i, step] of steps.entries()) {
@@ -99,9 +96,8 @@ async function pullTables(project, requested, { yes }) {
   // Un élément absent de l'environnement peut aussi avoir été ajouté au YAML sans push : confirmation avant de le retirer
   const removals = changes.filter((c) => c.op === '-').length;
   if (removals && !yes) {
-    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
     console.log(styleText('yellow', `\n${removals} élément(s) absent(s) de l'environnement seront retirés du YAML. S'ils ont été ajoutés au YAML sans \`pp tables push\`, ils seront perdus.`));
-    if (!(await confirm('Écrire ces changements ?', 'n'))) return;
+    if (!(await confirmApply('Écrire ces changements ?', { yes }))) return;
   }
   const files = write();
   console.log(`\n${changes.length} changement(s) dans ${files.length} fichier(s).`);

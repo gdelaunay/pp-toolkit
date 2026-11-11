@@ -3,7 +3,7 @@ import { relative } from 'node:path';
 import { styleText } from 'node:util';
 import { connect } from '../../core/dataverse.mjs';
 import { plan, publish, readEnvironment, readSpecs, specFiles, validateApps } from '../../core/model-apps.mjs';
-import { confirm } from '../../core/prompt.mjs';
+import { confirmApply } from '../../core/prompt.mjs';
 import { solutionContext } from '../../core/tables.mjs';
 import { validate } from '../../validators/index.mjs';
 
@@ -31,10 +31,7 @@ export default async function mda(project, { args, yes, destructive }) {
   if (errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
   if (action !== 'push' || !steps.length) return;
 
-  if (!yes) {
-    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
-    if (!(await confirm('\nAppliquer ces changements ?', 'n'))) return;
-  }
+  if (!(await confirmApply('\nAppliquer ces changements ?', { yes }))) return;
   console.log();
   for (const [i, step] of steps.entries()) {
     process.stdout.write(`[${i + 1}/${steps.length}] ${step.label}… `);

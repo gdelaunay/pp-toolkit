@@ -4,7 +4,7 @@ import { styleText } from 'node:util';
 import { connect } from '../../core/dataverse.mjs';
 import { dataFiles, plan, push, readDataFile } from '../../core/data.mjs';
 import { formatTable, pullFile, readRecords } from '../../core/data-pull.mjs';
-import { confirm } from '../../core/prompt.mjs';
+import { confirmApply } from '../../core/prompt.mjs';
 import { solutionContext } from '../../core/tables.mjs';
 import { validate } from '../../validators/index.mjs';
 
@@ -43,12 +43,9 @@ async function planData(project, args, { yes, destructive }, write) {
   if (result.errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
   if (!write || !result.phases.length) return;
 
-  if (!yes) {
-    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
-    const removals = result.summary.flatMap((s) => s.lines).filter((l) => l.op === '-').length;
-    if (removals) console.log(styleText('red', `\n${removals} suppression(s) dans ${project.envUrl} (${project.env}), cascades comprises : définitives.`));
-    if (!(await confirm(`\nÉcrire ces données dans ${project.envUrl} (${project.env}) ?`, 'n'))) return;
-  }
+  const removals = result.summary.flatMap((s) => s.lines).filter((l) => l.op === '-').length;
+  if (!yes && removals) console.log(styleText('red', `\n${removals} suppression(s) dans ${project.envUrl} (${project.env}), cascades comprises : définitives.`));
+  if (!(await confirmApply(`\nÉcrire ces données dans ${project.envUrl} (${project.env}) ?`, { yes }))) return;
   const total = result.phases.flat().length;
   const start = Date.now();
   let done = 0;

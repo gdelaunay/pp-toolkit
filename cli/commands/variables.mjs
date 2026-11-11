@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { relative } from 'node:path';
 import { styleText } from 'node:util';
 import { connect } from '../../core/dataverse.mjs';
-import { confirm } from '../../core/prompt.mjs';
+import { confirmApply } from '../../core/prompt.mjs';
 import { solutionContext } from '../../core/tables.mjs';
 import { envVariables, plan, pull, readSpec, resolveSpec } from '../../core/variables.mjs';
 import { validate } from '../../validators/index.mjs';
@@ -32,10 +32,7 @@ async function planOrPush(project, { push, yes, destructive }) {
   if (errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
   if (!push || !steps.length) return;
 
-  if (!yes) {
-    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
-    if (!(await confirm('\nAppliquer ces changements ?', 'n'))) return;
-  }
+  if (!(await confirmApply('\nAppliquer ces changements ?', { yes }))) return;
   for (const [i, step] of steps.entries()) {
     process.stdout.write(`[${i + 1}/${steps.length}] ${step.label}… `);
     try {
@@ -57,9 +54,8 @@ async function pullVars(project, { yes }) {
   if (!changes.length) return console.log(styleText('green', 'Rien à faire : variables.yaml est à jour.'));
   const removals = changes.filter((c) => c.op === '-').length;
   if (removals && !yes) {
-    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
     console.log(styleText('yellow', `\n${removals} variable(s) absente(s) de la solution seront retirées du YAML. Si elles y ont été ajoutées sans \`pp variables push\`, elles seront perdues.`));
-    if (!(await confirm('Écrire ces changements ?', 'n'))) return;
+    if (!(await confirmApply('Écrire ces changements ?', { yes }))) return;
   }
   const { schemaErrors } = await import('../../validators/variables-schema/index.mjs');
   const invalid = schemaErrors(data);

@@ -6,7 +6,7 @@ import { styleText } from 'node:util';
 import { connectorName, envReferences, environmentId, linkState, plan, pull, readSpec, resolveSpec } from '../../core/connections.mjs';
 import { connect } from '../../core/dataverse.mjs';
 import { pa, paAccount, paConnections, paCreateConnection, paInteractive } from '../../core/pa.mjs';
-import { choose, closePrompt, confirm } from '../../core/prompt.mjs';
+import { choose, closePrompt, confirm, confirmApply } from '../../core/prompt.mjs';
 import { naming, solutionContext } from '../../core/tables.mjs';
 import { validate } from '../../validators/index.mjs';
 
@@ -55,10 +55,7 @@ async function planOrPush(project, { push, yes, destructive }) {
   if (errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
 
   if (push && steps.length) {
-    if (!yes) {
-      if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
-      if (!(await confirm('\nAppliquer ces changements ?', 'n'))) return;
-    }
+    if (!(await confirmApply('\nAppliquer ces changements ?', { yes }))) return;
     for (const [i, step] of steps.entries()) {
       process.stdout.write(`[${i + 1}/${steps.length}] ${step.label}… `);
       try {
@@ -86,9 +83,8 @@ async function pullRefs(project, { yes }) {
   if (!changes.length) return console.log(styleText('green', 'Rien à faire : connections.yaml est à jour.'));
   const removals = changes.filter((c) => c.op === '-').length;
   if (removals && !yes) {
-    if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
     console.log(styleText('yellow', `\n${removals} référence(s) absente(s) de la solution seront retirées du YAML. Si elles y ont été ajoutées sans \`pp connections push\`, elles seront perdues.`));
-    if (!(await confirm('Écrire ces changements ?', 'n'))) return;
+    if (!(await confirmApply('Écrire ces changements ?', { yes }))) return;
   }
   const { schemaErrors } = await import('../../validators/connections-schema/index.mjs');
   const invalid = schemaErrors(data);

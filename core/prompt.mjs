@@ -22,6 +22,14 @@ export async function confirm(question, fallback = 'o') {
   return (await ask(`${question} (o/n)`, fallback)).toLowerCase() === 'o';
 }
 
+// Confirmation d'une écriture (push / pull) : --yes passe outre ; hors terminal, erreur plutôt qu'un
+// blocage (CI). Renvoie true pour appliquer, false si l'utilisateur refuse.
+export async function confirmApply(question, { yes } = {}) {
+  if (yes) return true;
+  if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
+  return confirm(question, 'n');
+}
+
 export async function choose(question, items, label) {
   items.forEach((item, i) => console.log(`  ${i + 1}. ${label(item)}`));
   const n = Number(await ask(question));
