@@ -2,11 +2,12 @@
 // L'outil peut vivre ailleurs (sous-module .pp/, install globale) : rien ici ne dépend de son emplacement.
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { stripBom } from './fs.mjs';
 
 export const CONFIG_FILE = 'pp.config.json';
 
 // pp.config.json, BOM toléré (fichier enregistré par PowerShell 5 ou le Bloc-notes)
-export const readConfig = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+export const readConfig = (file) => JSON.parse(stripBom(readFileSync(file, 'utf8')));
 
 // Racine explicite (--root), sinon on remonte depuis le dossier courant jusqu'au pp.config.json
 export function findProjectRoot(explicit) {

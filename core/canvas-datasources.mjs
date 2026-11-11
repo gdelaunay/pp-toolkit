@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { readZipEntry, writeZipEntry } from './zip.mjs';
+import { stripBom } from './fs.mjs';
 
 export const DATASET = 'default.cds';
 
@@ -217,7 +218,7 @@ export function msaprOf(appDir) {
 // Toutes les sources du .msapr (tableau DataSources) ; tablesIn : tables Dataverse [{ name, logicalName }]
 export function readSources(msapr) {
   const entry = readZipEntry(msapr, SOURCES);
-  return entry ? JSON.parse(entry.toString('utf8').replace(/^﻿/, '')).DataSources ?? [] : [];
+  return entry ? JSON.parse(stripBom(entry.toString('utf8'))).DataSources ?? [] : [];
 }
 
 export const tablesIn = (dataSources) => dataSources.filter((s) => s.Type === 'NativeCDSDataSourceInfo')

@@ -7,8 +7,9 @@ import { join } from 'node:path';
 import { msaprOf } from './canvas-datasources.mjs';
 import { solutionSrc } from './solution.mjs';
 import { ZipArchive } from './zip.mjs';
+import { stripBom } from './fs.mjs';
 
-const jsonOf = (archive, entry) => JSON.parse(archive.read(entry).toString('utf8').replace(/^\uFEFF/, ''));
+const jsonOf = (archive, entry) => JSON.parse(stripBom(archive.read(entry).toString('utf8')));
 const writeOf = (archive, entry, value) => archive.write(entry, Buffer.from(JSON.stringify(value, null, 2)));
 const depsOf = (archive) => {
   const deps = jsonOf(archive, 'Properties.json').LibraryDependencies;

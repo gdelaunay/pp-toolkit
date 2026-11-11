@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { isMap, isSeq, isScalar } from 'yaml';
 import { parseYaml } from '../../core/yaml-schema.mjs';
-import { walk } from '../../core/fs.mjs';
+import { stripBom, walk } from '../../core/fs.mjs';
 import { ZipArchive } from '../../core/zip.mjs';
 import { readProperties } from '../../core/canvas-settings.mjs';
 import { libraryComponentFiles } from '../../core/canvas-libraries.mjs';
@@ -331,8 +331,6 @@ function parseJson(text) {
     return undefined;
   }
 }
-
-const stripBom = (text) => (text?.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
 
 function columnType(a) {
   const typeName = a.AttributeTypeName?.Value ?? '';

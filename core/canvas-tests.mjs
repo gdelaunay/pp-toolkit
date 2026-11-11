@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { basename, join } from 'node:path';
 import { parse, parseDocument, stringify } from 'yaml';
 import { readZipEntry, upsertZipEntry, zipEntryNames } from './zip.mjs';
+import { stripBom } from './fs.mjs';
 
 export const TESTS_DIR = 'tests';
 const APP_FILE = '_app.yaml';
@@ -232,7 +233,7 @@ export function declaredAppTests(appDir) {
 export function readAppTests(msapr) {
   const entry = zipEntryNames(msapr).map((n) => n.replace(/\\/g, '/')).find((n) => /^msapp\/AppTests\/[^/]+\.json$/i.test(n));
   if (!entry) return undefined;
-  return { entry, json: JSON.parse(readZipEntry(msapr, entry).toString('utf8').replace(/^\uFEFF/, '')) };
+  return { entry, json: JSON.parse(stripBom(readZipEntry(msapr, entry).toString('utf8'))) };
 }
 
 // Dernier ControlUniqueId utilisé dans les Controls/*.json du .msapr (les nœuds de test suivent la même numérotation)
@@ -246,7 +247,7 @@ function controlIdSeed(msapr) {
       if (Number.isInteger(id) && id > max) max = id;
       (n.Children ?? []).forEach(seen);
     };
-    try { seen(JSON.parse(readZipEntry(msapr, path).toString('utf8').replace(/^\uFEFF/, '')).TopParent); } catch { /* entrée illisible : ignorée */ }
+    try { seen(JSON.parse(stripBom(readZipEntry(msapr, path).toString('utf8'))).TopParent); } catch { /* entrée illisible : ignorée */ }
   }
   return max;
 }
@@ -344,7 +345,7 @@ const idOf = (n) => Number(n.ControlUniqueId) || 0;
 // Id de l'app (Properties.json) : espace de noms des GUID dérivés, stable même si le dossier est renommé
 export function appNamespace(msapr) {
   try {
-    const id = JSON.parse(readZipEntry(msapr, 'msapp/Properties.json').toString('utf8').replace(/^\uFEFF/, '')).Id;
+    const id = JSON.parse(stripBom(readZipEntry(msapr, 'msapp/Properties.json').toString('utf8'))).Id;
     if (typeof id === 'string' && id) return id;
   } catch { /* Properties.json absent ou illisible */ }
   return basename(msapr);

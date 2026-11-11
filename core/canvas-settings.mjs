@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { readZipEntry, ZipArchive } from './zip.mjs';
+import { stripBom } from './fs.mjs';
 
 export const SETTINGS = 'settings.yaml';
 const PROPERTIES = 'msapp/Properties.json';
@@ -143,7 +144,7 @@ function checkValue(path, setting, value, fail) {
 }
 
 export function readProperties(msapr) {
-  return JSON.parse(readZipEntry(msapr, PROPERTIES).toString('utf8').replace(/^﻿/, ''));
+  return JSON.parse(stripBom(readZipEntry(msapr, PROPERTIES).toString('utf8')));
 }
 
 // Réglages dont la valeur du .msapr diffère : [{ section, name, from, to }]
@@ -171,7 +172,7 @@ export function dependencyErrors(properties) {
 // Une seule archive ouverte : Properties.json et Header.json sont écrits ensemble, un seul flush.
 export function applySettings(msapr, declared) {
   const archive = ZipArchive.open(msapr);
-  const before = JSON.parse(archive.read(PROPERTIES).toString('utf8').replace(/^\uFEFF/, ''));
+  const before = JSON.parse(stripBom(archive.read(PROPERTIES).toString('utf8')));
   const changes = settingsDiff(before, declared);
   if (!changes.length) return changes;
   const properties = resolve(before, declared);
@@ -180,7 +181,7 @@ export function applySettings(msapr, declared) {
   archive.write(PROPERTIES, Buffer.from(JSON.stringify(properties, null, 2)));
   const headed = declared.filter(({ setting }) => setting.header);
   if (headed.length) {
-    const header = JSON.parse(archive.read(HEADER).toString('utf8').replace(/^\uFEFF/, ''));
+    const header = JSON.parse(stripBom(archive.read(HEADER).toString('utf8')));
     for (const { setting, value } of headed) setting.header(header, value);
     archive.write(HEADER, Buffer.from(JSON.stringify(header)));
   }

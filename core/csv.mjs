@@ -1,4 +1,5 @@
 // CSV de l'import / export natif du maker : RFC 4180 (guillemets doublés, sauts de ligne dans les guillemets), UTF-8 avec ou sans BOM
+import { stripBom } from './fs.mjs';
 
 // Séparateur détecté sur la ligne d'en-tête : `,` (export du maker) ou `;` (Excel en français)
 function separatorOf(text) {
@@ -8,7 +9,7 @@ function separatorOf(text) {
 
 // Lignes de cellules, avec le numéro de ligne (1 = en-tête) de chacune
 export function parseCsv(text) {
-  text = text.replace(/^﻿/, '');
+  text = stripBom(text);
   const sep = separatorOf(text);
   const rows = [];
   let row = [];

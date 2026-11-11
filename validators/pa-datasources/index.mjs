@@ -7,12 +7,13 @@ import { dirname, join } from 'node:path';
 import { declaredTables, DECLARATION } from '../../core/canvas-datasources.mjs';
 import { specFiles, readSpecs } from '../../core/tables.mjs';
 import { readZipEntry } from '../../core/zip.mjs';
+import { stripBom } from '../../core/fs.mjs';
 
 // Sources Dataverse d'une app : [{ name, logicalName, custom }]. ObjectTypeCode ≥ 10000 : table personnalisée
 export function dataverseSources(file) {
   const entry = readZipEntry(file, 'References/DataSources.json');
   if (!entry) return [];
-  const { DataSources = [] } = JSON.parse(entry.toString('utf8').replace(/^﻿/, ''));
+  const { DataSources = [] } = JSON.parse(stripBom(entry.toString('utf8')));
   return DataSources.filter((s) => s.Type === 'NativeCDSDataSourceInfo').map((s) => {
     let code;
     try {
