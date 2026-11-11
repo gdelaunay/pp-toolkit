@@ -9,8 +9,7 @@ import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSour
 import { libraryDependencies, libraryDirs, updateApp } from '../../core/canvas-libraries.mjs';
 import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
 import { testData } from '../../core/canvas-test-data.mjs';
-import { applyTests, caseId, declaredAppTests, declaredRuntime, declaredTests, persistIds, readAppTests, suiteId, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
-import { appNamespace } from '../../core/canvas-tests.mjs';
+import { applyTests, appNamespace, caseId, declaredAppTests, declaredRuntime, declaredTests, persistIds, readAppTests, suiteId, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
 import { runTests } from '../../engine/fx/index.mjs';
 import { AppModel } from '../../validators/pa-formulas/model.mjs';
 import { connect } from '../../core/dataverse.mjs';
@@ -75,7 +74,8 @@ async function syncApp(project, ctx, dir, { yes, refresh }) {
 }
 
 // Écrit settings.yaml dans le .msapr, et l'affichage dans les Tags du meta.xml de la solution ; affiche les réglages changés
-function syncSettings(project, dir) {  const declared = declaredSettings(dir);
+function syncSettings(project, dir) {
+  const declared = declaredSettings(dir);
   if (!declared) return;
   const msapr = msaprOf(dir);
   const changes = applySettings(msapr, declared);
@@ -136,8 +136,7 @@ function runTestsLocally(project, names) {
   const totals = { passed: 0, failed: 0, skipped: 0 };
   let hookErrors = 0;
   for (const dir of dirs) {
-    console.log(styleText('bold', `
-${relative(project.root, dir)}`));
+    console.log(styleText('bold', `\n${relative(project.root, dir)}`));
     const declared = declaredTests(dir) ?? [];
     const ns = appNamespace(msaprOf(dir));
     const suites = declared.map(({ suite }) => ({
@@ -159,8 +158,7 @@ ${relative(project.root, dir)}`));
       if (suite.error) { hookErrors++; console.log(styleText('red', `    ✗ ${suite.error}`)); }
     }
   }
-  const summary = `
-${totals.passed} réussi(s), ${totals.failed} échoué(s)${totals.skipped ? `, ${totals.skipped} ignoré(s)` : ''}`;
+  const summary = `\n${totals.passed} réussi(s), ${totals.failed} échoué(s)${totals.skipped ? `, ${totals.skipped} ignoré(s)` : ''}`;
   console.log(totals.failed ? styleText('red', summary) : styleText('green', summary));
   if (totals.failed || hookErrors) process.exitCode = 1;
 }

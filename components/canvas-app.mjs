@@ -56,8 +56,9 @@ export default {
   // only : dossiers sources à repacker (undefined = toutes les apps)
   async beforePack(project, only) {
     const all = msapps(project);
-    for (const dir of only ?? appDirs(project)) {
-      if (!appDirs(project).includes(dir)) continue;
+    const dirs = appDirs(project);
+    for (const dir of only ?? dirs) {
+      if (!dirs.includes(dir)) continue;
       const msapp = all.find((m) => appName(m) === basename(dir));
       if (!msapp) {
         console.warn(styleText('yellow', `Pas de .msapp correspondant à ${basename(dirname(dir))}/${basename(dir)} dans la solution, ignorée.`));

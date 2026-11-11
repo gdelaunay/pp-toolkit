@@ -6,7 +6,7 @@ import { styleText } from 'node:util';
 import { checkTools, currentPacAccount } from '../../core/auth.mjs';
 import { pac, pacOutput } from '../../core/pac.mjs';
 import { connect } from '../../core/dataverse.mjs';
-import { ask, choose, closePrompt } from '../../core/prompt.mjs';
+import { ask, choose, closePrompt, confirm } from '../../core/prompt.mjs';
 import { CONFIG_FILE, loadProject, readConfig } from '../../core/project.mjs';
 import pull from './pull.mjs';
 
@@ -104,7 +104,7 @@ export default async function init(_project, { args }) {
       console.log(`Un projet est déjà configuré dans ${root} :`);
       console.log(`  Solution : ${config.solution}`);
       for (const [name, url] of Object.entries(config.environments ?? {})) console.log(`  Env '${name}' : ${url}`);
-      if ((await ask('L\'écraser ? (o/n)', 'n')).toLowerCase() !== 'o') return;
+      if (!(await confirm('L\'écraser ?', 'n'))) return;
     }
     mkdirSync(root, { recursive: true });
 
@@ -151,7 +151,7 @@ export default async function init(_project, { args }) {
     const examples = [withTables && 'tables/_exemple.yaml', withUi.views && 'views/_exemple.yaml', withUi.forms && 'forms/_exemple.yaml', withUi.mda && 'mda/_exemple.yaml', withData && 'data/_exemple.yaml', withConnections && 'connections.yaml', withVariables && 'variables.yaml'].filter(Boolean);
     console.log(`${CONFIG_FILE}, .gitignore, .zed/${examples.length ? ` et ${examples.join(', ')}` : ''} écrits dans ${root}`);
 
-    if (!solution.isNew && (await ask('Lancer le pull maintenant ? (o/n)', 'o')).toLowerCase() === 'o') {
+    if (!solution.isNew && (await confirm('Lancer le pull maintenant ?', 'o'))) {
       await pull(loadProject({ root }));
     }
   } finally {
