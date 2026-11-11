@@ -2,11 +2,11 @@
 // Le YAML garantit la présence de ses éléments sans posséder la vue ou le formulaire : le XML de l'environnement est
 // patché, jamais régénéré, pour garder ce qui a été fait dans le maker (contrôles PCF, réglages des champs…).
 import { randomUUID } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { DOMParser, XMLSerializer } from '@xmldom/xmldom';
-import { parse } from 'yaml';
 import { labelMap, naming, quote } from './tables.mjs';
+import { readYaml } from './fs.mjs';
+import { all, child, children, parseXml, same, serialize } from './xml.mjs';
 
 const COMPONENT = { table: 1, view: 26, form: 60 };
 export const DEFAULT_WIDTH = 150;
@@ -40,15 +40,7 @@ export function specFiles(project, kind) {
   return readdirSync(dir).filter((f) => /\.ya?ml$/.test(f) && !f.startsWith('_')).map((f) => join(dir, f));
 }
 
-export const readSpecs = (files) => files.map((file) => parse(readFileSync(file, 'utf8')) ?? {});
-
-// --- XML ---
-
-export const parseXml = (text) => new DOMParser().parseFromString(text, 'text/xml');
-const serialize = (doc) => new XMLSerializer().serializeToString(doc);
-export const children = (node, tag) => [...(node?.childNodes ?? [])].filter((n) => n.nodeType === 1 && (!tag || n.tagName === tag));
-export const child = (node, tag) => children(node, tag)[0];
-export const all = (node, tag) => [...node.getElementsByTagName(tag)];
+export const readSpecs = (files) => files.map(readYaml);
 
 function element(doc, tag, attrs = {}, kids = []) {
   const el = doc.createElement(tag);
@@ -123,7 +115,6 @@ function columnResolver(table, prefix) {
 
 const columnSpec = (c) => (typeof c === 'string' ? { Name: c } : c);
 const orderSpec = (o) => (typeof o === 'string' ? { Column: o } : o);
-export const same = (a, b) => a?.toLowerCase() === b?.toLowerCase();
 
 export function plan(specs, env, ctx, { destructive }) {
   const steps = [];

@@ -2,13 +2,12 @@
 // à l'ajout d'une table : entrée NativeCDSDataSourceInfo, une entrée OptionSetInfo par choix, une entrée ViewInfo.
 // Format relevé sur une app réelle : voir docs/canvas.md. Réponses de la Web API v9.0 conservées telles quelles.
 // Tables voulues : apps/<App>/datasources.yaml (Tables: [nom logique…]), synchronisées dans le .msapr par `pp apps sync`.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { styleText } from 'node:util';
-import { parse } from 'yaml';
 import { connect } from './dataverse.mjs';
 import { readZipEntry, writeZipEntry } from './zip.mjs';
-import { stripBom } from './fs.mjs';
+import { readYaml, stripBom } from './fs.mjs';
 
 export const DATASET = 'default.cds';
 
@@ -234,7 +233,7 @@ export function writeSources(msapr, dataSources) {
 export function declaredTables(appDir) {
   const file = join(appDir, DECLARATION);
   if (!existsSync(file)) return undefined;
-  const data = parse(readFileSync(file, 'utf8')) ?? {};
+  const data = readYaml(file);
   if (data.Tables !== undefined && !(Array.isArray(data.Tables) && data.Tables.every((t) => typeof t === 'string'))) {
     throw new Error(`${file} : Tables doit être une liste de noms logiques de tables`);
   }

@@ -2,8 +2,8 @@
 // puis, sans connexion, valeurs et clés des tables décrites dans tables/*.yaml. Le reste est vérifié par le plan.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
-import { parse } from 'yaml';
 import { parseCsv } from '../../core/csv.mjs';
+import { readYaml } from '../../core/fs.mjs';
 import { checkYaml, lineOf, schemaOf } from '../../core/yaml-schema.mjs';
 
 // Noms comparés sans casse, avec ou sans préfixe de publisher (pptst_code ≡ Code) : le préfixe n'est connu qu'en ligne
@@ -19,7 +19,7 @@ function specTables(root) {
   if (!existsSync(dir)) return tables;
   const specs = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => {
     try {
-      return parse(readFileSync(join(dir, f), 'utf8')) ?? {};
+      return readYaml(join(dir, f));
     } catch {
       return {};
     }

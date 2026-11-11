@@ -3,8 +3,8 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
-import { parse } from 'yaml';
 import { parseCsv } from './csv.mjs';
+import { readYaml } from './fs.mjs';
 import { naming, quote } from './tables.mjs';
 import { parallel } from './parallel.mjs';
 
@@ -33,7 +33,7 @@ export function readDataFile(file) {
     }));
     return { file, format: 'csv', table, columns: names, records };
   }
-  const data = parse(readFileSync(file, 'utf8')) ?? {};
+  const data = readYaml(file);
   const records = (data.Records ?? []).map(({ Id, ManyToMany, ...values }) => ({ id: Id, manyToMany: ManyToMany, values }));
   return { file, format: 'yaml', table: data.Table ?? table, key: data.Key && [data.Key].flat(), records };
 }

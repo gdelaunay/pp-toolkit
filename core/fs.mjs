@@ -1,9 +1,13 @@
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse } from 'yaml';
 
 // BOM UTF-8 en tête de fichier (PowerShell 5, Bloc-notes, export du maker) : retiré avant parse.
 // Une seule implémentation pour tous les lecteurs (JSON des .msapr, YAML, CSV, pp.config.json).
 export const stripBom = (text) => (text?.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
+
+// Lecture d'un fichier YAML en objet ({} si vide). Primitive partagée par les readSpecs et les lecteurs de specs.
+export const readYaml = (file) => parse(readFileSync(file, 'utf8')) ?? {};
 
 // Dossiers jamais parcourus : dépendances, builds, l'outil lui-même quand il est en sous-module,
 // apps de test des validateurs (erreurs volontaires), sources externes non versionnées

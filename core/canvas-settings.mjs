@@ -4,9 +4,8 @@
 // gardent la valeur de l'app.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse } from 'yaml';
 import { readZipEntry, ZipArchive } from './zip.mjs';
-import { stripBom } from './fs.mjs';
+import { readYaml, stripBom } from './fs.mjs';
 
 export const SETTINGS = 'settings.yaml';
 const PROPERTIES = 'msapp/Properties.json';
@@ -110,7 +109,7 @@ const FLAGS = 'Flags';
 export function declaredSettings(appDir) {
   const file = join(appDir, SETTINGS);
   if (!existsSync(file)) return undefined;
-  const data = parse(readFileSync(file, 'utf8')) ?? {};
+  const data = readYaml(file);
   const fail = (message) => { throw new Error(`${SETTINGS} : ${message}`); };
   if (typeof data !== 'object' || Array.isArray(data)) fail('le fichier doit contenir des sections (General, Display, Updates, Flags)');
   const result = [];

@@ -7,9 +7,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { parse, parseDocument, stringify } from 'yaml';
+import { parseDocument, stringify } from 'yaml';
 import { readZipEntry, upsertZipEntry, zipEntryNames } from './zip.mjs';
-import { stripBom } from './fs.mjs';
+import { readYaml, stripBom } from './fs.mjs';
 
 export const TESTS_DIR = 'tests';
 const APP_FILE = '_app.yaml';
@@ -187,7 +187,7 @@ export function testFiles(appDir) {
 export function declaredRuntime(appDir) {
   const file = join(appDir, TESTS_DIR, RUNTIME_FILE);
   if (!existsSync(file)) return {};
-  const data = parse(readFileSync(file, 'utf8')) ?? {};
+  const data = readYaml(file);
   const fail = (message) => { throw new Error(`${RUNTIME_FILE} : ${message}`); };
   const map = (value, key) => {
     if (value === undefined) return undefined;
@@ -210,7 +210,7 @@ export function declaredTests(appDir) {
   if (!existsSync(join(appDir, TESTS_DIR))) return undefined;
   return files.map((file) => {
     const fail = (message) => { throw new Error(`${basename(file)} : ${message}`); };
-    return { file, suite: suiteOf(parse(readFileSync(file, 'utf8')) ?? {}, fail, `${basename(file)} :`) };
+    return { file, suite: suiteOf(readYaml(file), fail, `${basename(file)} :`) };
   });
 }
 
@@ -218,7 +218,7 @@ export function declaredTests(appDir) {
 export function declaredAppTests(appDir) {
   const file = join(appDir, TESTS_DIR, APP_FILE);
   if (!existsSync(file)) return undefined;
-  const data = parse(readFileSync(file, 'utf8')) ?? {};
+  const data = readYaml(file);
   const fail = (message) => { throw new Error(`${APP_FILE} : ${message}`); };
   if (!data || typeof data !== 'object' || Array.isArray(data)) fail(`clés attendues (${Object.keys(APP_PROPS).join(', ')})`);
   const unknown = Object.keys(data).filter((k) => !(k in APP_PROPS));

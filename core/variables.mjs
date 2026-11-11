@@ -1,7 +1,8 @@
 // Variables d'environnement : variables.yaml ↔ tables environmentvariabledefinition et environmentvariablevalue (Web API).
 // La définition est dans la solution ; la valeur de l'environnement ciblé reste hors solution, pour ne pas être déployée avec elle.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { parse, parseDocument } from 'yaml';
+import { parseDocument } from 'yaml';
+import { readYaml } from './fs.mjs';
 import { naming } from './tables.mjs';
 
 export const TYPES = { String: 100000000, Number: 100000001, Boolean: 100000002, JSON: 100000003, DataSource: 100000004, Secret: 100000005 };
@@ -26,7 +27,7 @@ function fromText(type, text) {
 
 export function readSpec(project) {
   const file = project.paths.variables;
-  return existsSync(file) ? (parse(readFileSync(file, 'utf8')) ?? {}).EnvironmentVariables ?? [] : [];
+  return existsSync(file) ? readYaml(file).EnvironmentVariables ?? [] : [];
 }
 
 export function resolveSpec(spec, { prefix }) {

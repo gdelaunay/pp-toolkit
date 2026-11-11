@@ -2,12 +2,12 @@
 // Création, et modification non destructive de l'existant (libellés, longueurs, bornes, niveau requis, options).
 // Changements de type et suppressions seulement signalés, sauf en mode destructif : appliqués.
 // Le sens inverse (environnement → YAML) est dans tables-pull.mjs.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse } from 'yaml';
 import { checkFormulas } from './formula-columns.mjs';
 import { languageCode, lcid } from './languages.mjs';
 import { parallel } from './parallel.mjs';
+import { readYaml } from './fs.mjs';
 
 const CRM = 'Microsoft.Dynamics.CRM.';
 
@@ -54,7 +54,7 @@ export const naming = (prefix) => ({
   ours: (name) => name.toLowerCase().startsWith(`${prefix}_`),
 });
 
-export const readSpecs = (files) => files.map((file) => ({ file, data: parse(readFileSync(file, 'utf8')) ?? {} }));
+export const readSpecs = (files) => files.map((file) => ({ file, data: readYaml(file) }));
 
 // Modèle résolu : noms logiques préfixés, références (lookups, clés, choix globaux) vers les noms réels.
 // Chaque table et choix garde son origine (source : fichier et rang) pour le pull.

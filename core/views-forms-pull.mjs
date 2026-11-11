@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { Document, parse, parseDocument } from 'yaml';
 import { labelMap, naming, yamlLabel } from './tables.mjs';
 import { unpadSequences } from './tables-pull.mjs';
-import { DEFAULT_WIDTH, all, child, children, parseXml, readEnvironment, same, specFiles } from './views-forms.mjs';
+import { DEFAULT_WIDTH, readEnvironment, specFiles } from './views-forms.mjs';
+import { all, child, children, parseXml, same } from './xml.mjs';
 import { schemaErrors } from './yaml-schema.mjs';
 
 const KINDS = {

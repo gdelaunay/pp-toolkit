@@ -1,11 +1,11 @@
 // Apps model-driven : mda/*.yaml → appmodule, sitemap généré et composants (tables, vues, formulaires), par la Web API.
 // L'app garde ce qui a été fait dans le maker (autres composants, réglages) ; le sitemap, lui, est celui du YAML.
 import { randomUUID } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { DOMParser } from '@xmldom/xmldom';
-import { parse } from 'yaml';
 import { labelMap, naming, quote } from './tables.mjs';
+import { readYaml } from './fs.mjs';
+import { parseXml } from './xml.mjs';
 
 const COMPONENT = { table: 1, view: 26, form: 60, sitemap: 62, app: 80 };
 // Icône fournie par le système pour les apps
@@ -17,7 +17,7 @@ export function specFiles(project) {
   return readdirSync(dir).filter((f) => /\.ya?ml$/.test(f) && !f.startsWith('_')).map((f) => join(dir, f));
 }
 
-export const readSpecs = (files) => files.map((file) => parse(readFileSync(file, 'utf8')) ?? {});
+export const readSpecs = (files) => files.map(readYaml);
 
 const tableEntry = (t) => (typeof t === 'string' ? { Table: t } : t);
 const same = (a, b) => a?.toLowerCase() === b?.toLowerCase();
@@ -69,7 +69,6 @@ export async function readEnvironment(dv, specs, { solution, prefix }) {
 
 // --- Sitemap ---
 
-const parseXml = (text) => new DOMParser().parseFromString(text, 'text/xml');
 const elements = (node, tag) => [...node.getElementsByTagName(tag)];
 const xmlEscape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const titles = (map) => `<Titles>${Object.entries(map).map(([lcid, text]) => `<Title LCID="${lcid}" Title="${xmlEscape(text)}" />`).join('')}</Titles>`;

@@ -1,7 +1,8 @@
 // Références de connexion : connections.yaml ↔ table connectionreference, directement dans la solution (Web API).
 // La connexion liée (connectionid) n'est pas dans le YAML : elle dépend de l'environnement, qui fait foi.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { parse, parseDocument } from 'yaml';
+import { parseDocument } from 'yaml';
+import { readYaml } from './fs.mjs';
 import { naming } from './tables.mjs';
 
 const API = '/providers/Microsoft.PowerApps/apis/';
@@ -11,7 +12,7 @@ export const connectorName = (connectorId) => connectorId?.split('/').pop();
 
 export function readSpec(project) {
   const file = project.paths.connections;
-  return existsSync(file) ? (parse(readFileSync(file, 'utf8')) ?? {}).ConnectionReferences ?? [] : [];
+  return existsSync(file) ? readYaml(file).ConnectionReferences ?? [] : [];
 }
 
 // Références de la spec : nom logique préfixé, en minuscules comme dans le maker
