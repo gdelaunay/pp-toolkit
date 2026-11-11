@@ -4,21 +4,11 @@
 // `pp apps tests pull`). Les formules sont typées par pa-formulas.
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import Ajv2020 from 'ajv/dist/2020.js';
-import { parse } from 'yaml';
 import { msaprOf } from '../../core/canvas-datasources.mjs';
 import {
   appNamespace, caseId, declaredAppTests, declaredRuntime, declaredTests, normalizeSuite, planTests, suiteId, TESTS_DIR,
 } from '../../core/canvas-tests.mjs';
-import { checkYaml } from '../../core/yaml-schema.mjs';
-
-const schemaPath = join(import.meta.dirname, '../../reference/schemas/app-tests.schema.yaml');
-
-let compiled;
-function schemaValidator() {
-  compiled ??= new Ajv2020({ allErrors: true, strict: false }).compile(parse(readFileSync(schemaPath, 'utf8')));
-  return compiled;
-}
+import { checkYaml, schemaOf } from '../../core/yaml-schema.mjs';
 
 const APP_FILE = '_app.yaml';
 
@@ -55,7 +45,7 @@ function diagnostics(dir) {
   // Schéma des fichiers de suite, avec diagnostics positionnés
   const suites = [];
   for (const { file, suite } of declared) {
-    const { diagnostics: schema, data } = checkYaml(file, schemaValidator());
+    const { diagnostics: schema, data } = checkYaml(file, schemaOf('app-tests'));
     result.push(...schema);
     if (data) suites.push({ file, suite: normalizeSuite(data) });
   }

@@ -8,6 +8,7 @@ import { connect } from '../../core/dataverse.mjs';
 import { pa, paAccount, paConnections, paCreateConnection, paInteractive } from '../../core/pa.mjs';
 import { choose, closePrompt, confirm, confirmApply } from '../../core/prompt.mjs';
 import { naming, solutionContext } from '../../core/tables.mjs';
+import { schemaErrors } from '../../core/yaml-schema.mjs';
 import { validate } from '../../validators/index.mjs';
 
 const mark = (op) => styleText({ '+': 'green', '~': 'cyan', '-': 'red' }[op], op);
@@ -86,8 +87,7 @@ async function pullRefs(project, { yes }) {
     console.log(styleText('yellow', `\n${removals} référence(s) absente(s) de la solution seront retirées du YAML. Si elles y ont été ajoutées sans \`pp connections push\`, elles seront perdues.`));
     if (!(await confirmApply('Écrire ces changements ?', { yes }))) return;
   }
-  const { schemaErrors } = await import('../../validators/connections-schema/index.mjs');
-  const invalid = schemaErrors(data);
+  const invalid = schemaErrors('connections', data);
   if (invalid.length) throw new Error(`YAML produit invalide, rien n'est écrit :\n${invalid.join('\n')}`);
   write();
   console.log(`\n${changes.length} changement(s) dans ${relative(project.root, project.paths.connections)}.`);

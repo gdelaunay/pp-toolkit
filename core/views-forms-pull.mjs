@@ -7,7 +7,7 @@ import { Document, parse, parseDocument } from 'yaml';
 import { labelMap, naming, yamlLabel } from './tables.mjs';
 import { unpadSequences } from './tables-pull.mjs';
 import { DEFAULT_WIDTH, all, child, children, parseXml, readEnvironment, same, specFiles } from './views-forms.mjs';
-import { schemaErrors } from '../validators/views-forms-schema/index.mjs';
+import { schemaErrors } from './yaml-schema.mjs';
 
 const KINDS = {
   views: { list: 'Views', what: 'Vue', items: (table) => table.views, keys: { Columns: 'colonnes', Order: 'tri', Filter: 'filtre' } },

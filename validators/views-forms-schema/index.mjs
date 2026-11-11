@@ -1,21 +1,5 @@
 // Vues (views/*.yaml) et formulaires (forms/*.yaml) : syntaxe YAML, schémas views et forms.schema.yaml, noms en double
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import Ajv2020 from 'ajv/dist/2020.js';
-import { parse } from 'yaml';
-import { checkYaml, lineOf } from '../../core/yaml-schema.mjs';
-
-const compiled = {};
-function schemaValidator(kind) {
-  compiled[kind] ??= new Ajv2020({ allErrors: true, strict: false }).compile(parse(readFileSync(join(import.meta.dirname, `../../reference/schemas/${kind}.schema.yaml`), 'utf8')));
-  return compiled[kind];
-}
-
-// Erreurs de schéma d'une spec, pour le pull qui la valide avant d'écrire
-export function schemaErrors(kind, data) {
-  const validate = schemaValidator(kind);
-  return validate(data) ? [] : validate.errors.map((e) => `${e.instancePath || '/'} ${e.message}`);
-}
+import { checkYaml, lineOf, schemaOf } from '../../core/yaml-schema.mjs';
 
 const pattern = /[\\/](views|forms)[\\/][^\\/]+\.ya?ml$/;
 
@@ -28,7 +12,7 @@ export default {
     const tables = new Map();
     for (const file of files) {
       const kind = pattern.exec(file)[1];
-      const result = checkYaml(file, schemaValidator(kind));
+      const result = checkYaml(file, schemaOf(kind));
       diagnostics.push(...result.diagnostics);
       const { doc, lineCounter, data } = result;
       if (!data) continue;

@@ -9,7 +9,7 @@ import {
   envLabel, envOptions, envValue, labelMap, manyToManyOwners, matchOptions, naming, ownedManyToMany, readEnvironment, readTable, resolveSpecs,
   specFiles, yamlLabel,
 } from './tables.mjs';
-import { schemaErrors } from '../validators/tables-schema/index.mjs';
+import { schemaErrors } from './yaml-schema.mjs';
 
 // Merge n'est pas récupéré : Dataverse impose Cascade vers certaines tables (account…), quelle que soit la demande
 const CASCADE_KEYS = Object.keys(CASCADE_DEFAULTS).filter((k) => k !== 'Merge');
@@ -396,7 +396,7 @@ export async function pull(dv, project, ctx, { requested = [] } = {}) {
     warnings,
     // Le YAML est validé avant d'être écrit : un fichier invalide bloquerait les commandes suivantes
     write() {
-      const invalid = [...touched].flatMap((file) => schemaErrors(docs.get(file).toJS() ?? {}).map((e) => `${file} : ${e}`));
+      const invalid = [...touched].flatMap((file) => schemaErrors('tables', docs.get(file).toJS() ?? {}).map((e) => `${file} : ${e}`));
       if (invalid.length) throw new Error(`YAML obtenu invalide, rien n'est écrit :\n${invalid.join('\n')}`);
       if (created.length) mkdirSync(project.paths.tables, { recursive: true });
       for (const file of touched) writeFileSync(file, unpadSequences(docs.get(file).toString({ lineWidth: 0 })));

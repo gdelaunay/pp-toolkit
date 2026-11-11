@@ -1,24 +1,5 @@
 // Specs de tables Dataverse (tables/*.yaml) : syntaxe YAML, schéma tables.schema.yaml, puis cohérence entre éléments
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import Ajv2020 from 'ajv/dist/2020.js';
-import { parse } from 'yaml';
-import { checkYaml, lineOf } from '../../core/yaml-schema.mjs';
-
-const schemaPath = join(import.meta.dirname, '../../reference/schemas/tables.schema.yaml');
-
-let compiled;
-function schemaValidator() {
-  compiled ??= new Ajv2020({ allErrors: true, strict: false }).compile(parse(readFileSync(schemaPath, 'utf8')));
-  return compiled;
-}
-
-// Erreurs de schéma de données déjà lues (pp tables pull, avant écriture)
-export function schemaErrors(data) {
-  const validate = schemaValidator();
-  if (validate(data)) return [];
-  return validate.errors.filter((e) => e.keyword !== 'if').map((e) => `${e.instancePath || '/'} ${e.message}`);
-}
+import { checkYaml, lineOf, schemaOf } from '../../core/yaml-schema.mjs';
 
 const key = (name) => name.toLowerCase();
 
@@ -102,7 +83,7 @@ export default {
   description: 'Specs de tables Dataverse : syntaxe YAML, schéma tables.schema.yaml, cohérence',
   match: (file) => /[\\/]tables[\\/][^\\/]+\.ya?ml$/.test(file),
   run(files) {
-    const results = files.map((file) => ({ file, ...checkYaml(file, schemaValidator()) }));
+    const results = files.map((file) => ({ file, ...checkYaml(file, schemaOf('tables')) }));
     const valid = results.filter((r) => r.data);
     // Cohérence seulement si tous les fichiers sont valides : sinon les références seraient faussées
     const model = valid.length === results.length ? checkModel(valid) : [];

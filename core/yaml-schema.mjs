@@ -1,6 +1,29 @@
 // Validation d'un fichier YAML contre un schéma JSON compilé par Ajv, avec des diagnostics positionnés (validators/index.mjs)
 import { readFileSync, statSync } from 'node:fs';
-import { parseDocument, LineCounter } from 'yaml';
+import { join } from 'node:path';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { parse, parseDocument, LineCounter } from 'yaml';
+
+// Schémas du référentiel : reference/schemas/<nom>.schema.yaml
+const SCHEMAS = join(import.meta.dirname, '../reference/schemas');
+const compiled = new Map();
+
+// Validateur Ajv d'un schéma du référentiel, compilé une seule fois (partagé par les validateurs et les pull)
+export function schemaOf(name) {
+  let validate = compiled.get(name);
+  if (!validate) {
+    validate = new Ajv2020({ allErrors: true, strict: false }).compile(parse(readFileSync(join(SCHEMAS, `${name}.schema.yaml`), 'utf8')));
+    compiled.set(name, validate);
+  }
+  return validate;
+}
+
+// Erreurs de schéma d'une donnée déjà lue (pull qui valide avant d'écrire). Les échecs if/then font
+// doublon avec l'erreur précise qui les cause : filtrés, comme dans checkYaml.
+export function schemaErrors(name, data) {
+  const validate = schemaOf(name);
+  return validate(data) ? [] : validate.errors.filter((e) => e.keyword !== 'if').map((e) => `${e.instancePath || '/'} ${e.message}`);
+}
 
 // Parse mémoïsé par fichier (mtime + taille) : une même source est relue par plusieurs validateurs à chaque
 // passe (pa-yaml-schema, pa-controls, pa-qa, pa-formulas…) ; un seul parse suffit. Les documents ne sont

@@ -1,12 +1,5 @@
 // Apps model-driven (mda/*.yaml) : syntaxe YAML, schéma mda.schema.yaml, noms uniques en double
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import Ajv2020 from 'ajv/dist/2020.js';
-import { parse } from 'yaml';
-import { checkYaml, lineOf } from '../../core/yaml-schema.mjs';
-
-let compiled;
-const schemaValidator = () => (compiled ??= new Ajv2020({ allErrors: true, strict: false }).compile(parse(readFileSync(join(import.meta.dirname, '../../reference/schemas/mda.schema.yaml'), 'utf8'))));
+import { checkYaml, lineOf, schemaOf } from '../../core/yaml-schema.mjs';
 
 export default {
   id: 'mda-schema',
@@ -16,7 +9,7 @@ export default {
     const diagnostics = [];
     const names = new Map();
     for (const file of files) {
-      const result = checkYaml(file, schemaValidator());
+      const result = checkYaml(file, schemaOf('mda'));
       diagnostics.push(...result.diagnostics);
       const { doc, lineCounter, data } = result;
       if (!data) continue;

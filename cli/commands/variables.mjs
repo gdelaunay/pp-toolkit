@@ -5,6 +5,7 @@ import { styleText } from 'node:util';
 import { connect } from '../../core/dataverse.mjs';
 import { confirmApply } from '../../core/prompt.mjs';
 import { solutionContext } from '../../core/tables.mjs';
+import { schemaErrors } from '../../core/yaml-schema.mjs';
 import { envVariables, plan, pull, readSpec, resolveSpec } from '../../core/variables.mjs';
 import { validate } from '../../validators/index.mjs';
 
@@ -57,8 +58,7 @@ async function pullVars(project, { yes }) {
     console.log(styleText('yellow', `\n${removals} variable(s) absente(s) de la solution seront retirées du YAML. Si elles y ont été ajoutées sans \`pp variables push\`, elles seront perdues.`));
     if (!(await confirmApply('Écrire ces changements ?', { yes }))) return;
   }
-  const { schemaErrors } = await import('../../validators/variables-schema/index.mjs');
-  const invalid = schemaErrors(data);
+  const invalid = schemaErrors('variables', data);
   if (invalid.length) throw new Error(`YAML produit invalide, rien n'est écrit :\n${invalid.join('\n')}`);
   write();
   console.log(`\n${changes.length} changement(s) dans ${relative(project.root, project.paths.variables)}.`);

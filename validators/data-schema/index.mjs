@@ -2,18 +2,9 @@
 // puis, sans connexion, valeurs et clés des tables décrites dans tables/*.yaml. Le reste est vérifié par le plan.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
-import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 import { parseCsv } from '../../core/csv.mjs';
-import { checkYaml, lineOf } from '../../core/yaml-schema.mjs';
-
-const schemaPath = join(import.meta.dirname, '../../reference/schemas/data.schema.yaml');
-
-let compiled;
-function schemaValidator() {
-  compiled ??= new Ajv2020({ allErrors: true, strict: false }).compile(parse(readFileSync(schemaPath, 'utf8')));
-  return compiled;
-}
+import { checkYaml, lineOf, schemaOf } from '../../core/yaml-schema.mjs';
 
 // Noms comparés sans casse, avec ou sans préfixe de publisher (pptst_code ≡ Code) : le préfixe n'est connu qu'en ligne
 const names = (name) => [name.toLowerCase(), name.replace(/^[a-z0-9]+_/i, '').toLowerCase()];
@@ -119,7 +110,7 @@ function checkCsv(file, tables) {
 }
 
 function checkYamlFile(file, tables) {
-  const { diagnostics, doc, lineCounter, data } = checkYaml(file, schemaValidator());
+  const { diagnostics, doc, lineCounter, data } = checkYaml(file, schemaOf('data'));
   if (!data) return diagnostics;
   const report = (path, message) => diagnostics.push({ file, line: lineOf(doc, lineCounter, path), severity: 'error', rule: 'model', message });
   const records = data.Records.map(({ Id, ManyToMany, ...values }, i) => ({ id: Id, values, path: (name) => `/Records/${i}${name ? `/${name}` : ''}` }));
