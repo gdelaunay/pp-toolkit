@@ -146,4 +146,6 @@ git push --follow-tags
 npm publish
 ```
 
+Puis créer la Release Forgejo sur le tag poussé (Releases → New, tag `v<version>` existant) : le tag et le paquet npm ne suffisent pas.
+
 `npm whoami` ne fonctionne pas sur Forgejo (endpoint non implémenté) : le premier `npm publish` sert de test du token.
