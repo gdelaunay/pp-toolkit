@@ -5,23 +5,17 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { styleText } from 'node:util';
-import { addTable, declaredTables, DECLARATION, entityCatalog, msaprOf, readSources, removeTable, tableEntries, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
+import { addTable, appDirs, declaredTables, DECLARATION, generate, msaprOf, readSources, removeTable, session, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
 import { libraryDependencies, libraryDirs, updateApp } from '../../core/canvas-libraries.mjs';
 import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
 import { testData } from '../../core/canvas-test-data.mjs';
 import { applyTests, appNamespace, caseId, declaredAppTests, declaredRuntime, declaredTests, persistIds, readAppTests, suiteId, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
 import { runTests } from '../../engine/fx/index.mjs';
 import { AppModel } from '../../validators/pa-formulas/model.mjs';
-import { connect } from '../../core/dataverse.mjs';
 import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
 import { solutionSrc } from '../../core/solution.mjs';
 import { ZipArchive } from '../../core/zip.mjs';
-
-function appDirs(project) {
-  if (!existsSync(project.paths.apps)) return [];
-  return readdirSync(project.paths.apps, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(project.paths.apps, e.name));
-}
 
 function appDir(project, name) {
   const dirs = appDirs(project);
@@ -30,21 +24,6 @@ function appDir(project, name) {
   return dir;
 }
 
-// Connexion v9.0 et catalogue des tables, établis au premier appel puis partagés entre les apps (aucun appel : hors ligne)
-function session(project) {
-  let pending;
-  return () => pending ??= (async () => {
-    console.log(styleText('gray', `Connexion à ${project.envUrl}…`));
-    const dv = await connect(project, { version: '9.0' });
-    return { dv, catalog: await entityCatalog(dv) };
-  })();
-}
-
-async function generate(ctx, table) {
-  const { dv, catalog } = await ctx();
-  if (!catalog.has(table)) throw new Error(`Table inconnue dans l'environnement : ${table}`);
-  return tableEntries(dv, table, catalog);
-}
 
 // Met le .msapr en accord avec datasources.yaml : tables déclarées absentes générées (toutes avec refresh), tables non
 // déclarées retirées après confirmation. Les tables présentes ne sont pas régénérées : pp tables push le fait quand elles changent
@@ -204,27 +183,6 @@ async function addTables(project, [name, ...tables], options) {
   console.log(styleText('green', '\nSources de données écrites dans le .msapr.') + ' `pp pack` ou `pp push` pour les envoyer.');
 }
 
-// Après pp tables push : régénère les tables modifiées dans les apps qui les utilisent (sinon pa-formulas valide contre un schéma périmé)
-export async function refreshApps(project, tables) {
-  const wanted = new Set(tables.map((t) => t.toLowerCase()));
-  const targets = appDirs(project).flatMap((dir) => {
-    try {
-      const msapr = msaprOf(dir);
-      const used = tablesIn(readSources(msapr)).map((t) => t.logicalName.toLowerCase()).filter((t) => wanted.has(t));
-      return used.length ? [{ dir, msapr, used }] : [];
-    } catch {
-      return [];
-    }
-  });
-  if (!targets.length) return;
-  const ctx = session(project);
-  for (const { dir, msapr, used } of targets) {
-    let sources = readSources(msapr);
-    for (const table of used) sources = addTable(sources, await generate(ctx, table));
-    writeSources(msapr, sources);
-    console.log(`${styleText('cyan', '~')} ${relative(project.root, dir)} : ${used.join(', ')} régénérée(s)`);
-  }
-}
 
 // Valeurs propres au format, d'après deux apps vides créées dans Studio (tablette : celles du modèle)
 const FORMATS = {

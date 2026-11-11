@@ -3,8 +3,10 @@
 // Format relevé sur une app réelle : voir docs/canvas.md. Réponses de la Web API v9.0 conservées telles quelles.
 // Tables voulues : apps/<App>/datasources.yaml (Tables: [nom logique…]), synchronisées dans le .msapr par `pp apps sync`.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { styleText } from 'node:util';
 import { parse } from 'yaml';
+import { connect } from './dataverse.mjs';
 import { readZipEntry, writeZipEntry } from './zip.mjs';
 import { stripBom } from './fs.mjs';
 
@@ -242,4 +244,48 @@ export function declaredTables(appDir) {
 export function writeDeclaration(appDir, tables) {
   const lines = ["# Tables Dataverse de l'app (noms logiques), ajoutées au .msapr par `pp apps sync`", 'Tables:', ...tables.map((t) => `  - ${t}`)];
   writeFileSync(join(appDir, DECLARATION), lines.join('\n') + '\n');
+}
+
+// Dossiers des canvas apps du projet (apps/<App>/)
+export function appDirs(project) {
+  if (!existsSync(project.paths.apps)) return [];
+  return readdirSync(project.paths.apps, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(project.paths.apps, e.name));
+}
+
+// Connexion v9.0 et catalogue des tables, établis au premier appel puis partagés entre les apps (aucun appel : hors ligne)
+export function session(project) {
+  let pending;
+  return () => pending ??= (async () => {
+    console.log(styleText('gray', `Connexion à ${project.envUrl}…`));
+    const dv = await connect(project, { version: '9.0' });
+    return { dv, catalog: await entityCatalog(dv) };
+  })();
+}
+
+export async function generate(ctx, table) {
+  const { dv, catalog } = await ctx();
+  if (!catalog.has(table)) throw new Error(`Table inconnue dans l'environnement : ${table}`);
+  return tableEntries(dv, table, catalog);
+}
+
+// Après pp tables push : régénère les tables modifiées dans les apps qui les utilisent (sinon pa-formulas valide contre un schéma périmé)
+export async function refreshApps(project, tables) {
+  const wanted = new Set(tables.map((t) => t.toLowerCase()));
+  const targets = appDirs(project).flatMap((dir) => {
+    try {
+      const msapr = msaprOf(dir);
+      const used = tablesIn(readSources(msapr)).map((t) => t.logicalName.toLowerCase()).filter((t) => wanted.has(t));
+      return used.length ? [{ dir, msapr, used }] : [];
+    } catch {
+      return [];
+    }
+  });
+  if (!targets.length) return;
+  const ctx = session(project);
+  for (const { dir, msapr, used } of targets) {
+    let sources = readSources(msapr);
+    for (const table of used) sources = addTable(sources, await generate(ctx, table));
+    writeSources(msapr, sources);
+    console.log(`${styleText('cyan', '~')} ${relative(project.root, dir)} : ${used.join(', ')} régénérée(s)`);
+  }
 }

@@ -10,7 +10,7 @@ import { plan, publish, readSpecs, resolveSpecs, solutionContext, specFiles } fr
 import { erd } from '../../core/tables-erd.mjs';
 import { pull } from '../../core/tables-pull.mjs';
 import { validate } from '../../validators/index.mjs';
-import { refreshApps } from './apps.mjs';
+import { refreshApps } from '../../core/canvas-datasources.mjs';
 
 const seconds = (start) => `${((Date.now() - start) / 1000).toFixed(1)} s`;
 const mark = (op) => styleText({ '+': 'green', '~': 'cyan', '-': 'red' }[op], op);
