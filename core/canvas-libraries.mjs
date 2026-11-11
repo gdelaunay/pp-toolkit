@@ -6,10 +6,14 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { msaprOf } from './canvas-datasources.mjs';
 import { solutionSrc } from './solution.mjs';
-import { readZipEntry, writeZipEntry, zipEntryNames } from './zip.mjs';
+import { ZipArchive } from './zip.mjs';
 
-const json = (msapr, entry) => JSON.parse(readZipEntry(msapr, entry).toString('utf8').replace(/^﻿/, ''));
-const write = (msapr, entry, value) => writeZipEntry(msapr, entry, Buffer.from(JSON.stringify(value, null, 2)));
+const jsonOf = (archive, entry) => JSON.parse(archive.read(entry).toString('utf8').replace(/^\uFEFF/, ''));
+const writeOf = (archive, entry, value) => archive.write(entry, Buffer.from(JSON.stringify(value, null, 2)));
+const depsOf = (archive) => {
+  const deps = jsonOf(archive, 'Properties.json').LibraryDependencies;
+  return deps ? JSON.parse(deps) : [];
+};
 
 // Type d'une canvas app de la solution, d'après son meta.xml : true pour une bibliothèque
 export function isLibrary(metaXml) {
@@ -29,15 +33,14 @@ export function libraryVersion(project, name) {
 }
 
 export function libraryDependencies(msapr) {
-  const deps = json(msapr, 'Properties.json').LibraryDependencies;
-  return deps ? JSON.parse(deps) : [];
+  return depsOf(ZipArchive.open(msapr));
 }
 
 // Définitions de composants du .msapr : [{ entry, data }] (data.TopParent : le composant, Template.Name : son identifiant)
-function components(msapr) {
-  return zipEntryNames(msapr)
+function components(archive) {
+  return archive.names()
     .filter((n) => /[\\/]Components[\\/][^\\/]+\.json$/.test(n))
-    .map((entry) => ({ entry, data: json(msapr, entry) }));
+    .map((entry) => ({ entry, data: jsonOf(archive, entry) }));
 }
 
 function* controls(node) {
@@ -46,10 +49,10 @@ function* controls(node) {
 }
 
 // Plus grand ControlUniqueId de l'app : les contrôles ajoutés par la bibliothèque sont numérotés à la suite
-function maxControlId(msapr) {
+function maxControlId(archive) {
   let max = 0;
-  for (const entry of zipEntryNames(msapr).filter((n) => /[\\/](Controls|Components)[\\/][^\\/]+\.json$/.test(n))) {
-    for (const c of controls(json(msapr, entry).TopParent)) max = Math.max(max, Number(c.ControlUniqueId) || 0);
+  for (const entry of archive.names().filter((n) => /[\\/](Controls|Components)[\\/][^\\/]+\.json$/.test(n))) {
+    for (const c of controls(jsonOf(archive, entry).TopParent)) max = Math.max(max, Number(c.ControlUniqueId) || 0);
   }
   return max;
 }
@@ -70,14 +73,13 @@ function comparable(top) {
 // Composants de bibliothèques du projet dont la copie dans l'app diffère de la définition publiée :
 // [{ library, dir, dep, version, name, source }] (bibliothèque absente de libraries/ : ignorée).
 // Comparaison du contenu : l'AppVersion de la bibliothèque change à chaque import de solution, même sans republication.
-export function outdated(project, appDir) {
-  const msapr = msaprOf(appDir);
-  const appComponents = components(msapr);
-  return libraryDependencies(msapr).flatMap((dep) => {
+export function outdated(project, appDir, archive = ZipArchive.open(msaprOf(appDir))) {
+  const appComponents = components(archive);
+  return depsOf(archive).flatMap((dep) => {
     const library = dep.LibraryLogicalName;
     const dir = join(project.paths.libraries, library);
     if (!existsSync(dir)) return [];
-    const source = components(msaprOf(dir)).find((c) => c.data.TopParent.Template.Name === dep.OriginalComponentDefinitionTemplateId);
+    const source = components(ZipArchive.open(msaprOf(dir))).find((c) => c.data.TopParent.Template.Name === dep.OriginalComponentDefinitionTemplateId);
     const name = source?.data.TopParent.Name;
     const target = appComponents.find((c) => c.data.TopParent.Name === name && c.data.TopParent.Template.SourceLibraryLogicalName === library);
     if (source && target && comparable(source.data.TopParent) === comparable(target.data.TopParent)) return [];
@@ -88,15 +90,17 @@ export function outdated(project, appDir) {
 // Recopie dans l'app la définition publiée des composants en retard. Renvoie les changements (lignes à afficher).
 // Composant retiré de la bibliothèque : signalé, la copie de l'app est gardée (Studio en fait alors un composant local).
 export function updateApp(project, appDir) {
-  const msapr = msaprOf(appDir);
-  const late = outdated(project, appDir);
+  const archive = ZipArchive.open(msaprOf(appDir));
+  const late = outdated(project, appDir, archive);
   if (!late.length) return [];
   const changes = [];
-  const appComponents = components(msapr);
-  const deps = libraryDependencies(msapr);
-  const templates = json(msapr, 'References/Templates.json');
-  const metadata = json(msapr, 'ComponentsMetadata.json');
-  let nextId = maxControlId(msapr);
+  const appComponents = components(archive);
+  const deps = depsOf(archive);
+  const templates = jsonOf(archive, 'References/Templates.json');
+  const metadata = jsonOf(archive, 'ComponentsMetadata.json');
+  let nextId = maxControlId(archive);
+  // Les entrées Controls ne changent pas pendant la mise à jour : listées une fois
+  const controlEntries = archive.names().filter((n) => /[\\/]Controls[\\/][^\\/]+\.json$/.test(n));
 
   for (const { library, dir, dep, version, name, source } of late) {
     if (!source) {
@@ -121,11 +125,11 @@ export function updateApp(project, appDir) {
       c.PublishOrderIndex = previous?.PublishOrderIndex ?? c.PublishOrderIndex;
     }
     top.Index = old.Index;
-    write(msapr, target.entry, next);
+    writeOf(archive, target.entry, next);
 
     // Instances : copie du modèle et de la définition (ComponentDefinitionInfo), comme Studio
-    for (const entry of zipEntryNames(msapr).filter((n) => /[\\/]Controls[\\/][^\\/]+\.json$/.test(n))) {
-      const screen = json(msapr, entry);
+    for (const entry of controlEntries) {
+      const screen = jsonOf(archive, entry);
       let touched = false;
       for (const c of controls(screen.TopParent)) {
         if (c.Template?.Name !== old.Template.Name || c.Template.IsComponentDefinition) continue;
@@ -137,24 +141,26 @@ export function updateApp(project, appDir) {
         };
         touched = true;
       }
-      if (touched) write(msapr, entry, screen);
+      if (touched) writeOf(archive, entry, screen);
     }
 
-    const libTemplate = json(msaprOf(dir), 'References/Templates.json').ComponentTemplates
+    const libArchive = ZipArchive.open(msaprOf(dir));
+    const libTemplate = jsonOf(libArchive, 'References/Templates.json').ComponentTemplates
       .find((t) => t.Name === dep.OriginalComponentDefinitionTemplateId);
     templates.ComponentTemplates = templates.ComponentTemplates.map((t) => t.Name === old.Template.Name
       ? { Name: t.Name, OriginalName: t.OriginalName, ...libTemplate, Name: t.Name, IsComponentLocked: t.IsComponentLocked } : t);
-    const libMeta = json(msaprOf(dir), 'ComponentsMetadata.json').Components.find((m) => m.Name === name);
+    const libMeta = jsonOf(libArchive, 'ComponentsMetadata.json').Components.find((m) => m.Name === name);
     metadata.Components = metadata.Components.map((m) => m.TemplateName === old.Template.Name ? { ...libMeta, TemplateName: m.TemplateName } : m);
     for (const d of deps) if (d === dep || d.OriginalComponentDefinitionTemplateId === dep.OriginalComponentDefinitionTemplateId) d.LibraryVersion = version;
     changes.push(`~ ${name} (${library}) : définition publiée recopiée`);
   }
 
-  write(msapr, 'References/Templates.json', templates);
-  write(msapr, 'ComponentsMetadata.json', metadata);
-  const properties = json(msapr, 'Properties.json');
+  writeOf(archive, 'References/Templates.json', templates);
+  writeOf(archive, 'ComponentsMetadata.json', metadata);
+  const properties = jsonOf(archive, 'Properties.json');
   properties.LibraryDependencies = JSON.stringify(deps);
-  write(msapr, 'Properties.json', properties);
+  writeOf(archive, 'Properties.json', properties);
+  archive.flush();
   return changes;
 }
 

@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import { isMap, isSeq, isScalar } from 'yaml';
 import { parseYaml } from '../../core/yaml-schema.mjs';
 import { walk } from '../../core/fs.mjs';
-import { readZipEntry } from '../../core/zip.mjs';
+import { ZipArchive } from '../../core/zip.mjs';
 import { readProperties } from '../../core/canvas-settings.mjs';
 import { libraryComponentFiles } from '../../core/canvas-libraries.mjs';
 import { loadCatalog } from '../pa-controls/index.mjs';
@@ -390,7 +390,8 @@ export function dataSources(appDir) {
   const result = { sources: [], optionSets: {}, booleanOptionSets: [], optionValues: {}, connectors: [] };
   const msapr = readdirSync(appDir).find((f) => f.endsWith('.msapr'));
   if (!msapr) return result;
-  const read = (path) => parseJson(stripBom(readZipEntry(join(appDir, msapr), path)?.toString('utf8')));
+  const archive = ZipArchive.open(join(appDir, msapr));
+  const read = (path) => parseJson(stripBom(archive.read(path)?.toString('utf8')));
   // Thèmes modernes (App.Theme = PowerAppsTheme) : noms connus, non typés
   for (const t of read('References/ModernThemes.json')?.Themes ?? []) {
     if (t?.EntityName) result.sources.push({ name: t.EntityName, kind: 'opaque' });

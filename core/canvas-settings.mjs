@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { readZipEntry, writeZipEntry } from './zip.mjs';
+import { readZipEntry, ZipArchive } from './zip.mjs';
 
 export const SETTINGS = 'settings.yaml';
 const PROPERTIES = 'msapp/Properties.json';
@@ -167,21 +167,24 @@ export function dependencyErrors(properties) {
     .map((name) => `Updates.NewAnalysisEngine à false exige Updates.${name} à false (Studio refuse sinon)`);
 }
 
-// Écrit les réglages déclarés dans le .msapr ; renvoie les changements (vide : fichier non réécrit)
+// Écrit les réglages déclarés dans le .msapr ; renvoie les changements (vide : fichier non réécrit).
+// Une seule archive ouverte : Properties.json et Header.json sont écrits ensemble, un seul flush.
 export function applySettings(msapr, declared) {
-  const before = readProperties(msapr);
+  const archive = ZipArchive.open(msapr);
+  const before = JSON.parse(archive.read(PROPERTIES).toString('utf8').replace(/^\uFEFF/, ''));
   const changes = settingsDiff(before, declared);
   if (!changes.length) return changes;
   const properties = resolve(before, declared);
   const errors = dependencyErrors(properties);
   if (errors.length) throw new Error(`${SETTINGS} : ${errors.join(' ; ')}`);
-  writeZipEntry(msapr, PROPERTIES, Buffer.from(JSON.stringify(properties, null, 2)));
+  archive.write(PROPERTIES, Buffer.from(JSON.stringify(properties, null, 2)));
   const headed = declared.filter(({ setting }) => setting.header);
   if (headed.length) {
-    const header = JSON.parse(readZipEntry(msapr, HEADER).toString('utf8').replace(/^﻿/, ''));
+    const header = JSON.parse(archive.read(HEADER).toString('utf8').replace(/^\uFEFF/, ''));
     for (const { setting, value } of headed) setting.header(header, value);
-    writeZipEntry(msapr, HEADER, Buffer.from(JSON.stringify(header)));
+    archive.write(HEADER, Buffer.from(JSON.stringify(header)));
   }
+  archive.flush();
   return changes;
 }
 

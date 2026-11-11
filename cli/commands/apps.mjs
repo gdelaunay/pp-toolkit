@@ -16,7 +16,7 @@ import { connect } from '../../core/dataverse.mjs';
 import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
 import { solutionSrc } from '../../core/solution.mjs';
-import { readZipEntry, writeZipEntry } from '../../core/zip.mjs';
+import { ZipArchive } from '../../core/zip.mjs';
 
 function appDirs(project) {
   if (!existsSync(project.paths.apps)) return [];
@@ -268,17 +268,19 @@ export async function create(project, [displayName], { format = 'tablette', temp
   }
   const msapr = join(dir, `${name}_DocumentUri.msapr`);
   copyFileSync(join(template, 'app.msapr'), msapr);
+  const archive = ZipArchive.open(msapr);
   const id = randomUUID();
-  const properties = JSON.parse(readZipEntry(msapr, 'Properties.json'));
+  const properties = JSON.parse(archive.read('Properties.json'));
   Object.assign(properties, { Name: displayName, Id: id, FileID: id, DocumentLayoutWidth: f.width, DocumentLayoutHeight: f.height, DocumentLayoutOrientation: f.orientation, DocumentAppType: f.appType });
   if (library) Object.assign(properties, { DocumentType: 'ComponentLibrary', DocumentLayoutScaleToFit: true, DefaultConnectedDataSourceMaxGetRowsCount: 500 });
-  writeZipEntry(msapr, 'Properties.json', Buffer.from(JSON.stringify(properties, null, 2)));
-  const publish = JSON.parse(readZipEntry(msapr, 'PublishInfo.json'));
-  writeZipEntry(msapr, 'PublishInfo.json', Buffer.from(JSON.stringify({ ...publish, AppName: displayName })));
-  const app = JSON.parse(readZipEntry(msapr, 'Controls/1.json'));
+  archive.write('Properties.json', Buffer.from(JSON.stringify(properties, null, 2)));
+  const publish = JSON.parse(archive.read('PublishInfo.json'));
+  archive.write('PublishInfo.json', Buffer.from(JSON.stringify({ ...publish, AppName: displayName })));
+  const app = JSON.parse(archive.read('Controls/1.json'));
   const rules = { MinScreenHeight: String(f.minScreen), MinScreenWidth: String(f.minScreen), SizeBreakpoints: f.breakpoints };
   for (const rule of app.TopParent.Rules) if (rule.Property in rules) rule.InvariantScript = rules[rule.Property];
-  writeZipEntry(msapr, 'Controls/1.json', Buffer.from(JSON.stringify(app, null, 2)));
+  archive.write('Controls/1.json', Buffer.from(JSON.stringify(app, null, 2)));
+  archive.flush();
   // Réglages par défaut du modèle (settings.yaml), gardés dans l'app pour pp apps sync et pa-settings
   if (!library) {
     copyFileSync(join(template, SETTINGS), join(dir, SETTINGS));
