@@ -1,4 +1,5 @@
 // Tasks Power Platform : alt-shift-t (task: spawn) puis taper "PP", alt-t pour relancer la dernière.
+// Seules les commandes fréquentes sont exposées ; les autres (mda, libraries new…) passent par le terminal.
 // Toute la logique est dans cli/pp.mjs (réutilisable hors Zed / en CI).
 [
   {
@@ -115,5 +116,60 @@
     "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "maker"],
     "reveal": "never",
     "hide": "on_success"
+  },
+  {
+    "label": "PP: Flows plan (flows/*.yaml → ce qui serait créé)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "flows", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Data pull (env → data/*.yaml)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "data", "pull"],
+    "reveal": "always"
+  },
+  {
+    "label": "PP: Data query (FetchXML/filtrage en ligne)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "data", "query"],
+    "reveal": "always"
+  },
+  {
+    "label": "PP: Tables erd (diagramme entité-relation)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "tables", "erd"],
+    "reveal": "never",
+    "hide": "on_success"
+  },
+  {
+    "label": "PP: Connections pull (env → connections.yaml)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "connections", "pull"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Variables pull (env → variables.yaml)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "variables", "pull"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Views plan (views/*.yaml → ce qui serait créé)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "views", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Forms plan (forms/*.yaml → ce qui serait créé)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "forms", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Apps tests run (tests des canvas apps)",
+    "command": "node",
+    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "apps", "tests", "run"],
+    "save": "all"
   }
 ]

@@ -3,5 +3,9 @@
   "environments": {
     "dev": "https://<org>.crm<N>.dynamics.com/"
   },
+  "pac": {
+    "user": "mon@compte.fr",
+    "tenant": "<guid-du-tenant>"
+  },
   "checkerGeo": "France"
 }

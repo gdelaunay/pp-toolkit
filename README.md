@@ -129,4 +129,4 @@ Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/`
 
 ## Zed
 
-`.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`). `.zed/settings.json` associe le schéma pa.yaml aux fichiers `*.pa.yaml` le schéma des tables à `tables/*.yaml` et celui des données à `data/*.yaml`.
+`.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`). `.zed/settings.json` associe 9 schémas YAML : pa.yaml (`*.pa.yaml`), tables, views, forms, mda, data, connections, variables et app-tests.
