@@ -1,0 +1,19 @@
+# Fins de ligne : LF dans le dépôt et en checkout, quel que soit core.autocrlf.
+# Sans ça, un golden file comparé octet pour octet (validators/flows-schema/expected.txt)
+# échoue sur tout clone Windows.
+* text=auto eol=lf
+
+# Écrits par pp data pull --csv comme l'export du maker : CRLF + BOM
+*.csv text eol=crlf
+
+# Archives et images : jamais de conversion (git les détecte binaires, mais les fichiers
+# sans extension ni contenu NUL en tête ne le sont pas toujours)
+*.msapr binary
+*.msapp binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+BackgroundImageUri binary

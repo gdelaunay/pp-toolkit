@@ -34,7 +34,9 @@ const got = validator.run(files, { project })
   .join('\n') + '\n';
 const expectedFile = join(import.meta.dirname, 'expected.txt');
 if (process.argv.includes('-u')) writeFileSync(expectedFile, got);
-const expected = readFileSync(expectedFile, 'utf8');
+// Fins de ligne normalisées : le fichier est en LF dans le dépôt, mais un checkout avec
+// core.autocrlf=true (défaut sur Windows) le donne en CRLF
+const expected = readFileSync(expectedFile, 'utf8').replace(/\r\n/g, '\n');
 check('diagnostics des fixtures (expected.txt)', got === expected, `\n--- attendu\n${expected}--- obtenu\n${got}`);
 
 console.log(failures ? `${failures} échec(s)` : 'OK');
