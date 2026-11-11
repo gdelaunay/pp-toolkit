@@ -32,12 +32,31 @@ mon-projet/            repo Git du projet
 Une fois par machine (Node 22+) :
 
 ```
-npm install -g pp-toolkit --registry=https://forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/
+npm config set @gdelaunay:registry https://forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/
+npm install -g @gdelaunay/pp-toolkit
 ```
 
-Mise à jour : même commande. `pp --version` affiche la version installée.
+Le scope `@gdelaunay` vient du registry Forgejo, le reste de npmjs. Mise à jour : `npm update -g @gdelaunay/pp-toolkit`. `pp --version` affiche la version installée.
 
 Puis dans le repo du projet (nouveau dossier, `git init` fait) : `pp init`.
+
+## Publication (mainteneurs)
+
+Setup unique : token Forgejo (Settings → Applications, permission package Read and Write, all repositories), puis :
+
+```
+npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>
+```
+
+Release (`npm version` bumpe package.json, committe et tague) :
+
+```
+npm version patch|minor|major
+git push --follow-tags
+npm publish
+```
+
+`npm whoami` ne fonctionne pas sur Forgejo (endpoint non implémenté) : le premier `npm publish` sert de test du token.
 
 `init` demande le profil pac, l'environnement et la solution (existante, ou nouvelle avec un éditeur de l'environnement ou créé à la volée, ce qui demande `az`), puis génère `pp.config.json` :
 

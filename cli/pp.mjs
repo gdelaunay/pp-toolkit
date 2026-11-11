@@ -119,7 +119,7 @@ try {
   // dans le message de Node, et la commande échoue sans dire quoi faire
   const missing = e.code === 'ERR_MODULE_NOT_FOUND' && e.message.match(/Cannot find package '([^']+)'/);
   console.error(styleText('red', missing
-    ? `Dépendance ${missing[1]} absente : réinstalle le toolkit (\`npm i -g pp-toolkit\`).`
+    ? `Dépendance ${missing[1]} absente : réinstalle le toolkit (\`npm i -g @gdelaunay/pp-toolkit\`).`
     : e.message));
   process.exitCode = 1;
 } finally {
