@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "pp": "node cli/pp.mjs",
-    "validate": "node cli/pp.mjs validate"
+    "validate": "node cli/pp.mjs validate",
+    "test": "node scripts/run-tests.mjs",
+    "test:online": "node scripts/run-tests.mjs --online"
   },
   "description": "Outillage Power Platform : CLI pac, validateurs, référentiel",
   "bin": {
