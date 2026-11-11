@@ -39,13 +39,13 @@ Screens:
       - etqA:
           Control: CanvasComponent
           ComponentName: cmpEtiquette
-          ComponentLibraryUniqueName: LibTest
+          ComponentLibraryUniqueName: lib_LibTest
           Properties:
             Libelle: ="Bonjour"
       - etqB:
           Control: CanvasComponent
           ComponentName: cmpEtiquette
-          ComponentLibraryUniqueName: LibTest
+          ComponentLibraryUniqueName: lib_LibTest
       - lblNombre:
           Control: Label@2.5.1
           Properties:

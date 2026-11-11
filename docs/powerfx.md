@@ -227,7 +227,7 @@ node validators/pa-formulas/test.mjs [-v]
 
 App de test : `validators/pa-formulas/fixtures/apps/Test`. Chaque ligne marquée `attendu` (commentaire `#` en YAML, `//` en Power Fx) doit porter au moins une erreur, les autres aucune. Le `.msapr` est celui d'une app réelle avec trois tables Dataverse (`Projets pp`, `Tâches pp`, `Contacts`). Les dossiers `fixtures` sont exclus de `pp validate`.
 
-Runtime : `node engine/fx/runtime-test.mjs`, sur l'app `engine/fx/fixtures/apps/Runtime` (sources et `tests/*.yaml`, sans `.msapr` : tables en collections ; bibliothèque : `engine/fx/fixtures/libraries/LibTest`). Les cas dont le nom se termine par `(échec)` doivent échouer, les autres réussir. Connecteurs : app `engine/fx/fixtures/apps/Connecteurs` (Office 365 Users, `tests/connectors`) ; validation : `node scripts/pa-formulas-connectors-test.mjs`.
+Runtime : `node engine/fx/runtime-test.mjs`, sur l'app `engine/fx/fixtures/apps/Runtime` (sources et `tests/*.yaml`, sans `.msapr` : tables en collections ; bibliothèque : `engine/fx/fixtures/libraries/lib_LibTest`). Les cas dont le nom se termine par `(échec)` doivent échouer, les autres réussir. Connecteurs : app `engine/fx/fixtures/apps/Connecteurs` (Office 365 Users, `tests/connectors`) ; validation : `node scripts/pa-formulas-connectors-test.mjs`.
 
 ### Vérification contre Studio
 
