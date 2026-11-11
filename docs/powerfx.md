@@ -241,7 +241,7 @@ Toute règle ajoutée se vérifie avec `compile_canvas` (MCP `canvas-authoring`,
 
 ### Montée de version du moteur
 
-`Krafs.Publicizer` donne accès, à la compilation, aux membres internes de `Microsoft.PowerFx.Core` (`TexlFunction`, `DType`, binder, `InMemoryTableValue`), nécessaires aux fonctions canvas, à `Self`/`Parent`, à `Filter` et aux tables du runtime, et de `Microsoft.PowerFx.Interpreter` (`LambdaFormulaValue`, pour `DataSourceInfo`). Les DLL restent celles de NuGet (licence MIT), mais ces membres ne sont pas une API stable. Après une mise à jour du paquet, vérifier `CanvasEngine.cs` (dérivé de `FilterFunction`), `CanvasLibrary.cs`, `Types.cs`, `RuntimeData.cs` (`KeyedTable`) et `RuntimeFunctions.cs`, puis relancer les tests de non-régression (`validators/pa-formulas/test.mjs`, `engine/fx/runtime-test.mjs`).
+`Krafs.Publicizer` donne accès, à la compilation, aux membres internes de `Microsoft.PowerFx.Core` (`TexlFunction`, `DType`, binder, `InMemoryTableValue`), nécessaires aux fonctions canvas, à `Self`/`Parent`, à `Filter` et aux tables du runtime, et de `Microsoft.PowerFx.Interpreter` (`LambdaFormulaValue`, pour `DataSourceInfo`). Les DLL restent celles de NuGet (licence MIT), mais ces membres ne sont pas une API stable. Après une mise à jour du paquet, vérifier `CanvasEngine.cs` (dérivé de `FilterFunction`), `CanvasLibrary.cs`, `Types.cs`, `RuntimeData.cs` (`KeyedTable`) et `RuntimeFunctions.cs`, puis relancer d'abord le test de fumée (`engine/fx/smoke-test.mjs`, canari rapide du typage et du runtime), et les tests de non-régression (`validators/pa-formulas/test.mjs`, `engine/fx/runtime-test.mjs`) — le tout via `npm test`.
 
 ### Notes
 
