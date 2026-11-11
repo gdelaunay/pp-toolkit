@@ -56,28 +56,36 @@ pp flows connectors refresh   liste des connecteurs de l'environnement → refer
 pp flows connectors get <shared_x…>   opérations d'un connecteur (swagger réduit) → reference/flows/connectors/<nom>.json
 pp data query <table> [--filter <odata>] [--top N] [--columns a,b]   affiche des enregistrements`;
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    env: { type: 'string', default: 'dev' },
-    solution: { type: 'string' },
-    file: { type: 'string' },
-    root: { type: 'string' },
-    yes: { type: 'boolean' },
-    refresh: { type: 'boolean' },
-    destructive: { type: 'boolean' },
-    format: { type: 'string' },
-    template: { type: 'string' },
-    filter: { type: 'string' },
-    top: { type: 'string' },
-    columns: { type: 'string' },
-    csv: { type: 'boolean' },
-    detailed: { type: 'boolean' },
-    open: { type: 'boolean' },
-    activate: { type: 'boolean' },
-    help: { type: 'boolean', short: 'h' },
-  },
-});
+let values, positionals;
+try {
+  ({ values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      env: { type: 'string', default: 'dev' },
+      solution: { type: 'string' },
+      file: { type: 'string' },
+      root: { type: 'string' },
+      yes: { type: 'boolean' },
+      refresh: { type: 'boolean' },
+      destructive: { type: 'boolean' },
+      format: { type: 'string' },
+      template: { type: 'string' },
+      filter: { type: 'string' },
+      top: { type: 'string' },
+      columns: { type: 'string' },
+      csv: { type: 'boolean' },
+      detailed: { type: 'boolean' },
+      open: { type: 'boolean' },
+      activate: { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
+    },
+  }));
+} catch (e) {
+  // parseArgs est hors du try/catch principal : une option inconnue affichait une pile Node brute
+  const unknown = e.message.match(/Unknown option '([^']+)'/);
+  console.error(styleText('red', unknown ? `Option inconnue : ${unknown[1]} (\`pp --help\` pour les options).` : e.message));
+  process.exit(1);
+}
 
 // Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer.
 // `pp apps tests`, `pp tables erd` et `pp flows new` sont hors ligne : pas de profil exigé.
