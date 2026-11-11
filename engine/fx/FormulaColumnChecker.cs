@@ -67,7 +67,7 @@ sealed class FormulaColumnChecker
         {
             if (_optionSets.ContainsKey(c.OptionSet!) || !DName.IsValidDName(c.OptionSet!)) continue;
             var os = Types.MakeOptionSet(c.OptionSet!, c.Options!);
-            try { config.AddOptionSet(os); } catch (Exception) { continue; }
+            try { config.AddOptionSet(os); } catch (ArgumentException) { continue; } // doublon : option set déjà enregistré
             _optionSets[c.OptionSet!] = os;
         }
         foreach (var fn in Missing) config.AddFunction(fn);
@@ -85,14 +85,9 @@ sealed class FormulaColumnChecker
     ];
 
     sealed class Simple(string name, DType returns, params DType[] parameters)
-        : BuiltinFunction(DPath.Root, name, name, (_) => name, FunctionCategories.MathAndStat, returns, 0, parameters.Length, parameters.Length, parameters)
+        : NamedFunction(DPath.Root, name, FunctionCategories.MathAndStat, returns, parameters)
     {
         public override bool IsSelfContained => true;
-
-        public override IEnumerable<TexlStrings.StringGetter[]> GetSignatures()
-        {
-            yield return parameters.Select(_ => (TexlStrings.StringGetter)(_ => name)).ToArray();
-        }
     }
 
     public List<Diagnostic> Run()
@@ -102,7 +97,7 @@ sealed class FormulaColumnChecker
         {
             if (!_tables.TryGetValue(f.Table, out var table)) continue;
             try { diagnostics.AddRange(Check(f, table).Where(_ => f.Check)); }
-            catch (Exception ex) { if (f.Check) diagnostics.Add(new Diagnostic(f.Id, 0, f.Text.Length, "warning", "EngineException", $"formule non vérifiée : {ex.Message}")); }
+            catch (Exception ex) { if (f.Check) diagnostics.Add(new Diagnostic(f.Id, 0, f.Text.Length, "warning", "EngineException", $"formule non vérifiée : {ex.Message}")); } // bug interne PowerFx : warning au lieu d’un crash
         }
         diagnostics.AddRange(Cycles());
         return diagnostics;

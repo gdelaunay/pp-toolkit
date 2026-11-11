@@ -83,9 +83,9 @@ sealed class AppChecker
         foreach (var c in model.Connectors ?? [])
         {
             try { _connectors[c.Name] = Wadl.Read(c.Name, c.Api, c.Wadl); }
-            catch (Exception) { _opaque.Add(c.Name); continue; }
+            catch (Exception) { _opaque.Add(c.Name); continue; } // WADL invalide ou illisible : connecteur opaque, pas de vérification
             foreach (var operation in _connectors[c.Name].Operations)
-                try { _config.AddFunction(ConnectorFunction.Create(_connectors[c.Name], operation)); } catch (Exception) { }
+                try { _config.AddFunction(ConnectorFunction.Create(_connectors[c.Name], operation)); } catch (Exception) { } // opération mal formée ou doublon : ignorée
         }
         _engine = new CanvasEngine(_config);
     }
@@ -131,27 +131,21 @@ sealed class AppChecker
                 if (fn == null || fn.Scope != "all" && fn.Scope != (e.Kind == "component" ? "definition" : "instance")) continue;
                 var parameters = fn.Params.Select(p => Types.Property(p.Type, _enums)._type).ToArray();
                 try { _config.AddFunction(new ComponentFunction(e.Name, name, Types.Property(fn.Returns, _enums)._type, parameters, fn.Behavior)); }
-                catch (Exception) { }
+                catch (ArgumentException) { } // nom de fonction déjà enregistré : première définition gagnante
             }
     }
 
     // Arguments vérifiés et convertis comme pour une fonction standard (Text et Boolean acceptés pour Number, vérifié par compile_canvas)
     // Exécution (runtime) : confiée à l'ICanvasHost sous le nom « composant.fonction »
     sealed class ComponentFunction(string component, string name, DType returns, DType[] parameters, bool behavior)
-        : BuiltinFunction(new DPath().Append(new DName(component)), name, name, (_) => name, FunctionCategories.Behavior,
-            returns, 0, parameters.Length, parameters.Length, parameters), IFunctionInvoker
+        : NamedFunction(new DPath().Append(new DName(component)), name, FunctionCategories.Behavior, returns, parameters), IFunctionInvoker
     {
         public Task<FormulaValue> InvokeAsync(FunctionInvokeInfo info, CancellationToken cancel) =>
             info.FunctionServices?.GetService(typeof(ICanvasHost)) is ICanvasHost host
-                ? host.InvokeAsync($"{component}.{name}", info.Args, info.ReturnType)
-                : Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Message = $"{component}.{name} : pas de runtime", Kind = ErrorKind.NotSupported }, info.ReturnType));
+                ? host.InvokeAsync($"{component}.{Name}", info.Args, info.ReturnType)
+                : Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Message = $"{component}.{Name} : pas de runtime", Kind = ErrorKind.NotSupported }, info.ReturnType));
 
         public override bool IsSelfContained => !behavior;
-
-        public override IEnumerable<TexlStrings.StringGetter[]> GetSignatures()
-        {
-            yield return parameters.Select(_ => (TexlStrings.StringGetter)(_ => name)).ToArray();
-        }
     }
 
     // Fonctions utilisateur de App.Formulas (Nom(x: Number): Number = …), déclarées avant toute vérification
@@ -173,7 +167,7 @@ sealed class AppChecker
             var functions = UserDefinedFunction.CreateFunctions(parsed.UDFs.Where(u => u.IsParseValid), _engine.CreateResolver(), out _);
             foreach (var udf in functions)
             {
-                try { _config.SymbolTable.AddFunction(udf); } catch (Exception) { continue; }
+                try { _config.SymbolTable.AddFunction(udf); } catch (ArgumentException) { continue; } // doublon : UDF déjà déclarée
                 if (parsed.UDFs.FirstOrDefault(u => u.Ident.Name.Value == udf.Name) is { } syntax) _udfs.Add((rule.Id, syntax, udf));
             }
         }
@@ -360,7 +354,7 @@ sealed class AppChecker
 
     static CheckResult? Safe(Func<CheckResult> check)
     {
-        try { return check(); } catch (Exception) { return null; }
+        try { return check(); } catch (Exception) { return null; } // bug interne PowerFx : formule non vérifiée, sans crash global
     }
 
     bool Context(string screen, TexlNode arg, TexlBinding binding)
@@ -422,7 +416,7 @@ sealed class AppChecker
                 check = Check(e, rule, rule.Text, Options(rule.Behavior), globals, expected, out unknownRow);
             }
             catch (Exception ex)
-            {
+            { // bug interne PowerFx : warning au lieu d'un crash
                 diagnostics.Add(new Diagnostic(rule.Id, 0, rule.Text.Length, "warning", "EngineException", $"formule non vérifiée : {ex.Message}"));
                 continue;
             }
@@ -623,7 +617,7 @@ sealed class AppChecker
         var sub = rule with { Text = text, Expected = null };
         CheckResult check;
         try { check = Check(e, sub, text, Options(behavior), globals, expected, out _); }
-        catch (Exception) { yield break; }
+        catch (Exception) { yield break; } // bug interne PowerFx sur sous-expression : abandon de cette formule
         foreach (var d in Report(sub, check, false, offset)) yield return d with { Rule = rule.Id };
     }
 

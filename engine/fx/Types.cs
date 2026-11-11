@@ -2,11 +2,23 @@
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Core;
 using Microsoft.PowerFx.Core.Entities;
+using Microsoft.PowerFx.Core.Functions;
+using Microsoft.PowerFx.Core.Localization;
 using Microsoft.PowerFx.Core.Types;
 using Microsoft.PowerFx.Core.Utils;
 using Microsoft.PowerFx.Types;
 
 namespace PpFx;
+
+// Base des fonctions sans surcharge : signature = même nom répété pour chaque argument (ComponentFunction, Simple)
+abstract class NamedFunction(DPath scope, string name, FunctionCategories category, DType returns, DType[] paramTypes)
+    : BuiltinFunction(scope, name, name, (_) => name, category, returns, 0, paramTypes.Length, paramTypes.Length, paramTypes)
+{
+    public override IEnumerable<TexlStrings.StringGetter[]> GetSignatures()
+    {
+        yield return Enumerable.Repeat<TexlStrings.StringGetter>(_ => Name, MaxArity).ToArray();
+    }
+}
 
 static class Types
 {
