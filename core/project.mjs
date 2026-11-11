@@ -1,5 +1,5 @@
 // Projet = dossier qui contient pp.config.json (repo de solution, ou ce repo en mode POC).
-// L'outil peut vivre ailleurs (sous-module .pp/, install globale) : rien ici ne dépend de son emplacement.
+// L'outil est installé à part (npm global) : rien ici ne dépend de son emplacement.
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { stripBom } from './fs.mjs';

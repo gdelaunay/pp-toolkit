@@ -1,6 +1,6 @@
 // Prépare un projet : profil pac, environnement, solution (existante ou nouvelle), puis pp.config.json, .gitignore, .zed/, tables/, views/, forms/, mda/, data/, connections.yaml, variables.yaml
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { styleText } from 'node:util';
 import { checkTools, currentPacAccount } from '../../core/auth.mjs';
@@ -79,17 +79,13 @@ async function choosePublisher(envUrl) {
   return { publisher: uniquename, prefix, optionPrefix: customizationoptionvalueprefix };
 }
 
-// Tasks Zed et schémas YAML de cet outil : chemins relatifs si l'outil est le sous-module .pp/ du projet, absolus sinon
+// Zed du projet : tasks telles quelles (elles appellent pp du PATH), schémas YAML en chemins absolus vers l'installation npm du toolkit
 function writeZed(root) {
   const zed = join(root, '.zed');
   mkdirSync(zed, { recursive: true });
-  const pp = join(root, '.pp');
-  const isSubmodule = existsSync(pp) && relative(realpathSync.native(pp), realpathSync.native(toolRoot)) === '';
-  const cli = isSubmodule ? '$ZED_WORKTREE_ROOT/.pp/cli/pp.mjs' : join(toolRoot, 'cli', 'pp.mjs').replace(/\\/g, '/');
-  const schemas = isSubmodule ? './.pp/reference/schemas/' : pathToFileURL(join(toolRoot, 'reference', 'schemas')).href + '/';
+  const schemas = pathToFileURL(join(toolRoot, 'reference', 'schemas')).href + '/';
   for (const file of readdirSync(join(toolRoot, '.zed'))) {
     const content = readFileSync(join(toolRoot, '.zed', file), 'utf8')
-      .replaceAll('$ZED_WORKTREE_ROOT/cli/pp.mjs', cli)
       .replaceAll('./reference/schemas/', schemas);
     writeFileSync(join(zed, file), content);
   }

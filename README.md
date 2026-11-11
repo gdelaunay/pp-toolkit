@@ -2,11 +2,10 @@
 
 CLI `pp` pour développer des solutions Power Platform en local : orchestration de `pac`, validation statique des sources et référentiel technique (schémas, doc `pac`).
 
-Le toolkit s'installe comme sous-module Git, dans le dossier `.pp/` du repo d'un projet. Un projet correspond à une solution Power Platform. Il démarre d'un repo vide : `pp init` y crée `pp.config.json`, puis `pp pull` exporte la solution de l'environnement et en extrait les sources dans `solutions/`.
+Le toolkit s'installe globalement via npm (une fois par machine). Un projet correspond à une solution Power Platform. Il démarre d'un repo vide : `pp init` y crée `pp.config.json`, puis `pp pull` exporte la solution de l'environnement et en extrait les sources dans `solutions/`.
 
 ```
 mon-projet/            repo Git du projet
-  .pp/                 ce toolkit (sous-module)
   pp.config.json       solution et environnements, écrit par pp init
   solutions/<nom>/     sources de la solution, extraites par pp pull
   apps/<nom>/          canvas apps décompressées (+ datasources.yaml, settings.yaml, tests/)
@@ -30,18 +29,15 @@ mon-projet/            repo Git du projet
 
 ## Installation
 
-Dans le repo du projet (nouveau dossier, `git init` fait) :
+Une fois par machine (Node 22+) :
 
 ```
-git submodule add https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit.git .pp
-cd .pp
-npm install
-npm link
-cd ..
-pp init
+npm install -g pp-toolkit --registry=https://forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/
 ```
 
-`npm link` rend la commande `pp` globale (une fois par machine). Elle pointe vers le dernier `.pp` lié : relancer `npm link` dans le `.pp` du projet en cours si plusieurs projets ont des versions différentes.
+Mise à jour : même commande. `pp --version` affiche la version installée.
+
+Puis dans le repo du projet (nouveau dossier, `git init` fait) : `pp init`.
 
 `init` demande le profil pac, l'environnement et la solution (existante, ou nouvelle avec un éditeur de l'environnement ou créé à la volée, ce qui demande `az`), puis génère `pp.config.json` :
 
@@ -84,7 +80,7 @@ Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp d
 
 Toute erreur de validation bloque `pack`, `push`, `check`, `tables`, `views`, `forms`, `mda`, `data`, `connections` et `variables`.
 
-Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `views`, `forms`, `mda`, `apps`, `data`, `connections`, `variables` et `flows` font de même pour `az login` (dans le tenant du profil pac), `connections link` pour `pa auth login` (CLI Power Apps, installée par `npm install`).
+Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `views`, `forms`, `mda`, `apps`, `data`, `connections`, `variables` et `flows` font de même pour `az login` (dans le tenant du profil pac), `connections link` pour `pa auth login` (CLI Power Apps, embarquée dans le toolkit).
 
 ## Documentation des modules
 
@@ -129,4 +125,4 @@ Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/`
 
 ## Zed
 
-`.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`). `.zed/settings.json` associe 9 schémas YAML : pa.yaml (`*.pa.yaml`), tables, views, forms, mda, data, connections, variables et app-tests.
+`.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`) : elles appellent `pp` du PATH, donc identiques sur tous les postes. `.zed/settings.json` associe 9 schémas YAML : pa.yaml (`*.pa.yaml`), tables, views, forms, mda, data, connections, variables et app-tests ; `pp init` les réécrit en chemins absolus vers l'installation du toolkit.

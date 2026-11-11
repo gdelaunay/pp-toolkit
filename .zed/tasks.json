@@ -4,172 +4,172 @@
 [
   {
     "label": "PP: Status (profil + env)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "status"],
+    "command": "pp",
+    "args": ["status"],
     "reveal": "always"
   },
   {
     "label": "PP: Pull (env → local, décompresse les canvas)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "pull"],
+    "command": "pp",
+    "args": ["pull"],
     "save": "all"
   },
   {
     "label": "PP: Validate (tous les validateurs)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "validate"],
+    "command": "pp",
+    "args": ["validate"],
     "save": "all"
   },
   {
     "label": "PP: Pack (local → out/*.zip, sans import)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "pack"],
+    "command": "pp",
+    "args": ["pack"],
     "save": "all"
   },
   {
     "label": "PP: Pack (seulement la canvas app du fichier courant)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "pack", "--file", "$ZED_FILE"],
+    "command": "pp",
+    "args": ["pack", "--file", "$ZED_FILE"],
     "save": "all"
   },
   {
     "label": "PP: Push vers dev (pack + import + publish)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "push", "--env", "dev"],
+    "command": "pp",
+    "args": ["push", "--env", "dev"],
     "save": "all"
   },
   {
     "label": "PP: Tables plan (tables/*.yaml → ce qui serait créé)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "tables", "plan"],
+    "command": "pp",
+    "args": ["tables", "plan"],
     "save": "all"
   },
   {
     "label": "PP: Tables push (création dans l'env et la solution)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "tables", "push"],
+    "command": "pp",
+    "args": ["tables", "push"],
     "save": "all"
   },
   {
     "label": "PP: Tables pull (récupère l'env dans le YAML)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "tables", "pull"],
+    "command": "pp",
+    "args": ["tables", "pull"],
     "save": "all"
   },
   {
     "label": "PP: Data plan (data/* → ce qui serait écrit)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "data", "plan"],
+    "command": "pp",
+    "args": ["data", "plan"],
     "save": "all"
   },
   {
     "label": "PP: Data push (écrit les enregistrements dans l'env)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "data", "push"],
+    "command": "pp",
+    "args": ["data", "push"],
     "save": "all"
   },
   {
     "label": "PP: Connections plan (connections.yaml → références et liaisons)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "connections", "plan"],
+    "command": "pp",
+    "args": ["connections", "plan"],
     "save": "all"
   },
   {
     "label": "PP: Connections push (références dans l'env et la solution)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "connections", "push"],
+    "command": "pp",
+    "args": ["connections", "push"],
     "save": "all"
   },
   {
     "label": "PP: Connections link (lie les références à des connexions)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "connections", "link"],
+    "command": "pp",
+    "args": ["connections", "link"],
     "reveal": "always"
   },
   {
     "label": "PP: Variables plan (variables.yaml → définitions et valeurs)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "variables", "plan"],
+    "command": "pp",
+    "args": ["variables", "plan"],
     "save": "all"
   },
   {
     "label": "PP: Variables push (définitions dans la solution, valeurs dans l'env)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "variables", "push"],
+    "command": "pp",
+    "args": ["variables", "push"],
     "save": "all"
   },
   {
     "label": "PP: Apps sync (datasources.yaml et settings.yaml → .msapr)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "apps", "sync"],
+    "command": "pp",
+    "args": ["apps", "sync"],
     "save": "all"
   },
   {
     "label": "PP: Solution Checker",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "check"],
+    "command": "pp",
+    "args": ["check"],
     "save": "all"
   },
   {
     "label": "PP: Ouvrir le Maker portal",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "maker"],
+    "command": "pp",
+    "args": ["maker"],
     "reveal": "never",
     "hide": "on_success"
   },
   {
     "label": "PP: Flows plan (flows/*.yaml → ce qui serait créé)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "flows", "plan"],
+    "command": "pp",
+    "args": ["flows", "plan"],
     "save": "all"
   },
   {
     "label": "PP: Data pull (env → data/*.yaml)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "data", "pull"],
+    "command": "pp",
+    "args": ["data", "pull"],
     "reveal": "always"
   },
   {
     "label": "PP: Data query (FetchXML/filtrage en ligne)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "data", "query"],
+    "command": "pp",
+    "args": ["data", "query"],
     "reveal": "always"
   },
   {
     "label": "PP: Tables erd (diagramme entité-relation)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "tables", "erd"],
+    "command": "pp",
+    "args": ["tables", "erd"],
     "reveal": "never",
     "hide": "on_success"
   },
   {
     "label": "PP: Connections pull (env → connections.yaml)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "connections", "pull"],
+    "command": "pp",
+    "args": ["connections", "pull"],
     "save": "all"
   },
   {
     "label": "PP: Variables pull (env → variables.yaml)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "variables", "pull"],
+    "command": "pp",
+    "args": ["variables", "pull"],
     "save": "all"
   },
   {
     "label": "PP: Views plan (views/*.yaml → ce qui serait créé)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "views", "plan"],
+    "command": "pp",
+    "args": ["views", "plan"],
     "save": "all"
   },
   {
     "label": "PP: Forms plan (forms/*.yaml → ce qui serait créé)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "forms", "plan"],
+    "command": "pp",
+    "args": ["forms", "plan"],
     "save": "all"
   },
   {
     "label": "PP: Apps tests run (tests des canvas apps)",
-    "command": "node",
-    "args": ["$ZED_WORKTREE_ROOT/cli/pp.mjs", "apps", "tests", "run"],
+    "command": "pp",
+    "args": ["apps", "tests", "run"],
     "save": "all"
   }
 ]

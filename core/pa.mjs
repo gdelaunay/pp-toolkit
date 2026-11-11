@@ -8,7 +8,7 @@ const bin = join(import.meta.dirname, '..', 'node_modules', '@microsoft', 'power
 
 // inherit : terminal laissé à pa (questions, connexion dans le navigateur) ; stdout capté sauf pour 'all'
 function run(args, { inherit } = {}) {
-  if (!existsSync(bin)) throw new Error('CLI pa absente : lance `npm install` dans le dossier du toolkit.');
+  if (!existsSync(bin)) throw new Error('CLI pa absente : réinstalle le toolkit (`npm i -g pp-toolkit`).');
   const stdio = inherit === 'all' ? 'inherit' : inherit ? ['inherit', 'pipe', 'inherit'] : ['ignore', 'pipe', 'pipe'];
   const child = spawn(process.execPath, [bin, ...args], { stdio });
   let out = '';

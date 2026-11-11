@@ -1,7 +1,14 @@
 {
   "name": "pp-toolkit",
-  "private": true,
+  "version": "0.9.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit.git"
+  },
+  "publishConfig": {
+    "registry": "https://forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/"
+  },
   "scripts": {
     "pp": "node cli/pp.mjs",
     "validate": "node cli/pp.mjs validate",
@@ -14,6 +21,21 @@
   "bin": {
     "pp": "cli/pp.mjs"
   },
+  "files": [
+    "cli",
+    "core",
+    "engine",
+    "validators",
+    "components",
+    "templates",
+    "reference",
+    "docs",
+    ".zed",
+    "!engine/fx/bin",
+    "!engine/fx/obj",
+    "!engine/fx/*-test.mjs",
+    "!**/fixtures"
+  ],
   "engines": {
     "node": ">=22"
   },

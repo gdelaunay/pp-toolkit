@@ -53,7 +53,7 @@ function build() {
   if (ready) return ready;
   try {
     const dotnet = findDotnet();
-    if (!dotnet) throw new Error(`SDK .NET ${target} ou plus récent introuvable (PATH, DOTNET_ROOT ou %LOCALAPPDATA%\\Microsoft\\dotnet) : formules non vérifiées`);
+    if (!dotnet) throw new Error(`SDK .NET ${target} ou plus récent introuvable (PATH, DOTNET_ROOT ou %LOCALAPPDATA%\\Microsoft\\dotnet) : installer le SDK (https://dotnet.microsoft.com/download), formules non vérifiées`);
     if (!existsSync(dll) || Math.max(...sources()) > statSync(dll).mtimeMs) {
       const r = spawnSync(dotnet, ['build', dir, '-c', 'Release', '-o', out, '--nologo', '-v', 'q'], { encoding: 'utf8', env: env(dotnet) });
       if (r.status !== 0) throw new Error(`compilation du moteur Power Fx échouée (${dotnet}) :\n${why(r.stdout + r.stderr)}`);

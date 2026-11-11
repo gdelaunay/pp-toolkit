@@ -3,15 +3,16 @@
 import { parseArgs, styleText } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { ensurePac } from '../core/auth.mjs';
 import { loadProject } from '../core/project.mjs';
 import { closePrompt } from '../core/prompt.mjs';
 
 const commandsDir = join(import.meta.dirname, 'commands');
 const commands = readdirSync(commandsDir).map((f) => f.replace(/\.mjs$/, ''));
+const { version } = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'));
 
-const usage = `Usage : pp <commande> [options]
+const usage = `Usage : pp <commande> [options]  (pp-toolkit ${version})
 
 Commandes : ${commands.join(', ')}
 
@@ -77,6 +78,7 @@ try {
       open: { type: 'boolean' },
       activate: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
+      version: { type: 'boolean', short: 'v' },
     },
   }));
 } catch (e) {
@@ -92,6 +94,10 @@ const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'v
 
 const [name, ...rest] = positionals;
 const needsPac = online.has(name) && !(name === 'apps' && rest[0] === 'tests') && !(name === 'tables' && rest[0] === 'erd') && !(name === 'flows' && rest[0] === 'new');
+if (values.version) {
+  console.log(version);
+  process.exit(0);
+}
 if (values.help || !name) {
   console.log(usage);
   process.exit(name || values.help ? 0 : 1);
@@ -113,7 +119,7 @@ try {
   // dans le message de Node, et la commande échoue sans dire quoi faire
   const missing = e.code === 'ERR_MODULE_NOT_FOUND' && e.message.match(/Cannot find package '([^']+)'/);
   console.error(styleText('red', missing
-    ? `Dépendance ${missing[1]} absente : lance \`npm install\` dans le dossier du toolkit.`
+    ? `Dépendance ${missing[1]} absente : réinstalle le toolkit (\`npm i -g pp-toolkit\`).`
     : e.message));
   process.exitCode = 1;
 } finally {
