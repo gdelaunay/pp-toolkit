@@ -35,6 +35,8 @@ export default {
       } catch (e) {
         // Pas de SDK .NET, moteur en échec : formules non vérifiées, erreur bloquante ; les autres validateurs continuent
         diagnostics.push({ file: targets[0], line: 1, severity: 'error', rule: 'engine', message: e.message });
+        // Moteur inutilisable : la même erreur serait répétée pour chaque app, les autres ne sont pas analysées
+        if (e.fatal) break;
         continue;
       }
       for (const d of results) {
