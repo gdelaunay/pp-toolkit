@@ -3,7 +3,7 @@
 // hors propriétés d'action, arguments. L'app entière est chargée (symboles de tous les écrans) ; seuls les fichiers
 // demandés sont signalés. Ce qui n'est pas modélisé (composants, champs non typés) n'est pas signalé.
 // Connecteurs d'action : opérations typées d'après leur WADL ; réponses simulées (tests/connectors/*.yaml) vérifiées.
-import { checkApp } from '../../engine/fx/index.mjs';
+import { checkApps } from '../../engine/fx/index.mjs';
 import { AppModel } from './model.mjs';
 
 // Dossier de l'app : apps/<App>/ ou libraries/<Lib>/
@@ -20,26 +20,32 @@ export default {
   run(files) {
     const byApp = Map.groupBy(files, appDirOf);
     const diagnostics = [];
+    // Modèles chargés d'abord (erreurs de chargement signalées par app), puis une seule invocation du moteur
+    const loaded = [];
     for (const [appDir, targets] of byApp) {
-      const wanted = new Set(targets);
-      let model;
       try {
-        model = AppModel.load(appDir);
+        loaded.push({ targets, wanted: new Set(targets), model: AppModel.load(appDir) });
       } catch (e) {
         diagnostics.push({ file: targets[0], line: 1, severity: 'error', rule: 'model', message: `app non analysée : ${e.message}` });
-        continue;
       }
-      let results;
-      try {
-        results = checkApp(model.toJSON());
-      } catch (e) {
-        // Pas de SDK .NET, moteur en échec : formules non vérifiées, erreur bloquante ; les autres validateurs continuent
-        diagnostics.push({ file: targets[0], line: 1, severity: 'error', rule: 'engine', message: e.message });
-        // Moteur inutilisable : la même erreur serait répétée pour chaque app, les autres ne sont pas analysées
-        if (e.fatal) break;
-        continue;
+    }
+    if (!loaded.length) return diagnostics;
+    let results;
+    try {
+      results = checkApps(loaded.map((l) => l.model.toJSON()));
+    } catch (e) {
+      // Moteur inutilisable (SDK, build) : formules non vérifiées, une seule erreur ; les autres validateurs continuent
+      diagnostics.push({ file: loaded[0].targets[0], line: 1, severity: 'error', rule: 'engine', message: e.message });
+      return diagnostics;
+    }
+    loaded.forEach(({ targets, wanted, model }, i) => {
+      const res = results[i];
+      // Cette app a fait échouer le moteur : signalée, les autres apps du lot sont quand même analysées
+      if (res.error) {
+        diagnostics.push({ file: targets[0], line: 1, severity: 'error', rule: 'engine', message: res.error });
+        return;
       }
-      for (const d of results) {
+      for (const d of res.diagnostics) {
         // Erreur d'un fichier de tests/connectors (chemin relatif à l'app)
         if (d.file) {
           const file = targets.find((f) => f.replace(/\\/g, '/').endsWith(`/${d.file}`));
@@ -54,7 +60,7 @@ export default {
           message: `${rule.owner}.${rule.property} : ${d.message}`,
         });
       }
-    }
+    });
     return diagnostics;
   },
 };

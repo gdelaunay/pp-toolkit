@@ -80,6 +80,10 @@ const run = (input) => exec(input).diagnostics;
 // model : voir engine/fx/Model.cs. Renvoie les diagnostics bruts du moteur.
 export const checkApp = (model) => run(model);
 
+// Plusieurs apps en une invocation (un seul démarrage du moteur) : renvoie un tableau par app,
+// { diagnostics } ou { error } si cette app a fait échouer le moteur (les autres sont quand même analysées).
+export const checkApps = (models) => exec({ apps: models }).apps;
+
 // model : voir engine/fx/FormulaColumnChecker.cs (core/formula-columns.mjs)
 export const checkFormulaColumns = (model) => run({ formulaColumns: model });
 

@@ -1,5 +1,6 @@
 // Vérification de formules Power Fx. Entrée (stdin) en JSON :
 // - modèle d'une canvas app, produit par validators/pa-formulas (contrôles, propriétés typées, formules, sources de données, enums) ;
+// - { apps: [modèle, …] } : plusieurs apps en une invocation (un seul démarrage du moteur), sortie { apps: [{diagnostics}|{error}, …] } ;
 // - { formulaColumns: … } : colonnes formule de tables/*.yaml, produit par core/formula-columns.mjs ;
 // - { tests: { app, properties, suites } } : tests à exécuter sur le runtime (TestRunner.cs).
 // Sortie (stdout) : { diagnostics: [{ rule, start, end, severity, code, message }] } ; pour les tests : { suites: [...] }.
@@ -18,6 +19,25 @@ try
     {
         var run = tests.Deserialize<TestRun>(Json.Options) ?? throw new InvalidOperationException("entrée vide");
         Console.Out.Write(JsonSerializer.Serialize(new { suites = await new TestRunner(run).RunAsync() }, Json.Options));
+        return 0;
+    }
+    if (input.RootElement.TryGetProperty("apps", out var apps))
+    {
+        // Une invocation pour toutes les apps ; une app en échec n'empêche pas les autres (isolation par app)
+        var results = new List<object>();
+        foreach (var app in apps.EnumerateArray())
+        {
+            try
+            {
+                var model = app.Deserialize<AppModel>(Json.Options) ?? throw new InvalidOperationException("entrée vide");
+                results.Add(new { diagnostics = new AppChecker(model).Run() });
+            }
+            catch (Exception e)
+            {
+                results.Add(new { error = e.Message });
+            }
+        }
+        Console.Out.Write(JsonSerializer.Serialize(new { apps = results }, Json.Options));
         return 0;
     }
     var diagnostics = input.RootElement.TryGetProperty("formulaColumns", out var columns)
