@@ -1,0 +1,18 @@
+Screens:
+  Ecran1:
+    Children:
+      - lbl:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="ok"
+            Align: =Align.Center
+      - gal:
+          Control: Gallery@2.13.0
+          Variant: Vertical
+          TemplateSize: =64
+          AccessibleLabel: ="liste"
+          Children:
+            - grp:
+                Control: GroupContainer@1.4.0
+                Variant: AutoLayout
+                LayoutMode: Vertical

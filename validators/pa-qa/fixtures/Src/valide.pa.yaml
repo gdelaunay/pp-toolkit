@@ -1,0 +1,7 @@
+Screens:
+  Ecran1:
+    Children:
+      - lbl:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="ok"

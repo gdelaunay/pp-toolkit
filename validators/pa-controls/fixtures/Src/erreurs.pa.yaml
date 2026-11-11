@@ -1,0 +1,21 @@
+Screens:
+  Ecran1:
+    Children:
+      - lblProp:
+          Control: Label@2.5.1
+          Properties:
+            Patraque: =1
+      - lblEnfants:
+          Control: Label@2.5.1
+          Children:
+            - x:
+                Control: Label@2.5.1
+      - ctrInconnu:
+          Control: Machin@1.0
+          Properties:
+            Text: =1
+      - galVariante:
+          Control: Gallery@2.13.0
+          Variant: PasExiste
+          TemplateSize: =64
+          AccessibleLabel: ="l"

@@ -1,0 +1,28 @@
+Screens:
+  Ecran1:
+    Children:
+      - gal:
+          Control: Gallery@2.13.0
+          Variant: Vertical
+          Properties:
+            TemplateSize: =64
+            AccessibleLabel: ="liste"
+          Children:
+            - lbl1:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="a"
+            - lbl2:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="b"
+      - txt:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            Default: ="x"
+      - grp:
+          Control: GroupContainer@1.4.0
+          Variant: AutoLayout
+          Properties:
+            LayoutMode: =LayoutMode.Vertical
+            Width: =600
