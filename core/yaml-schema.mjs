@@ -1,11 +1,21 @@
 // Validation d'un fichier YAML contre un schéma JSON compilé par Ajv, avec des diagnostics positionnés (validators/index.mjs)
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { parseDocument, LineCounter } from 'yaml';
 
+// Parse mémoïsé par fichier (mtime + taille) : une même source est relue par plusieurs validateurs à chaque
+// passe (pa-yaml-schema, pa-controls, pa-qa, pa-formulas…) ; un seul parse suffit. Les documents ne sont
+// que lus par les validateurs, jamais mutés : le partage est sûr.
+const parsed = new Map();
+
 export function parseYaml(file) {
+  const { mtimeMs, size } = statSync(file);
+  const hit = parsed.get(file);
+  if (hit && hit.mtimeMs === mtimeMs && hit.size === size) return hit;
   const lineCounter = new LineCounter();
   const doc = parseDocument(readFileSync(file, 'utf8'), { lineCounter, prettyErrors: false });
-  return { doc, lineCounter };
+  const entry = { doc, lineCounter, mtimeMs, size };
+  parsed.set(file, entry);
+  return entry;
 }
 
 // Position (ligne) d'un chemin JSON (/a/0/b) dans le document YAML, pour des erreurs cliquables
