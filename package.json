@@ -6,7 +6,9 @@
     "pp": "node cli/pp.mjs",
     "validate": "node cli/pp.mjs validate",
     "test": "node scripts/run-tests.mjs",
-    "test:online": "node scripts/run-tests.mjs --online"
+    "test:online": "node scripts/run-tests.mjs --online",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "description": "Outillage Power Platform : CLI pac, validateurs, référentiel",
   "bin": {
@@ -20,5 +22,9 @@
     "@xmldom/xmldom": "^0.9.12",
     "ajv": "^8.17.1",
     "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0"
   }
 }

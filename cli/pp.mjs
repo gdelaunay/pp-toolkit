@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 // Point d'entrée unique (tasks Zed, terminal, CI) : pp <commande> [options]
-import { parseArgs } from 'node:util';
+import { parseArgs, styleText } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { existsSync, readdirSync } from 'node:fs';
-import { styleText } from 'node:util';
 import { ensurePac } from '../core/auth.mjs';
 import { loadProject } from '../core/project.mjs';
 import { closePrompt } from '../core/prompt.mjs';
