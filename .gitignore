@@ -6,6 +6,8 @@
 /tables/
 /data/
 /mda/
+/views/
+/forms/
 /connections.yaml
 /variables.yaml
 pp.config.json
@@ -34,5 +36,9 @@ Thumbs.db
 .DS_Store
 .claude/settings.local.json
 desktop.ini
+
+# Notes locales, non partagées
+AGENTS.md
+AUDIT.md
 
 _upstream/

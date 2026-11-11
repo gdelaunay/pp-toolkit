@@ -1,8 +1,0 @@
-Table: PpProjet
-Views:
-  - Name: Projets pp (pp ui)
-    Columns: [Nom, Client, { Name: createdon, Width: 125 }]
-    Order: [{ Column: createdon, Descending: true }, Nom]
-    Filter:
-      - { Column: statecode, Value: 0 }
-      - { Column: statuscode, Operator: in, Value: [1, 2] }
