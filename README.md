@@ -32,31 +32,13 @@ mon-projet/            repo Git du projet
 Une fois par machine (Node 22+) :
 
 ```
-npm config set @gdelaunay:registry https://forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/
+npm config set "@gdelaunay:registry" https://forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/
 npm install -g @gdelaunay/pp-toolkit
 ```
 
 Le scope `@gdelaunay` vient du registry Forgejo, le reste de npmjs. Mise à jour : `npm update -g @gdelaunay/pp-toolkit`. `pp --version` affiche la version installée.
 
 Puis dans le repo du projet (nouveau dossier, `git init` fait) : `pp init`.
-
-## Publication (mainteneurs)
-
-Setup unique : token Forgejo (Settings → Applications, permission package Read and Write, all repositories), puis :
-
-```
-npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>
-```
-
-Release (`npm version` bumpe package.json, committe et tague) :
-
-```
-npm version patch|minor|major
-git push --follow-tags
-npm publish
-```
-
-`npm whoami` ne fonctionne pas sur Forgejo (endpoint non implémenté) : le premier `npm publish` sert de test du token.
 
 `init` demande le profil pac, l'environnement et la solution (existante, ou nouvelle avec un éditeur de l'environnement ou créé à la volée, ce qui demande `az`), puis génère `pp.config.json` :
 
@@ -79,27 +61,29 @@ Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp d
 
 | Commande | Effet |
 |---|---|
-| `init [dossier]` | Interactif : profil pac, environnement, solution existante ou nouvelle (`pac solution init`), puis écrit `pp.config.json`, `.gitignore`, `.zed/`, `tables/_exemple.yaml`, `views/_exemple.yaml`, `forms/_exemple.yaml`, `mda/_exemple.yaml`, `data/_exemple.yaml`, `connections.yaml` et `variables.yaml` (s'ils n'existent pas) et propose un `pull` |
+| `init [dossier]` | Interactif : profil pac, environnement, solution (existante ou nouvelle) ; écrit `pp.config.json`, la config éditeur et des exemples de specs, puis propose un `pull` |
 | `status` | Profil pac, compte az, solution et environnement ciblés |
 | `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` et les bibliothèques de composants dans `libraries/<nom>/` |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |
 | `pack` | `validate`, repack des canvas, puis `out/<solution>.zip`. `--file` limite au composant concerné |
 | `push` | `pack`, puis import et publish sur `--env` |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
-| `tables [push\|pull]` | Compare `tables/*.yaml` à l'environnement, puis (`push`) crée ou met à jour tables, colonnes, choix, lookups et clés dans la solution, ou (`pull`) récupère l'environnement dans le YAML ([docs/tables.md](docs/tables.md)). `--yes` sans confirmation, `--destructive` supprime aussi ce qui manque dans le YAML |
-| `views [push\|pull]`, `forms [push\|pull]` | Compare `views/*.yaml` ou `forms/*.yaml` aux vues publiques ou aux formulaires principaux des tables, puis (`push`) ajoute ce qui manque dans la solution, sans écraser le reste (réglages et contrôles PCF ajoutés dans le maker) ; `pull` récupère l'environnement dans le YAML ([docs/views-forms.md](docs/views-forms.md)). `--yes` sans confirmation, `--destructive` retire aussi ce qui manque dans le YAML |
-| `mda [push]` | Compare `mda/*.yaml` aux apps model-driven, puis (`push`) crée ou met à jour l'app, son sitemap (généré) et ses tables, vues et formulaires, dans la solution ([docs/model-apps.md](docs/model-apps.md)). `--yes` sans confirmation, `--destructive` retire de l'app les composants absents du YAML |
-| `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` écrit dans le `.msapr` les tables de `datasources.yaml`, les réglages de `settings.yaml`, les tests de `tests/` et les composants mis à jour des bibliothèques, `add-table <App> <table…>` ajoute des tables, `tests pull <App>` / `tests sync [App…]` extraient ou écrivent les tests Test Studio, `tests run [App…]` les joue en local sans publier ([docs/tests.md](docs/tests.md)), `new <Nom>` crée une app vide dans la solution ([docs/canvas.md](docs/canvas.md)). `--yes` sans confirmation |
+| `tables [push\|pull]` | Tables, colonnes, choix, lookups, clés : push crée ou met à jour dans la solution, pull récupère dans `tables/*.yaml` ([docs/tables.md](docs/tables.md)) |
+| `views [push\|pull]`, `forms [push\|pull]` | Vues publiques et formulaires principaux : push complète sans écraser les réglages maker, pull récupère dans le YAML ([docs/views-forms.md](docs/views-forms.md)) |
+| `mda [push]` | Apps model-driven : push crée ou met à jour l'app, son sitemap (généré) et ses composants ([docs/model-apps.md](docs/model-apps.md)) |
+| `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` applique tables, réglages, tests et composants des bibliothèques au `.msapr`, `add-table` ajoute des tables, `tests` gère et joue les tests Test Studio, `new` crée une app ([docs/canvas.md](docs/canvas.md), [docs/tests.md](docs/tests.md)) |
 | `libraries new <Nom>` | Crée une bibliothèque de composants vide dans la solution ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)) |
-| `data [push\|pull\|query]` | Compare `data/*.yaml` et `data/*.csv` à l'environnement `--env`, puis (`push`) crée ou met à jour les enregistrements, ou (`pull <table>`) écrit les enregistrements de l'environnement dans un fichier, ou (`query <table>`) les affiche ([docs/data.md](docs/data.md)). `--yes` sans confirmation, `--destructive` supprime aussi les enregistrements absents des fichiers |
-| `connections [push\|pull\|link]` | Compare `connections.yaml` aux références de connexion de la solution et affiche leurs liaisons, puis (`push`) les crée ou met à jour, (`pull`) récupère la solution dans le YAML, ou (`link [ref…]`) lie chaque référence à une connexion existante ou créée avec `pa`, sous un autre compte si besoin ([docs/connections.md](docs/connections.md)). `--yes` sans confirmation, `--destructive` supprime les références absentes du YAML |
-| `variables [push|pull]` | Compare `variables.yaml` aux variables d'environnement de la solution et à leurs valeurs dans `--env`, puis (`push`) crée ou met à jour les définitions (dans la solution) et les valeurs (hors solution), ou (`pull`) récupère la solution et les valeurs dans le YAML ([docs/variables.md](docs/variables.md)). `--yes` sans confirmation, `--destructive` supprime les variables et valeurs absentes du YAML |
-| `flows [new\|activate\|connectors]` | Flows Power Automate de la solution (`solutions/<solution>/src/Workflows/`) : sans action, état de chaque flow dans l'environnement et références pas prêtes ; `new <Nom> [--template manual\|schedule\|dataverse]` crée un flow, `activate [Nom…]` active les flows désactivés après vérification des références, `connectors refresh` / `connectors get <shared_x…>` récupèrent les fiches de connecteurs. `pp push --activate` importe puis active ([docs/flows.md](docs/flows.md)) |
+| `data [push\|pull\|query]` | Enregistrements : push/pull via `data/*.yaml\|csv`, `query <table>` affiche ([docs/data.md](docs/data.md)) |
+| `connections [push\|pull\|link]` | Références de connexion : push/pull via `connections.yaml`, `link` lie chaque référence à une connexion existante ou créée avec `pa` ([docs/connections.md](docs/connections.md)) |
+| `variables [push\|pull]` | Variables d'environnement : push crée ou met à jour définitions (solution) et valeurs (`--env`), pull récupère dans le YAML ([docs/variables.md](docs/variables.md)) |
+| `flows [new\|activate\|connectors]` | Flows de la solution : sans action, état et références pas prêtes ; `new` crée depuis un template, `activate` active après vérification des références, `connectors` récupère les fiches de connecteurs ([docs/flows.md](docs/flows.md)) |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
-Toute erreur de validation bloque `pack`, `push`, `check`, `tables`, `views`, `forms`, `mda`, `data`, `connections` et `variables`.
+Les commandes `push`/`pull` comparent les YAML à l'environnement ou à la solution et affichent un plan. `--yes` saute la confirmation, `--destructive` supprime aussi ce qui manque dans le YAML. Détails par module : docs ci-dessous.
 
-Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `views`, `forms`, `mda`, `apps`, `data`, `connections`, `variables` et `flows` font de même pour `az login` (dans le tenant du profil pac), `connections link` pour `pa auth login` (CLI Power Apps, embarquée dans le toolkit).
+Toute erreur de validation bloque `pack`, `push`, `check` et les push des modules.
+
+Les commandes en ligne vérifient le profil pac (`pac auth create` si manquant) et, pour les modules Dataverse, `az login` dans le tenant du profil ; `connections link` utilise `pa auth login` (CLI Power Apps, embarquée dans le toolkit).
 
 ## Documentation des modules
 
@@ -145,3 +129,21 @@ Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/`
 ## Zed
 
 `.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`) : elles appellent `pp` du PATH, donc identiques sur tous les postes. `.zed/settings.json` associe 9 schémas YAML : pa.yaml (`*.pa.yaml`), tables, views, forms, mda, data, connections, variables et app-tests ; `pp init` les réécrit en chemins absolus vers l'installation du toolkit.
+
+## Publication (mainteneurs)
+
+Setup unique : token Forgejo (Settings → Applications, permission package Read and Write, all repositories), puis :
+
+```
+npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>
+```
+
+Release (`npm version` bumpe package.json, committe et tague) :
+
+```
+npm version patch|minor|major
+git push --follow-tags
+npm publish
+```
+
+`npm whoami` ne fonctionne pas sur Forgejo (endpoint non implémenté) : le premier `npm publish` sert de test du token.
