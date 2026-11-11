@@ -79,11 +79,12 @@ Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp d
 | `data [push\|pull\|query]` | Compare `data/*.yaml` et `data/*.csv` à l'environnement `--env`, puis (`push`) crée ou met à jour les enregistrements, ou (`pull <table>`) écrit les enregistrements de l'environnement dans un fichier, ou (`query <table>`) les affiche ([docs/data.md](docs/data.md)). `--yes` sans confirmation, `--destructive` supprime aussi les enregistrements absents des fichiers |
 | `connections [push\|pull\|link]` | Compare `connections.yaml` aux références de connexion de la solution et affiche leurs liaisons, puis (`push`) les crée ou met à jour, (`pull`) récupère la solution dans le YAML, ou (`link [ref…]`) lie chaque référence à une connexion existante ou créée avec `pa`, sous un autre compte si besoin ([docs/connections.md](docs/connections.md)). `--yes` sans confirmation, `--destructive` supprime les références absentes du YAML |
 | `variables [push|pull]` | Compare `variables.yaml` aux variables d'environnement de la solution et à leurs valeurs dans `--env`, puis (`push`) crée ou met à jour les définitions (dans la solution) et les valeurs (hors solution), ou (`pull`) récupère la solution et les valeurs dans le YAML ([docs/variables.md](docs/variables.md)). `--yes` sans confirmation, `--destructive` supprime les variables et valeurs absentes du YAML |
+| `flows [new\|activate\|connectors]` | Flows Power Automate de la solution (`solutions/<solution>/src/Workflows/`) : sans action, état de chaque flow dans l'environnement et références pas prêtes ; `new <Nom> [--template manual\|schedule\|dataverse]` crée un flow, `activate [Nom…]` active les flows désactivés après vérification des références, `connectors refresh` / `connectors get <shared_x…>` récupèrent les fiches de connecteurs. `pp push --activate` importe puis active ([docs/flows.md](docs/flows.md)) |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
 Toute erreur de validation bloque `pack`, `push`, `check`, `tables`, `views`, `forms`, `mda`, `data`, `connections` et `variables`.
 
-Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `views`, `forms`, `mda`, `apps`, `data`, `connections` et `variables` font de même pour `az login` (dans le tenant du profil pac), `connections link` pour `pa auth login` (CLI Power Apps, installée par `npm install`).
+Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s'il manque ; `tables`, `views`, `forms`, `mda`, `apps`, `data`, `connections`, `variables` et `flows` font de même pour `az login` (dans le tenant du profil pac), `connections link` pour `pa auth login` (CLI Power Apps, installée par `npm install`).
 
 ## Documentation des modules
 
@@ -97,23 +98,30 @@ Les commandes en ligne vérifient le profil pac et proposent `pac auth create` s
 | Données Dataverse : `data/*.yaml` et `data/*.csv`, `pp data` | [docs/data.md](docs/data.md) |
 | Références de connexion : `connections.yaml`, `pp connections` | [docs/connections.md](docs/connections.md) |
 | Variables d'environnement : `variables.yaml`, `pp variables` | [docs/variables.md](docs/variables.md) |
+| Flows Power Automate : `pp flows`, écriture du JSON, validation `flows-schema`, fiches de connecteurs | [docs/flows.md](docs/flows.md) |
 | État et suite du projet | [ROADMAP.md](ROADMAP.md) |
 
 ## Structure
 
 ```
 cli/          point d'entrée et commandes
-core/         config projet, appels pac et pa, connexions, Web API Dataverse, solution, tables, données, références de connexion, variables d'environnement
-components/   transformations par type de composant (canvas-app)
+core/         config projet, appels pac et pa, connexions, Web API Dataverse, solution, tables, vues/formulaires, apps model-driven, données, références de connexion, variables d'environnement, flows
+components/   transformations par type de composant (canvas-app, flow)
 validators/   validateurs, découverts automatiquement
 engine/fx/    moteur Power Fx (.NET) : typage des formules, exécution locale des tests
-reference/    schémas pa.yaml v3.0, tables et données, catalogue des contrôles, réglages des apps, doc pac et Web API
-templates/    fichiers copiés dans les projets : modèle de canvas app, exemples de specs de tables, de données, de références de connexion et de variables d'environnement
-scripts/      extraction du catalogue des contrôles, tests en ligne
+reference/    schémas (pa.yaml, tables, vues, formulaires, mda, données, connexions, variables, tests), catalogue des contrôles, réglages des apps, référentiel flows (connecteurs, fonctions, built-ins), doc pac et Web API
+templates/    fichiers copiés dans les projets : modèles de canvas app et de flows, exemples de specs (tables, vues, formulaires, mda, données, connexions, variables)
+scripts/      régénération du référentiel (contrôles, flows), lanceur de tests (npm test), tests hors ligne et en ligne
 _upstream/    sources externes, non versionnées
 ```
 
-**Sources externes** : `_upstream/canvas-apps/` est une copie du plugin canvas-apps du repo Microsoft [power-platform-skills](https://github.com/microsoft/power-platform-skills/tree/main/plugins/canvas-apps). C'est la base et la source de référence pour les canvas apps (`references/` : ControlGuide, `QAChecks.md`…). Ce dossier est ignoré par Git : le copier depuis ce repo après un clone.
+**Sources externes** : `_upstream/` contient des sources externes, ignorées par Git, à copier ou cloner après un clone du toolkit. Elles servent à régénérer le référentiel ou de référence pour le runtime ; le toolkit fonctionne sans elles.
+
+- **Flows** : `reference/flows/functions.json` et `builtins.json` sont générés depuis [Azure/LogicAppsUX](https://github.com/Azure/LogicAppsUX) (MIT), cloné dans `_upstream/logic-apps/` ; `core/wdl/expression.mjs` en est un portage. Commandes de clone et de régénération : [reference/flows/UPSTREAM.md](reference/flows/UPSTREAM.md).
+- **QA canvas** : les règles `QACHK-*` du validateur `pa-qa` viennent du plugin canvas-apps de [power-platform-skills](https://github.com/microsoft/power-platform-skills/tree/main/plugins/canvas-apps) (`references/QAChecks.md`), attendu dans `_upstream/canvas-apps/`.
+- **Runtime** : `_upstream/` contient aussi `pp-runtimes` (`canvas/`, `database/`), référence pour le runtime local complet (serveur, recalcul, rendu) et DataWorld ([ROADMAP.md](ROADMAP.md)).
+
+Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/` : il est extrait du serveur MCP `canvas-authoring` ([reference/controls/README.md](reference/controls/README.md)).
 
 **Validateur** : `validators/<id>/index.mjs` exporte `{ id, description, match(file), run(files, ctx) }` et renvoie des diagnostics `{ file, line, col?, severity, message, rule? }`, affichés au format `fichier:ligne:col: error: message [id/règle]`.
 
