@@ -1,0 +1,125 @@
+{
+ "name": "shared_office365",
+ "displayName": "Office 365 Outlook",
+ "publisher": "Microsoft",
+ "tier": "Standard",
+ "operations": {
+  "GetEmailsV3": {
+   "method": "get",
+   "path": "/{connectionId}/v3/Mail",
+   "visibility": "advanced",
+   "params": {
+    "folderPath": {
+     "type": "string"
+    },
+    "to": {
+     "type": "string"
+    },
+    "cc": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "toOrCc": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "from": {
+     "type": "string"
+    },
+    "importance": {
+     "type": "string",
+     "enum": [
+      "Any",
+      "Low",
+      "Normal",
+      "High"
+     ],
+     "visibility": "advanced"
+    },
+    "fetchOnlyWithAttachment": {
+     "type": "boolean",
+     "visibility": "advanced"
+    },
+    "subjectFilter": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "fetchOnlyUnread": {
+     "type": "boolean"
+    },
+    "fetchOnlyFlagged": {
+     "type": "boolean",
+     "visibility": "internal"
+    },
+    "mailboxAddress": {
+     "type": "string"
+    },
+    "includeAttachments": {
+     "type": "boolean"
+    },
+    "searchQuery": {
+     "type": "string"
+    },
+    "top": {
+     "type": "integer"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "SendEmailV2": {
+   "method": "post",
+   "path": "/{connectionId}/v2/Mail",
+   "visibility": "important",
+   "params": {
+    "emailMessage/To": {
+     "type": "string",
+     "required": true
+    },
+    "emailMessage/Subject": {
+     "type": "string",
+     "required": true
+    },
+    "emailMessage/Body": {
+     "type": "string",
+     "required": true
+    },
+    "emailMessage/From": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "emailMessage/Cc": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "emailMessage/Bcc": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "emailMessage/Attachments": {
+     "type": "array",
+     "visibility": "advanced"
+    },
+    "emailMessage/Sensitivity": {
+     "type": "string",
+     "visibility": "important"
+    },
+    "emailMessage/ReplyTo": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "emailMessage/Importance": {
+     "type": "string",
+     "enum": [
+      "Low",
+      "Normal",
+      "High"
+     ],
+     "visibility": "advanced"
+    }
+   },
+   "response": null
+  }
+ }
+}

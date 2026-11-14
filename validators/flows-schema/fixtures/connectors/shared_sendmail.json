@@ -5,7 +5,6 @@
  "tier": "Standard",
  "operations": {
   "SendEmail": {
-   "summary": "Send an email notification",
    "method": "post",
    "path": "/{connectionId}/mail/send",
    "deprecated": true,
@@ -13,64 +12,52 @@
    "params": {
     "request/to": {
      "type": "string",
-     "required": true,
-     "summary": "To"
+     "required": true
     },
     "request/toname": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "To Names"
+     "visibility": "advanced"
     },
     "request/subject": {
      "type": "string",
-     "required": true,
-     "summary": "Subject"
+     "required": true
     },
     "request/text": {
      "type": "string",
-     "required": true,
-     "summary": "Body"
+     "required": true
     },
     "request/ishtml": {
      "type": "boolean",
-     "visibility": "advanced",
-     "summary": "Is Html"
+     "visibility": "advanced"
     },
     "request/cc": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "CC"
+     "visibility": "advanced"
     },
     "request/ccname": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "CC Names"
+     "visibility": "advanced"
     },
     "request/bcc": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "BCC"
+     "visibility": "advanced"
     },
     "request/bccname": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "BCC Names"
+     "visibility": "advanced"
     },
     "request/files": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "Attachment"
+     "visibility": "advanced"
     },
     "request/filenames": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "Attachment File Name"
+     "visibility": "advanced"
     }
    },
    "response": []
   },
   "SendEmailV2": {
-   "summary": "Send an email notification",
    "method": "post",
    "path": "/{connectionId}/api/mail.send.json",
    "deprecated": true,
@@ -78,58 +65,47 @@
    "params": {
     "request/to": {
      "type": "string",
-     "required": true,
-     "summary": "To"
+     "required": true
     },
     "request/toname": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "To Names"
+     "visibility": "advanced"
     },
     "request/subject": {
      "type": "string",
-     "required": true,
-     "summary": "Subject"
+     "required": true
     },
     "request/text": {
      "type": "string",
-     "required": true,
-     "summary": "Body"
+     "required": true
     },
     "request/ishtml": {
      "type": "boolean",
-     "visibility": "advanced",
-     "summary": "Is Html"
+     "visibility": "advanced"
     },
     "request/cc": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "CC"
+     "visibility": "advanced"
     },
     "request/ccname": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "CC Names"
+     "visibility": "advanced"
     },
     "request/bcc": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "BCC"
+     "visibility": "advanced"
     },
     "request/bccname": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "BCC Names"
+     "visibility": "advanced"
     },
     "request/files": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "Attachment"
+     "visibility": "advanced"
     },
     "request/filenames": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "Attachment File Name"
+     "visibility": "advanced"
     }
    },
    "response": [
@@ -137,65 +113,53 @@
    ]
   },
   "SendEmailV3": {
-   "summary": "Send an email notification (V3)",
    "method": "post",
    "path": "/{connectionId}/v3/mail/send",
    "visibility": "important",
    "params": {
     "request/to": {
      "type": "string",
-     "required": true,
-     "summary": "To"
+     "required": true
     },
     "request/toname": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "To Names"
+     "visibility": "advanced"
     },
     "request/subject": {
      "type": "string",
-     "required": true,
-     "summary": "Subject"
+     "required": true
     },
     "request/text": {
      "type": "string",
-     "required": true,
-     "summary": "Body"
+     "required": true
     },
     "request/ishtml": {
      "type": "boolean",
-     "visibility": "internal",
-     "summary": "Is Html"
+     "visibility": "internal"
     },
     "request/cc": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "CC"
+     "visibility": "advanced"
     },
     "request/ccname": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "CC Names"
+     "visibility": "advanced"
     },
     "request/bcc": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "BCC"
+     "visibility": "advanced"
     },
     "request/bccname": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "BCC Names"
+     "visibility": "advanced"
     },
     "request/files": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "Attachment"
+     "visibility": "advanced"
     },
     "request/filenames": {
      "type": "string",
-     "visibility": "advanced",
-     "summary": "Attachment File Name"
+     "visibility": "advanced"
     }
    },
    "response": []

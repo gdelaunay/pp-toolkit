@@ -42,3 +42,6 @@ AGENTS.md
 AUDIT.md
 
 _upstream/
+
+# Fiches de connecteurs, récupérées à la demande (pp flows connectors get)
+/reference/flows/connectors/
