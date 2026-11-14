@@ -31,6 +31,7 @@
     "reference",
     "docs",
     ".zed",
+    "THIRD-PARTY-NOTICES.md",
     "!engine/fx/bin",
     "!engine/fx/obj",
     "!engine/fx/*-test.mjs",

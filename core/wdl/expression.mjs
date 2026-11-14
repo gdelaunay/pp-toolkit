@@ -1,6 +1,6 @@
 // Expressions WDL (Logic Apps / Power Automate) : scanner et parser.
 // Portage de LogicAppsUX libs/logic-apps-shared/src/parsers/lib/expression (scanner.ts, parser.ts).
-// Copyright (c) Microsoft Corporation. Licence MIT (voir reference/flows/UPSTREAM.md).
+// Copyright (c) Microsoft Corporation. Licence MIT (voir THIRD-PARTY-NOTICES.md).
 // Ajouts : position (index dans la chaîne) de chaque fonction et de chaque erreur.
 //
 // parseTemplate(text) → null (pas une expression) | AST, ou lève ExpressionError { message, index }.
