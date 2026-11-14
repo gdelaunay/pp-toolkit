@@ -4,17 +4,17 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Default | Text |  | Ligne sélectionnée par défaut. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Items | Table | `RadioSample` |  |
-| Layout | Layout : Horizontal, Vertical | `Layout.Vertical` | Orientation de la disposition de l'élément (horizontale ou verticale). |
-| RadioSize | Number | `70` | Taille des cases d’option. |
-| Reset | Boolean |  |  |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Default | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Items | Table | `RadioSample` |
+| Layout | Layout : Horizontal, Vertical | `Layout.Vertical` |
+| RadioSize | Number | `70` |
+| Reset | Boolean |  |
+| TabIndex | Number |  |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -34,7 +34,7 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Selected | Record |  |
-| SelectedText | Record |  |
+| Propriété | Type |
+|---|---|
+| Selected | Record |
+| SelectedText | Record |

@@ -10,11 +10,11 @@ Parents permis : FluidGrid, Form, FormViewer.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Update | Record |  | Mise à jour à appliquer à une Source de données pour une valeur de contrôle modifiée, exprimée sous la forme d’un Enregistrement. Agrégée par la propriété Mises à jour de Galeries, et utilisée avec la fonction Correctif. Si l’utilisateur n’a pas modifié la valeur de ce contrôle, cette propriété est vide. |
-| WidthFit | Boolean |  | Largeur que cette carte atteint pour s'ajuster au formulaire. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Update | Record |  |
+| WidthFit | Boolean |  |
 
 ## Apparence
 

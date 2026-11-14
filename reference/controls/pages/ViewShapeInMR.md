@@ -4,21 +4,21 @@ Famille : Réalité mixte et IA.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AltText | Text |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| DisplayType | ViewShapeInMR.DisplayType : SHP_Icon, SHP_IconText, SHP_Text | `"IconText"` |  |
-| EnableMarkerDetection | Boolean |  |  |
-| EnableOcclusion | Boolean | `true` |  |
-| EnableShadows | Boolean | `true` |  |
-| ShapeDepth | Number | `1` |  |
-| ShapeHeight | Number | `1` |  |
-| ShapeWidth | Number | `1` |  |
-| TabIndex | Number |  |  |
-| Text | Text | `"Placer un cube"` |  |
-| Tooltip | Text |  |  |
-| Units | ViewShapeInMR.Units : SHP_Centimeters, SHP_Feet, SHP_Inches, SHP_Meters | `"Meters"` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AltText | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| DisplayType | ViewShapeInMR.DisplayType : SHP_Icon, SHP_IconText, SHP_Text | `"IconText"` |
+| EnableMarkerDetection | Boolean |  |
+| EnableOcclusion | Boolean | `true` |
+| EnableShadows | Boolean | `true` |
+| ShapeDepth | Number | `1` |
+| ShapeHeight | Number | `1` |
+| ShapeWidth | Number | `1` |
+| TabIndex | Number |  |
+| Text | Text | `"Placer un cube"` |
+| Tooltip | Text |  |
+| Units | ViewShapeInMR.Units : SHP_Centimeters, SHP_Feet, SHP_Inches, SHP_Meters | `"Meters"` |
 
 ## Événements
 
@@ -38,6 +38,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Photos | Record | Photos de la dernière session de réalité mixte |
+| Propriété | Type |
+|---|---|
+| Photos | Record |

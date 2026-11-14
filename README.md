@@ -2,7 +2,7 @@
 
 CLI `pp` pour développer des solutions Power Platform en local : orchestration de `pac`, validation statique des sources et référentiel technique (schémas, doc `pac`).
 
-Projet indépendant, non affilié à Microsoft ni approuvé par Microsoft. Microsoft, Power Platform, Power Apps, Power Automate et Dataverse sont des marques du groupe Microsoft.
+Projet indépendant, non affilié à Microsoft ni approuvé par Microsoft. Les formats et comportements de Power Apps qu'il prend en charge ont été relevés par observation (fichiers exportés, résultats dans Studio), pour l'interopérabilité. Microsoft, Power Platform, Power Apps, Power Automate et Dataverse sont des marques du groupe Microsoft.
 
 Le toolkit s'installe globalement via npm (une fois par machine). Un projet correspond à une solution Power Platform. Il démarre d'un repo vide : `pp init` y crée `pp.config.json`, puis `pp pull` exporte la solution de l'environnement et en extrait les sources dans `solutions/`.
 

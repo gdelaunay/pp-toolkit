@@ -4,13 +4,13 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| AutoHeight | Boolean |  | La hauteur augmente pour s’ajuster au contenu. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Text | Text | `"Texte"` | Texte à afficher. |
-| Wrap | Boolean | `true` | Indique si le texte doit être inclus sans un wrapper sur plusieurs lignes. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| AutoHeight | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Text | Text | `"Texte"` |
+| Wrap | Boolean | `true` |
 
 ## Événements
 

@@ -8,11 +8,11 @@ Parents permis : ModernDataGrid.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| FieldDisplayName | Text |  |  |
-| FieldName | Text |  |  |
-| FieldVariantName | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| FieldDisplayName | Text |  |
+| FieldName | Text |  |
+| FieldVariantName | Text |  |
 
 ## Propriétés selon la variante
 

@@ -10,14 +10,14 @@ Parents permis : GroupContainer, Screen.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AcceptsFocus | Boolean |  | Indique si ce champ peut recevoir le focus clavier. |
-| DataSource | Table |  |  |
-| DefaultMode | FormMode : Edit, New, View | `FormMode.Edit` |  |
-| Item | Record |  |  |
-| NumberOfColumns | Number | `1` |  |
-| SnapToColumns | Boolean | `true` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AcceptsFocus | Boolean |  |
+| DataSource | Table |  |
+| DefaultMode | FormMode : Edit, New, View | `FormMode.Edit` |
+| Item | Record |  |
+| NumberOfColumns | Number | `1` |
+| SnapToColumns | Boolean | `true` |
 
 ## Événements
 
@@ -37,13 +37,13 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| DisplayMode | Enum | Mode d'affichage actuel du formulaire |
-| Error | Text | Message d’erreur |
-| ErrorKind | Enum | Type d’erreur |
-| LastSubmit | Record | Dernière ligne correctement envoyée. |
-| Mode | Enum | Mode actuel du formulaire |
-| Unsaved | Boolean | Indique si le formulaire a été modifié |
-| Updates | Record |  |
-| Valid | Boolean | Indique la validité des données. |
+| Propriété | Type |
+|---|---|
+| DisplayMode | Enum |
+| Error | Text |
+| ErrorKind | Enum |
+| LastSubmit | Record |
+| Mode | Enum |
+| Unsaved | Boolean |
+| Updates | Record |
+| Valid | Boolean |

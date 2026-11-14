@@ -4,15 +4,15 @@ Famille : Fluent V9.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AgentChatBubbleFontSize | Number | `14` |  |
-| BotDisplayName | Text | `"My Bot"` |  |
-| BotId | Text |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| TabIndex | Number |  |  |
-| Tooltip | Text |  |  |
-| UserChatBubbleFontSize | Number | `14` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AgentChatBubbleFontSize | Number | `14` |
+| BotDisplayName | Text | `"My Bot"` |
+| BotId | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| TabIndex | Number |  |
+| Tooltip | Text |  |
+| UserChatBubbleFontSize | Number | `14` |
 
 ## Événements
 

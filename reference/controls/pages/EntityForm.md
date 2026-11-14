@@ -6,12 +6,12 @@ Contient des contrôles enfants.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DataSource | Table |  |  |
-| Item | Record |  |  |
-| Pattern | FormPattern : CardList, Details, List, None | `FormPattern.None` |  |
-| SelectableFields | Record |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DataSource | Table |  |
+| Item | Record |  |
+| Pattern | FormPattern : CardList, Details, List, None | `FormPattern.None` |
+| SelectableFields | Record |  |
 
 ## Événements
 
@@ -31,9 +31,9 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Mode | Enum | Mode actuel du formulaire |
-| Selected | Record |  |
-| SelectedField | Record |  |
-| Unsaved | Boolean | Indicateur qui détermine l'état Modification en attente du formulaire. |
+| Propriété | Type |
+|---|---|
+| Mode | Enum |
+| Selected | Record |
+| SelectedField | Record |
+| Unsaved | Boolean |

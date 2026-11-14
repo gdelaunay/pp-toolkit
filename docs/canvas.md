@@ -44,7 +44,7 @@ Les diagnostics s'affichent au format `fichier:ligne:col: error: message [valida
 
 ## Sources de données Dataverse
 
-`apps/<App>/datasources.yaml` déclare les tables de l'app. `pp apps sync` les écrit dans le `.msapr` (`References/DataSources.json`) comme Studio le ferait. `pa-formulas` les voit tout de suite, hors ligne ; `pp pack` / `pp push` les envoient. Studio accepte ces entrées et ne les réécrit pas à l'enregistrement (vérifié sur dev-gd).
+`apps/<App>/datasources.yaml` déclare les tables de l'app. `pp apps sync` les écrit dans le `.msapr` (`References/DataSources.json`) comme Studio le ferait. `pa-formulas` les voit tout de suite, hors ligne ; `pp pack` / `pp push` les envoient. Studio accepte ces entrées et ne les réécrit pas à l'enregistrement (vérifié).
 
 ```yaml
 # apps/<App>/datasources.yaml

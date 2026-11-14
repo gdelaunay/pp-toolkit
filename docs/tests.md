@@ -140,7 +140,7 @@ Operations:
 
 ## Format dans le `.msapr` (relevé)
 
-Relevé sur une app créée et publiée dans Studio (environnement dev-gd, app « PP Tests Studio ») : `reference/apptests/studio-sample.json`. Un seul fichier `msapp/AppTests/<id>.json`, arbre de contrôles :
+Relevé sur une app créée et publiée dans Studio : `reference/apptests/studio-sample.json`. Un seul fichier `msapp/AppTests/<id>.json`, arbre de contrôles :
 
 ```
 AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplete, OnTestSuiteComplete)
@@ -150,8 +150,8 @@ AppTest   (Name « Test_7F478737223C4B69 » ; Rules : OnTestStart, OnTestComplet
 
 - `TestStepsMetadata` : littéral Power Fx contenant un JSON `[{Description, Rule: "StepN", ScreenId: null}]` — les descriptions affichées dans la grille de Test Studio. Studio recopie la formule comme description quand elle est laissée vide, dans la locale de l'éditeur (`;` en français) : `pp apps tests pull` ne reprend pas ces copies dans le YAML, `pp apps sync` les conserve tant que la formule ne change pas et laisse vide la description d'une nouvelle étape qui n'en a pas. Studio l'affiche vide (la colonne Action montre la formule) ; le volet de lecture ne montre alors que le numéro de l'étape.
 - Les noms internes des propriétés globales sont `OnTestStart`, `OnTestComplete`, `OnTestSuiteComplete` (pas de propriété par suite : le panneau « Tester » de Studio est global à l'app, malgré ce que dit la doc).
-- Studio écrit le fichier en CRLF, sans BOM, avec un ordre de `ControlPropertyState` qui lui est propre (reproduit pour des fichiers identiques octet pour octet).
-- Aller-retour vérifié hors ligne par `node scripts/canvas-tests-roundtrip.mjs` : pull → YAML → sync reproduit le sample octet pour octet ; `node scripts/pa-tests-validator-test.mjs` couvre le validateur, `node scripts/pa-formulas-connectors-test.mjs` la vérification des connecteurs.
+- Studio écrit le fichier en CRLF, sans BOM, avec un ordre de `ControlPropertyState` qui lui est propre (repris pour des fichiers identiques).
+- Aller-retour vérifié hors ligne par `node scripts/canvas-tests-roundtrip.mjs` : pull → YAML → sync redonne un fichier identique au sample ; `node scripts/pa-tests-validator-test.mjs` couvre le validateur, `node scripts/pa-formulas-connectors-test.mjs` la vérification des connecteurs.
 
 ## Limites
 

@@ -77,7 +77,7 @@ Pour écrire une action de connecteur, il faut son `operationId` et ses paramèt
 
 `reference/flows/connectors.json` (liste des connecteurs : nom, nom affiché, éditeur, niveau) est fourni et sert à choisir le connecteur. Les fiches ne sont ni versionnées ni publiées : chacun les récupère depuis son environnement, avant d'écrire un flow qui utilise un nouveau connecteur. Elles sont lues hors ligne. `pp push` et `pp flows` récupèrent d'eux-mêmes les fiches manquantes des connecteurs utilisés par les flows de la solution ; `pp validate`, hors ligne, se contente d'une note. Tout connecteur visible dans l'environnement marche, tiers compris ; les connecteurs custom ne sont pas dans `connectors.json`. Pour un connecteur tiers sans environnement sous la main : [microsoft/PowerPlatformConnectors](https://github.com/microsoft/PowerPlatformConnectors) (swagger de chaque connecteur certifié) ou la [référence des connecteurs](https://learn.microsoft.com/connectors/connector-reference/).
 
-API utilisée (jeton az pour `https://service.powerapps.com/`) : `GET https://api.powerapps.com/providers/Microsoft.PowerApps/apis[/<nom>]?api-version=2016-11-01&$filter=environment eq '<envId>'`, swagger dans `properties.swagger`.
+API utilisée (non documentée publiquement, susceptible de changer ; jeton az pour `https://service.powerapps.com/`) : `GET https://api.powerapps.com/providers/Microsoft.PowerApps/apis[/<nom>]?api-version=2016-11-01&$filter=environment eq '<envId>'`, swagger dans `properties.swagger`.
 
 ## Validation (`flows-schema`)
 

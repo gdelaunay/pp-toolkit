@@ -4,18 +4,18 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AutoPause | Boolean | `true` | Suspendre automatiquement le minuteur lorsque vous quittez l’écran. |
-| AutoStart | Boolean |  | Démarrer automatiquement le minuteur lorsque l’écran s’affiche. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Duration | Number | `60000` | Durée du minuteur en millisecondes. |
-| Repeat | Boolean |  | Répéter ou exécuter en boucle le minuteur automatiquement. |
-| Reset | Boolean |  | Arrêter le minuteur et réinitialiser la valeur à 0. |
-| Start | Boolean |  | Démarrez ou arrêtez le minuteur. |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Text | Text | `Text(Time(0, 0, Self.Value/1000), "hh:mm:ss")` | Texte à afficher. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AutoPause | Boolean | `true` |
+| AutoStart | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Duration | Number | `60000` |
+| Repeat | Boolean |  |
+| Reset | Boolean |  |
+| Start | Boolean |  |
+| TabIndex | Number |  |
+| Text | Text | `Text(Time(0, 0, Self.Value/1000), "hh:mm:ss")` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -35,6 +35,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Value | Number |  |
+| Propriété | Type |
+|---|---|
+| Value | Number |

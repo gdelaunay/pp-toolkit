@@ -6,11 +6,11 @@ Parents permis : Screen.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| Contextparameters | Record |  | Entrer les paramètres de contexte en tant que paires clé-valeur séparées par des virgules |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| SurveyID | Text |  | Contient l’ID du sondage à afficher. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| Contextparameters | Record |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| SurveyID | Text |  |
 
 ## Événements
 

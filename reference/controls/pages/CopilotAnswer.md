@@ -6,15 +6,15 @@ Contient des contrôles enfants.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Items | Table |  |  |
-| LoadingMode | CopilotAnswer.LoadingMode : Eager, Lazy | `"lazy"` |  |
-| Question | Text | `"Résumer les enregistrements"` |  |
-| TabIndex | Number |  |  |
-| Title | Text | `"Résumé"` |  |
-| Tooltip | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Items | Table |  |
+| LoadingMode | CopilotAnswer.LoadingMode : Eager, Lazy | `"lazy"` |
+| Question | Text | `"Résumer les enregistrements"` |
+| TabIndex | Number |  |
+| Title | Text | `"Résumé"` |
+| Tooltip | Text |  |
 
 ## Apparence
 
@@ -30,8 +30,8 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Answer | Text | Réponse donnée par Copilot |
-| Selected | Record | Source de données |
-| SelectedItems | Table | Source de données |
+| Propriété | Type |
+|---|---|
+| Answer | Text |
+| Selected | Record |
+| SelectedItems | Table |

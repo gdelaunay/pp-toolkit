@@ -8,14 +8,14 @@ Contient des contrôles enfants.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AutoWidth | Boolean | `true` |  |
-| FieldDisplayName | Text |  |  |
-| FieldName | Text |  |  |
-| IsHyperlink | Boolean |  |  |
-| Order | Number | `-1` | Ordre |
-| Text | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AutoWidth | Boolean | `true` |
+| FieldDisplayName | Text |  |
+| FieldName | Text |  |
+| IsHyperlink | Boolean |  |
+| Order | Number | `-1` |
+| Text | Text |  |
 
 ## Événements
 

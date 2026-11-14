@@ -4,16 +4,16 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Default | Record |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| ItemDisplayText | Text | `ThisItem.Value` |  |
-| Items | Table | `RadioSample` |  |
-| Layout | OptionLayout : Horizontal, HorizontalStacked, Vertical | `OptionLayout.Vertical` | Orientation de la disposition de l'élément (horizontale ou verticale). |
-| RadioSize | Number | `14` | Taille des cases d’option. |
-| Required | Boolean |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Default | Record |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| ItemDisplayText | Text | `ThisItem.Value` |
+| Items | Table | `RadioSample` |
+| Layout | OptionLayout : Horizontal, HorizontalStacked, Vertical | `OptionLayout.Vertical` |
+| RadioSize | Number | `14` |
+| Required | Boolean |  |
 
 ## Événements
 
@@ -33,6 +33,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Selected | Record |  |
+| Propriété | Type |
+|---|---|
+| Selected | Record |

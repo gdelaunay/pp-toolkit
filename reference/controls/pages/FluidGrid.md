@@ -6,9 +6,9 @@ Contient des contrôles enfants : DataCard.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AcceptsFocus | Boolean |  | Indique si ce champ peut recevoir le focus clavier. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AcceptsFocus | Boolean |  |
 
 ## Apparence
 

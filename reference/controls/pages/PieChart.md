@@ -4,15 +4,15 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Explode | Number |  | Espace entre les secteurs d’un graphique en secteurs lors de l’interaction avec celui-ci. |
-| ItemBorderThickness | Number | `2` |  |
-| Items | Table | `PieChartSample` |  |
-| LabelPosition | LabelPosition : Inside, Outside | `LabelPosition.Outside` |  |
-| ShowLabels | Boolean | `true` |  |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Explode | Number |  |
+| ItemBorderThickness | Number | `2` |
+| Items | Table | `PieChartSample` |
+| LabelPosition | LabelPosition : Inside, Outside | `LabelPosition.Outside` |
+| ShowLabels | Boolean | `true` |
+| TabIndex | Number |  |
 
 ## Événements
 
@@ -32,7 +32,7 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Selected | Record |  |
-| SeriesLabels | Table |  |
+| Propriété | Type |
+|---|---|
+| Selected | Record |
+| SeriesLabels | Table |

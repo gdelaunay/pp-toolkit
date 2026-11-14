@@ -4,13 +4,13 @@ Famille : Fluent V9.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  |  |
-| Checked | Boolean |  | Pour définir l’état activé du commutateur |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Label | Text | `"Label"` |  |
-| LabelPosition | Switch.LabelPosition : Above, After, Before | `"After"` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Checked | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Label | Text | `"Label"` |
+| LabelPosition | Switch.LabelPosition : Above, After, Before | `"After"` |
 
 ## Événements
 

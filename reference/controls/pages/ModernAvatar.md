@@ -4,15 +4,15 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Badge | PresenceBadge : Available, Away, Blocked, Busy, Do not disturb, None, Offline, Out of office, … | `PresenceBadge.Available` |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Image | Image | `User().Image` |  |
-| Name | Text | `User().FullName` |  |
-| Shape | AvatarShape : Circular, Square | `AvatarShape.Circular` |  |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Badge | PresenceBadge : Available, Away, Blocked, Busy, Do not disturb, None, Offline, Out of office, … | `PresenceBadge.Available` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Image | Image | `User().Image` |
+| Name | Text | `User().FullName` |
+| Shape | AvatarShape : Circular, Square | `AvatarShape.Circular` |
+| Tooltip | Text |  |
 
 ## Événements
 

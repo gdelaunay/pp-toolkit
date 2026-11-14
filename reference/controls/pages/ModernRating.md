@@ -4,15 +4,15 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Default | Number | `3` |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Icon | Text | `"Star"` |  |
-| Max | Number | `5` |  |
-| Step | RatingStep : Full, Half | `RatingStep.Full` |  |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Default | Number | `3` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Icon | Text | `"Star"` |
+| Max | Number | `5` |
+| Step | RatingStep : Full, Half | `RatingStep.Full` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -32,6 +32,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Value | Number | Valeur d’évaluation actuelle. |
+| Propriété | Type |
+|---|---|
+| Value | Number |

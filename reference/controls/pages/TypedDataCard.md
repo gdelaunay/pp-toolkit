@@ -41,14 +41,14 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| DataField | Text | Champ mappé à la carte à partir de la source de données |
-| DisplayMode | Enum | État visuel et d'interaction du contrôle. |
-| DisplayName | Text | Texte à afficher en tant que titre pour la carte |
-| Error | Text | Erreur |
-| Height | Number | Hauteur de l’objet visuel. |
-| Required | Boolean | Définir si le champ doit obligatoirement avoir une valeur ou non |
-| Valid | Boolean | Indique la validité des données. |
-| WidthFit | Boolean | Largeur que cette carte atteint pour s'ajuster au formulaire. |
-| Y | Number | Position verticale de la valeur. |
+| Propriété | Type |
+|---|---|
+| DataField | Text |
+| DisplayMode | Enum |
+| DisplayName | Text |
+| Error | Text |
+| Height | Number |
+| Required | Boolean |
+| Valid | Boolean |
+| WidthFit | Boolean |
+| Y | Number |

@@ -4,15 +4,15 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| CheckboxSize | Number | `70` | Taille de la case à cocher proprement dite. |
-| Default | Boolean |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Reset | Boolean |  |  |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Text | Text | `"Option"` | Texte à afficher. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| CheckboxSize | Number | `70` |
+| Default | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Reset | Boolean |  |
+| TabIndex | Number |  |
+| Text | Text | `"Option"` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -32,6 +32,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Value | Boolean |  |
+| Propriété | Type |
+|---|---|
+| Value | Boolean |

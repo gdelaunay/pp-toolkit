@@ -4,16 +4,16 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| ChangePictureText | Text | `"Modifier l’image"` |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Reset | Boolean |  |  |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Text | Text | `"Appuyer ou cliquer pour ajouter une image"` | Texte à afficher. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
-| UseMobileCamera | Boolean |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| ChangePictureText | Text | `"Modifier l’image"` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Reset | Boolean |  |
+| TabIndex | Number |  |
+| Text | Text | `"Appuyer ou cliquer pour ajouter une image"` |
+| Tooltip | Text |  |
+| UseMobileCamera | Boolean |  |
 
 ## Événements
 
@@ -33,8 +33,8 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Error | Text |  |
-| FileName | Text |  |
-| Media | Text |  |
+| Propriété | Type |
+|---|---|
+| Error | Text |
+| FileName | Text |
+| Media | Text |

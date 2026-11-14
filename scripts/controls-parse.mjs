@@ -51,7 +51,6 @@ export function parseControl(text) {
     const p = line.match(/^  - ([A-Za-z0-9_]+): ([^-]+?)(?: - (.*))?$/);
     if (section && p) {
       prop = { type: p[2].trim() };
-      if (p[3]) prop.description = p[3].trim();
       (SECTIONS_SET.has(section) ? control[section] : control.variantInputs[section])[p[1]] = prop;
       continue;
     }

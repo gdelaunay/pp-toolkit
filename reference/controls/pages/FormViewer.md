@@ -10,13 +10,13 @@ Parents permis : GroupContainer, Screen.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AcceptsFocus | Boolean |  | Indique si ce champ peut recevoir le focus clavier. |
-| DataSource | Table |  |  |
-| Item | Record |  |  |
-| NumberOfColumns | Number | `1` |  |
-| SnapToColumns | Boolean | `true` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AcceptsFocus | Boolean |  |
+| DataSource | Table |  |
+| Item | Record |  |
+| NumberOfColumns | Number | `1` |
+| SnapToColumns | Boolean | `true` |
 
 ## Apparence
 
@@ -32,6 +32,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| DisplayMode | Enum | Mode d'affichage actuel du formulaire |
+| Propriété | Type |
+|---|---|
+| DisplayMode | Enum |

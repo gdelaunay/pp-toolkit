@@ -4,13 +4,13 @@ Famille : Réalité mixte et IA.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Endpoint | Text |  |  |
-| EnvironmentId | Text |  |  |
-| HeaderLabel | Text |  |  |
-| SchemaName | Text |  | Nom du schéma de votre bot Power Virtual Agents publié |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Endpoint | Text |  |
+| EnvironmentId | Text |  |
+| HeaderLabel | Text |  |
+| SchemaName | Text |  |
 
 ## Apparence
 
@@ -26,6 +26,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| BotUrl | Text |  |
+| Propriété | Type |
+|---|---|
+| BotUrl | Text |

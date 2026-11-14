@@ -4,16 +4,16 @@ Famille : Réalité mixte et IA.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DefaultImage | Text |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| ImageDisplayed | Boolean | `true` |  |
-| ShowBoundingBoxes | Boolean | `true` |  |
-| ShowControls | Boolean | `true` |  |
-| TabIndex | Number |  |  |
-| Text | Text | `"Numériser le reçu"` |  |
-| Tooltip | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DefaultImage | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| ImageDisplayed | Boolean | `true` |
+| ShowBoundingBoxes | Boolean | `true` |
+| ShowControls | Boolean | `true` |
+| TabIndex | Number |  |
+| Text | Text | `"Numériser le reçu"` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -33,19 +33,19 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| DetectedFields | Record | Propriété contenant les lignes de texte extraites après une numérisation d'image. |
-| DetectedText | Record | Propriété contenant les lignes de texte extraites après une numérisation d'image. |
-| MerchantAddress | Text | Adresse du prestataire extraite |
-| MerchantName | Text | Nom du prestataire extrait |
-| MerchantPhone | Text | Téléphone du prestataire extrait |
-| OriginalImage | Text | Image d'origine du contrôle Processeur de reçus |
-| PurchasedItems | Record | Éléments du reçu extraits |
-| ShouldReset | Boolean |  |
-| Subtotal | Text | Prix du sous-total extrait |
-| Tax | Text | Taxe extraite |
-| Tip | Text | Pourboire extrait |
-| Total | Text | Prix du total extrait |
-| TransactionDate | Text | Date de la transaction extraite |
-| TransactionTime | Text | Heure de la transaction extraite |
+| Propriété | Type |
+|---|---|
+| DetectedFields | Record |
+| DetectedText | Record |
+| MerchantAddress | Text |
+| MerchantName | Text |
+| MerchantPhone | Text |
+| OriginalImage | Text |
+| PurchasedItems | Record |
+| ShouldReset | Boolean |
+| Subtotal | Text |
+| Tax | Text |
+| Tip | Text |
+| Total | Text |
+| TransactionDate | Text |
+| TransactionTime | Text |

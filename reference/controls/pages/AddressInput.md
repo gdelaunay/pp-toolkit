@@ -4,20 +4,20 @@ Famille : Réalité mixte et IA.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AddressDataSource | AddressInput.AddressDataSource : AzureMaps, BingMaps, Default | `"Default"` |  |
-| CountrySet | Text |  |  |
-| Default | Text |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| HintText | Text | `"Entrée d’adresse"` |  |
-| Language | AddressInput.Language : af-ZA, ar-SA, bg-BG, ca-ES, cs-CZ, da-DK, de-DE, el-GR, … | `"en-US"` |  |
-| Latitude | Number |  |  |
-| Longitude | Number |  |  |
-| SearchResultLimit | Number | `4` |  |
-| SearchWithinRadius | Boolean |  |  |
-| TabIndex | Number |  |  |
-| Tooltip | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AddressDataSource | AddressInput.AddressDataSource : AzureMaps, BingMaps, Default | `"Default"` |
+| CountrySet | Text |  |
+| Default | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| HintText | Text | `"Entrée d’adresse"` |
+| Language | AddressInput.Language : af-ZA, ar-SA, bg-BG, ca-ES, cs-CZ, da-DK, de-DE, el-GR, … | `"en-US"` |
+| Latitude | Number |  |
+| Longitude | Number |  |
+| SearchResultLimit | Number | `4` |
+| SearchWithinRadius | Boolean |  |
+| TabIndex | Number |  |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -37,24 +37,24 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Country | Text |  |
-| CountryCode | Text | Code pays/région |
-| CountryCodeISO3 | Text | Code pays ISO3 |
-| CountrySecondarySubdivision | Text | Subdivision secondaire du pays/de la région |
-| CountrySubdivision | Text | Subdivision du pays/de la région |
-| CountrySubdivisionName | Text | Nom de la subdivision du pays/de la région |
-| CountryTertiarySubdivision | Text | Subdivision tertiaire du pays/de la région |
-| ExtendedPostalCode | Text | Code postal étendu |
-| FreeformAddress | Text | Adresse de forme libre |
-| LocalName | Text | Nom local |
-| Municipality | Text |  |
-| MunicipalitySubdivision | Text | Sous-division de commune |
-| PostalCode | Text | Code postal |
-| SearchResultJson | Text | Résultat de la recherche (basé sur la propriété Entrée utilisateur) affiché sous forme de chaîne dans la propriété de format JSON |
-| SelectedLatitude | Number | Latitude de l’adresse sélectionnée par l’utilisateur dans le champ d’entrée |
-| SelectedLongitude | Number | Longitude de l’adresse sélectionnée par l’utilisateur dans le champ d’entrée |
-| StreetName | Text | Nom de la rue |
-| StreetNumber | Text | Numéro de la rue |
-| UserInput | Text | Texte tapé par l’utilisateur dans la zone d’entrée |
+| Propriété | Type |
+|---|---|
+| Country | Text |
+| CountryCode | Text |
+| CountryCodeISO3 | Text |
+| CountrySecondarySubdivision | Text |
+| CountrySubdivision | Text |
+| CountrySubdivisionName | Text |
+| CountryTertiarySubdivision | Text |
+| ExtendedPostalCode | Text |
+| FreeformAddress | Text |
+| LocalName | Text |
+| Municipality | Text |
+| MunicipalitySubdivision | Text |
+| PostalCode | Text |
+| SearchResultJson | Text |
+| SelectedLatitude | Number |
+| SelectedLongitude | Number |
+| StreetName | Text |
+| StreetNumber | Text |
+| UserInput | Text |

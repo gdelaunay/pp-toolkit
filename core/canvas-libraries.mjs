@@ -1,7 +1,7 @@
 // Bibliothèques de composants canvas : canvas apps de type CanvasAppType 1 (meta.xml), sources dans libraries/<Lib>/.
 // Une app qui importe un composant en garde une copie dans son .msapr (msapp/Components/<id>.json, absente des .pa.yaml),
 // liée à la bibliothèque par Properties.json (LibraryDependencies). Mettre à jour l'app = recopier la définition publiée,
-// comme le bouton « Mettre à jour » de Studio. Format relevé sur PpTestLib / TestComposants (dev-gd, 29/10/2026).
+// comme le bouton « Mettre à jour » de Studio. Format relevé le 29/10/2026.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { msaprOf } from './canvas-datasources.mjs';

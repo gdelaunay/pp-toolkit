@@ -4,20 +4,20 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AcceptedFileTypes | Table |  |  |
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| DropShadow | DropShadow : Bold, ExtraBold, Light, None, Regular, Semibold, Semilight | `DropShadow.Regular` | Ajoute un effet d’ombre autour du contrôle |
-| DropZoneText | Text | `"Faites glisser les fichiers ici ou cliquez pour parcourir"` |  |
-| Items | Table (Attachment) |  |  |
-| MaxAttachments | Number | `10` |  |
-| MaxAttachmentSize | Number | `10` |  |
-| MaxAttachmentsText | Text | `"Nombre maximal de pièces jointes atteint"` |  |
-| NoAttachmentsText | Text | `"Aucune pièce jointe"` |  |
-| ShowFooter | Boolean | `true` |  |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AcceptedFileTypes | Table |  |
+| AccessibleLabel | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| DropShadow | DropShadow : Bold, ExtraBold, Light, None, Regular, Semibold, Semilight | `DropShadow.Regular` |
+| DropZoneText | Text | `"Faites glisser les fichiers ici ou cliquez pour parcourir"` |
+| Items | Table (Attachment) |  |
+| MaxAttachments | Number | `10` |
+| MaxAttachmentSize | Number | `10` |
+| MaxAttachmentsText | Text | `"Nombre maximal de pièces jointes atteint"` |
+| NoAttachmentsText | Text | `"Aucune pièce jointe"` |
+| ShowFooter | Boolean | `true` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -37,12 +37,12 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Attachments | Table (Attachment) |  |
-| AttachmentsCount | Number |  |
-| IsUploading | Boolean |  |
-| LastAddedFile | Record (Attachment) |  |
-| LastError | Record |  |
-| LastRemovedFile | Record (Attachment) |  |
-| LastSelectedFile | Record (Attachment) |  |
+| Propriété | Type |
+|---|---|
+| Attachments | Table (Attachment) |
+| AttachmentsCount | Number |
+| IsUploading | Boolean |
+| LastAddedFile | Record (Attachment) |
+| LastError | Record |
+| LastRemovedFile | Record (Attachment) |
+| LastSelectedFile | Record (Attachment) |

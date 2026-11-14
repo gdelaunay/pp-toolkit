@@ -4,23 +4,23 @@ Famille : Fluent V9.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| IsLogoVisible | Boolean | `true` |  |
-| IsProfilePictureVisible | Boolean | `true` |  |
-| IsTitleVisible | Boolean | `true` |  |
-| Logo | Record |  | L’image du logo du contrôle |
-| LogoMaxHeight | Number | `70` |  |
-| LogoTooltip | Text | `"L’image du logo"` |  |
-| Style | Header.Style : Light, Neutral, Primary | `"Primary"` |  |
-| Title | Text | `App.ActiveScreen.Name` |  |
-| TitleFontSize | Number | `20` |  |
-| TitleRole | Text |  |  |
-| UserEmail | Text | `User().Email` |  |
-| UserImage | Record | `User().Image` | L’image du profil de l’utilisateur |
-| UserImageAltText | Text | `User().FullName &" profile picture"` |  |
-| UserName | Text | `User().FullName` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| IsLogoVisible | Boolean | `true` |
+| IsProfilePictureVisible | Boolean | `true` |
+| IsTitleVisible | Boolean | `true` |
+| Logo | Record |  |
+| LogoMaxHeight | Number | `70` |
+| LogoTooltip | Text | `"L’image du logo"` |
+| Style | Header.Style : Light, Neutral, Primary | `"Primary"` |
+| Title | Text | `App.ActiveScreen.Name` |
+| TitleFontSize | Number | `20` |
+| TitleRole | Text |  |
+| UserEmail | Text | `User().Email` |
+| UserImage | Record | `User().Image` |
+| UserImageAltText | Text | `User().FullName &" profile picture"` |
+| UserName | Text | `User().FullName` |
 
 ## Événements
 

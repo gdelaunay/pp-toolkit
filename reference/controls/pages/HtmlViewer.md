@@ -4,12 +4,12 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AutoHeight | Boolean |  | La hauteur augmente pour s’ajuster au contenu. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| HtmlText | Text | `"Affichez votre texte <b><font color=blue>HTML</font></b> ici."` | Texte contenant le HTML à afficher. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AutoHeight | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| HtmlText | Text | `"Affichez votre texte <b><font color=blue>HTML</font></b> ici."` |
+| Tooltip | Text |  |
 
 ## Événements
 

@@ -4,13 +4,13 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Label | Text |  | Texte qui apparaît en regard de la boucle de progression. |
-| LabelPosition | SpinnerLabelPosition : Above, After, Before, Below | `SpinnerLabelPosition.After` | Indique si l’étiquette apparaît avant, après, au-dessus ou au-dessous de la boucle de progression. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Label | Text |  |
+| LabelPosition | SpinnerLabelPosition : Above, After, Before, Below | `SpinnerLabelPosition.After` |
+| Tooltip | Text |  |
 
 ## Apparence
 

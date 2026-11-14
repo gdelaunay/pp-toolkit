@@ -4,14 +4,14 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| CheckboxSize | Number | `16` | Taille de la case à cocher proprement dite. |
-| Default | Boolean |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Label | Text | `"Checkbox"` | Texte qui s’affiche en regard de la case à cocher. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| CheckboxSize | Number | `16` |
+| Default | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Label | Text | `"Checkbox"` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -31,6 +31,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Checked | Boolean |  |
+| Propriété | Type |
+|---|---|
+| Checked | Boolean |
