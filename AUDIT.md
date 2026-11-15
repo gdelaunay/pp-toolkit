@@ -2,13 +2,15 @@
 
 Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 
+**État au 16/11/2026** : tous les arbitrages sont tranchés (lignes « Décision »). Les lots 1 à 3 du plan d'action sont prêts à être développés en autonomie ; le reste est reporté. Les mineurs ne sont pas planifiés.
+
 ## Résumé exécutif
 
 1. Le projet est sain dans l'ensemble : 26 tests hors ligne passent, le paquet est petit (410 Ko) et propre, aucun secret n'est stocké, la structure est lisible.
 2. **Trois points bloquent une publication responsable**, corrigibles en moins d'une journée au total : une injection de commande est possible depuis `pp.config.json` (S1), `pp init` écrase `.gitignore` (R1), et `pp pull` supprime probablement les données de test CSV des apps (R2).
 3. Le compte pac personnel écrit dans `pp.config.json` (S2) empêche le travail à plusieurs sur un même dépôt : à corriger avant toute diffusion hors de ton usage solo.
 4. Le toolkit écrit dans son propre dossier d'installation (moteur compilé, fiches de connecteurs) : fragile, et source de mélange entre clients (S3, B1).
-5. Livrer le moteur précompilé (3 Mo) supprimerait le SDK .NET, l'accès NuGet et la compilation silencieuse au premier appel (B1). C'est la décision de livraison la plus rentable.
+5. Livrer le moteur précompilé (3 Mo) supprime le SDK .NET, l'accès NuGet et la compilation silencieuse au premier appel (B1) : retenu.
 6. `pp push` et `pp data push --destructive` manquent de garde-fous sur l'environnement visé (R4, R5).
 7. Les commandes qui parlent à `pac`, `az` et au système de fichiers (`init`, `pull`, `push`, `auth`) n'ont aucun test : c'est là que sont tous les bloquants.
 8. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, et le détail du moteur C# (survolé).
@@ -59,6 +61,7 @@ Aucun secret stocké ni journalisé, pas d'extraction d'archive sur disque par l
   - Correction suggérée : sortir `pac` dans un fichier local ignoré par Git (`pp.local.json`), ou ne garder que le tenant et accepter tout profil de ce tenant.
   - Effort : S
   - Confiance : vérifié par lecture
+  - Décision : bloc `pac` dans `pp.local.json`, créé par `pp init` et ignoré par le `.gitignore` du template ; `pp.config.json` reste versionné.
 
 - **[Important] S3. Fiches de connecteurs écrites dans le dossier d'installation, partagées entre projets**
   - Où : `core/flows-connectors.mjs:9`, `:113-125`, `:128-137` ; appelé par `cli/commands/push.mjs:12` et `cli/commands/flows.mjs:24`
@@ -67,6 +70,7 @@ Aucun secret stocké ni journalisé, pas d'extraction d'archive sur disque par l
   - Correction suggérée : cache par projet (dossier ignoré par Git) ou par utilisateur et par environnement ; `connectors.json` livré en lecture seule.
   - Effort : M
   - Confiance : vérifié par lecture
+  - Décision : reporté, à traiter plus tard.
 
 Mineurs de l'axe : voir la liste finale (m1, m2).
 
@@ -103,6 +107,7 @@ Mineurs de l'axe : voir la liste finale (m1, m2).
   - Correction suggérée : confirmation avec l'URL visée, levée par `--yes`, comme les autres commandes.
   - Effort : S
   - Confiance : vérifié par lecture
+  - Décision : confirmation avec l'URL visée ; hors `dev`, avertissement et `--yes` interdit (même règle que R5).
 
 - **[Important] R5. `pp data push --destructive` vide n'importe quelle table**
   - Où : `core/data.mjs:535-547`, confirmation dans `cli/commands/data.mjs:46-48`
@@ -111,6 +116,7 @@ Mineurs de l'axe : voir la liste finale (m1, m2).
   - Correction suggérée : refuser le mode destructif sur les tables hors préfixe de l'éditeur sauf option explicite, et ne pas laisser `--yes` couvrir les suppressions hors de `dev`.
   - Effort : S
   - Confiance : vérifié par lecture (comportement Dataverse des cascades non rejoué)
+  - Décision : pas de borne par préfixe d'éditeur. Hors `dev` : avertissement, et `--yes` interdit.
 
 - **[Important] R6. `pp tables push` ne régénère pas les sources de données des apps, contrairement à ce que dit le code**
   - Où : `cli/commands/tables.mjs:13` (import inutilisé), `core/canvas-datasources.mjs:270-290` (`refreshApps`, jamais appelée), `cli/commands/apps.mjs:29`
@@ -119,6 +125,7 @@ Mineurs de l'axe : voir la liste finale (m1, m2).
   - Correction suggérée : appeler `refreshApps` après la publication dans `pushTables`, ou supprimer la fonction et corriger commentaire et doc.
   - Effort : S
   - Confiance : vérifié par lecture et par recherche des appels
+  - Décision : brancher `refreshApps` après la publication dans `pp tables push`.
 
 - **[Important] R7. Chemin de la CLI `pa` figé dans `node_modules` du toolkit**
   - Où : `core/pa.mjs:7`
@@ -149,6 +156,7 @@ Le découpage est bon : commandes minces, logique dans `core/`, `plan()` pur et 
   - Correction suggérée : déplacer le projet de test dans un sous-dossier unique ignoré (`sandbox/`, utilisé avec `--root`) ou un dépôt à part ; limiter les exclusions de `walk` propres au toolkit au cas où la racine est le toolkit.
   - Effort : S
   - Confiance : vérifié par lecture
+  - Décision : sous-dossier `sandbox/`, utilisé avec `--root`.
 
 Sans objet à ce stade : pas de sur-ingénierie relevée, pas d'abstraction superflue. `core/tables.mjs` (865 lignes) est long mais cohérent.
 
@@ -167,6 +175,7 @@ Le contenu du paquet est propre : 273 fichiers, 410 Ko, pas de fixture, pas de b
   - Correction suggérée : compiler dans un script `prepack` et publier `engine/fx/bin/out` (3 Mo, indépendant de l'OS). Le prérequis devient le runtime .NET 10, `Krafs.Publicizer` et NuGet ne concernent plus que toi. Garder la compilation à la volée comme repli pour le développement, avec un message.
   - Effort : M
   - Confiance : vérifié (lecture, build chronométré) ; les échecs proxy et droits d'écriture sont probables, non rejoués
+  - Décision : moteur précompilé livré dans le paquet.
 
 - **[Important] B2. Rien n'empêche de publier un état cassé ou sale**
   - Où : `package.json:12-19` (pas de `prepublishOnly`), absence de CI
@@ -175,14 +184,7 @@ Le contenu du paquet est propre : 273 fichiers, 410 Ko, pas de fixture, pas de b
   - Correction suggérée : `prepublishOnly` qui lance `npm test`, `npm run lint` et refuse un arbre Git sale. Une CI minimale (test + lint sur Windows et Linux) répondrait aussi à la question des autres OS.
   - Effort : S
   - Confiance : vérifié
-
-- **[Important] B3. La cible de publication est figée sur le registry privé**
-  - Où : `package.json:5-11` (`repository`, `publishConfig`), `cli/pp.mjs:122` et `core/pa.mjs:11` (nom du paquet dans les messages), `README.md:36-41`
-  - Problème : scope `@gdelaunay`, URL Forgejo privée pour le dépôt et le registry. Une diffusion publique demande de changer le registry, de rendre le dépôt accessible et de décider du nom.
-  - Scénario concret : un utilisateur externe ne peut ni installer le paquet ni ouvrir le lien du dépôt.
-  - Correction suggérée : décider du nom et du registry avant la première diffusion (un renommage après coup casse les installations), puis mettre à jour ces quatre endroits.
-  - Effort : S
-  - Confiance : vérifié
+  - Décision : `prepublishOnly` et CI, les deux.
 
 Mineurs de l'axe : m10 à m12.
 
@@ -190,16 +192,8 @@ Mineurs de l'axe : m10 à m12.
 
 Quatre dépendances d'exécution, à jour sauf une, toutes sous licence permissive sauf la CLI Microsoft. Côté NuGet, versions directes épinglées. `npm audit` : une vulnérabilité modérée en production (m2).
 
-- **[Important] D1. `@microsoft/power-apps-cli` pèse 90 % de l'installation pour deux usages**
-  - Où : `package.json:47`, `core/pa.mjs` (seul utilisateur), appelé par `pp connections link` et l'état des connexions dans `pp flows`
-  - Problème : 55 Mo sur 61 Mo installés (avec `@azure/msal-node-runtime` et des binaires natifs), contre 2 Mo pour le toolkit. Sa licence est propriétaire Microsoft (« See license in LICENSE file »), contrairement au reste (MIT, ISC, BSD).
-  - Scénario concret : installation lente ou bloquée (binaires natifs, proxy) pour un utilisateur qui ne lie jamais de connexion ; et une dépendance sous conditions Microsoft dans un paquet que tu veux ouvrir. Ce second point relève de ton audit juridique : je le signale seulement.
-  - Correction suggérée : la passer en `optionalDependencies` ou l'attendre sur le PATH comme `pac` et `az`, avec le message d'installation déjà prévu dans `core/pa.mjs:11`.
-  - Effort : S
-  - Confiance : vérifié (tailles mesurées dans `node_modules`)
-
 - **`Krafs.Publicizer` et les membres internes de Power Fx** : risque accepté et bien encadré. Les versions sont épinglées à 1.8.1 (`engine/fx/PpFx.csproj:16-20`), l'outil n'agit qu'à la compilation, et `engine/fx/smoke-test.mjs` sert de canari. Le coût réel est futur : chaque montée de version de Power Fx peut casser la compilation. Avec B1, ce risque ne peut plus toucher un utilisateur.
-- **Champ `license` absent de `package.json`** et pas de fichier `LICENSE` : hors périmètre, rappelé parce que npm et les utilisateurs le lisent en premier.
+- **Champ `license` absent de `package.json`** et pas de fichier `LICENSE` : hors périmètre, rappelé parce que npm et les utilisateurs le lisent en premier. Décision : reporté.
 
 ## 7. Tests
 
@@ -243,6 +237,8 @@ Le README actuel est exact sur les commandes et leurs options (comparé à `cli/
   - Effort : S (README) à L (messages)
   - Confiance : vérifié
 
+Décision : toute la documentation (Doc1 à Doc3) est reportée. Doc3 : internationalisation FR + EN.
+
 Inexactitudes relevées : m15 à m17.
 
 ---
@@ -263,32 +259,34 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 
 ## Plan d'action
 
-**Lot 1 : bloquants, avant toute publication** (moins d'une journée)
+**Méthode de travail** : Claude avance en autonomie, un item ou un lot cohérent à la fois, dans l'ordre ci-dessous, vite et sans effort gaspillé. À la fin de chaque lot : tests lancés, item retiré de ce document, puis arrêt pour faire valider la solution et confirmer le commit (message proposé). Les décisions déjà notées (« Décision ») ne se rediscutent pas.
+
+**Lot 1 : bloquants et `init`/`pull`** (une journée)
 
 1. S1 : échapper les arguments de `az`, valider l'URL d'environnement.
-2. R1 : ne plus écraser `.gitignore` ni `.zed/`.
-3. R2 et R3 : conserver tout `tests/`, vérifier l'état Git avant `pull`, ne pas effacer une copie de secours orpheline.
-4. T1 : les trois tests avec un faux `pac`, écrits en même temps que ces corrections.
+2. R1 : compléter un `.gitignore` existant au lieu de l'écraser, demander avant de réécrire `.zed/`.
+3. S2 : bloc `pac` dans `pp.local.json`, ajouté au `.gitignore` du template.
+4. R2 et R3 : conserver tout `tests/`, vérifier l'état Git avant `pull`, ne pas effacer une copie de secours orpheline.
+5. T1 : les trois tests avec un faux `pac`, écrits en même temps que ces corrections.
 
 **Lot 2 : garde-fous d'écriture** (une journée)
 
-5. A1 : factoriser la boucle plan → confirmation → exécution.
-6. R4 et R5 dans cette boucle : confirmation de `pp push`, règles par environnement, mode destructif borné aux tables de l'éditeur.
-7. R6 : brancher ou supprimer `refreshApps`.
+6. A1 : `applyPlan` et `solutionComponents`.
+7. R4 et R5 dans cette boucle : confirmation de `pp push` avec l'URL visée ; hors `dev`, avertissement et `--yes` interdit (push et `--destructive`).
+8. R6 : brancher `refreshApps` après la publication dans `pp tables push`.
 
 **Lot 3 : livraison** (un à deux jours)
 
-8. B1 : moteur précompilé dans le paquet, prérequis ramené au runtime .NET.
-9. S3 : fiches de connecteurs hors du dossier d'installation.
-10. B2 : `prepublishOnly`, CI minimale sur Windows et Linux.
-11. D1 et R7 : CLI `pa` optionnelle et résolue proprement.
-12. A2 : projet de test dans un sous-dossier.
+9. B1 : moteur précompilé dans le paquet, prérequis ramené au runtime .NET, compilation à la volée en repli avec message.
+10. A2 : projet de test dans `sandbox/`, utilisé avec `--root`.
+11. B2 : `prepublishOnly` (test, lint, arbre Git propre) et CI minimale sur Windows et Linux.
+12. R7 : CLI `pa` résolue par `import.meta.resolve` ou `createRequire`.
 
-**Lot 4 : décisions de diffusion** (les tiennes)
+**Reporté** (à traiter plus tard)
 
-13. S2 : compte pac hors du fichier versionné, indispensable dès qu'un second développeur utilise l'outil.
-14. B3 : nom, registry, dépôt public. Licence (audit juridique).
-15. Doc1 à Doc3 : démarrage, dépannage, changelog, langue.
+- S3 : fiches de connecteurs hors du dossier d'installation (et m16).
+- Doc1 à Doc3 : toute la documentation, internationalisation FR + EN comprise (et m12, m15).
+- Licence : champ `license` et fichier `LICENSE`.
 
 ## Mineurs
 
@@ -309,4 +307,3 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 - m15. `README.md:30` : « `pp init` vérifie leur présence » est faux pour le SDK .NET.
 - m16. `docs/flows.md:12` et `cli/pp.mjs:55-56` donnent des chemins `reference/flows/…` sans dire qu'ils sont dans l'installation du toolkit (lié à S3).
 - m17. `cli/pp.mjs:85` et `:118-119` : commentaires qui racontent l'historique d'un correctif plutôt que l'état actuel.
-
