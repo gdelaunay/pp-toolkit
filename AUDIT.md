@@ -2,7 +2,7 @@
 
 Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 
-**État au 16/11/2026** : tous les arbitrages sont tranchés (lignes « Décision »). Les lots 1 à 3 du plan d'action sont prêts à être développés en autonomie ; le reste est reporté. Les mineurs ne sont pas planifiés.
+**État au 16/11/2026** : tous les arbitrages sont tranchés (lignes « Décision »). Les lots 1 à 3 du plan d'action sont prêts à être développés en autonomie ; le reste est reporté. Les mineurs sont répartis dans ces lots.
 
 ## Résumé exécutif
 
@@ -162,7 +162,7 @@ Sans objet à ce stade : pas de sur-ingénierie relevée, pas d'abstraction supe
 
 ## 4. Performance
 
-Axe sain. `pp validate` prend 3 s sur 6 apps, le moteur est lancé une seule fois pour toutes les apps, les YAML sont analysés une fois par passe (`core/yaml-schema.mjs:28-42`), les lectures Web API sont parallélisées avec une limite (`core/parallel.mjs`). Le seul coût perceptible est la compilation du moteur au premier appel (B1). Deux mineurs : m8, m9.
+Axe sain. `pp validate` prend 3 s sur 6 apps, le moteur est lancé une seule fois pour toutes les apps, les YAML sont analysés une fois par passe (`core/yaml-schema.mjs:28-42`), les lectures Web API sont parallélisées avec une limite (`core/parallel.mjs`). Le seul coût perceptible est la compilation du moteur au premier appel (B1).
 
 ## 5. Build, distribution et release
 
@@ -263,9 +263,9 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 
 **Lot 1 : bloquants et `init`/`pull`** (une journée)
 
-1. S1 : échapper les arguments de `az`, valider l'URL d'environnement.
+1. S1 et m1 : échapper les arguments de `az`, échapper `%` dans `quote`, valider l'URL d'environnement.
 2. R1 : compléter un `.gitignore` existant au lieu de l'écraser, demander avant de réécrire `.zed/`.
-3. S2 : bloc `pac` dans `pp.local.json`, ajouté au `.gitignore` du template.
+3. S2 et m4 : bloc `pac` dans `pp.local.json`, ajouté au `.gitignore` du template ; chaque commande déclare si elle travaille hors ligne.
 4. R2 et R3 : conserver tout `tests/`, vérifier l'état Git avant `pull`, ne pas effacer une copie de secours orpheline.
 5. T1 : les trois tests avec un faux `pac`, écrits en même temps que ces corrections.
 
@@ -274,13 +274,15 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 6. A1 : `applyPlan` et `solutionComponents`.
 7. R4 et R5 dans cette boucle : confirmation de `pp push` avec l'URL visée ; hors `dev`, avertissement et `--yes` interdit (push et `--destructive`).
 8. R6 : brancher `refreshApps` après la publication dans `pp tables push`.
+9. m3 : écriture du `.msapr` dans un fichier temporaire puis renommage.
 
 **Lot 3 : livraison** (un à deux jours)
 
-9. B1 : moteur précompilé dans le paquet, prérequis ramené au runtime .NET, compilation à la volée en repli avec message.
-10. A2 : projet de test dans `sandbox/`, utilisé avec `--root`.
-11. B2 : `prepublishOnly` (test, lint, arbre Git propre) et CI minimale sur Windows et Linux.
-12. R7 : CLI `pa` résolue par `import.meta.resolve` ou `createRequire`.
+10. B1, m5 et m6 : moteur précompilé dans le paquet, prérequis ramené au runtime .NET, compilation à la volée en repli avec message et verrou ; délai maximal sur l'appel du moteur.
+11. A2 : projet de test dans `sandbox/`, utilisé avec `--root`.
+12. B2, m13 et m14 : `prepublishOnly` (test, lint, arbre Git propre) et CI minimale sur Windows et Linux ; tests en ligne repérés par le suffixe `-online-test.mjs`, délai maximal par test.
+13. R7 : CLI `pa` résolue par `import.meta.resolve` ou `createRequire`.
+14. Mineurs restants : m2 (`npm audit fix`), m7 (BOM en `'﻿'`), m10 (`engines` à 22.2), m11 (`validators/*/test.mjs` hors paquet), m17 (commentaires historiques).
 
 **Reporté** (à traiter plus tard)
 
@@ -297,12 +299,10 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 - m5. `engine/fx/index.mjs:71` : pas de délai maximal sur l'appel du moteur ; un blocage du moteur bloque `pp validate`.
 - m6. `engine/fx/index.mjs:57` : deux commandes `pp` lancées en même temps au premier appel compilent en parallèle dans le même dossier.
 - m7. `cli/commands/flows.mjs:155` : caractère BOM littéral et invisible dans le source ; un éditeur ou un formateur peut le retirer sans que rien ne le signale.
-- m8. `core/solution.mjs:29` : copie complète de la solution avant chaque sync ; coût proportionnel à la taille des `.msapp`.
-- m9. `core/data.mjs:537` : le mode destructif lit toute la table en mémoire.
 - m10. `package.json:44` : `engines` annonce Node ≥ 22, mais `zlib.crc32` (`core/zip.mjs:6`) demande 22.2.
 - m11. `validators/*/test.mjs` (9 fichiers) sont publiés sans leurs fixtures : inutilisables dans le paquet.
 - m12. `README.md:103` pointe vers `ROADMAP.md`, absent du paquet publié.
-- m13. `scripts/run-tests.mjs:30-33` : un test est « en ligne » d'après sa première ligne de commentaire ; un oubli le fait jouer contre l'environnement par défaut.
+- m13. `scripts/run-tests.mjs:30-33` : un test est « en ligne » d'après sa première ligne de commentaire ; un oubli le fait jouer contre l'environnement par défaut. Décision : suffixe de fichier `*-online-test.mjs`.
 - m14. `scripts/run-tests.mjs:46` : pas de délai maximal par test.
 - m15. `README.md:30` : « `pp init` vérifie leur présence » est faux pour le SDK .NET.
 - m16. `docs/flows.md:12` et `cli/pp.mjs:55-56` donnent des chemins `reference/flows/…` sans dire qu'ils sont dans l'installation du toolkit (lié à S3).
