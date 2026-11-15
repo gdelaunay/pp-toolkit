@@ -4,13 +4,13 @@ Famille : Réalité mixte et IA.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| DisplayType | AnnotateInMR.DisplayType : MSR_Icon, MSR_IconText, MSR_Text | `"IconText"` |  |
-| TabIndex | Number |  |  |
-| Text | Text | `"Majoration dans MR"` |  |
-| Tooltip | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| DisplayType | AnnotateInMR.DisplayType : MSR_Icon, MSR_IconText, MSR_Text | `"IconText"` |
+| TabIndex | Number |  |
+| Text | Text | `"Majoration dans MR"` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -30,6 +30,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Photos | Record | Photos de la dernière session de réalité mixte |
+| Propriété | Type |
+|---|---|
+| Photos | Record |

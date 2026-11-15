@@ -10,13 +10,13 @@ Parents permis : DataCard, Screen, TypedDataCard.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| HeadingFont | Font : Arial, Courier New, Dancing Script, Georgia, Great Vibes, Lato, Lato Black, Lato Hairline, … | `App.Theme.Font` | Police de titre du contrôle Table de données |
-| HeadingFontWeight | FontWeight : Bold, Lighter, Normal, Semibold | `FontWeight.Normal` | Épaisseur de la police de titre du contrôle Table de données |
-| HeadingSize | Number | `21` | Taille de police de titre du contrôle Table de données |
-| Items | Table |  |  |
-| NoDataText | Text | `"Nous n’avons trouvé aucune donnée à afficher pour l’instant"` | Message à afficher quand le contrôle Table de données ne contient aucune donnée |
+| Propriété | Type | Défaut |
+|---|---|---|
+| HeadingFont | Font : Arial, Courier New, Dancing Script, Georgia, Great Vibes, Lato, Lato Black, Lato Hairline, … | `App.Theme.Font` |
+| HeadingFontWeight | FontWeight : Bold, Lighter, Normal, Semibold | `FontWeight.Normal` |
+| HeadingSize | Number | `21` |
+| Items | Table |  |
+| NoDataText | Text | `"Nous n’avons trouvé aucune donnée à afficher pour l’instant"` |
 
 ## Apparence
 
@@ -32,6 +32,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Selected | Record |  |
+| Propriété | Type |
+|---|---|
+| Selected | Record |

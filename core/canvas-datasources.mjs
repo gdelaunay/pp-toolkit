@@ -45,7 +45,7 @@ export async function entityCatalog(dv) {
   return new Map(value.map((e) => [e.LogicalName, { name: label(e.DisplayCollectionName) ?? e.LogicalName, private: e.IsPrivate }]));
 }
 
-// Réponses brutes de la Web API, une par clé de TableDefinition (requêtes de Studio, réponses identiques à l'octet près)
+// Réponses brutes de la Web API, une par clé de TableDefinition (mêmes requêtes que Studio, mêmes réponses)
 async function tableDefinition(dv, table) {
   const q = (s) => s.replace(/'/g, "''");
   const def = { TableName: table };

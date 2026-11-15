@@ -4,17 +4,17 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AutoHeight | Boolean |  | La hauteur augmente pour s’ajuster au contenu. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Live | Live : Assertive, Off, Polite | `Live.Off` | Comment les lecteurs d’écran doivent annoncer les modifications de texte. |
-| Overflow | Overflow : Hidden, Scroll | `Overflow.Hidden` | Modifier l’affichage du contenu qui ne tient pas à l’intérieur de l’élément visuel (faire défiler ou masquer). |
-| Role | TextRole : Default, Heading1, Heading2, Heading3, Heading4 | `TextRole.Default` | Rôle d’un contrôle dans la fonction ou la structure de l’application. Utilisé par les technologies d’assistance comme les lecteurs d’écran. |
-| TabIndex | Number | `-1` | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Text | Text | `"Texte"` | Texte à afficher. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
-| Wrap | Boolean | `true` | Indique si le texte doit être inclus sans un wrapper sur plusieurs lignes. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AutoHeight | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Live | Live : Assertive, Off, Polite | `Live.Off` |
+| Overflow | Overflow : Hidden, Scroll | `Overflow.Hidden` |
+| Role | TextRole : Default, Heading1, Heading2, Heading3, Heading4 | `TextRole.Default` |
+| TabIndex | Number | `-1` |
+| Text | Text | `"Texte"` |
+| Tooltip | Text |  |
+| Wrap | Boolean | `true` |
 
 ## Événements
 

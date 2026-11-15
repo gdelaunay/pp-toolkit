@@ -4,21 +4,21 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| AllowExternalSelectedItems | Boolean | `true` |  |
-| DefaultSelectedItems | Table |  |  |
-| DelayOutput | Boolean |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| InputTextPlaceholder | Text | `"Rechercher des éléments"` | Texte à afficher dans la zone de liste déroulante consultable c |
-| IsSearchable | Boolean | `true` |  |
-| ItemDisplayText | Text | `ThisItem.Value1` |  |
-| Items | Table | `ComboBoxSample` |  |
-| MultiValueDelimiter | Text | `", "` | Texte servant à séparer les valeurs d'éléments sélectionnées lorsque le DisplayMode du contrôle est défini sur Afficher. |
-| Required | Boolean |  |  |
-| SelectMultiple | Boolean | `true` |  |
-| ValidationState | ValidationState : Error, None | `ValidationState.None` | État de validation du contrôle d’entrée. Permet d’indiquer des erreurs ou des avertissements à l’utilisateur. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| AllowExternalSelectedItems | Boolean | `true` |
+| DefaultSelectedItems | Table |  |
+| DelayOutput | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| InputTextPlaceholder | Text | `"Rechercher des éléments"` |
+| IsSearchable | Boolean | `true` |
+| ItemDisplayText | Text | `ThisItem.Value1` |
+| Items | Table | `ComboBoxSample` |
+| MultiValueDelimiter | Text | `", "` |
+| Required | Boolean |  |
+| SelectMultiple | Boolean | `true` |
+| ValidationState | ValidationState : Error, None | `ValidationState.None` |
 
 ## Événements
 
@@ -38,8 +38,8 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| SearchText | Text | Recherchez du texte pour filtrer les éléments. |
-| Selected | Record |  |
-| SelectedItems | Table |  |
+| Propriété | Type |
+|---|---|
+| SearchText | Text |
+| Selected | Record |
+| SelectedItems | Table |

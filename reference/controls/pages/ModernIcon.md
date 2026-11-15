@@ -4,14 +4,14 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Icon | Text | `"Add"` |  |
-| IconStyle | IconStyle : Filled, Outline | `IconStyle.Outline` |  |
-| Rotation | Number |  |  |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Icon | Text | `"Add"` |
+| IconStyle | IconStyle : Filled, Outline | `IconStyle.Outline` |
+| Rotation | Number |  |
+| Tooltip | Text |  |
 
 ## Événements
 

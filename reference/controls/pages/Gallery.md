@@ -8,15 +8,15 @@ Contient des contrôles enfants (répétés pour chaque élément).
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| Default | Record |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| NavigationStep | Number | `1` |  |
-| Selectable | Boolean | `true` |  |
-| ShowNavigation | Boolean |  |  |
-| TabIndex | Number | `-1` | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Transition | Transition : None, Pop, Push | `Transition.None` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| Default | Record |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| NavigationStep | Number | `1` |
+| Selectable | Boolean | `true` |
+| ShowNavigation | Boolean |  |
+| TabIndex | Number | `-1` |
+| Transition | Transition : None, Pop, Push | `Transition.None` |
 
 ## Propriétés selon la variante
 
@@ -52,20 +52,20 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| AccessibleLabel | Text | Étiquette lue par les lecteurs d’écran. |
-| AllItems | Table |  |
-| AllItemsCount | Number |  |
-| BorderColor | Color | Couleur des bordures autour du contrôle |
-| BorderThickness | Number | Épaisseur ou largeur des bordures de l’élément visuel. |
-| Height | Number | Hauteur de l’objet visuel. |
-| Selected | Record |  |
-| TemplateHeight | Number |  |
-| TemplatePadding | Number | Espace entre les modèles répétitifs. |
-| TemplateWidth | Number |  |
-| Valid | Boolean | Indique la validité des données. |
-| VisibleIndex | Number |  |
-| Width | Number | Largeur de l’élément visuel. |
-| X | Number | Position horizontale de l’élément visuel. |
-| Y | Number | Position verticale de la valeur. |
+| Propriété | Type |
+|---|---|
+| AccessibleLabel | Text |
+| AllItems | Table |
+| AllItemsCount | Number |
+| BorderColor | Color |
+| BorderThickness | Number |
+| Height | Number |
+| Selected | Record |
+| TemplateHeight | Number |
+| TemplatePadding | Number |
+| TemplateWidth | Number |
+| Valid | Boolean |
+| VisibleIndex | Number |
+| Width | Number |
+| X | Number |
+| Y | Number |

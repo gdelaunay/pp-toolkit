@@ -4,23 +4,23 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Default | Record |  |  |
-| DefaultSelectedItems | Table |  |  |
-| DisplayFields | Table | `["Value1"]` |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| InputTextPlaceholder | Text | `"Rechercher des éléments"` |  |
-| IsSearchable | Boolean | `true` |  |
-| Items | Table | `ComboBoxSample` |  |
-| MultiValueDelimiter | Text | `", "` |  |
-| NoSelectionText | Text |  |  |
-| Reset | Boolean |  |  |
-| SearchFields | Table | `["Value1"]` |  |
-| SelectMultiple | Boolean | `true` |  |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Default | Record |  |
+| DefaultSelectedItems | Table |  |
+| DisplayFields | Table | `["Value1"]` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| InputTextPlaceholder | Text | `"Rechercher des éléments"` |
+| IsSearchable | Boolean | `true` |
+| Items | Table | `ComboBoxSample` |
+| MultiValueDelimiter | Text | `", "` |
+| NoSelectionText | Text |  |
+| Reset | Boolean |  |
+| SearchFields | Table | `["Value1"]` |
+| SelectMultiple | Boolean | `true` |
+| TabIndex | Number |  |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -40,9 +40,9 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| NavigateItem | Record | Valeur de l'élément sur lequel l'utilisateur a cliqué lors de la navigation. |
-| SearchText | Text | Recherchez du texte pour filtrer les éléments. |
-| Selected | Record |  |
-| SelectedItems | Table |  |
+| Propriété | Type |
+|---|---|
+| NavigateItem | Record |
+| SearchText | Text |
+| Selected | Record |
+| SelectedItems | Table |

@@ -4,16 +4,16 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Icon | Text |  |  |
-| IconRotation | Number |  |  |
-| IconStyle | IconStyle : Filled, Outline | `IconStyle.Outline` |  |
-| Layout | ButtonLayout : IconAfter, IconBefore, IconOnly, TextOnly | `ButtonLayout.IconBefore` |  |
-| Text | Text | `"Bouton"` | Texte à afficher. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Icon | Text |  |
+| IconRotation | Number |  |
+| IconStyle | IconStyle : Filled, Outline | `IconStyle.Outline` |
+| Layout | ButtonLayout : IconAfter, IconBefore, IconOnly, TextOnly | `ButtonLayout.IconBefore` |
+| Text | Text | `"Bouton"` |
+| Tooltip | Text |  |
 
 ## Événements
 

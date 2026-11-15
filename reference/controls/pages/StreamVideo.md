@@ -4,12 +4,12 @@ Famille : Fluent V9.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| Autoplay | Boolean |  |  |
-| ShowTitle | Boolean | `true` |  |
-| StartTime | Number |  |  |
-| StreamUrl | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| Autoplay | Boolean |  |
+| ShowTitle | Boolean | `true` |
+| StartTime | Number |  |
+| StreamUrl | Text |  |
 
 ## Position et taille
 
@@ -21,6 +21,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| ContentLanguage | Text | Langue du contenu du contrôle, si différente du conteneur du contrôle. |
+| Propriété | Type |
+|---|---|
+| ContentLanguage | Text |

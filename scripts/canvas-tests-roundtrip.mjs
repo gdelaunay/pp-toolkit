@@ -1,5 +1,5 @@
 // Test d'or hors ligne de core/canvas-tests.mjs : à partir du format relevé dans Studio
-// (reference/apptests/studio-sample.json), vérifie que pull → YAML → sync reproduit le fichier octet pour octet,
+// (reference/apptests/studio-sample.json), vérifie que pull → YAML → sync redonne un fichier identique,
 // que sync est idempotent, et qu'une modification du YAML (nouveau cas) est écrite puis ré-extraite correctement.
 // node scripts/canvas-tests-roundtrip.mjs
 import { copyFileSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -19,7 +19,7 @@ copyFileSync('templates/apps/canvas/app.msapr', join(dir, 'app.msapr'));
 const msapr = join(dir, 'app.msapr');
 upsertZipEntry(msapr, 'msapp/AppTests/2.json', readFileSync('reference/apptests/studio-sample.json'));
 
-// 1. pull → YAML → sync : fichier identique au sample Studio, octet pour octet
+// 1. pull → YAML → sync : fichier identique au sample Studio
 const written = T.writeTestsYaml(dir, msapr);
 for (const f of written) console.log('=== ' + basename(f) + '\n' + readFileSync(f, 'utf8').replace(/\r\n/g, '\n'));
 const declared = T.declaredTests(dir);

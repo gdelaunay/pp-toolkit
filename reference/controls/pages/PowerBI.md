@@ -6,16 +6,16 @@ Parents permis : GroupContainer, Screen.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AllowNewAPI | Boolean |  |  |
-| DashboardId | Text |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| LoadPowerBIContent | Boolean | `true` |  |
-| PowerBIInteractions | Boolean | `true` | Lorsque la valeur est true, la vignette affiche les étiquettes Power BI natives au survol et cliquer sur la vignette permet d'ouvrir le tableau de bord Power BI associé. Lorsque la valeur est false, cliquer sur la vignette déclenche OnSelect. |
-| Reset | Boolean |  |  |
-| TileUrl | Text |  | Incorporation de l'URL de la vignette Power BI |
-| WorkspaceId | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AllowNewAPI | Boolean |  |
+| DashboardId | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| LoadPowerBIContent | Boolean | `true` |
+| PowerBIInteractions | Boolean | `true` |
+| Reset | Boolean |  |
+| TileUrl | Text |  |
+| WorkspaceId | Text |  |
 
 ## Événements
 

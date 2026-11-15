@@ -26,7 +26,7 @@ Le moteur open source de Microsoft (`Microsoft.PowerFx.Core`) fournit le langage
 - sources Dataverse (noms d'affichage, choix) ;
 - enums canvas (`ScreenTransition`, `DisplayMode`…).
 
-`engine/fx/` ajoute cette couche au moteur. Ses règles reproduisent le comportement du compilateur de Studio (`compile_canvas`, voir [Maintenance](#maintenance)), y compris quand Studio est plus permissif que le moteur open source.
+`engine/fx/` ajoute cette couche au moteur. Ses règles sont alignées sur les diagnostics du compilateur de Studio, vérifiés par comparaison avec `compile_canvas` (voir [Maintenance](#maintenance)), y compris quand Studio est plus permissif que le moteur open source.
 
 ## Architecture
 
@@ -237,7 +237,7 @@ Toute règle ajoutée se vérifie avec `compile_canvas` (MCP `canvas-authoring`,
 2. lancer `compile_canvas` sur `Src` et `pa-formulas` sur les mêmes fichiers ;
 3. comparer les erreurs, propriété par propriété.
 
-`compile_canvas` écrit dans la session de coédition, même en cas d'erreur : n'utiliser qu'une app de test (TestComposants sur dev-gd).
+`compile_canvas` écrit dans la session de coédition, même en cas d'erreur : n'utiliser qu'une app de test.
 
 ### Montée de version du moteur
 

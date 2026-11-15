@@ -4,20 +4,20 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Default | Number | `50` |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| HandleSize | Number | `42` | Taille de la poignée de curseur (ou curseur de défilement). |
-| Layout | Layout : Horizontal, Vertical | `Layout.Horizontal` | Direction du curseur (horizontale ou verticale). |
-| Max | Number | `100` | Valeur de curseur maximale. |
-| Min | Number |  | Valeur de curseur minimale. |
-| RailThickness | Number | `3` | Épaisseur du rail. |
-| Reset | Boolean |  |  |
-| ShowValue | Boolean | `true` | Afficher ou masquer l’info-bulle de la valeur lors de l’interaction avec l’élément visuel. |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Default | Number | `50` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| HandleSize | Number | `42` |
+| Layout | Layout : Horizontal, Vertical | `Layout.Horizontal` |
+| Max | Number | `100` |
+| Min | Number |  |
+| RailThickness | Number | `3` |
+| Reset | Boolean |  |
+| ShowValue | Boolean | `true` |
+| TabIndex | Number |  |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -37,6 +37,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Value | Number |  |
+| Propriété | Type |
+|---|---|
+| Value | Number |

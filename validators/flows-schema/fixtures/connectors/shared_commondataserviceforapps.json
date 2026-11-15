@@ -1,0 +1,135 @@
+{
+ "name": "shared_commondataserviceforapps",
+ "displayName": "Microsoft Dataverse",
+ "publisher": "Microsoft",
+ "tier": "Premium",
+ "operations": {
+  "ListRecords": {
+   "method": "get",
+   "path": "/{connectionId}/api/data/v9.1/{entityName}",
+   "visibility": "important",
+   "params": {
+    "prefer": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "accept": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "x-ms-odata-metadata-full": {
+     "type": "boolean",
+     "visibility": "advanced"
+    },
+    "entityName": {
+     "type": "string",
+     "required": true
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "important"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "important"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "important"
+    },
+    "$expand": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "fetchXml": {
+     "type": "string",
+     "visibility": "important"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "important"
+    },
+    "$skiptoken": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "partitionId": {
+     "type": "string",
+     "visibility": "advanced"
+    }
+   },
+   "response": [
+    "value",
+    "@odata.nextLink"
+   ]
+  },
+  "SubscribeWebhookTrigger": {
+   "method": "post",
+   "path": "/{connectionId}/api/data/v9.1/callbackregistrations",
+   "trigger": "single",
+   "visibility": "important",
+   "params": {
+    "Consistency": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "catalog": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "category": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "subscriptionRequest/version": {
+     "type": "integer",
+     "visibility": "internal"
+    },
+    "subscriptionRequest/url": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "subscriptionRequest/name": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "subscriptionRequest/message": {
+     "type": "integer",
+     "required": true,
+     "visibility": "important"
+    },
+    "subscriptionRequest/entityname": {
+     "type": "string",
+     "required": true,
+     "visibility": "important"
+    },
+    "subscriptionRequest/sdkmessagename": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "subscriptionRequest/scope": {
+     "type": "integer",
+     "required": true,
+     "visibility": "important"
+    },
+    "subscriptionRequest/filteringattributes": {
+     "type": "string",
+     "visibility": "important"
+    },
+    "subscriptionRequest/filterexpression": {
+     "type": "string",
+     "visibility": "important"
+    },
+    "subscriptionRequest/postponeuntil": {
+     "type": "string",
+     "visibility": "advanced"
+    },
+    "subscriptionRequest/runas": {
+     "type": "integer",
+     "visibility": "advanced"
+    }
+   },
+   "response": null
+  }
+ }
+}

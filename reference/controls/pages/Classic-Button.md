@@ -4,13 +4,13 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AutoDisableOnSelect | Boolean | `true` | Désactiver le contrôle quand ÀLaSélection est en cours. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Text | Text | `"Bouton"` | Texte à afficher. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AutoDisableOnSelect | Boolean | `true` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| TabIndex | Number |  |
+| Text | Text | `"Bouton"` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -30,6 +30,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Pressed | Boolean |  |
+| Propriété | Type |
+|---|---|
+| Pressed | Boolean |

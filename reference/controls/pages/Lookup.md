@@ -4,19 +4,19 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| AllowEmptySelection | Boolean |  |  |
-| DataField | Text |  |  |
-| DataSource | Table |  |  |
-| Default | Record |  |  |
-| DisplayFields | Number | `1` | Les valeurs de champ à afficher pour votre recherche. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Reset | Boolean |  |  |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
-| Valid | Boolean | `true` | Indique la validité des données. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| AllowEmptySelection | Boolean |  |
+| DataField | Text |  |
+| DataSource | Table |  |
+| Default | Record |  |
+| DisplayFields | Number | `1` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Reset | Boolean |  |
+| TabIndex | Number |  |
+| Tooltip | Text |  |
+| Valid | Boolean | `true` |
 
 ## Événements
 
@@ -36,8 +36,8 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Items | Table |  |
-| Selected | Record |  |
-| SelectedText | Record |  |
+| Propriété | Type |
+|---|---|
+| Items | Table |
+| Selected | Record |
+| SelectedText | Record |

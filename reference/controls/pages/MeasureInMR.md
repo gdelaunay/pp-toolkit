@@ -6,21 +6,21 @@ Contient des contrôles enfants.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| BoxDraw | Boolean |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| DisplayType | MeasureInMR.DisplayType : MSR_Icon, MSR_IconText, MSR_Text | `"IconText"` |  |
-| EnableShadows | Boolean |  |  |
-| Items | Table |  |  |
-| ItemsBoxDraw | Text |  | Colonne booléenne dans la source de données Éléments qui spécifie les remplacements de dessin de boîte (vrai, faux ou non spécifié) pour chaque mesure prévue |
-| ItemsLabels | Text |  | Colonne de chaîne de la source de données Éléments qui spécifie les étiquettes des mesures |
-| ItemsMeasurementType | Text |  | Colonne de chaîne dans la source de données Éléments qui spécifie les remplacements de type de mesure (distance, zone, volume, forme libre ou non spécifié) pour chaque mesure prévue |
-| MeasurementType | MeasureInMR.MeasurementType : Area, Distance, Freeform, Volume | `"Freeform"` |  |
-| TabIndex | Number |  |  |
-| Text | Text | `"Mesure en MR"` |  |
-| Tooltip | Text |  |  |
-| Units | MeasureInMR.Units : MSR_Centimeters, MSR_Feet, MSR_Inches, MSR_Meters | `"Meters"` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| BoxDraw | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| DisplayType | MeasureInMR.DisplayType : MSR_Icon, MSR_IconText, MSR_Text | `"IconText"` |
+| EnableShadows | Boolean |  |
+| Items | Table |  |
+| ItemsBoxDraw | Text |  |
+| ItemsLabels | Text |  |
+| ItemsMeasurementType | Text |  |
+| MeasurementType | MeasureInMR.MeasurementType : Area, Distance, Freeform, Volume | `"Freeform"` |
+| TabIndex | Number |  |
+| Text | Text | `"Mesure en MR"` |
+| Tooltip | Text |  |
+| Units | MeasureInMR.Units : MSR_Centimeters, MSR_Feet, MSR_Inches, MSR_Meters | `"Meters"` |
 
 ## Événements
 
@@ -40,9 +40,9 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Measurements | Record | Détails de chaque mesure prise. |
-| Photos | Record | Photos de la dernière session de réalité mixte |
-| Selected | Record | Ensemble de mesures que l’utilisateur doit capturer |
-| SelectedItems | Table | Ensemble de mesures que l’utilisateur doit capturer |
+| Propriété | Type |
+|---|---|
+| Measurements | Record |
+| Photos | Record |
+| Selected | Record |
+| SelectedItems | Table |

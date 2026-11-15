@@ -4,16 +4,16 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Content | Text | `"AB"` |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Icon | Text |  |  |
-| IconPosition | BadgeIconPosition : After, Before | `BadgeIconPosition.Before` |  |
-| Intent | BadgeIntent : Attention, Caution, Critical, Highlight, Informative, Neutral, Positive, Urgent | `BadgeIntent.Positive` |  |
-| Shape | BadgeShape : Circular, Rounded, Square | `BadgeShape.Circular` |  |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Content | Text | `"AB"` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Icon | Text |  |
+| IconPosition | BadgeIconPosition : After, Before | `BadgeIconPosition.Before` |
+| Intent | BadgeIntent : Attention, Caution, Critical, Highlight, Informative, Neutral, Positive, Urgent | `BadgeIntent.Positive` |
+| Shape | BadgeShape : Circular, Rounded, Square | `BadgeShape.Circular` |
+| Tooltip | Text |  |
 
 ## Événements
 

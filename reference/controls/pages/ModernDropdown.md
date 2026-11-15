@@ -4,15 +4,15 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Default | Record |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| ItemDisplayText | Text | `ThisItem.Value1` |  |
-| Items | Table | `ComboBoxSample` |  |
-| Required | Boolean |  |  |
-| ValidationState | ValidationState : Error, None | `ValidationState.None` | État de validation du contrôle d’entrée. Permet d’indiquer des erreurs ou des avertissements à l’utilisateur. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Default | Record |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| ItemDisplayText | Text | `ThisItem.Value1` |
+| Items | Table | `ComboBoxSample` |
+| Required | Boolean |  |
+| ValidationState | ValidationState : Error, None | `ValidationState.None` |
 
 ## Événements
 
@@ -32,6 +32,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Selected | Record |  |
+| Propriété | Type |
+|---|---|
+| Selected | Record |

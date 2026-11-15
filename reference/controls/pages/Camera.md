@@ -4,14 +4,14 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Camera | Number |  | Contrôlez quelle caméra de l’appareil est active. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| StreamRate | Number |  |  |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Camera | Number |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| StreamRate | Number |  |
+| TabIndex | Number |  |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -31,8 +31,8 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| AvailableDevices | Table |  |
-| Photo | Image |  |
-| Stream | Image |  |
+| Propriété | Type |
+|---|---|
+| AvailableDevices | Table |
+| Photo | Image |
+| Stream | Image |

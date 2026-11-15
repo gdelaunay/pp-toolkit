@@ -4,15 +4,15 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Alignment | LayoutDirection : Horizontal, Vertical | `LayoutDirection.Horizontal` | Orientation des onglets (horizontale ou verticale). |
-| Default | Record |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| ItemDisplayText | Text | `ThisItem.Value` |  |
-| Items | Table | `Table({Value: "Article 1"}, {Value: "Article 2"}, {Value: "Élément 3"})` |  |
-| TabSize | TabSize : Large, Medium, Small | `TabSize.Large` | Taille des onglets (petit, moyen ou grand). |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Alignment | LayoutDirection : Horizontal, Vertical | `LayoutDirection.Horizontal` |
+| Default | Record |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| ItemDisplayText | Text | `ThisItem.Value` |
+| Items | Table | `Table({Value: "Article 1"}, {Value: "Article 2"}, {Value: "Élément 3"})` |
+| TabSize | TabSize : Large, Medium, Small | `TabSize.Large` |
 
 ## Événements
 
@@ -32,6 +32,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Selected | Record |  |
+| Propriété | Type |
+|---|---|
+| Selected | Record |

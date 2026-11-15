@@ -4,20 +4,20 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AuthenticationToken | Text |  |  |
-| CompanyName | Text |  |  |
-| CrmOrganizationId | Text |  |  |
-| CrmRecordId | Text |  |  |
-| Email | Text |  |  |
-| FirstName | Text |  |  |
-| IsGetIntroducedTabVisible | Boolean | `true` |  |
-| IsIcebreakersTabVisible | Boolean | `true` |  |
-| IsRelatedLeadsTabVisible | Boolean | `true` |  |
-| IsTopCardVisible | Boolean | `true` |  |
-| LastName | Text |  |  |
-| Title | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AuthenticationToken | Text |  |
+| CompanyName | Text |  |
+| CrmOrganizationId | Text |  |
+| CrmRecordId | Text |  |
+| Email | Text |  |
+| FirstName | Text |  |
+| IsGetIntroducedTabVisible | Boolean | `true` |
+| IsIcebreakersTabVisible | Boolean | `true` |
+| IsRelatedLeadsTabVisible | Boolean | `true` |
+| IsTopCardVisible | Boolean | `true` |
+| LastName | Text |  |
+| Title | Text |  |
 
 ## Apparence
 

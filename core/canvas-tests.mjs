@@ -334,7 +334,7 @@ export function planTests(msapr, declared, appProps) {
 }
 
 // Index des cas : toujours 0 dans le sample Studio. ControlPropertyState : ordre propre à Studio, reproduit tel quel
-// (DisplayName, Description, Step1, TestStepsMetadata, Step2…), pour des fichiers identiques aux siens octet pour octet.
+// (DisplayName, Description, Step1, TestStepsMetadata, Step2…), pour des fichiers identiques aux siens.
 function caseState(count, metadata) {
   if (!metadata) return undefined;
   return ['DisplayName', 'Description', 'Step1', 'TestStepsMetadata', ...Array.from({ length: count - 1 }, (_, i) => `Step${i + 2}`)];

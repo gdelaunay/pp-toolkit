@@ -4,17 +4,17 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AssumeGS1 | Boolean |  |  |
-| BarcodeType | BarcodeType : Auto, Aztec, Codabar, Code128, Code39, Code93, DataMatrix, Ean, … | `BarcodeType.Auto` | Choisissez le type de code-barres dont vous avez besoin. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| FlashlightEnabled | Boolean |  |  |
-| PreferFrontCamera | Boolean |  |  |
-| Reset | Boolean |  |  |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Text | Text | `"Analyser"` | Texte à afficher. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AssumeGS1 | Boolean |  |
+| BarcodeType | BarcodeType : Auto, Aztec, Codabar, Code128, Code39, Code93, DataMatrix, Ean, … | `BarcodeType.Auto` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| FlashlightEnabled | Boolean |  |
+| PreferFrontCamera | Boolean |  |
+| Reset | Boolean |  |
+| TabIndex | Number |  |
+| Text | Text | `"Analyser"` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -34,7 +34,7 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Type | Text |  |
-| Value | Text |  |
+| Propriété | Type |
+|---|---|
+| Type | Text |
+| Value | Text |

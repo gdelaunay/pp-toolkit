@@ -4,15 +4,15 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| AutoHeight | Boolean |  | La hauteur augmente pour s’ajuster au contenu. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Text | Text | `"Lien"` | Texte à afficher. |
-| Type | LinkAppearance : Default, Subtle | `LinkAppearance.Default` | Le style visuel du lien (Par défaut ou Subtil) |
-| URL | Text |  | L’adresse web vers laquelle le lien dirige lorsqu’il est sélectionné |
-| Wrap | Boolean | `true` | Indique si le texte doit être inclus sans un wrapper sur plusieurs lignes. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| AutoHeight | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Text | Text | `"Lien"` |
+| Type | LinkAppearance : Default, Subtle | `LinkAppearance.Default` |
+| URL | Text |  |
+| Wrap | Boolean | `true` |
 
 ## Apparence
 

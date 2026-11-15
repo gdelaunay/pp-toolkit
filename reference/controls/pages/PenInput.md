@@ -4,15 +4,15 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Input | Number | `7` |  |
-| Mode | PenMode : Draw, Erase | `PenMode.Draw` |  |
-| Reset | Boolean |  |  |
-| ShowControls | Boolean | `true` | Afficher ou masquer les contrôles pour l’interaction avec l’élément visuel. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Input | Number | `7` |
+| Mode | PenMode : Draw, Erase | `PenMode.Draw` |
+| Reset | Boolean |  |
+| ShowControls | Boolean | `true` |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -32,8 +32,8 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Image | Image |  |
-| RecognizedText | Text |  |
-| Strokes | PenImage |  |
+| Propriété | Type |
+|---|---|
+| Image | Image |
+| RecognizedText | Text |
+| Strokes | PenImage |

@@ -4,16 +4,16 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text | `"Barre de progression"` | Étiquette lue par les lecteurs d’écran. |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Indeterminate | Boolean |  |  |
-| Max | Number | `100` |  |
-| Shape | ProgressShape : Rounded, Square | `ProgressShape.Rounded` |  |
-| Thickness | ProgressThickness : Large, Medium | `ProgressThickness.Medium` |  |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
-| Value | Number | `50` | Valeur de progression actuelle (numérique). |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text | `"Barre de progression"` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Indeterminate | Boolean |  |
+| Max | Number | `100` |
+| Shape | ProgressShape : Rounded, Square | `ProgressShape.Rounded` |
+| Thickness | ProgressThickness : Large, Medium | `ProgressThickness.Medium` |
+| Tooltip | Text |  |
+| Value | Number | `50` |
 
 ## Apparence
 

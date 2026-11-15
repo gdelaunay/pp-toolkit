@@ -4,17 +4,17 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Default | Text | `"1"` |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| ItemPaddingLeft | Number | `10` | Marge intérieure gauche de l’élément |
-| Items | Table | `ListboxSample` |  |
-| Reset | Boolean |  |  |
-| SelectMultiple | Boolean | `true` | Permettre à l’utilisateur de sélectionner plusieurs éléments. |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Default | Text | `"1"` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| ItemPaddingLeft | Number | `10` |
+| Items | Table | `ListboxSample` |
+| Reset | Boolean |  |
+| SelectMultiple | Boolean | `true` |
+| TabIndex | Number |  |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -34,9 +34,9 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Selected | Record |  |
-| SelectedItems | Table |  |
-| SelectedItemsText | Table |  |
-| SelectedText | Record |  |
+| Propriété | Type |
+|---|---|
+| Selected | Record |
+| SelectedItems | Table |
+| SelectedItemsText | Table |
+| SelectedText | Record |

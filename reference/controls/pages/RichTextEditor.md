@@ -6,13 +6,13 @@ Parents permis : DataCard, GroupContainer, Screen, TypedDataCard.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Default | Text | `"Entrez du <strong>texte enrichi</strong> ici."` |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| EnableSpellCheck | Boolean | `true` | Activez/désactivez la vérification orthographique. |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Default | Text | `"Entrez du <strong>texte enrichi</strong> ici."` |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| EnableSpellCheck | Boolean | `true` |
+| TabIndex | Number |  |
 
 ## Événements
 
@@ -32,6 +32,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| HtmlText | Text |  |
+| Propriété | Type |
+|---|---|
+| HtmlText | Text |

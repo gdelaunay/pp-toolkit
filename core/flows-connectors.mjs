@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { azToken } from './auth.mjs';
 
 export const REFERENCE = join(import.meta.dirname, '../reference/flows');
+// Fiches non versionnées, récupérées à la demande ; PP_CONNECTORS_DIR : autre dossier (fiches des tests)
+const connectorsDir = () => process.env.PP_CONNECTORS_DIR ?? join(REFERENCE, 'connectors');
 const API = 'https://api.powerapps.com/providers/Microsoft.PowerApps/apis';
 const MAX_DEPTH = 6;
 
@@ -128,7 +130,7 @@ export function writeConnectors(list) {
 }
 
 export function writeConnector(connector) {
-  const dir = join(REFERENCE, 'connectors');
+  const dir = connectorsDir();
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${connector.name}.json`);
   writeFileSync(file, `${JSON.stringify(connector, null, 1)}\n`);
@@ -139,7 +141,7 @@ export function writeConnector(connector) {
 const cache = new Map();
 export function readConnector(name) {
   if (!cache.has(name)) {
-    const file = join(REFERENCE, 'connectors', `${name}.json`);
+    const file = join(connectorsDir(), `${name}.json`);
     cache.set(name, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined);
   }
   return cache.get(name);

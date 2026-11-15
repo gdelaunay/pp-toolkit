@@ -4,19 +4,19 @@ Famille : Modernes.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| DateTimeZone | DateTimeZone : Local, UTC | `DateTimeZone.Local` |  |
-| DefaultDate | Date |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| EndDate | Date | `Date(Year(Today())+100, 12, 31)` |  |
-| Format | DatePickerFormat : LongAbbreviated, Short, YearMonth | `DatePickerFormat.LongAbbreviated` |  |
-| IsEditable | Boolean |  |  |
-| Placeholder | Text | `"Sélectionnez une date"` | Texte d’instruction affiché lorsqu’aucune date n’est sélectionnée. |
-| StartDate | Date | `Date(1900, 1, 1)` |  |
-| StartOfWeek | StartOfWeek : Friday, Monday, MondayZero, Saturday, Sunday, Thursday, Tuesday, Wednesday | `StartOfWeek.Sunday` |  |
-| ValidationState | ValidationState : Error, None | `ValidationState.None` | État de validation du contrôle d’entrée. Permet d’indiquer des erreurs ou des avertissements à l’utilisateur. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| DateTimeZone | DateTimeZone : Local, UTC | `DateTimeZone.Local` |
+| DefaultDate | Date |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| EndDate | Date | `Date(Year(Today())+100, 12, 31)` |
+| Format | DatePickerFormat : LongAbbreviated, Short, YearMonth | `DatePickerFormat.LongAbbreviated` |
+| IsEditable | Boolean |  |
+| Placeholder | Text | `"Sélectionnez une date"` |
+| StartDate | Date | `Date(1900, 1, 1)` |
+| StartOfWeek | StartOfWeek : Friday, Monday, MondayZero, Saturday, Sunday, Thursday, Tuesday, Wednesday | `StartOfWeek.Sunday` |
+| ValidationState | ValidationState : Error, None | `ValidationState.None` |
 
 ## Événements
 
@@ -36,6 +36,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| SelectedDate | Date | Valeur de date actuellement sélectionnée dans le sélecteur de dates |
+| Propriété | Type |
+|---|---|
+| SelectedDate | Date |

@@ -4,19 +4,19 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| GridStyle | GridStyle : All, None, XOnly, YOnly | `GridStyle.All` |  |
-| Items | Table | `LineChartSample` |  |
-| Markers | Boolean | `true` | Afficher les marqueurs de données. |
-| NumberOfSeries | Number | `1` | Nombre de séries à afficher sur le graphique. |
-| ShowValues | Boolean |  | LineChart_ShowValues_Tooltip |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| XLabelAngle | Number | `60` | Angle du texte sur l’axe X. |
-| YAxisMax | Number |  | Valeur maximale de l’axe Y (vertical). Si aucune valeur n’est spécifiée, s’adapte automatiquement en fonction des données. |
-| YAxisMin | Number |  | Valeur minimale de l’axe Y (vertical). Si aucune valeur n’est spécifiée, s’adapte automatiquement en fonction des données. |
-| YLabelAngle | Number |  | Angle du texte sur l’axe Y. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| GridStyle | GridStyle : All, None, XOnly, YOnly | `GridStyle.All` |
+| Items | Table | `LineChartSample` |
+| Markers | Boolean | `true` |
+| NumberOfSeries | Number | `1` |
+| ShowValues | Boolean |  |
+| TabIndex | Number |  |
+| XLabelAngle | Number | `60` |
+| YAxisMax | Number |  |
+| YAxisMin | Number |  |
+| YLabelAngle | Number |  |
 
 ## Événements
 
@@ -36,7 +36,7 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| SelectedItems | Table |  |
-| SeriesLabels | Table |  |
+| Propriété | Type |
+|---|---|
+| SelectedItems | Table |
+| SeriesLabels | Table |

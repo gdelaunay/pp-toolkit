@@ -4,19 +4,19 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AuthenticationToken | Text |  |  |
-| CompanyName | Text |  |  |
-| CompanyWebsite | Text |  |  |
-| CrmOrganizationId | Text |  |  |
-| CrmRecordId | Text |  |  |
-| Industry | Text |  |  |
-| IsConnectionsTabVisible | Boolean | `true` |  |
-| IsNewsTabVisible | Boolean | `true` |  |
-| IsRecommendedLeadsTabVisible | Boolean | `true` |  |
-| IsTopCardVisible | Boolean | `true` |  |
-| Location | Text |  |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AuthenticationToken | Text |  |
+| CompanyName | Text |  |
+| CompanyWebsite | Text |  |
+| CrmOrganizationId | Text |  |
+| CrmRecordId | Text |  |
+| Industry | Text |  |
+| IsConnectionsTabVisible | Boolean | `true` |
+| IsNewsTabVisible | Boolean | `true` |
+| IsRecommendedLeadsTabVisible | Boolean | `true` |
+| IsTopCardVisible | Boolean | `true` |
+| Location | Text |  |
 
 ## Apparence
 

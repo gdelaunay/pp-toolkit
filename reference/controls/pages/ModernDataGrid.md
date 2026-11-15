@@ -6,20 +6,20 @@ Contient des contrôles enfants : ModernDataGridColumn.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| AllowExternalSelectedItems | Boolean |  |  |
-| DefaultSelectedItems | Table |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Items | Table |  |  |
-| Required | Boolean |  |  |
-| Searchable | Boolean |  |  |
-| SelectMultiple | Boolean | `true` |  |
-| ShowAIRowSummary | Boolean |  |  |
-| ShowHeaders | Boolean | `true` |  |
-| ShowSelector | Boolean | `true` |  |
-| Sortable | Boolean | `true` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| AllowExternalSelectedItems | Boolean |  |
+| DefaultSelectedItems | Table |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Items | Table |  |
+| Required | Boolean |  |
+| Searchable | Boolean |  |
+| SelectMultiple | Boolean | `true` |
+| ShowAIRowSummary | Boolean |  |
+| ShowHeaders | Boolean | `true` |
+| ShowSelector | Boolean | `true` |
+| Sortable | Boolean | `true` |
 
 ## Événements
 
@@ -39,8 +39,8 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| SearchText | Text |  |
-| Selected | Record |  |
-| SelectedItems | Table |  |
+| Propriété | Type |
+|---|---|
+| SearchText | Text |
+| Selected | Record |
+| SelectedItems | Table |

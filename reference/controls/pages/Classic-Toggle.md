@@ -4,20 +4,20 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| Default | Boolean |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| FalseText | Text | `"Désactivée"` |  |
-| LabelPaddingLeft | Number | `5` | Espace entre l'étiquette et le contenu à sa gauche. |
-| LabelPaddingRight | Number | `5` | Espace entre l'étiquette et le contenu à sa droite. |
-| Reset | Boolean |  |  |
-| ShowLabel | Boolean | `true` | Affichez ou masquez l'étiquette de valeur pour ce contrôle. |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| TextPosition | TextPosition : Left, Right | `TextPosition.Right` | Disposition de l'étiquette de valeur. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
-| TrueText | Text | `"Activée"` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| Default | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| FalseText | Text | `"Désactivée"` |
+| LabelPaddingLeft | Number | `5` |
+| LabelPaddingRight | Number | `5` |
+| Reset | Boolean |  |
+| ShowLabel | Boolean | `true` |
+| TabIndex | Number |  |
+| TextPosition | TextPosition : Left, Right | `TextPosition.Right` |
+| Tooltip | Text |  |
+| TrueText | Text | `"Activée"` |
 
 ## Événements
 
@@ -37,6 +37,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Value | Boolean |  |
+| Propriété | Type |
+|---|---|
+| Value | Boolean |

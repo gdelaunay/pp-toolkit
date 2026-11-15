@@ -6,12 +6,12 @@ Contient des contrôles enfants.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  |  |
-| DefaultSelectedItems | Table |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Items | Table | `["Item 1", "Item 2", "Item 3"]` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| DefaultSelectedItems | Table |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Items | Table | `["Item 1", "Item 2", "Item 3"]` |
 
 ## Événements
 
@@ -31,7 +31,7 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Selected | Record | Articles : articles à afficher dans la Breadcrumb |
-| SelectedItems | Table | Articles : articles à afficher dans la Breadcrumb |
+| Propriété | Type |
+|---|---|
+| Selected | Record |
+| SelectedItems | Table |

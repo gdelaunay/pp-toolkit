@@ -6,19 +6,19 @@ Parents permis : Screen.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Document | Blob | `SamplePdf` |  |
-| FindNext | Boolean |  |  |
-| FindPrevious | Boolean |  |  |
-| FindText | Text |  |  |
-| Page | Number | `1` | Page du document à afficher |
-| Password | Text |  |  |
-| ShowControls | Boolean |  | Afficher ou masquer les contrôles pour l’interaction avec l’élément visuel. |
-| ShowPasswordPrompt | Boolean | `true` |  |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
-| Zoom | Number | `Zoom.FitWidth` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Document | Blob | `SamplePdf` |
+| FindNext | Boolean |  |
+| FindPrevious | Boolean |  |
+| FindText | Text |  |
+| Page | Number | `1` |
+| Password | Text |  |
+| ShowControls | Boolean |  |
+| ShowPasswordPrompt | Boolean | `true` |
+| Tooltip | Text |  |
+| Zoom | Number | `Zoom.FitWidth` |
 
 ## Événements
 
@@ -38,10 +38,10 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| ActualZoom | Number | Niveau de zoom du document affiché (100 = taille réelle) |
-| CurrentFindText | Text | Terme recherché actuellement en surbrillance dans le document PDF |
-| CurrentPage | Number | Numéro de la page affichée. |
-| PageCount | Number | Nombre de pages dans le document chargé |
-| PasswordState | Enum | État de mot de passe du document PDF. |
+| Propriété | Type |
+|---|---|
+| ActualZoom | Number |
+| CurrentFindText | Text |
+| CurrentPage | Number |
+| PageCount | Number |
+| PasswordState | Enum |

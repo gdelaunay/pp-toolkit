@@ -4,13 +4,13 @@ Famille : Fluent V9.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AcceptsFocus | Boolean | `true` |  |
-| AutoHeight | Boolean |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| Text | Text | `"Text"` | Texte qui apparaît sur un contrôle. |
-| Wrap | Boolean | `true` |  |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AcceptsFocus | Boolean | `true` |
+| AutoHeight | Boolean |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| Text | Text | `"Text"` |
+| Wrap | Boolean | `true` |
 
 ## Événements
 

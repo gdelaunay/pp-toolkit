@@ -1,6 +1,6 @@
 // Test d'or de core/canvas-datasources.mjs (en ligne, projet courant) : régénère les tables de l'app fixture
 // (validators/pa-formulas/fixtures/apps/Test/Test.msapr, écrite par Studio) et compare champ à champ.
-// Ignorés : ordre des entrées, des clés et des relations, @odata.etag, dates de modification. node scripts/canvas-datasources-test.mjs [table…]
+// Ignorés : ordre des entrées, des clés et des relations, @odata.etag, dates de modification, origine de l'environnement. node scripts/canvas-datasources-test.mjs [table…]
 import { isDeepStrictEqual } from 'node:util';
 import { join } from 'node:path';
 import { connect } from '../core/dataverse.mjs';
@@ -62,7 +62,8 @@ for (const table of tables) {
   const { TableDefinition: wantDef, NativeCDSDataSourceInfoNameMapping: wantMap, ...wantRest } = want;
   compareObjects(`${table} source`, gotRest, Object.fromEntries(Object.entries(wantRest).filter(([k]) => !NOT_GENERATED.has(k))));
 
-  const [g, w] = [JSON.parse(gotDef), JSON.parse(wantDef)];
+  // Fixture anonymisée : origine de l'environnement remplacée par contoso
+  const [g, w] = [JSON.parse(gotDef.replace(/https:\/\/[\w-]+\.crm\d*\.dynamics\.com/g, 'https://contoso.crm12.dynamics.com')), JSON.parse(wantDef)];
   if (!isDeepStrictEqual(Object.keys(g), Object.keys(w))) fail(`${table} TableDefinition`, `clés ${Object.keys(g)} ≠ ${Object.keys(w)}`);
   for (const key of Object.keys(w)) {
     const parse = (s) => (key === 'TableName' || key === 'IconUrl' ? s : JSON.parse(s));

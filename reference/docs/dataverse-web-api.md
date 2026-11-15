@@ -11,7 +11,7 @@ Ce que `core/dataverse.mjs`, `core/tables.mjs` et `core/tables-pull.mjs` utilise
   Invoke-WebRequest "https://<org>.crm12.dynamics.com/api/data/v9.2/`$metadata" -Headers @{Authorization="Bearer $t"} -OutFile metadata.xml
   ```
   Chercher `<EntityType Name="StringAttributeMetadata"`, `<EnumType Name="CascadeType"`, etc.
-- Comportement **vérifié par des créations réelles** dans `PpTestPush` (env Développement) : tous les types de colonnes, choix local et global, lookups, clé, colonne sur `contact`, puis relecture des métadonnées créées et `pp pull`.
+- Comportement **vérifié par des créations réelles** dans une solution de test : tous les types de colonnes, choix local et global, lookups, clé, colonne sur `contact`, puis relecture des métadonnées créées et `pp pull`.
 - v1.2, **vérifié de même** : modifications de table, de colonnes (dont nom principal et colonne de `contact`), de choix global ; ajout, renommage et couleur d'options ; libellé Oui ; colonnes fichier, image et formule (texte, entier, décimal, booléen, date) ; puis `plan` vide.
 - v1.3, **vérifié de même** : pull après des modifications faites par l'API comme dans le maker (colonne renommée et allongée, colonne ajoutée et supprimée, option ajoutée, option globale renommée), génération de la spec d'une table, création d'une table complétée dans la foulée, puis `plan` et `pull` vides. Libellés multilingues testés avec une seule langue installée (1033) : comparaison et refus d'une langue non installée, pas de vrai libellé en deux langues.
 

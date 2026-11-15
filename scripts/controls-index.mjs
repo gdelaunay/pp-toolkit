@@ -35,7 +35,7 @@ function type(prop) {
 // Défaut affiché s'il porte une information (pas les chaînes vides ni les zéros).
 const shownDefault = (d) => (d === undefined || d === '""' || d === '0' || d === 'false' ? '' : `\`${d}\``);
 
-// Description d'une entrée : celle de la sortie du même nom (describe_control ne décrit que les sorties).
+// Description d'une entrée : la sienne, sinon celle de la sortie du même nom (seul app-screen.json en a).
 const description = (control, name) => control.inputs?.[name]?.description ?? control.outputs?.[name]?.description ?? '';
 
 function split(control) {
@@ -74,10 +74,12 @@ function page(control) {
 
   const { main, events, style, layout } = split(control);
   if (main.length) {
-    out.push('', '## Propriétés', '', '| Propriété | Type | Défaut | Description |', '|---|---|---|---|');
+    // Colonne Description seulement si le contrôle en a (App et Screen, app-screen.json)
+    const described = main.some((name) => description(control, name));
+    out.push('', '## Propriétés', '', `| Propriété | Type | Défaut |${described ? ' Description |' : ''}`, `|---|---|---|${described ? '---|' : ''}`);
     for (const name of main) {
       const prop = control.inputs[name];
-      out.push(`| ${name}${prop.required ? ' *(obligatoire)*' : ''} | ${cell(type(prop))} | ${cell(shownDefault(prop.default))} | ${cell(description(control, name))} |`);
+      out.push(`| ${name}${prop.required ? ' *(obligatoire)*' : ''} | ${cell(type(prop))} | ${cell(shownDefault(prop.default))} |${described ? ` ${cell(description(control, name))} |` : ''}`);
     }
   }
 
@@ -109,8 +111,9 @@ function page(control) {
   // Sorties en lecture seule (celles qui ne sont pas aussi des entrées).
   const outputs = Object.entries(control.outputs ?? {}).filter(([name]) => !control.inputs?.[name]);
   if (outputs.length) {
-    out.push('', '## Sorties', '', '| Propriété | Type | Description |', '|---|---|---|');
-    for (const [name, prop] of outputs) out.push(`| ${name} | ${cell(prop.type)} | ${cell(prop.description)} |`);
+    const described = outputs.some(([, prop]) => prop.description);
+    out.push('', '## Sorties', '', `| Propriété | Type |${described ? ' Description |' : ''}`, `|---|---|${described ? '---|' : ''}`);
+    for (const [name, prop] of outputs) out.push(`| ${name} | ${cell(prop.type)} |${described ? ` ${cell(prop.description)} |` : ''}`);
   }
   return out.join('\n') + '\n';
 }

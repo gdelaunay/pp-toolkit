@@ -4,23 +4,23 @@ Famille : Classiques.
 
 ## Propriétés
 
-| Propriété | Type | Défaut | Description |
-|---|---|---|---|
-| AccessibleLabel | Text |  | Étiquette lue par les lecteurs d’écran. |
-| AddAttachmentText | Text | `"Joindre un fichier"` | Légende du bouton qui ajoute une pièce jointe. |
-| Default | Record |  |  |
-| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` | État visuel et d'interaction du contrôle. |
-| DropTargetBorderStyle | BorderStyle : Dashed, Dotted, None, Solid | `BorderStyle.Dotted` |  |
-| DropTargetBorderThickness | Number | `2` | Épaisseur ou largeur des bordures visuelles cibles de dépose. |
-| Items | Table |  |  |
-| ItemSpacing | Number |  |  |
-| MaxAttachments | Number | `6` | Nombre maximal de pièces jointes autorisé. |
-| MaxAttachmentSize | Number | `10` | Taille maximale d'un fichier que l'utilisateur peut charger, en mégaoctets. |
-| MaxAttachmentsText | Text | `"Le nombre maximal de fichiers est atteint."` | Texte à afficher quand le nombre maximal de fichiers joints a été atteint. |
-| NoAttachmentsText | Text | `"Il n'y a aucun fichier joint."` | Texte à afficher en l'absence de fichier joint. |
-| Reset | Boolean |  |  |
-| TabIndex | Number |  | Spécifie l'ordre dans lequel le contrôle prend le focus quand l'utilisateur navigue avec la touche Tabulation. |
-| Tooltip | Text |  | Texte à afficher au pointage sur un objet visuel. |
+| Propriété | Type | Défaut |
+|---|---|---|
+| AccessibleLabel | Text |  |
+| AddAttachmentText | Text | `"Joindre un fichier"` |
+| Default | Record |  |
+| DisplayMode | DisplayMode : Disabled, Edit, View | `DisplayMode.Edit` |
+| DropTargetBorderStyle | BorderStyle : Dashed, Dotted, None, Solid | `BorderStyle.Dotted` |
+| DropTargetBorderThickness | Number | `2` |
+| Items | Table |  |
+| ItemSpacing | Number |  |
+| MaxAttachments | Number | `6` |
+| MaxAttachmentSize | Number | `10` |
+| MaxAttachmentsText | Text | `"Le nombre maximal de fichiers est atteint."` |
+| NoAttachmentsText | Text | `"Il n'y a aucun fichier joint."` |
+| Reset | Boolean |  |
+| TabIndex | Number |  |
+| Tooltip | Text |  |
 
 ## Événements
 
@@ -40,6 +40,6 @@ Dans un conteneur GridLayout : LayoutGridColumnEnd, LayoutGridColumnStart, Layou
 
 ## Sorties
 
-| Propriété | Type | Description |
-|---|---|---|
-| Attachments | Table |  |
+| Propriété | Type |
+|---|---|
+| Attachments | Table |

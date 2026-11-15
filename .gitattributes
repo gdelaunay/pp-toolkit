@@ -1,5 +1,5 @@
 # Fins de ligne : LF dans le dépôt et en checkout, quel que soit core.autocrlf.
-# Sans ça, un golden file comparé octet pour octet (validators/flows-schema/expected.txt)
+# Sans ça, un golden file comparé à l'identique (validators/flows-schema/expected.txt)
 # échoue sur tout clone Windows.
 * text=auto eol=lf
 
