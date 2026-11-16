@@ -11,9 +11,7 @@ import { erd } from '../../core/tables-erd.mjs';
 import { pull } from '../../core/tables-pull.mjs';
 import { validate } from '../../validators/index.mjs';
 import { refreshApps } from '../../core/canvas-datasources.mjs';
-
-const seconds = (start) => `${((Date.now() - start) / 1000).toFixed(1)} s`;
-const mark = (op) => styleText({ '+': 'green', '~': 'cyan', '-': 'red' }[op], op);
+import { applyPlan, mark, seconds } from '../apply.mjs';
 
 async function connectTo(project) {
   console.log(styleText('gray', `\nConnexion à ${project.envUrl}…`));
@@ -57,26 +55,19 @@ function show({ steps, warnings, errors }) {
 async function pushTables(project, dv, { steps, touched }, { yes }) {
   const removals = steps.filter((s) => s.op === '-').length;
   if (!yes && removals) console.log(styleText('red', `\n${removals} suppression(s) : les données des colonnes supprimées ou recréées sont perdues.`));
-  if (!(await confirmApply('\nAppliquer ces changements ?', { yes }))) return;
-  console.log();
   const total = Date.now();
-  for (const [i, step] of steps.entries()) {
-    const start = Date.now();
-    process.stdout.write(`[${i + 1}/${steps.length}] ${step.kind} ${step.label}… `);
-    let result;
-    try {
-      result = await step.run(dv);
-    } catch (e) {
-      console.log(styleText('red', 'échec'));
-      throw new Error(`${e.message}\nLes éléments déjà créés le restent : corrige puis relance \`pp tables push\`, ils seront ignorés.`);
-    }
-    console.log(styleText('green', `✓ ${seconds(start)}`));
-    if (result?.note) console.log(`  ${styleText('yellow', '!')} ${result.note}`);
-  }
+  const hint = 'Les éléments déjà créés le restent : corrige puis relance `pp tables push`, ils seront ignorés.';
+  if (!(await applyPlan(project, dv, steps, { yes, label: (step) => `${step.kind} ${step.label}`, hint }))) return;
   process.stdout.write('Publication… ');
   const start = Date.now();
   await publish(dv, touched);
   console.log(styleText('green', `✓ ${seconds(start)}`));
+  // Les apps qui utilisent ces tables gardent leur ancien schéma dans le .msapr : pa-formulas validerait contre lui
+  try {
+    await refreshApps(project, touched.tables);
+  } catch (e) {
+    console.log(`${styleText('yellow', '!')} Sources de données des apps non régénérées (${e.message.split('\n')[0]}) : \`pp apps sync --refresh\` le fait.`);
+  }
   console.log(styleText('green', `\nTerminé en ${seconds(total)}.`) + ' Lance `pp pull` pour récupérer les tables dans la solution locale.');
 }
 

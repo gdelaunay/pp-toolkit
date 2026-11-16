@@ -21,7 +21,7 @@ Options :
   --solution <nom>   remplace la solution de pp.config.json
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
   --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
-  --yes              pas de confirmation (pp pull, pp tables push, pp tables pull, pp views push/pull, pp forms push/pull, pp mda push, pp apps sync, pp data push, pp connections push/pull, pp variables push/pull)
+  --yes              pas de confirmation (pp pull, pp push, pp tables push, pp tables pull, pp views push/pull, pp forms push/pull, pp mda push, pp apps sync, pp data push, pp connections push/pull, pp variables push/pull) ; hors de dev, refusé pour pp push et les suppressions
   --destructive      pp tables, pp views, pp forms, pp mda, pp data, pp connections, pp variables : supprime aussi ce qui manque dans les fichiers (données perdues)
   --detailed         pp tables erd : colonnes des tables dans le diagramme
   --open             pp tables erd : ouvre le diagramme dans le navigateur

@@ -2,7 +2,7 @@
 
 Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 
-**État au 16/11/2026** : tous les arbitrages sont tranchés (lignes « Décision »). Le lot 1 (bloquants, `init` et `pull` : S1, S2, R1, R2, R3, T1, m1, m4) est fait et retiré de ce document. Les lots 2 et 3 du plan d'action sont prêts à être développés en autonomie ; le reste est reporté. Les mineurs sont répartis dans ces lots.
+**État au 16/11/2026** : tous les arbitrages sont tranchés (lignes « Décision »). Les lots 1 (bloquants, `init` et `pull` : S1, S2, R1, R2, R3, T1, m1, m4) et 2 (garde-fous d'écriture : A1, R4, R5, R6, m3) sont faits et retirés de ce document. Le lot 3 du plan d'action est prêt à être développés en autonomie ; le reste est reporté. Les mineurs restants sont répartis dans le lot 3.
 
 ## Résumé exécutif
 
@@ -11,7 +11,7 @@ Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 3. Le compte pac du projet est sorti de `pp.config.json` (`pp.local.json`, ignoré par Git) : le travail à plusieurs sur un même dépôt est possible.
 4. Le toolkit écrit dans son propre dossier d'installation (moteur compilé, fiches de connecteurs) : fragile, et source de mélange entre clients (S3, B1).
 5. Livrer le moteur précompilé (3 Mo) supprime le SDK .NET, l'accès NuGet et la compilation silencieuse au premier appel (B1) : retenu.
-6. `pp push` et `pp data push --destructive` manquent de garde-fous sur l'environnement visé (R4, R5).
+6. `pp push` demande confirmation avec l'URL visée ; hors de `dev`, `--yes` est refusé pour `pp push` et pour toute suppression. La boucle plan → confirmation → exécution est commune à toutes les commandes (`cli/apply.mjs`).
 7. Les commandes qui parlent à `pac`, `az` et au système de fichiers sont testées avec un faux `pac` pour `init`, `pull` et la ligne de commande `az` ; `push` ne l'est pas encore.
 8. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, et le détail du moteur C# (survolé).
 
@@ -59,33 +59,6 @@ Mineur de l'axe : voir la liste finale (m2).
 
 ## 2. Correction et robustesse
 
-- **[Important] R4. `pp push` importe et publie sans confirmation, quel que soit l'environnement**
-  - Où : `cli/commands/push.mjs:14`
-  - Problème : toutes les commandes d'écriture demandent une confirmation (`confirmApply`), sauf la plus lourde. `--env` accepte n'importe quelle clé de `pp.config.json`.
-  - Scénario concret : `pp push --env prod` importe immédiatement la solution non managée et publie.
-  - Correction suggérée : confirmation avec l'URL visée, levée par `--yes`, comme les autres commandes.
-  - Effort : S
-  - Confiance : vérifié par lecture
-  - Décision : confirmation avec l'URL visée ; hors `dev`, avertissement et `--yes` interdit (même règle que R5).
-
-- **[Important] R5. `pp data push --destructive` vide n'importe quelle table**
-  - Où : `core/data.mjs:535-547`, confirmation dans `cli/commands/data.mjs:46-48`
-  - Problème : en mode destructif, tous les enregistrements de la table absents des fichiers sont supprimés. Aucune restriction aux tables de l'éditeur ni à l'environnement. La table entière est d'abord lue en mémoire.
-  - Scénario concret : un fichier `data/contact.yaml` de trois lignes, poussé avec `--destructive --yes` (ou sur `--env prod`), supprime tous les autres contacts, cascades comprises.
-  - Correction suggérée : refuser le mode destructif sur les tables hors préfixe de l'éditeur sauf option explicite, et ne pas laisser `--yes` couvrir les suppressions hors de `dev`.
-  - Effort : S
-  - Confiance : vérifié par lecture (comportement Dataverse des cascades non rejoué)
-  - Décision : pas de borne par préfixe d'éditeur. Hors `dev` : avertissement, et `--yes` interdit.
-
-- **[Important] R6. `pp tables push` ne régénère pas les sources de données des apps, contrairement à ce que dit le code**
-  - Où : `cli/commands/tables.mjs:13` (import inutilisé), `core/canvas-datasources.mjs:270-290` (`refreshApps`, jamais appelée), `cli/commands/apps.mjs:29`
-  - Problème : le commentaire de `syncApp` affirme que « pp tables push le fait quand elles changent ». La fonction existe mais n'est branchée nulle part.
-  - Scénario concret : ajout d'une colonne par `pp tables push`, puis formule qui l'utilise : `pa-formulas` valide contre l'ancien schéma et signale une colonne inconnue, jusqu'à un `pp apps sync --refresh` que rien ne suggère.
-  - Correction suggérée : appeler `refreshApps` après la publication dans `pushTables`, ou supprimer la fonction et corriger commentaire et doc.
-  - Effort : S
-  - Confiance : vérifié par lecture et par recherche des appels
-  - Décision : brancher `refreshApps` après la publication dans `pp tables push`.
-
 - **[Important] R7. Chemin de la CLI `pa` figé dans `node_modules` du toolkit**
   - Où : `core/pa.mjs:7`
   - Problème : le chemin `../node_modules/@microsoft/power-apps-cli/dist/Bin.js` suppose une dépendance imbriquée. C'est vrai en installation globale npm, faux dès que la dépendance est remontée (installation locale dans un projet, `pnpm`, `npx`).
@@ -94,19 +67,11 @@ Mineur de l'axe : voir la liste finale (m2).
   - Effort : S
   - Confiance : vérifié par lecture, non rejoué
 
-Mineurs de l'axe : m3, m5 à m7.
+Mineurs de l'axe : m5 à m7.
 
 ## 3. Architecture et conception
 
-Le découpage est bon : commandes minces, logique dans `core/`, `plan()` pur et testable, validateurs et commandes découverts sans enregistrement, très peu de dépendances. Deux points.
-
-- **[Important] A1. La boucle plan → confirmation → exécution est recopiée dans cinq commandes**
-  - Où : `cli/commands/tables.mjs:57-81`, `views.mjs:37-51`, `mda.mjs:34-48`, `variables.mjs:36-46`, `connections.mjs:60-69` ; `const mark` défini dans 6 fichiers ; recherche de l'identifiant de la solution et de ses composants refaite dans `core/connections.mjs:38`, `model-apps.mjs:38`, `variables.mjs:52`, `views-forms.mjs:88`, avec deux échappements différents (`'${solution}'` brut ou `quote(solution)`)
-  - Problème : toute règle transverse doit être appliquée en cinq ou six endroits, et les copies ont déjà divergé (durées, messages d'échec, conseils).
-  - Scénario concret : le garde-fou d'environnement de R4 et R5 (« pas de `--yes` hors dev ») sera oublié dans au moins une commande.
-  - Correction suggérée : une fonction `applyPlan(steps, options)` dans `cli/`, une fonction `solutionComponents(dv, solution, types)` dans `core/`.
-  - Effort : M
-  - Confiance : vérifié par lecture
+Le découpage est bon : commandes minces, logique dans `core/`, `plan()` pur et testable, validateurs et commandes découverts sans enregistrement, très peu de dépendances. Un point restant.
 
 - **[Important] A2. Le dépôt du toolkit sert aussi de projet de test**
   - Où : `.gitignore:1-14`, `ROADMAP.md:17`, `core/fs.mjs:14`
@@ -138,7 +103,7 @@ Le contenu du paquet est propre : 273 fichiers, 410 Ko, pas de fixture, pas de b
 
 - **[Important] B2. Rien n'empêche de publier un état cassé ou sale**
   - Où : `package.json:12-19` (pas de `prepublishOnly`), absence de CI
-  - Problème : `npm publish` envoie ce qui est sur le disque, sans test ni lint. Le lint n'est d'ailleurs pas exécutable sur ton poste (dépendances de dev absentes), et l'import inutilisé de R6 montre qu'il ne sert pas de filet.
+  - Problème : `npm publish` envoie ce qui est sur le disque, sans test ni lint. Le lint n'est d'ailleurs pas exécutable sur ton poste (dépendances de dev absentes) : il ne sert pas de filet.
   - Scénario concret : publication avec un fichier de `reference/` modifié par un essai (A2), ou avec un test en échec.
   - Correction suggérée : `prepublishOnly` qui lance `npm test`, `npm run lint` et refuse un arbre Git sale. Une CI minimale (test + lint sur Windows et Linux) répondrait aussi à la question des autres OS.
   - Effort : S
@@ -212,20 +177,13 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 
 **Méthode de travail** : Claude avance en autonomie, un item ou un lot cohérent à la fois, dans l'ordre ci-dessous, vite et sans effort gaspillé. À la fin de chaque lot : tests lancés, item retiré de ce document, puis arrêt pour faire valider la solution et confirmer le commit (message proposé). Les décisions déjà notées (« Décision ») ne se rediscutent pas.
 
-**Lot 2 : garde-fous d'écriture** (une journée)
-
-6. A1 : `applyPlan` et `solutionComponents`.
-7. R4 et R5 dans cette boucle : confirmation de `pp push` avec l'URL visée ; hors `dev`, avertissement et `--yes` interdit (push et `--destructive`).
-8. R6 : brancher `refreshApps` après la publication dans `pp tables push`.
-9. m3 : écriture du `.msapr` dans un fichier temporaire puis renommage.
-
 **Lot 3 : livraison** (un à deux jours)
 
 10. B1, m5 et m6 : moteur précompilé dans le paquet, prérequis ramené au runtime .NET, compilation à la volée en repli avec message et verrou ; délai maximal sur l'appel du moteur.
 11. A2 : projet de test dans `sandbox/`, utilisé avec `--root`.
 12. B2, m13 et m14 : `prepublishOnly` (test, lint, arbre Git propre) et workflow de CI minimale sur Windows et Linux (écrit seulement : runners et essai reportés) ; tests en ligne repérés par le suffixe `-online-test.mjs`, délai maximal par test.
 13. R7 : CLI `pa` résolue par `import.meta.resolve` ou `createRequire`.
-14. Mineurs restants : m2 (`npm audit fix`), m7 (BOM en `'﻿'`), m10 (`engines` à 22.2), m11 (`validators/*/test.mjs` hors paquet), m17 (commentaires historiques).
+14. Mineurs restants : m2 (`npm audit fix`), m7 (BOM en `'\uFEFF'`), m10 (`engines` à 22.2), m11 (`validators/*/test.mjs` hors paquet), m17 (commentaires historiques).
 
 **Reporté** (à traiter plus tard)
 
@@ -236,7 +194,6 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 ## Mineurs
 
 - m2. `fast-uri` (via `ajv`) : vulnérabilité modérée, corrigée par `npm audit fix` ; non exploitable ici, les schémas sont les tiens.
-- m3. `core/zip.mjs:140` : le `.msapr` est réécrit en place, et `pp apps sync` le réécrit à chaque étape (tables, réglages, tests) ; une interruption laisse une archive tronquée.
 - m5. `engine/fx/index.mjs:71` : pas de délai maximal sur l'appel du moteur ; un blocage du moteur bloque `pp validate`.
 - m6. `engine/fx/index.mjs:57` : deux commandes `pp` lancées en même temps au premier appel compilent en parallèle dans le même dossier.
 - m7. `cli/commands/flows.mjs:155` : caractère BOM littéral et invisible dans le source ; un éditeur ou un formateur peut le retirer sans que rien ne le signale.

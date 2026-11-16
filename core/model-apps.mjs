@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { labelMap, naming, quote } from './tables.mjs';
+import { labelMap, naming, quote, solutionComponents } from './tables.mjs';
 import { readYaml } from './fs.mjs';
 import { parseXml } from './xml.mjs';
 
@@ -35,8 +35,7 @@ async function readTable(dv, name, prefix) {
 
 export async function readEnvironment(dv, specs, { solution, prefix }) {
   const { withPrefix } = naming(prefix);
-  const [{ solutionid }] = (await dv.get(`solutions?$filter=uniquename eq ${quote(solution)}&$select=solutionid`)).value;
-  const components = await dv.getAll(`solutioncomponents?$filter=_solutionid_value eq ${solutionid} and (componenttype eq ${COMPONENT.app} or componenttype eq ${COMPONENT.sitemap})&$select=objectid`);
+  const components = await solutionComponents(dv, solution, [COMPONENT.app, COMPONENT.sitemap]);
   const members = new Set(components.map((c) => c.objectid));
   // Non publiés compris : une app créée par un push interrompu existe déjà
   const allApps = (await dv.get(unpublished('appmodules', '$select=appmoduleid,appmoduleidunique,name,uniquename,description,webresourceid'))).value;

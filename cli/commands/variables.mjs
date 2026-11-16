@@ -8,8 +8,7 @@ import { solutionContext } from '../../core/tables.mjs';
 import { schemaErrors } from '../../core/yaml-schema.mjs';
 import { envVariables, plan, pull, readSpec, resolveSpec } from '../../core/variables.mjs';
 import { validate } from '../../validators/index.mjs';
-
-const mark = (op) => styleText({ '+': 'green', '~': 'cyan', '-': 'red' }[op], op);
+import { applyPlan, mark, showPlan } from '../apply.mjs';
 
 async function prepare(project) {
   if (existsSync(project.paths.variables) && await validate(project, [project.paths.variables])) {
@@ -24,26 +23,9 @@ async function prepare(project) {
 
 async function planOrPush(project, { push, yes, destructive }) {
   const { dv, ctx, env, model } = await prepare(project);
-  const { steps, warnings, errors } = plan(model, env, ctx, { destructive });
-  console.log();
-  for (const step of steps) console.log(`${mark(step.op)} variable ${step.label}`);
-  for (const w of warnings) console.log(`${styleText('yellow', '!')} ${w}`);
-  for (const e of errors) console.log(`${styleText('red', '✗')} ${e}`);
-  if (!steps.length && !errors.length) console.log(styleText('green', 'Variables à jour.'));
-  if (errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
-  if (!push || !steps.length) return;
-
-  if (!(await confirmApply('\nAppliquer ces changements ?', { yes }))) return;
-  for (const [i, step] of steps.entries()) {
-    process.stdout.write(`[${i + 1}/${steps.length}] ${step.label}… `);
-    try {
-      await step.run(dv);
-    } catch (e) {
-      console.log(styleText('red', 'échec'));
-      throw e;
-    }
-    console.log(styleText('green', '✓'));
-  }
+  const result = plan(model, env, ctx, { destructive });
+  showPlan(result, { label: (step) => `variable ${step.label}`, upToDate: 'Variables à jour.' });
+  if (push && result.steps.length) await applyPlan(project, dv, result.steps, { yes });
 }
 
 async function pullVars(project, { yes }) {

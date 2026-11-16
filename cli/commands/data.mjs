@@ -4,12 +4,9 @@ import { styleText } from 'node:util';
 import { connect } from '../../core/dataverse.mjs';
 import { dataFiles, plan, push, readDataFile } from '../../core/data.mjs';
 import { formatTable, pullFile, readRecords } from '../../core/data-pull.mjs';
-import { confirmApply } from '../../core/prompt.mjs';
 import { solutionContext } from '../../core/tables.mjs';
 import { validate } from '../../validators/index.mjs';
-
-const seconds = (start) => `${((Date.now() - start) / 1000).toFixed(1)} s`;
-const mark = (op) => styleText({ '+': 'green', '~': 'cyan', '-': 'red' }[op], op);
+import { confirmWrite, mark, seconds } from '../apply.mjs';
 
 async function connectTo(project) {
   console.log(styleText('gray', `\nConnexion à ${project.envUrl}…`));
@@ -45,7 +42,7 @@ async function planData(project, args, { yes, destructive }, write) {
 
   const removals = result.summary.flatMap((s) => s.lines).filter((l) => l.op === '-').length;
   if (!yes && removals) console.log(styleText('red', `\n${removals} suppression(s) dans ${project.envUrl} (${project.env}), cascades comprises : définitives.`));
-  if (!(await confirmApply(`\nÉcrire ces données dans ${project.envUrl} (${project.env}) ?`, { yes }))) return;
+  if (!(await confirmWrite(project, `\nÉcrire ces données dans ${project.envUrl} (${project.env}) ?`, { yes, strict: removals > 0 }))) return;
   const total = result.phases.flat().length;
   const start = Date.now();
   let done = 0;

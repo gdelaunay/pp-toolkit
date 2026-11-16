@@ -2,7 +2,7 @@
 // ZipArchive ouvre le fichier une fois et garde les entrées en mémoire : les lectures ne relisent pas le disque et flush()
 // réécrit l'archive une seule fois, quel que soit le nombre d'entrées modifiées. Les fonctions readZipEntry / writeZipEntry /
 // upsertZipEntry / zipEntryNames sont des raccourcis à un accès pour les appelants qui ne touchent qu'une entrée.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 
 const normalize = (path) => path.replace(/\\/g, '/').toLowerCase();
@@ -137,7 +137,10 @@ export class ZipArchive {
     end.writeUInt16LE(this.list.length, 10);
     end.writeUInt32LE(directory.length, 12);
     end.writeUInt32LE(offset, 16);
-    writeFileSync(this.file, Buffer.concat([...parts, directory, end]));
+    // Fichier provisoire puis renommage : une interruption ne laisse pas d'archive tronquée
+    const partial = `${this.file}.partial`;
+    writeFileSync(partial, Buffer.concat([...parts, directory, end]));
+    renameSync(partial, this.file);
     this.dirty = false;
   }
 }

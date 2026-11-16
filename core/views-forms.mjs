@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { labelMap, naming, quote } from './tables.mjs';
+import { labelMap, naming, quote, solutionComponents } from './tables.mjs';
 import { readYaml } from './fs.mjs';
 import { all, child, children, parseXml, same, serialize } from './xml.mjs';
 
@@ -85,9 +85,8 @@ export async function readTable(dv, name, prefix) {
 }
 
 export async function readEnvironment(dv, specs, { solution, prefix }) {
-  const [{ solutionid }] = (await dv.get(`solutions?$filter=uniquename eq ${quote(solution)}&$select=solutionid`)).value;
   // Une table ajoutée avec tous ses sous-composants (rootcomponentbehavior 0) couvre ses vues et formulaires
-  const components = await dv.getAll(`solutioncomponents?$filter=_solutionid_value eq ${solutionid} and (componenttype eq ${COMPONENT.table} or componenttype eq ${COMPONENT.view} or componenttype eq ${COMPONENT.form})&$select=objectid,componenttype,rootcomponentbehavior`);
+  const components = await solutionComponents(dv, solution, [COMPONENT.table, COMPONENT.view, COMPONENT.form], 'objectid,componenttype,rootcomponentbehavior');
   const members = new Set(components.filter((c) => c.componenttype !== COMPONENT.table || c.rootcomponentbehavior === 0).map((c) => c.objectid));
   // Par nom du YAML (undefined : table introuvable)
   const tables = new Map();

@@ -10,8 +10,7 @@ import { choose, closePrompt, confirm, confirmApply } from '../../core/prompt.mj
 import { naming, solutionContext } from '../../core/tables.mjs';
 import { schemaErrors } from '../../core/yaml-schema.mjs';
 import { validate } from '../../validators/index.mjs';
-
-const mark = (op) => styleText({ '+': 'green', '~': 'cyan', '-': 'red' }[op], op);
+import { applyPlan, mark, showPlan } from '../apply.mjs';
 
 async function prepare(project) {
   if (existsSync(project.paths.connections) && await validate(project, [project.paths.connections])) {
@@ -47,26 +46,11 @@ function showLinks(model, refs, connections) {
 
 async function planOrPush(project, { push, yes, destructive }) {
   const { dv, ctx, env, model } = await prepare(project);
-  const { steps, warnings, errors } = plan(model, env, ctx, { destructive });
-  console.log();
-  for (const step of steps) console.log(`${mark(step.op)} référence ${step.label}`);
-  for (const w of warnings) console.log(`${styleText('yellow', '!')} ${w}`);
-  for (const e of errors) console.log(`${styleText('red', '✗')} ${e}`);
-  if (!steps.length && !errors.length) console.log(styleText('green', 'Références à jour.'));
-  if (errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
+  const result = plan(model, env, ctx, { destructive });
+  showPlan(result, { label: (step) => `référence ${step.label}`, upToDate: 'Références à jour.' });
 
-  if (push && steps.length) {
-    if (!(await confirmApply('\nAppliquer ces changements ?', { yes }))) return;
-    for (const [i, step] of steps.entries()) {
-      process.stdout.write(`[${i + 1}/${steps.length}] ${step.label}… `);
-      try {
-        await step.run(dv);
-      } catch (e) {
-        console.log(styleText('red', 'échec'));
-        throw e;
-      }
-      console.log(styleText('green', '✓'));
-    }
+  if (push && result.steps.length) {
+    if (!(await applyPlan(project, dv, result.steps, { yes }))) return;
     env.refs = (await envReferences(dv, ctx.solution)).refs;
   }
   const { connections } = await listConnections(dv);

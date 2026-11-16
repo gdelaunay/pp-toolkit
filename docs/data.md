@@ -117,7 +117,7 @@ pptst_projet (data/Projet.yaml)
 
 - Seules les colonnes écrites sont comparées.
 - Erreurs bloquantes : table ou colonne inconnue, valeur du mauvais type, libellé de choix inconnu, cible de lookup introuvable ou ambiguë, clé en double, colonne non modifiable (formule, calculée, système).
-- `push` : même plan, confirmation avec l'environnement visé (`--yes` pour s'en passer, obligatoire hors terminal), puis écriture (8 requêtes à la fois). En cas d'échec, on s'arrête avec le message de Dataverse ; une relance reprend là où ça s'est arrêté (upsert).
+- `push` : même plan, confirmation avec l'environnement visé (`--yes` pour s'en passer, obligatoire hors terminal ; refusé hors de `dev` s'il y a des suppressions), puis écriture (8 requêtes à la fois). En cas d'échec, on s'arrête avec le message de Dataverse ; une relance reprend là où ça s'est arrêté (upsert).
 
 Ordre : tables triées d'après leurs lookups (cibles d'abord) ; en cas de cycle (lookup vers la même table, ou deux tables qui se référencent), les lookups concernés sont posés dans une seconde passe. Relations N:N en dernier.
 

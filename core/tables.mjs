@@ -33,7 +33,7 @@ export function specFiles(project) {
 
 // Préfixe, préfixe d'options, langue de base et langues installées : tout ce qu'il faut pour développer les raccourcis du YAML
 export async function solutionContext(dv, solution) {
-  const filter = encodeURIComponent(`uniquename eq '${solution}'`);
+  const filter = encodeURIComponent(`uniquename eq ${quote(solution)}`);
   const [found] = (await dv.get(`solutions?$filter=${filter}&$select=uniquename&$expand=publisherid($select=customizationprefix,customizationoptionvalueprefix)`)).value;
   if (!found) throw new Error(`Solution '${solution}' introuvable dans l'environnement.`);
   const [org] = (await dv.get('organizations?$select=languagecode')).value;
@@ -45,6 +45,14 @@ export async function solutionContext(dv, solution) {
     language: org.languagecode,
     languages,
   };
+}
+
+// Composants de la solution des types donnés (codes componenttype)
+export async function solutionComponents(dv, solution, types, select = 'objectid') {
+  const [found] = (await dv.get(`solutions?$filter=${encodeURIComponent(`uniquename eq ${quote(solution)}`)}&$select=solutionid`)).value;
+  if (!found) throw new Error(`Solution '${solution}' introuvable dans l'environnement.`);
+  const filter = `_solutionid_value eq ${found.solutionid} and (${types.map((t) => `componenttype eq ${t}`).join(' or ')})`;
+  return dv.getAll(`solutioncomponents?$filter=${filter}&$select=${select}`);
 }
 
 // Noms avec ou sans préfixe du publisher

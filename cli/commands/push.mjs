@@ -5,11 +5,14 @@ import { ensureConnectors } from '../../core/flows-connectors.mjs';
 import { localFlows } from '../../core/flows.mjs';
 import { pac } from '../../core/pac.mjs';
 import { activate } from './flows.mjs';
+import { confirmWrite } from '../apply.mjs';
 import { build } from '../build.mjs';
 
 export const online = true;
 
 export default async function push(project, options) {
+  const question = `Importer et publier la solution '${project.solution}' dans ${project.envUrl} (${project.env}) ?`;
+  if (!(await confirmWrite(project, question, { yes: options.yes, strict: true }))) return;
   const flows = localFlows(project);
   await ensureConnectors(project, flows, async () => environmentId(await connect(project)));
   const zip = await build(project, options);

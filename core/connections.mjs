@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseDocument } from 'yaml';
 import { readYaml } from './fs.mjs';
-import { naming } from './tables.mjs';
+import { naming, solutionComponents } from './tables.mjs';
 
 const API = '/providers/Microsoft.PowerApps/apis/';
 const SELECT = 'connectionreferenceid,connectionreferencelogicalname,connectionreferencedisplayname,connectorid,connectionid,description';
@@ -35,9 +35,8 @@ export async function environmentId(dv) {
 
 // Références de l'environnement ; inSolution : rattachées à la solution
 export async function envReferences(dv, solution) {
-  const [{ solutionid }] = (await dv.get(`solutions?$filter=uniquename eq '${solution}'&$select=solutionid`)).value;
   const [{ solutioncomponenttype: componentType }] = (await dv.get("solutioncomponentdefinitions?$filter=primaryentityname eq 'connectionreference'&$select=solutioncomponenttype")).value;
-  const members = new Set((await dv.getAll(`solutioncomponents?$filter=_solutionid_value eq ${solutionid} and componenttype eq ${componentType}&$select=objectid`)).map((c) => c.objectid));
+  const members = new Set((await solutionComponents(dv, solution, [componentType])).map((c) => c.objectid));
   const refs = (await dv.getAll(`connectionreferences?$select=${SELECT}`)).map((r) => ({ ...r, inSolution: members.has(r.connectionreferenceid) }));
   return { refs, componentType };
 }

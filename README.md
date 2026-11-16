@@ -68,9 +68,9 @@ Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp d
 | `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` et les bibliothèques de composants dans `libraries/<nom>/`. Demande confirmation si `solutions/`, `apps/` ou `libraries/` portent du travail non committé (`--yes` passe outre) |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |
 | `pack` | `validate`, repack des canvas, puis `out/<solution>.zip`. `--file` limite au composant concerné |
-| `push` | `pack`, puis import et publish sur `--env` |
+| `push` | `pack`, puis import et publish sur `--env`, après confirmation avec l'URL visée (`--yes` passe outre, sauf hors de `dev`) |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
-| `tables [push\|pull]` | Tables, colonnes, choix, lookups, clés : push crée ou met à jour dans la solution, pull récupère dans `tables/*.yaml` ([docs/tables.md](docs/tables.md)) |
+| `tables [push\|pull]` | Tables, colonnes, choix, lookups, clés : push crée ou met à jour dans la solution puis régénère les tables touchées dans les apps qui les utilisent, pull récupère dans `tables/*.yaml` ([docs/tables.md](docs/tables.md)) |
 | `views [push\|pull]`, `forms [push\|pull]` | Vues publiques et formulaires principaux : push complète sans écraser les réglages maker, pull récupère dans le YAML ([docs/views-forms.md](docs/views-forms.md)) |
 | `mda [push]` | Apps model-driven : push crée ou met à jour l'app, son sitemap (généré) et ses composants ([docs/model-apps.md](docs/model-apps.md)) |
 | `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` applique tables, réglages, tests et composants des bibliothèques au `.msapr`, `add-table` ajoute des tables, `tests` gère et joue les tests Test Studio, `new` crée une app ([docs/canvas.md](docs/canvas.md), [docs/tests.md](docs/tests.md)) |
@@ -81,7 +81,7 @@ Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp d
 | `flows [new\|activate\|connectors]` | Flows de la solution : sans action, état et références pas prêtes ; `new` crée depuis un template, `activate` active après vérification des références, `connectors` récupère les fiches de connecteurs ([docs/flows.md](docs/flows.md)) |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
-Les commandes `push`/`pull` comparent les YAML à l'environnement ou à la solution et affichent un plan. `--yes` saute la confirmation, `--destructive` supprime aussi ce qui manque dans le YAML. Détails par module : docs ci-dessous.
+Les commandes `push`/`pull` comparent les YAML à l'environnement ou à la solution et affichent un plan. `--yes` saute la confirmation, `--destructive` supprime aussi ce qui manque dans le YAML. Hors de l'environnement `dev`, la cible est rappelée, et `--yes` est refusé dès qu'il y a des suppressions (ainsi que pour `pp push`) : confirmation à la main, dans un terminal. Détails par module : docs ci-dessous.
 
 Toute erreur de validation bloque `pack`, `push`, `check` et les push des modules.
 

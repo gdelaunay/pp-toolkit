@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseDocument } from 'yaml';
 import { readYaml } from './fs.mjs';
-import { naming } from './tables.mjs';
+import { naming, solutionComponents } from './tables.mjs';
 
 export const TYPES = { String: 100000000, Number: 100000001, Boolean: 100000002, JSON: 100000003, DataSource: 100000004, Secret: 100000005 };
 const typeName = (code) => Object.keys(TYPES).find((k) => TYPES[k] === code);
@@ -49,9 +49,8 @@ async function componentType(dv, entity) {
 
 // Définitions de l'environnement avec leur valeur ; inSolution : rattachées à la solution
 export async function envVariables(dv, solution) {
-  const [{ solutionid }] = (await dv.get(`solutions?$filter=uniquename eq '${solution}'&$select=solutionid`)).value;
   const types = { definition: await componentType(dv, 'environmentvariabledefinition'), value: await componentType(dv, 'environmentvariablevalue') };
-  const members = new Set((await dv.getAll(`solutioncomponents?$filter=_solutionid_value eq ${solutionid} and (componenttype eq ${types.definition} or componenttype eq ${types.value})&$select=objectid`)).map((c) => c.objectid));
+  const members = new Set((await solutionComponents(dv, solution, [types.definition, types.value])).map((c) => c.objectid));
   const values = new Map((await dv.getAll('environmentvariablevalues?$select=environmentvariablevalueid,value,_environmentvariabledefinitionid_value'))
     .map((v) => [v._environmentvariabledefinitionid_value, { id: v.environmentvariablevalueid, value: v.value, inSolution: members.has(v.environmentvariablevalueid) }]));
   const vars = (await dv.getAll(`environmentvariabledefinitions?$select=${SELECT}`)).map((d) => ({
