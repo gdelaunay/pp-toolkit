@@ -5,6 +5,7 @@ import { basename, dirname, extname, join } from 'node:path';
 import { parseCsv } from '../../core/csv.mjs';
 import { readYaml } from '../../core/fs.mjs';
 import { checkYaml, lineOf, schemaOf } from '../../core/yaml-schema.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 // Noms comparés sans casse, avec ou sans préfixe de publisher (pptst_code ≡ Code) : le préfixe n'est connu qu'en ligne
 const names = (name) => [name.toLowerCase(), name.replace(/^[a-z0-9]+_/i, '').toLowerCase()];
@@ -48,19 +49,19 @@ function valueError(column, value) {
   if (value === null) return undefined;
   const scalar = typeof value !== 'object';
   const option = (v) => isNumber(v) || !column.options || column.options.some((o) => o.toLowerCase() === String(v).trim().toLowerCase())
-    ? undefined : `option '${v}' inconnue (${column.options.join(', ')})`;
+    ? undefined : tr`option '${v}' inconnue (${column.options.join(', ')})`;
   switch (column.AttributeType) {
-    case 'String': case 'Memo': return scalar ? undefined : 'texte attendu';
-    case 'Integer': case 'Decimal': case 'Double': case 'Money': return scalar && isNumber(value) ? undefined : `nombre attendu : '${value}'`;
-    case 'DateTime': return scalar && /^\d{4}-\d{2}-\d{2}/.test(String(value)) ? undefined : `date ISO attendue : '${value}'`;
+    case 'String': case 'Memo': return scalar ? undefined : tr`texte attendu`;
+    case 'Integer': case 'Decimal': case 'Double': case 'Money': return scalar && isNumber(value) ? undefined : tr`nombre attendu : '${value}'`;
+    case 'DateTime': return scalar && /^\d{4}-\d{2}-\d{2}/.test(String(value)) ? undefined : tr`date ISO attendue : '${value}'`;
     case 'Boolean': {
       const allowed = ['true', 'false', '0', '1', 'oui', 'non', 'yes', 'no', ...[column.TrueOption, column.FalseOption].filter(Boolean).flatMap(labels).map((l) => l.toLowerCase())];
-      return scalar && allowed.includes(String(value).toLowerCase()) ? undefined : `booléen attendu : '${value}'`;
+      return scalar && allowed.includes(String(value).toLowerCase()) ? undefined : tr`booléen attendu : '${value}'`;
     }
-    case 'Picklist': return scalar ? option(value) : 'libellé ou valeur attendu';
-    case 'MultiSelectPicklist': return (Array.isArray(value) ? value : scalar ? String(value).split(';') : [{}]).map((v) => (typeof v === 'object' ? 'liste de libellés attendue' : option(v))).find(Boolean);
-    case 'Lookup': return Array.isArray(value) ? 'une seule cible attendue' : undefined;
-    default: return `type ${column.AttributeType} non géré par pp data`;
+    case 'Picklist': return scalar ? option(value) : tr`libellé ou valeur attendu`;
+    case 'MultiSelectPicklist': return (Array.isArray(value) ? value : scalar ? String(value).split(';') : [{}]).map((v) => (typeof v === 'object' ? tr`liste de libellés attendue` : option(v))).find(Boolean);
+    case 'Lookup': return Array.isArray(value) ? tr`une seule cible attendue` : undefined;
+    default: return tr`type ${column.AttributeType} non géré par pp data`;
   }
 }
 
@@ -80,7 +81,7 @@ function checkRecords({ table, key, records }, tables, report) {
     const values = keyNames.map((k) => Object.entries(record.values).find(([n]) => names(n).some((x) => names(k).includes(x)))?.[1]);
     if (values.some((v) => v === undefined || v === null)) return;
     const id = values.map((v) => JSON.stringify(v).toLowerCase()).join('|');
-    if (seen.has(id)) report(record.path(), `enregistrement en double : même clé (${keyNames.join(', ')}) que l'enregistrement ${seen.get(id) + 1}`);
+    if (seen.has(id)) report(record.path(), tr`enregistrement en double : même clé (${keyNames.join(', ')}) que l'enregistrement ${seen.get(id) + 1}`);
     else seen.set(id, i);
   });
 }
@@ -89,13 +90,13 @@ function checkCsv(file, tables) {
   const diagnostics = [];
   const report = (line, message, rule = 'model') => diagnostics.push({ file, line, severity: 'error', rule, message });
   const [header, ...rows] = parseCsv(readFileSync(file, 'utf8'));
-  if (!header) return [{ file, line: 1, severity: 'error', rule: 'csv', message: 'fichier vide : ligne d\'en-tête attendue' }];
+  if (!header) return [{ file, line: 1, severity: 'error', rule: 'csv', message: tr`fichier vide : ligne d'en-tête attendue` }];
   const columns = header.cells.map((c) => c.trim());
   columns.forEach((c, i) => {
-    if (!c) report(1, `colonne ${i + 1} sans nom`, 'csv');
-    else if (columns.indexOf(c) !== i) report(1, `colonne '${c}' en double`, 'csv');
+    if (!c) report(1, tr`colonne ${i + 1} sans nom`, 'csv');
+    else if (columns.indexOf(c) !== i) report(1, tr`colonne '${c}' en double`, 'csv');
   });
-  for (const row of rows) if (row.cells.length > columns.length) report(row.line, `${row.cells.length} cellules pour ${columns.length} colonnes`, 'csv');
+  for (const row of rows) if (row.cells.length > columns.length) report(row.line, tr`${row.cells.length} cellules pour ${columns.length} colonnes`, 'csv');
   if (diagnostics.length) return diagnostics;
   const table = basename(file, extname(file));
   // Clé primaire (<table>id, comme l'export natif) : équivalent d'Id
@@ -120,7 +121,7 @@ function checkYamlFile(file, tables) {
 
 export default {
   id: 'data-schema',
-  description: 'Données Dataverse : syntaxe, schéma data.schema.yaml, en-tête CSV, valeurs et clés',
+  description: tr`Données Dataverse : syntaxe, schéma data.schema.yaml, en-tête CSV, valeurs et clés`,
   match: (file) => /[\\/]data[\\/][^\\/]+\.(ya?ml|csv)$/i.test(file),
   run(files, { project }) {
     // Seulement le dossier data/ du projet (pas un dossier data/ d'une app ou d'une solution)

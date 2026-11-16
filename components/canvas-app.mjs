@@ -9,6 +9,7 @@ import { TESTS_DIR } from '../core/canvas-tests.mjs';
 import { walk } from '../core/fs.mjs';
 import { pac } from '../core/pac.mjs';
 import { solutionSrc } from '../core/solution.mjs';
+import { tr } from '../core/i18n.mjs';
 
 const msapps = (project) => walk(solutionSrc(project)).filter((f) => f.endsWith('.msapp'));
 const appName = (msapp) => basename(msapp, '.msapp').replace(/_DocumentUri$/, '');
@@ -60,7 +61,7 @@ export default {
       if (!dirs.includes(dir)) continue;
       const msapp = all.find((m) => appName(m) === basename(dir));
       if (!msapp) {
-        console.warn(styleText('yellow', `Pas de .msapp correspondant à ${basename(dirname(dir))}/${basename(dir)} dans la solution, ignorée.`));
+        console.warn(styleText('yellow', tr`Pas de .msapp correspondant à ${basename(dirname(dir))}/${basename(dir)} dans la solution, ignorée.`));
         continue;
       }
       await pac('canvas', 'pack', '--sources', dir, '--msapp', msapp, '--layout', 'SourceCode', '--overwrite');

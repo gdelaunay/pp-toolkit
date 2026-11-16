@@ -4,6 +4,7 @@
 // upsertZipEntry / zipEntryNames sont des raccourcis à un accès pour les appelants qui ne touchent qu'une entrée.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
+import { tr } from './i18n.mjs';
 
 const normalize = (path) => path.replace(/\\/g, '/').toLowerCase();
 
@@ -11,7 +12,7 @@ const normalize = (path) => path.replace(/\\/g, '/').toLowerCase();
 function entries(buf, file) {
   let end = buf.length - 22;
   while (end >= Math.max(0, buf.length - 65557) && buf.readUInt32LE(end) !== 0x06054b50) end--;
-  if (end < 0 || buf.readUInt32LE(end) !== 0x06054b50) throw new Error(`${file} : archive zip illisible`);
+  if (end < 0 || buf.readUInt32LE(end) !== 0x06054b50) throw new Error(tr`${file} : archive zip illisible`);
   const count = buf.readUInt16LE(end + 10);
   let pos = buf.readUInt32LE(end + 16);
   const list = [];
@@ -27,7 +28,7 @@ function entries(buf, file) {
       local: buf.readUInt32LE(pos + 42),
       central: Buffer.from(buf.subarray(pos, pos + length)),
     };
-    if ([entry.size, entry.rawSize, entry.local].includes(0xffffffff)) throw new Error(`${file} : archive zip64 non prise en charge`);
+    if ([entry.size, entry.rawSize, entry.local].includes(0xffffffff)) throw new Error(tr`${file} : archive zip64 non prise en charge`);
     list.push(entry);
     pos += length;
   }
@@ -85,7 +86,7 @@ export class ZipArchive {
   write(suffix, content, { addIfMissing = false } = {}) {
     let entry = this.find(suffix);
     if (!entry) {
-      if (!addIfMissing) throw new Error(`${this.file} : entrée ${suffix} absente`);
+      if (!addIfMissing) throw new Error(tr`${this.file} : entrée ${suffix} absente`);
       entry = { name: suffix, local: 0, size: 0, central: newCentral(suffix) };
       this.list.push(entry);
     }

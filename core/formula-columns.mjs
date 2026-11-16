@@ -3,6 +3,7 @@
 // Seules les formules nouvelles ou modifiées sont signalées : les autres ont déjà été acceptées par Dataverse.
 import { checkFormulaColumns } from '../engine/fx/index.mjs';
 import { envLabel, labelMap, quote, YAML_TYPES } from './tables.mjs';
+import { tr } from './i18n.mjs';
 
 const CRM = 'Microsoft.Dynamics.CRM.';
 const entityPath = (logicalName) => `EntityDefinitions(LogicalName=${quote(logicalName)})`;
@@ -119,7 +120,7 @@ export async function checkFormulas(dv, model, env, ctx) {
       (d.severity === 'warning' ? warnings : errors).push(`${item.table}.${item.column} : ${d.message}${excerpt}`);
     }
   } catch (e) {
-    warnings.push(`Formules non vérifiées localement (Dataverse les validera au push) : ${e.message.split('\n')[0]}`);
+    warnings.push(tr`Formules non vérifiées localement (Dataverse les validera au push) : ${e.message.split('\n')[0]}`);
   }
   return { errors, warnings };
 }

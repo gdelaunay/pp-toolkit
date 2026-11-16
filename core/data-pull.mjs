@@ -5,6 +5,7 @@ import { isMap, isSeq, parseDocument, visit } from 'yaml';
 import { stringifyCsv } from './csv.mjs';
 import { findColumn, optionLabel, singleKey, SUPPORTED, tableCache } from './data.mjs';
 import { naming } from './tables.mjs';
+import { tr } from './i18n.mjs';
 
 const FORMATTED = 'OData.Community.Display.V1.FormattedValue';
 
@@ -22,9 +23,9 @@ function defaultColumns(table, ctx) {
 export async function readRecords(dv, ctx, name, { filter, top, columns: names } = {}) {
   const tables = tableCache(dv, ctx);
   const table = await tables.find(name);
-  if (!table) throw new Error(`Table '${name}' introuvable dans l'environnement.`);
+  if (!table) throw new Error(tr`Table '${name}' introuvable dans l'environnement.`);
   let columns = names
-    ? names.map((n) => findColumn(table, n, ctx) ?? (() => { throw new Error(`Colonne '${n}' inconnue dans ${table.logicalName}.`); })())
+    ? names.map((n) => findColumn(table, n, ctx) ?? (() => { throw new Error(tr`Colonne '${n}' inconnue dans ${table.logicalName}.`); })())
     : defaultColumns(table, ctx);
 
   // Lookup vers une table absente de l'environnement : erreur si la colonne est demandée, sinon colonne écartée
@@ -33,7 +34,7 @@ export async function readRecords(dv, ctx, name, { filter, top, columns: names }
   for (const column of columns.filter((c) => c.type === 'Lookup' && c.target)) {
     const target = await tables.load(column.target);
     if (!target) {
-      if (names) throw new Error(`Colonne '${column.logicalName}' : table visée '${column.target}' introuvable dans l'environnement.`);
+      if (names) throw new Error(tr`Colonne '${column.logicalName}' : table visée '${column.target}' introuvable dans l'environnement.`);
       skipped.push(column);
       continue;
     }

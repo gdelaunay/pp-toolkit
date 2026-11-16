@@ -1,6 +1,7 @@
 import { createInterface } from 'node:readline';
 import { styleText } from 'node:util';
 import { spawnCli } from './shell.mjs';
+import { tr } from './i18n.mjs';
 
 const spawnPac = (args) => spawnCli('pac', args);
 
@@ -11,9 +12,9 @@ export function pacOutput(...args) {
   child.stdout.on('data', (d) => (out += d));
   child.stderr.on('data', (d) => (out += d));
   return new Promise((resolve, reject) => {
-    child.on('error', (e) => reject(new Error(`pac introuvable ou non lançable : ${e.message}`)));
+    child.on('error', (e) => reject(new Error(tr`pac introuvable ou non lançable : ${e.message}`)));
     child.on('close', (code) => {
-      if (code !== 0 || /^\s*Error:/m.test(out)) reject(new Error(`pac ${args.join(' ')} a échoué :\n${out.trim()}`));
+      if (code !== 0 || /^\s*Error:/m.test(out)) reject(new Error(tr`pac ${args.join(' ')} a échoué :\n${out.trim()}`));
       else resolve(out);
     });
   });
@@ -35,10 +36,10 @@ export function pac(...args) {
   relay(child.stderr, process.stderr);
 
   return new Promise((resolve, reject) => {
-    child.on('error', (e) => reject(new Error(`pac introuvable ou non lançable : ${e.message}`)));
+    child.on('error', (e) => reject(new Error(tr`pac introuvable ou non lançable : ${e.message}`)));
     child.on('close', (code) => {
-      if (code !== 0) reject(new Error(`pac a échoué (code ${code})`));
-      else if (failed) reject(new Error('pac a échoué (erreur ci-dessus, malgré un code de sortie 0)'));
+      if (code !== 0) reject(new Error(tr`pac a échoué (code ${code})`));
+      else if (failed) reject(new Error(tr`pac a échoué (erreur ci-dessus, malgré un code de sortie 0)`));
       else resolve();
     });
   });

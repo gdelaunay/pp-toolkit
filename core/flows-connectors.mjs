@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { azToken } from './auth.mjs';
+import { tr } from './i18n.mjs';
 
 export const REFERENCE = join(import.meta.dirname, '../reference/flows');
 // Fiches non versionnées, récupérées à la demande ; PP_CONNECTORS_DIR : autre dossier (fiches des tests)
@@ -15,7 +16,7 @@ async function get(project, envId, name = '') {
   const url = `${API}${name && `/${name}`}?api-version=2016-11-01&$filter=environment eq '${envId}'`;
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   const text = await res.text();
-  if (!res.ok) throw new Error(`GET ${name || 'apis'} : HTTP ${res.status} ${text.slice(0, 300)}`);
+  if (!res.ok) throw new Error(tr`GET ${name || 'apis'} : HTTP ${res.status} ${text.slice(0, 300)}`);
   return JSON.parse(text);
 }
 
@@ -29,7 +30,7 @@ export async function fetchConnectors(project, envId) {
 
 export async function fetchConnector(project, envId, name) {
   const { properties: p } = await get(project, envId, name);
-  if (!p?.swagger) throw new Error(`${name} : swagger absent de la réponse`);
+  if (!p?.swagger) throw new Error(tr`${name} : swagger absent de la réponse`);
   return { name, displayName: p.displayName, publisher: p.publisher, tier: p.tier, operations: reduceSwagger(p.swagger) };
 }
 
@@ -118,9 +119,9 @@ export async function ensureConnectors(project, flows, envId) {
     try {
       const file = writeConnector(await fetchConnector(project, id, name));
       cache.delete(name);
-      console.log(`Fiche du connecteur ${name} récupérée : ${file.slice(project.root.length + 1)}`);
+      console.log(tr`Fiche du connecteur ${name} récupérée : ${file.slice(project.root.length + 1)}`);
     } catch (e) {
-      console.log(`Fiche du connecteur ${name} indisponible (${e.message.split('\n')[0]}) : paramètres non vérifiés.`);
+      console.log(tr`Fiche du connecteur ${name} indisponible (${e.message.split('\n')[0]}) : paramètres non vérifiés.`);
     }
   }
 }

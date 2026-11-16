@@ -1,5 +1,6 @@
 // Langues de Dataverse : code court du YAML (fr, en, pt-BR…) ↔ LCID de la Web API (1036, 1033, 1046…).
 // Code sans région : la variante principale (fr = France, en = États-Unis, pt = Portugal, zh = chinois simplifié).
+import { tr } from './i18n.mjs';
 export const LANGUAGES = {
   ar: 1025, bg: 1026, ca: 1027, cs: 1029, da: 1030, de: 1031, el: 1032, en: 1033, 'en-GB': 2057,
   es: 3082, et: 1061, eu: 1069, fi: 1035, fr: 1036, 'fr-CA': 3084, gl: 1110, he: 1037, hi: 1081,
@@ -14,7 +15,7 @@ const CODES = Object.fromEntries(Object.entries(LANGUAGES).map(([code, lcid]) =>
 // Code du YAML → LCID. Un LCID écrit tel quel est accepté aussi.
 export function lcid(code) {
   const value = LANGUAGES[code] ?? (/^\d+$/.test(code) ? Number(code) : undefined);
-  if (value === undefined) throw new Error(`Langue inconnue : '${code}' (codes acceptés : ${Object.keys(LANGUAGES).join(', ')}).`);
+  if (value === undefined) throw new Error(tr`Langue inconnue : '${code}' (codes acceptés : ${Object.keys(LANGUAGES).join(', ')}).`);
   return value;
 }
 

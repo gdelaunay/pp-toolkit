@@ -9,6 +9,7 @@ import { pac, pacOutput } from './pac.mjs';
 import { closePrompt, confirm } from './prompt.mjs';
 import { spawnCli } from './shell.mjs';
 import { engineTarget, hasEngineRuntime } from '../engine/fx/index.mjs';
+import { tr } from './i18n.mjs';
 
 const interactive = () => process.stdin.isTTY;
 
@@ -16,10 +17,10 @@ const has = (cmd) => spawnSync(`${cmd} --version`, { shell: true, stdio: 'ignore
 
 // pac est indispensable ; az ne sert qu'aux modules Dataverse, le runtime .NET qu'à la validation des formules
 export function checkTools() {
-  if (!has('pac')) throw new Error('pac introuvable : installer Power Platform CLI (https://aka.ms/PowerAppsCLI)');
-  if (!has('az')) console.log(styleText('yellow', 'az introuvable : requis pour la création de tables (https://aka.ms/installazurecli)'));
+  if (!has('pac')) throw new Error(tr`pac introuvable : installer Power Platform CLI (https://aka.ms/PowerAppsCLI)`);
+  if (!has('az')) console.log(styleText('yellow', tr`az introuvable : requis pour la création de tables (https://aka.ms/installazurecli)`));
   if (!hasEngineRuntime()) {
-    console.log(styleText('yellow', `Runtime .NET ${engineTarget} ou plus récent introuvable : requis pour valider les formules Power Fx (https://dotnet.microsoft.com/download)`));
+    console.log(styleText('yellow', tr`Runtime .NET ${engineTarget} ou plus récent introuvable : requis pour valider les formules Power Fx (https://dotnet.microsoft.com/download)`));
   }
 }
 
@@ -54,8 +55,8 @@ async function selectProjectProfile(account) {
   const file = pacProfiles();
   if (!file || sameAccount(file.current, account)) return;
   const index = file.profiles.findIndex((p) => sameAccount(p, account));
-  if (index < 0) throw new Error(`Aucun profil pac pour ${account.user} (tenant ${account.tenant}), compte de ce projet : lance \`pac auth create --tenant ${account.tenant}\`.`);
-  console.log(styleText('gray', `Profil pac du projet sélectionné : ${account.user}`));
+  if (index < 0) throw new Error(tr`Aucun profil pac pour ${account.user} (tenant ${account.tenant}), compte de ce projet : lance \`pac auth create --tenant ${account.tenant}\`.`);
+  console.log(styleText('gray', tr`Profil pac du projet sélectionné : ${account.user}`));
   await pacOutput('auth', 'select', '--index', String(index + 1));
 }
 
@@ -66,8 +67,8 @@ export async function ensurePac(account) {
   const tenant = await pacTenant();
   if (tenant) return tenant;
 
-  if (!interactive()) throw new Error('Aucun profil pac actif : lance `pac auth create`.');
-  if (!(await confirm('Aucun profil pac actif. Se connecter maintenant ?'))) throw new Error('Connexion pac requise.');
+  if (!interactive()) throw new Error(tr`Aucun profil pac actif : lance \`pac auth create\`.`);
+  if (!(await confirm(tr`Aucun profil pac actif. Se connecter maintenant ?`))) throw new Error(tr`Connexion pac requise.`);
   await pac('auth', 'create');
   return ensurePac();
 }
@@ -79,8 +80,8 @@ function az(args, { inherit = false } = {}) {
   child.stdout?.on('data', (d) => (out += d));
   child.stderr?.on('data', (d) => (err += d));
   return new Promise((resolve, reject) => {
-    child.on('error', () => reject(new Error('az introuvable : installer Azure CLI (https://aka.ms/installazurecli)')));
-    child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(err.trim() || `az ${args[0]} a échoué (code ${code})`))));
+    child.on('error', () => reject(Object.assign(new Error(tr`az introuvable : installer Azure CLI (https://aka.ms/installazurecli)`), { missing: true })));
+    child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(err.trim() || tr`az ${args[0]} a échoué (code ${code})`))));
   });
 }
 
@@ -92,10 +93,10 @@ export async function azToken(envUrl, tenant) {
   try {
     return (await az(['account', 'get-access-token', '--resource', resource, ...tenantArgs, '--query', 'accessToken', '-o', 'tsv'])).trim();
   } catch (e) {
-    if (/introuvable/.test(e.message)) throw e;
-    if (!interactive()) throw new Error(`Jeton az indisponible : lance \`az login --allow-no-subscriptions${tenant ? ` --tenant ${tenant}` : ''}\`.\n${e.message}`);
-    console.log(styleText('yellow', `Pas de session az valide pour ${resource}.`));
-    if (!(await confirm('Se connecter avec az login ?'))) throw new Error('Connexion az requise.');
+    if (e.missing) throw e;
+    if (!interactive()) throw new Error(tr`Jeton az indisponible : lance \`az login --allow-no-subscriptions${tenant ? ` --tenant ${tenant}` : ''}\`.\n${e.message}`);
+    console.log(styleText('yellow', tr`Pas de session az valide pour ${resource}.`));
+    if (!(await confirm(tr`Se connecter avec az login ?`))) throw new Error(tr`Connexion az requise.`);
     closePrompt(); // az login lit lui-même stdin (choix du tenant)
     await az(['login', '--allow-no-subscriptions', ...tenantArgs], { inherit: true });
     return (await az(['account', 'get-access-token', '--resource', resource, ...tenantArgs, '--query', 'accessToken', '-o', 'tsv'])).trim();

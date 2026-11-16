@@ -9,6 +9,7 @@ import { ZipArchive } from '../../core/zip.mjs';
 import { readProperties } from '../../core/canvas-settings.mjs';
 import { libraryComponentFiles } from '../../core/canvas-libraries.mjs';
 import { loadCatalog } from '../pa-controls/index.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 // Propriétés de l'App lisibles hors catalogue (App.Width…)
 const APP_OUTPUTS = { Width: 'Number', Height: 'Number', Size: 'Number', DesignWidth: 'Number', DesignHeight: 'Number', Theme: 'Record' };
@@ -145,7 +146,7 @@ export class AppModel {
     // Validation : signalé par ailleurs (pp validate). Exécution : l'app sans ce fichier échouerait loin de la cause
     if (doc.errors.length && this.runtime) {
       const { message, pos } = doc.errors[0];
-      throw new Error(`${relative(this.appDir, file)}:${lineCounter.linePos(pos[0]).line} : YAML invalide, ${message.split('\n')[0]}`);
+      throw new Error(tr`${relative(this.appDir, file)}:${lineCounter.linePos(pos[0]).line} : YAML invalide, ${message.split('\n')[0]}`);
     }
     if (doc.errors.length) return;
     const ctx = { file, lineCounter, source: readFileSync(file, 'utf8') };
@@ -205,7 +206,7 @@ export class AppModel {
         if (!isMap(c)) continue;
         const steps = c.get('Steps', true);
         (isSeq(steps) ? steps.items : []).forEach((step, i) => {
-          formula(ctx, `${suite} › ${c.get('Name')}`, `étape ${i + 1}`, isMap(step) ? step.get('Formula', true) : step);
+          formula(ctx, `${suite} › ${c.get('Name')}`, tr`étape ${i + 1}`, isMap(step) ? step.get('Formula', true) : step);
         });
       }
     }

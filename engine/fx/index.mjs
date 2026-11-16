@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { styleText } from 'node:util';
+import { tr } from '../../core/i18n.mjs';
 
 const dir = import.meta.dirname;
 const dist = join(dir, 'dist');
@@ -74,7 +75,7 @@ function acquire() {
     }
     const age = Date.now() - (existsSync(lock) ? statSync(lock).mtimeMs : Date.now());
     if (age > 600_000) rmSync(lock, { recursive: true, force: true });
-    else if (Date.now() - started > 600_000) throw new Error(`moteur Power Fx compilé par une autre commande depuis plus de 10 min (${lock})`);
+    else if (Date.now() - started > 600_000) throw new Error(tr`moteur Power Fx compilé par une autre commande depuis plus de 10 min (${lock})`);
     else sleep(500);
   }
 }
@@ -82,16 +83,16 @@ function acquire() {
 // Compile dist/ depuis les sources (SDK requis). quiet : pas de message (script de build)
 export function compile({ quiet = false } = {}) {
   const dotnet = findDotnet(hasSdk);
-  if (!dotnet) throw new Error(`SDK .NET ${target} ou plus récent introuvable : les sources du moteur ont changé, il faut le recompiler (https://dotnet.microsoft.com/download)`);
+  if (!dotnet) throw new Error(tr`SDK .NET ${target} ou plus récent introuvable : les sources du moteur ont changé, il faut le recompiler (https://dotnet.microsoft.com/download)`);
   acquire();
   try {
     if (upToDate()) return;
-    if (!quiet) console.error(styleText('gray', 'Compilation du moteur Power Fx (sources modifiées)…'));
+    if (!quiet) console.error(styleText('gray', tr`Compilation du moteur Power Fx (sources modifiées)…`));
     const hash = sourcesHash();
     rmSync(dist, { recursive: true, force: true });
     const r = spawnSync(dotnet, ['publish', join(dir, 'PpFx.csproj'), '-c', 'Release', '-o', dist, '--nologo', '-v', 'q', '-p:DebugType=none'],
       { encoding: 'utf8', env: env(dotnet) });
-    if (r.status !== 0) throw new Error(`compilation du moteur Power Fx échouée (${dotnet}) :\n${why(r.stdout + r.stderr)}`);
+    if (r.status !== 0) throw new Error(tr`compilation du moteur Power Fx échouée (${dotnet}) :\n${why(r.stdout + r.stderr)}`);
     writeFileSync(stamp, hash + '\n');
   } finally {
     rmSync(lock, { recursive: true, force: true });
@@ -112,7 +113,7 @@ function prepare() {
   try {
     if (!upToDate()) compile();
     const dotnet = findDotnet(hasRuntime);
-    if (!dotnet) throw new Error(`runtime .NET ${target} ou plus récent introuvable (PATH, DOTNET_ROOT ou %LOCALAPPDATA%\\Microsoft\\dotnet) : installer le runtime .NET (https://dotnet.microsoft.com/download), formules non vérifiées`);
+    if (!dotnet) throw new Error(tr`runtime .NET ${target} ou plus récent introuvable (PATH, DOTNET_ROOT ou %LOCALAPPDATA%\\Microsoft\\dotnet) : installer le runtime .NET (https://dotnet.microsoft.com/download), formules non vérifiées`);
     return (ready = dotnet);
   } catch (e) {
     // Moteur inutilisable quelle que soit l'app : pa-formulas le signale une fois
@@ -124,10 +125,10 @@ function prepare() {
 function exec(input) {
   const dotnet = prepare();
   const r = spawnSync(dotnet, [dll], { input: JSON.stringify(input), encoding: 'utf8', env: env(dotnet), maxBuffer: 256 * 1024 * 1024, timeout: timeout * 1000 });
-  if (r.error?.code === 'ETIMEDOUT') throw new Error(`moteur Power Fx : pas de réponse après ${timeout} s (PP_ENGINE_TIMEOUT pour allonger)`);
+  if (r.error?.code === 'ETIMEDOUT') throw new Error(tr`moteur Power Fx : pas de réponse après ${timeout} s (PP_ENGINE_TIMEOUT pour allonger)`);
   // 2 : données de test invalides, message complet
   if (r.status === 2) throw new Error(r.stderr.trim());
-  if (r.status !== 0) throw new Error(`moteur Power Fx : ${(r.stderr || r.stdout).trim().split('\n')[0]}`);
+  if (r.status !== 0) throw new Error(tr`moteur Power Fx : ${(r.stderr || r.stdout).trim().split('\n')[0]}`);
   return JSON.parse(r.stdout);
 }
 

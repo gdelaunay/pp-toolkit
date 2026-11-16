@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readZipEntry, ZipArchive } from './zip.mjs';
 import { readYaml, stripBom } from './fs.mjs';
+import { tr } from './i18n.mjs';
 
 export const SETTINGS = 'settings.yaml';
 const PROPERTIES = 'msapp/Properties.json';
@@ -28,15 +29,15 @@ export const CATALOG = {
   General: {
     Description: { label: 'Description', ...property('AppDescription', 'string') },
     DataRowLimit: { label: 'Limite de lignes de données', ...property('DefaultConnectedDataSourceMaxGetRowsCount', 'integer') },
-    DebugPublishedApp: { label: 'Déboguer l\'application publiée', ...flag('generatedebugpublishedapp') },
-    AutoCreateEnvironmentVariables: { label: 'Créer automatiquement des variables d\'environnement pendant l\'ajout de sources de données', ...flag('autocreateenvironmentvariables') },
+    DebugPublishedApp: { label: `Déboguer l'application publiée`, ...flag('generatedebugpublishedapp') },
+    AutoCreateEnvironmentVariables: { label: `Créer automatiquement des variables d'environnement pendant l'ajout de sources de données`, ...flag('autocreateenvironmentvariables') },
     AppOnStart: { label: 'Activer la propriété App.OnStart', ...flag('enableonstart') },
     // Studio ajoute en plus un écran avec un bouton de synchronisation hors connexion ; ici, seul l'indicateur est écrit
     Offline: { label: 'Peut être utilisé hors connexion', ...flag('enabledataverseoffline') },
   },
   Display: {
     Layout: {
-      label: 'Disposition de l\'application', type: 'enum', values: ['Responsive', 'Fixed'], verified: true,
+      label: `Disposition de l'application`, type: 'enum', values: ['Responsive', 'Fixed'], verified: true,
       get: (p) => (p.DocumentLayoutScaleToFit ? 'Fixed' : 'Responsive'),
       set: (p, v) => { p.DocumentLayoutScaleToFit = v === 'Fixed'; },
     },
@@ -51,15 +52,15 @@ export const CATALOG = {
       },
     },
     MaintainAspectRatio: { label: 'Verrouiller le rapport hauteur/largeur', ...property('DocumentLayoutMaintainAspectRatio', 'boolean') },
-    LockOrientation: { label: 'Verrouiller l\'orientation', ...property('DocumentLayoutLockOrientation', 'boolean') },
-    ShowStatusBar: { label: 'Afficher la zone de notifications de l\'appareil mobile', ...property('ShowStatusBar', 'boolean') },
+    LockOrientation: { label: `Verrouiller l'orientation`, ...property('DocumentLayoutLockOrientation', 'boolean') },
+    ShowStatusBar: { label: `Afficher la zone de notifications de l'appareil mobile`, ...property('ShowStatusBar', 'boolean') },
   },
   Updates: {
     // Nouveau
     ModernControls: { label: 'Contrôles et thèmes modernes', tab: 'Nouveau', ...flag('fluentv9controlspreview') },
     // Repris aussi dans Header.json, comme Studio
     NewAnalysisEngine: {
-      label: 'Nouveau moteur d\'analyse et nouvelles fonctions définies par l\'utilisateur', tab: 'Nouveau', ...flag('dataflowanalysisenabled'),
+      label: `Nouveau moteur d'analyse et nouvelles fonctions définies par l'utilisateur`, tab: 'Nouveau', ...flag('dataflowanalysisenabled'),
       header: (h, v) => { h.AnalysisOptions = { ...h.AnalysisOptions, DataflowAnalysisEnabled: v, DataflowAnalysisFlagStateToggledByUser: true }; },
     },
     ExpandedSaveDataSupport: { label: 'Prise en charge média étendue pour les SaveData sur les applications mobiles Power Apps', tab: 'Nouveau', ...flag('expandedsavedatasupport') },
@@ -68,7 +69,7 @@ export const CATALOG = {
     UpdateIfDelegation: { label: 'Activer la délégation pour UpdateIf et RemoveIf', tab: 'Nouveau', ...flag('enableupdateifdelegation') },
     OptimizeStartScreenLoad: { label: 'Activer le chargement des écrans inutilisés avec App.StartScreen', tab: 'Nouveau', ...flag('optimizestartscreenpublishedappload') },
     EnhancedComponentProperties: { label: 'Propriétés du composant amélioré', tab: 'Nouveau', ...flag('behaviorpropertyui', false) },
-    UserDefinedTypes: { label: 'Types définis par l\'utilisateur', tab: 'Nouveau', ...flag('userdefinedtypes') },
+    UserDefinedTypes: { label: `Types définis par l'utilisateur`, tab: 'Nouveau', ...flag('userdefinedtypes') },
     // Aperçu
     KeepRecentScreensLoaded: { label: 'Conserver en mémoire les écrans visités récemment', tab: 'Aperçu', ...flag('keeprecentscreensloaded') },
     EditInCopilotStudio: { label: 'Modifier dans Copilot Studio', tab: 'Aperçu', ...flag('enableeditinmcs') },
@@ -76,25 +77,25 @@ export const CATALOG = {
     CopilotCreateFormula: { label: 'Copilot pour les formules', tab: 'Aperçu', ...flag('enablecreateaformula') },
     ProactiveControlRename: { label: 'Changement de nom du contrôle proactif', tab: 'Aperçu', ...flag('proactivecontrolrename') },
     // Expérimental
-    EmbeddingUx: { label: 'Optimiser l\'apparence de l\'incorporation', tab: 'Expérimental', ...flag('enableappembeddingux') },
+    EmbeddingUx: { label: `Optimiser l'apparence de l'incorporation`, tab: 'Expérimental', ...flag('enableappembeddingux') },
     AppInsightsErrorTracing: { label: 'Transmettre des erreurs à Azure Application Insights', tab: 'Expérimental', ...flag('appinsightserrortracing') },
-    AppInsightsCorrelationTracing: { label: 'Activer le suivi de corrélation d\'Azure Application Insights', tab: 'Expérimental', ...flag('appinstrumentationcorrelationtracing') },
+    AppInsightsCorrelationTracing: { label: `Activer le suivi de corrélation d'Azure Application Insights`, tab: 'Expérimental', ...flag('appinstrumentationcorrelationtracing') },
     WebBarcodeScanner: { label: 'Scanneur de codes-barres web', tab: 'Expérimental', ...flag('webbarcodescanner') },
-    RowScopeRelationships: { label: 'Relations un-à-plusieurs et plusieurs-à-plusieurs de l\'étendue d\'enregistrement', tab: 'Expérimental', ...flag('enablerowscopeonetonexpand') },
+    RowScopeRelationships: { label: `Relations un-à-plusieurs et plusieurs-à-plusieurs de l'étendue d'enregistrement`, tab: 'Expérimental', ...flag('enablerowscopeonetonexpand') },
     ImprovedKeyboardNavigation: { label: 'Amélioration de la navigation au clavier du canevas', tab: 'Expérimental', ...flag('improvedtabstopbehavior') },
     PdfFunction: { label: 'Fonction PDF', tab: 'Expérimental', ...flag('pdffunction') },
-    SmartEmailValidation: { label: 'Validation intelligente de l\'adresse e-mail', tab: 'Expérimental', ...flag('smartemaildatacard') },
+    SmartEmailValidation: { label: `Validation intelligente de l'adresse e-mail`, tab: 'Expérimental', ...flag('smartemaildatacard') },
     FasterOfflineSync: { label: 'Synchronisation hors connexion plus rapide', tab: 'Expérimental', ...flag('offlineprofilegenerationemitscolumns') },
     // Mis hors service : les libellés « Désactiver… » sont inversés
     ExportImportComponents: { label: 'Exporter et importer les composants', tab: 'Mis hors service', ...flag('exportimportcomponents2') },
     ExperimentalSqlConnector: { label: 'Activer le connecteur amélioré de Microsoft SQL Server (inversé)', tab: 'Mis hors service', ...flag('useexperimentalsqlconnector') },
-    DataverseActions: { label: 'Désactiver l\'accès aux actions Microsoft Dataverse', tab: 'Mis hors service', ...flag('dataverseactionsenabled') },
+    DataverseActions: { label: `Désactiver l'accès aux actions Microsoft Dataverse`, tab: 'Mis hors service', ...flag('dataverseactionsenabled') },
     ExplicitColumnSelection: { label: 'Désactiver la sélection de colonnes explicites', tab: 'Mis hors service', ...flag('projectionmapping') },
     ErrorHandling: { label: 'Désactiver la gestion des erreurs au niveau des formules', tab: 'Mis hors service', ...flag('errorhandling') },
     DelayLoadScreens: { label: 'Désactiver le chargement retardé', tab: 'Mis hors service', ...flag('delayloadscreens') },
     NonBlockingOnStart: { label: 'Désactiver la règle OnStart non bloquante', tab: 'Mis hors service', ...flag('usenonblockingonstartrule') },
-    DelayControlRendering: { label: 'Désactiver l\'optimisation du niveau de performance pour les contrôles masqués', tab: 'Mis hors service', ...flag('delaycontrolrendering') },
-    SimplifiedTabIndex: { label: 'Désactiver l\'index d\'onglet simplifié', tab: 'Mis hors service', ...flag('zeroalltabindexes') },
+    DelayControlRendering: { label: `Désactiver l'optimisation du niveau de performance pour les contrôles masqués`, tab: 'Mis hors service', ...flag('delaycontrolrendering') },
+    SimplifiedTabIndex: { label: `Désactiver l'index d'onglet simplifié`, tab: 'Mis hors service', ...flag('zeroalltabindexes') },
     FormulaDataPrefetch: { label: 'Désactiver la pré-extraction au niveau des formules', tab: 'Mis hors service', ...flag('formuladataprefetch') },
     ExcelOnlineBusinessV2: { label: 'Désactiver le nouveau format de date du connecteur Microsoft Excel Online Business', tab: 'Mis hors service', ...flag('enableexcelonlinebusinessv2connector') },
     SaveLoadClearDataOnWeb: { label: 'Désactivez SaveData, LoadData et ClearData sur le lecteur web.', tab: 'Mis hors service', ...flag('enablesaveloadcleardataonweb') },
@@ -111,19 +112,19 @@ export function declaredSettings(appDir) {
   if (!existsSync(file)) return undefined;
   const data = readYaml(file);
   const fail = (message) => { throw new Error(`${SETTINGS} : ${message}`); };
-  if (typeof data !== 'object' || Array.isArray(data)) fail('le fichier doit contenir des sections (General, Display, Updates, Flags)');
+  if (typeof data !== 'object' || Array.isArray(data)) fail(tr`le fichier doit contenir des sections (General, Display, Updates, Flags)`);
   const result = [];
   for (const [section, entries] of Object.entries(data)) {
-    if (section !== FLAGS && !CATALOG[section]) fail(`section inconnue '${section}' (${[...Object.keys(CATALOG), FLAGS].join(', ')})`);
+    if (section !== FLAGS && !CATALOG[section]) fail(tr`section inconnue '${section}' (${[...Object.keys(CATALOG), FLAGS].join(', ')})`);
     if (entries === null) continue;
-    if (typeof entries !== 'object' || Array.isArray(entries)) fail(`${section} doit contenir des réglages (Nom: valeur)`);
+    if (typeof entries !== 'object' || Array.isArray(entries)) fail(tr`${section} doit contenir des réglages (Nom: valeur)`);
     for (const [name, value] of Object.entries(entries)) {
-      if (section === FLAGS && !/^[a-z0-9]+$/.test(name)) fail(`Flags.${name} : nom de clé de AppPreviewFlagsMap attendu (minuscules, ex. powerfxv1)`);
+      if (section === FLAGS && !/^[a-z0-9]+$/.test(name)) fail(tr`Flags.${name} : nom de clé de AppPreviewFlagsMap attendu (minuscules, ex. powerfxv1)`);
       const setting = section === FLAGS ? flag(name) : CATALOG[section][name];
-      if (!setting) fail(`réglage inconnu '${section}.${name}' (voir reference/app-settings.md)`);
+      if (!setting) fail(tr`réglage inconnu '${section}.${name}' (voir reference/app-settings.md)`);
       checkValue(`${section}.${name}`, setting, value, fail);
       // Power Fx 1.0 : non proposé par Studio, et une app poussée avec l'indicateur ne s'ouvre plus dans Studio (relevé le 28/10/2026)
-      if (section === FLAGS && name === 'powerfxv1' && value === true) fail('Flags.powerfxv1 : true refusé (Studio ne propose pas Power Fx 1.0, et une app poussée avec cet indicateur ne s’ouvre plus)');
+      if (section === FLAGS && name === 'powerfxv1' && value === true) fail(tr`Flags.powerfxv1 : true refusé (Studio ne propose pas Power Fx 1.0, et une app poussée avec cet indicateur ne s’ouvre plus)`);
       result.push({ section, name, value, setting });
     }
   }
@@ -138,8 +139,8 @@ function checkValue(path, setting, value, fail) {
     enum: setting.values?.includes(value),
   }[setting.type];
   if (ok) return;
-  const expected = { boolean: 'true ou false', string: 'un texte', integer: `un entier de 1 à ${MAX_ROWS}`, enum: setting.values?.join(' ou ') }[setting.type];
-  fail(`${path} : ${JSON.stringify(value)}, attendu ${expected}`);
+  const expected = { boolean: tr`true ou false`, string: tr`un texte`, integer: tr`un entier de 1 à ${MAX_ROWS}`, enum: setting.values?.join(' ou ') }[setting.type];
+  fail(tr`${path} : ${JSON.stringify(value)}, attendu ${expected}`);
 }
 
 export function readProperties(msapr) {
@@ -164,7 +165,7 @@ export function dependencyErrors(properties) {
   const on = (name) => CATALOG.Updates[name].get(properties) !== false;
   if (on('NewAnalysisEngine')) return [];
   return ['ModernControls', 'UserDefinedTypes'].filter(on)
-    .map((name) => `Updates.NewAnalysisEngine à false exige Updates.${name} à false (Studio refuse sinon)`);
+    .map((name) => tr`Updates.NewAnalysisEngine à false exige Updates.${name} à false (Studio refuse sinon)`);
 }
 
 // Écrit les réglages déclarés dans le .msapr ; renvoie les changements (vide : fichier non réécrit).

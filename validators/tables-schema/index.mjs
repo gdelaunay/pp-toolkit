@@ -1,5 +1,6 @@
 // Specs de tables Dataverse (tables/*.yaml) : syntaxe YAML, schéma tables.schema.yaml, puis cohérence entre éléments
 import { checkYaml, lineOf, schemaOf } from '../../core/yaml-schema.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 const key = (name) => name.toLowerCase();
 
@@ -16,39 +17,39 @@ function checkModel(files) {
       diagnostics.push({ file, line: lineOf(doc, lineCounter, path), severity, rule: 'model', message });
 
     data.GlobalOptionSets?.forEach((set, i) => {
-      if (optionSets.has(key(set.Name))) report(`/GlobalOptionSets/${i}/Name`, `Choix global '${set.Name}' déjà défini`);
+      if (optionSets.has(key(set.Name))) report(`/GlobalOptionSets/${i}/Name`, tr`Choix global '${set.Name}' déjà défini`);
       optionSets.set(key(set.Name), set);
       checkOptions(set.Options, `/GlobalOptionSets/${i}/Options`, report);
     });
 
     data.Tables?.forEach((table, t) => {
       const name = table.SchemaName ?? table.LogicalName;
-      if (tables.has(key(name))) report(`/Tables/${t}`, `Table '${name}' déjà définie`);
+      if (tables.has(key(name))) report(`/Tables/${t}`, tr`Table '${name}' déjà définie`);
       tables.set(key(name), { table, path: `/Tables/${t}`, report });
 
       const columns = new Set();
       if (table.PrimaryName) columns.add(key(table.PrimaryName.SchemaName));
       table.Attributes?.forEach((attr, a) => {
         const path = `/Tables/${t}/Attributes/${a}`;
-        if (columns.has(key(attr.SchemaName))) report(`${path}/SchemaName`, `Colonne '${attr.SchemaName}' déjà définie dans '${name}'`);
+        if (columns.has(key(attr.SchemaName))) report(`${path}/SchemaName`, tr`Colonne '${attr.SchemaName}' déjà définie dans '${name}'`);
         columns.add(key(attr.SchemaName));
         if (attr.MinValue !== undefined && attr.MaxValue !== undefined && attr.MinValue > attr.MaxValue) {
-          report(path, 'MinValue supérieur à MaxValue');
+          report(path, tr`MinValue supérieur à MaxValue`);
         }
         if (attr.DateTimeBehavior === 'DateOnly' && attr.Format !== 'DateOnly') {
-          report(`${path}/DateTimeBehavior`, 'DateTimeBehavior DateOnly impose Format: DateOnly');
+          report(`${path}/DateTimeBehavior`, tr`DateTimeBehavior DateOnly impose Format: DateOnly`);
         }
         if (attr.Options) checkOptions(attr.Options, `${path}/Options`, report);
       });
 
       table.ManyToMany?.forEach((rel, i) => {
         const id = key(rel.SchemaName ?? `${name}_${rel.Target}`);
-        if (relations.has(id)) report(`/Tables/${t}/ManyToMany/${i}`, `Relation N:N '${rel.SchemaName ?? `${name} ↔ ${rel.Target}`}' déjà définie`);
+        if (relations.has(id)) report(`/Tables/${t}/ManyToMany/${i}`, tr`Relation N:N '${rel.SchemaName ?? `${name} ↔ ${rel.Target}`}' déjà définie`);
         relations.add(id);
       });
 
       table.Keys?.forEach((k, i) => k.KeyAttributes.forEach((col, c) => {
-        if (!columns.has(key(col))) report(`/Tables/${t}/Keys/${i}/KeyAttributes/${c}`, `Colonne '${col}' absente du YAML de '${name}' (doit exister dans l'environnement)`, 'warning');
+        if (!columns.has(key(col))) report(`/Tables/${t}/Keys/${i}/KeyAttributes/${c}`, tr`Colonne '${col}' absente du YAML de '${name}' (doit exister dans l'environnement)`, 'warning');
       }));
     });
   }
@@ -57,7 +58,7 @@ function checkModel(files) {
   for (const { table, path, report } of tables.values()) {
     table.Attributes?.forEach((attr, a) => {
       if (attr.GlobalOptionSet && !optionSets.has(key(attr.GlobalOptionSet))) {
-        report(`${path}/Attributes/${a}/GlobalOptionSet`, `Choix global '${attr.GlobalOptionSet}' absent du YAML (doit exister dans l'environnement)`, 'warning');
+        report(`${path}/Attributes/${a}/GlobalOptionSet`, tr`Choix global '${attr.GlobalOptionSet}' absent du YAML (doit exister dans l'environnement)`, 'warning');
       }
     });
   }
@@ -69,10 +70,10 @@ function checkOptions(options, path, report) {
   const values = new Set();
   options.forEach((option, i) => {
     const { Label, Value } = typeof option === 'string' ? { Label: option } : option;
-    if (labels.has(key(Label))) report(`${path}/${i}`, `Option '${Label}' en double`);
+    if (labels.has(key(Label))) report(`${path}/${i}`, tr`Option '${Label}' en double`);
     labels.add(key(Label));
     if (Value !== undefined) {
-      if (values.has(Value)) report(`${path}/${i}/Value`, `Valeur ${Value} en double`);
+      if (values.has(Value)) report(`${path}/${i}/Value`, tr`Valeur ${Value} en double`);
       values.add(Value);
     }
   });
@@ -80,7 +81,7 @@ function checkOptions(options, path, report) {
 
 export default {
   id: 'tables-schema',
-  description: 'Specs de tables Dataverse : syntaxe YAML, schéma tables.schema.yaml, cohérence',
+  description: tr`Specs de tables Dataverse : syntaxe YAML, schéma tables.schema.yaml, cohérence`,
   match: (file) => /[\\/]tables[\\/][^\\/]+\.ya?ml$/.test(file),
   run(files) {
     const results = files.map((file) => ({ file, ...checkYaml(file, schemaOf('tables')) }));

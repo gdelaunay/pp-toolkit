@@ -7,6 +7,7 @@ import { parseCsv } from './csv.mjs';
 import { readYaml } from './fs.mjs';
 import { naming, quote } from './tables.mjs';
 import { parallel } from './parallel.mjs';
+import { tr } from './i18n.mjs';
 
 const CRM = 'Microsoft.Dynamics.CRM.';
 export const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -139,18 +140,18 @@ function optionValue(column, raw) {
   if (typeof raw === 'number' || /^-?\d+$/.test(String(raw).trim())) {
     const value = Number(raw);
     if (column.options.some((o) => o.value === value)) return value;
-    throw new Error(`valeur ${value} absente des options de ${column.logicalName}`);
+    throw new Error(tr`valeur ${value} absente des options de ${column.logicalName}`);
   }
   const text = String(raw).trim().toLowerCase();
   const option = column.options.find((o) => o.labels.some((l) => l.text?.toLowerCase() === text));
-  if (!option) throw new Error(`option '${raw}' inconnue (${column.options.map((o) => o.labels[0]?.text).join(', ')})`);
+  if (!option) throw new Error(tr`option '${raw}' inconnue (${column.options.map((o) => o.labels[0]?.text).join(', ')})`);
   return option.value;
 }
 
 function number(raw, integer) {
   // Virgule décimale d'un CSV écrit par Excel en français
   const value = typeof raw === 'number' ? raw : Number(String(raw).trim().replace(/^(-?\d+),(\d+)$/, '$1.$2'));
-  if (Number.isNaN(value) || (integer && !Number.isInteger(value))) throw new Error(`nombre${integer ? ' entier' : ''} attendu : '${raw}'`);
+  if (Number.isNaN(value) || (integer && !Number.isInteger(value))) throw new Error(tr`nombre${integer ? tr` entier` : ''} attendu : '${raw}'`);
   return value;
 }
 
@@ -159,12 +160,12 @@ function number(raw, integer) {
 function dateValue(column, raw) {
   const text = String(raw).trim().replace(/^(\d{4}-\d{2}-\d{2}) (\d)/, '$1T$2').replace(/(\.\d{3})\d+/, '$1');
   if (column.dateOnly) {
-    if (!/^\d{4}-\d{2}-\d{2}/.test(text)) throw new Error(`date AAAA-MM-JJ attendue : '${raw}'`);
+    if (!/^\d{4}-\d{2}-\d{2}/.test(text)) throw new Error(tr`date AAAA-MM-JJ attendue : '${raw}'`);
     return text.slice(0, 10);
   }
   const zoned = /^\d{4}-\d{2}-\d{2}$/.test(text) ? `${text}T00:00:00Z` : /(Z|[+-]\d{2}:?\d{2})$/.test(text) ? text : `${text}Z`;
   const date = new Date(zoned);
-  if (!/^\d{4}-\d{2}-\d{2}/.test(text) || Number.isNaN(date.getTime())) throw new Error(`date ISO attendue : '${raw}'`);
+  if (!/^\d{4}-\d{2}-\d{2}/.test(text) || Number.isNaN(date.getTime())) throw new Error(tr`date ISO attendue : '${raw}'`);
   return date.toISOString().replace('.000Z', 'Z');
 }
 
@@ -188,9 +189,9 @@ export function apiValue(column, raw) {
       return list.map((v) => optionValue(column, v)).sort((a, b) => a - b).join(',');
     }
     case 'Uniqueidentifier':
-      if (!GUID.test(String(raw))) throw new Error(`GUID attendu : '${raw}'`);
+      if (!GUID.test(String(raw))) throw new Error(tr`GUID attendu : '${raw}'`);
       return String(raw).toLowerCase();
-    default: throw new Error(`type ${column.type} non géré`);
+    default: throw new Error(tr`type ${column.type} non géré`);
   }
 }
 
@@ -247,7 +248,7 @@ async function resolveFiles(files, tables, ctx, report) {
   for (const data of files) {
     const table = await tables.find(data.table);
     if (!table) {
-      report.error(data.file, `table '${data.table}' introuvable dans l'environnement`);
+      report.error(data.file, tr`table '${data.table}' introuvable dans l'environnement`);
       continue;
     }
 
@@ -259,13 +260,13 @@ async function resolveFiles(files, tables, ctx, report) {
         const unsupported = column && (column.polymorphic || column.generated || !SUPPORTED.has(column.type));
         if (column && column.logicalName !== table.primaryId && (unsupported || (!column.create && !column.update))) ignored.add(name);
       }
-      if (ignored.size) report.warning(data.file, `colonnes non modifiables ou non gérées ignorées : ${[...ignored].join(', ')}`);
+      if (ignored.size) report.warning(data.file, tr`colonnes non modifiables ou non gérées ignorées : ${[...ignored].join(', ')}`);
     }
 
     const keyNames = data.key ?? defaultKey(table);
     const key = keyNames.map((name) => findColumn(table, name, ctx));
     if (key.some((c) => !c)) {
-      report.error(data.file, `Key : colonne inconnue (${keyNames.filter((_, i) => !key[i]).join(', ')})`);
+      report.error(data.file, tr`Key : colonne inconnue (${keyNames.filter((_, i) => !key[i]).join(', ')})`);
       continue;
     }
     const unit = { file: data.file, format: data.format, meta: table, key, records: [] };
@@ -273,29 +274,29 @@ async function resolveFiles(files, tables, ctx, report) {
     data.records.forEach((record, index) => {
       const keyRaw = key.map((c) => Object.entries(record.values).find(([n]) => findColumn(table, n, ctx) === c)?.[1]).filter((v) => v !== undefined && v !== null);
       const label = record.id ?? (keyRaw.length ? keyRaw.map((v) => (typeof v === 'object' ? Object.values(v).join(' / ') : v)).join(' / ') : `#${index + 1}`);
-      const where = data.format === 'csv' ? `ligne ${record.line}` : `enregistrement ${label}`;
+      const where = data.format === 'csv' ? tr`ligne ${record.line}` : tr`enregistrement ${label}`;
       const fail = (message) => report.error(data.file, `${where} : ${message}`);
       const resolved = { label, id: record.id?.toLowerCase(), values: new Map(), lookups: new Map(), manyToMany: record.manyToMany };
-      if (record.id !== undefined && !GUID.test(record.id)) fail('Id : GUID attendu');
+      if (record.id !== undefined && !GUID.test(record.id)) fail(tr`Id : GUID attendu`);
 
       for (const [name, raw] of Object.entries(record.values)) {
         if (ignored.has(name)) continue;
         const column = findColumn(table, name, ctx);
         if (!column) {
-          fail(`colonne '${name}' inconnue dans ${table.logicalName}`);
+          fail(tr`colonne '${name}' inconnue dans ${table.logicalName}`);
           continue;
         }
         if (column.logicalName === table.primaryId) {
-          if (raw === null || !GUID.test(String(raw))) fail(`${name} : GUID attendu`);
+          if (raw === null || !GUID.test(String(raw))) fail(tr`${name} : GUID attendu`);
           else resolved.id = String(raw).toLowerCase();
           continue;
         }
         if (column.polymorphic || column.generated || !SUPPORTED.has(column.type)) {
-          fail(`colonne '${name}' : type ${column.polymorphic ? 'lookup polymorphe' : column.type} non géré`);
+          fail(tr`colonne '${name}' : type ${column.polymorphic ? tr`lookup polymorphe` : column.type} non géré`);
           continue;
         }
         if (!column.create && !column.update) {
-          fail(`colonne '${name}' non modifiable (système, formule ou calculée)`);
+          fail(tr`colonne '${name}' non modifiable (système, formule ou calculée)`);
           continue;
         }
         if (column.type === 'Lookup') {
@@ -310,7 +311,7 @@ async function resolveFiles(files, tables, ctx, report) {
       }
       if (!resolved.id) {
         const missing = key.filter((c) => !resolved.values.has(c) && !resolved.lookups.has(c));
-        if (missing.length) fail(`colonne de clé absente : ${missing.map((c) => c.logicalName).join(', ')}`);
+        if (missing.length) fail(tr`colonne de clé absente : ${missing.map((c) => c.logicalName).join(', ')}`);
       }
       unit.records.push(resolved);
     });
@@ -326,8 +327,8 @@ async function lookupRef(target, raw, ctx) {
     const columns = new Map();
     for (const [name, value] of Object.entries(raw)) {
       const column = findColumn(target, name, ctx);
-      if (!column) throw new Error(`colonne '${name}' inconnue dans ${target.logicalName}`);
-      if (column.type === 'Lookup') throw new Error(`colonne '${name}' : une cible ne se désigne pas par un lookup`);
+      if (!column) throw new Error(tr`colonne '${name}' inconnue dans ${target.logicalName}`);
+      if (column.type === 'Lookup') throw new Error(tr`colonne '${name}' : une cible ne se désigne pas par un lookup`);
       columns.set(column, apiValue(column, value));
     }
     return { target, columns };
@@ -346,17 +347,17 @@ export async function resolveRef(ref, units, queries, dv) {
   const matches = (r) => [...ref.columns].every(([c, v]) => r.values.has(c) && keyText(r.values.get(c)) === keyText(v));
   const found = units.filter((u) => u.meta.logicalName === ref.target.logicalName).flatMap((u) => u.records).filter(matches);
   const candidates = found.filter((r, i) => !r.current || found.findIndex((o) => o.current && o.id === r.id) === i);
-  if (candidates.length > 1) throw new Error(`plusieurs enregistrements ${ref.target.logicalName} '${refText(ref)}' dans les fichiers`);
+  if (candidates.length > 1) throw new Error(tr`plusieurs enregistrements ${ref.target.logicalName} '${refText(ref)}' dans les fichiers`);
   if (candidates.length === 1) {
-    if (!candidates[0].located) throw new Error(`${ref.target.logicalName} '${refText(ref)}' : sa clé contient un lookup, le désigner par son Id`);
+    if (!candidates[0].located) throw new Error(tr`${ref.target.logicalName} '${refText(ref)}' : sa clé contient un lookup, le désigner par son Id`);
     return candidates[0].id;
   }
   const filter = [...ref.columns].map(([c, v]) => `${readName(c)} eq ${literal(c, v)}`).join(' and ');
   const id = `${ref.target.logicalName}|${filter}`;
   if (!queries.has(id)) queries.set(id, dv.getAll(`${ref.target.entitySet}?$select=${ref.target.primaryId}&$filter=${encodeURIComponent(filter)}&$top=2`));
   const rows = await queries.get(id);
-  if (!rows.length) throw new Error(`${ref.target.logicalName} '${refText(ref)}' introuvable`);
-  if (rows.length > 1) throw new Error(`plusieurs ${ref.target.logicalName} '${refText(ref)}' : donner une clé`);
+  if (!rows.length) throw new Error(tr`${ref.target.logicalName} '${refText(ref)}' introuvable`);
+  if (rows.length > 1) throw new Error(tr`plusieurs ${ref.target.logicalName} '${refText(ref)}' : donner une clé`);
   return rows[0][ref.target.primaryId];
 }
 
@@ -368,7 +369,7 @@ export async function resolveLookup(unit, record, column, { tables, ctx, report,
   } catch (e) {
     // Échec marqué : pas de nouvelle tentative (ni d'erreur en double), colonne laissée de côté
     record.lookupIds.set(column, undefined);
-    report.error(unit.file, `enregistrement ${record.label} : ${column.logicalName} : ${e.message}`);
+    report.error(unit.file, tr`enregistrement ${record.label} : ${column.logicalName} : ${e.message}`);
   }
 }
 
@@ -407,14 +408,14 @@ export async function plan(dv, files, ctx, { destructive = false } = {}) {
     for (const record of byId) record.current = rows.find((row) => row[meta.primaryId] === record.id);
     for (const record of byKey) {
       const found = rows.filter((row) => key.every((c) => keyText(row[readName(c)]) === keyText(keyValue(record, c))));
-      if (found.length > 1) report.error(unit.file, `enregistrement ${record.label} : ${found.length} enregistrements ont cette clé dans l'environnement (donner une clé unique)`);
+      if (found.length > 1) report.error(unit.file, tr`enregistrement ${record.label} : ${found.length} enregistrements ont cette clé dans l'environnement (donner une clé unique)`);
       record.current = found[0];
     }
     // Nouvel enregistrement : GUID fixé dès le plan, pour que les lookups vers lui soient connus
     const seen = new Map();
     for (const record of unit.records) {
       const identity = record.id ?? (key.every((c) => keyValue(record, c) !== undefined) ? key.map((c) => keyText(keyValue(record, c))).join('|') : undefined);
-      if (identity !== undefined && seen.has(identity)) report.error(unit.file, `enregistrement ${record.label} en double (même clé que ${seen.get(identity)})`);
+      if (identity !== undefined && seen.has(identity)) report.error(unit.file, tr`enregistrement ${record.label} en double (même clé que ${seen.get(identity)})`);
       seen.set(identity, record.label);
       record.id = record.current?.[meta.primaryId] ?? record.id ?? randomUUID();
       record.located = true;
@@ -445,7 +446,7 @@ export async function plan(dv, files, ctx, { destructive = false } = {}) {
           // Mode destructif : associations de la relation absentes du fichier retirées
           if (destructive) for (const [id, name] of existing) if (!wanted.has(id)) record.dissociations.push({ relation, id, name: name ?? id });
         } catch (e) {
-          report.error(unit.file, `enregistrement ${record.label} : ManyToMany ${name} : ${e.message}`);
+          report.error(unit.file, tr`enregistrement ${record.label} : ManyToMany ${name} : ${e.message}`);
         }
       }
     }
@@ -481,7 +482,7 @@ export async function plan(dv, files, ctx, { destructive = false } = {}) {
             skipped.add(column.logicalName);
             continue;
           }
-          report.error(unit.file, `enregistrement ${record.label} : colonne ${column.logicalName} non modifiable à la ${creating ? 'création' : 'mise à jour'}`);
+          report.error(unit.file, tr`enregistrement ${record.label} : colonne ${column.logicalName} non modifiable à la ${creating ? tr`création` : tr`mise à jour`}`);
           continue;
         }
         body[column.logicalName] = value;
@@ -547,7 +548,7 @@ export async function plan(dv, files, ctx, { destructive = false } = {}) {
         });
       }
     }
-    if (skipped.size) report.warning(unit.file, `colonnes ignorées à la création (non modifiables à ce moment) : ${[...skipped].join(', ')}`);
+    if (skipped.size) report.warning(unit.file, tr`colonnes ignorées à la création (non modifiables à ce moment) : ${[...skipped].join(', ')}`);
     summary.push({ file: unit.file, table: meta.logicalName, lines, unchanged });
   }
 
@@ -564,10 +565,10 @@ async function findManyToMany(table, name, tables, ctx) {
   let relation = table.manyToMany.find((r) => names.has(r.SchemaName.toLowerCase()));
   if (!relation) {
     const target = await tables.find(name);
-    if (!target) throw new Error(`ni relation N:N ni table '${name}'`);
+    if (!target) throw new Error(tr`ni relation N:N ni table '${name}'`);
     const list = table.manyToMany.filter((r) => [r.Entity1LogicalName, r.Entity2LogicalName].includes(target.logicalName));
-    if (!list.length) throw new Error(`aucune relation N:N entre ${table.logicalName} et ${target.logicalName}`);
-    if (list.length > 1) throw new Error(`plusieurs relations N:N vers ${target.logicalName} (${list.map((r) => r.SchemaName).join(', ')}) : donner son SchemaName`);
+    if (!list.length) throw new Error(tr`aucune relation N:N entre ${table.logicalName} et ${target.logicalName}`);
+    if (list.length > 1) throw new Error(tr`plusieurs relations N:N vers ${target.logicalName} (${list.map((r) => r.SchemaName).join(', ')}) : donner son SchemaName`);
     relation = list[0];
   }
   const first = relation.Entity1LogicalName === table.logicalName;

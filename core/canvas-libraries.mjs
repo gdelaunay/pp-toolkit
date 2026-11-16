@@ -8,6 +8,7 @@ import { msaprOf } from './canvas-datasources.mjs';
 import { solutionSrc } from './solution.mjs';
 import { ZipArchive } from './zip.mjs';
 import { stripBom } from './fs.mjs';
+import { tr } from './i18n.mjs';
 
 const jsonOf = (archive, entry) => JSON.parse(stripBom(archive.read(entry).toString('utf8')));
 const writeOf = (archive, entry, value) => archive.write(entry, Buffer.from(JSON.stringify(value, null, 2)));
@@ -105,12 +106,12 @@ export function updateApp(project, appDir) {
 
   for (const { library, dir, dep, version, name, source } of late) {
     if (!source) {
-      changes.push(`! ${library} : composant ${dep.OriginalComponentDefinitionTemplateId} retiré de la bibliothèque, copie de l'app gardée`);
+      changes.push(tr`! ${library} : composant ${dep.OriginalComponentDefinitionTemplateId} retiré de la bibliothèque, copie de l'app gardée`);
       continue;
     }
     const target = appComponents.find((c) => c.data.TopParent.Name === name && c.data.TopParent.Template.SourceLibraryLogicalName === library);
     if (!target) {
-      changes.push(`! ${library} : ${name} introuvable dans l'app, à réimporter dans Studio`);
+      changes.push(tr`! ${library} : ${name} introuvable dans l'app, à réimporter dans Studio`);
       continue;
     }
     const old = target.data.TopParent;
@@ -153,7 +154,7 @@ export function updateApp(project, appDir) {
     const libMeta = jsonOf(libArchive, 'ComponentsMetadata.json').Components.find((m) => m.Name === name);
     metadata.Components = metadata.Components.map((m) => m.TemplateName === old.Template.Name ? { ...libMeta, TemplateName: m.TemplateName } : m);
     for (const d of deps) if (d === dep || d.OriginalComponentDefinitionTemplateId === dep.OriginalComponentDefinitionTemplateId) d.LibraryVersion = version;
-    changes.push(`~ ${name} (${library}) : définition publiée recopiée`);
+    changes.push(tr`~ ${name} (${library}) : définition publiée recopiée`);
   }
 
   writeOf(archive, 'References/Templates.json', templates);

@@ -7,6 +7,7 @@ import { parseJson, pointer } from '../../core/json-pos.mjs';
 import { ExpressionError, functionCalls, parseTemplate } from '../../core/wdl/expression.mjs';
 import { readSpec } from '../../core/connections.mjs';
 import { readConnector, readConnectorList } from '../../core/flows-connectors.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 const ref = join(import.meta.dirname, '../../reference/flows');
 let reference;
@@ -58,7 +59,7 @@ function collect(map, path, ancestors, { actions, report }) {
   const siblings = Object.keys(map);
   for (const [name, action] of Object.entries(map)) {
     const actionPath = pointer(path, name);
-    if (actions.has(name)) report(actionPath, 'error', 'graph', `action '${name}' en double (les noms sont uniques dans tout le flow)`);
+    if (actions.has(name)) report(actionPath, 'error', 'graph', tr`action '${name}' en double (les noms sont uniques dans tout le flow)`);
     actions.set(name, { name, action, path: actionPath, siblings, ancestors });
     for (const [rel] of containers(action)) collect(rel.reduce((o, k) => o?.[k], action), rel.reduce(pointer, actionPath), [name, ...ancestors], { actions, report });
   }
@@ -81,12 +82,12 @@ function checkFile(file, ctx) {
 
   const definition = flow?.properties?.definition;
   if (!definition || typeof definition !== 'object') {
-    report('', 'error', 'structure', 'properties.definition absent');
+    report('', 'error', 'structure', tr`properties.definition absent`);
     return diagnostics;
   }
   const defPath = '/properties/definition';
   const triggers = Object.entries(definition.triggers ?? {});
-  if (triggers.length !== 1) report(pointer(defPath, 'triggers'), 'error', 'structure', `un flow a exactement un déclencheur (${triggers.length} trouvé(s))`);
+  if (triggers.length !== 1) report(pointer(defPath, 'triggers'), 'error', 'structure', tr`un flow a exactement un déclencheur (${triggers.length} trouvé(s))`);
 
   // Inventaire des actions : nom → { action, path, siblings, ancestors (conteneurs englobants, du plus proche au plus lointain) }
   const actions = new Map();
@@ -100,29 +101,29 @@ function checkFile(file, ctx) {
     const target = spec.inputsLocation.reduce((o, k) => o?.[k], node);
     const targetPath = spec.inputsLocation.reduce(pointer, path);
     if (target === undefined) {
-      if (!spec.inputsOptional && spec.inputs.required?.length) report(path, 'error', 'inputs', `${key} : '${spec.inputsLocation.join('.')}' absent`);
+      if (!spec.inputsOptional && spec.inputs.required?.length) report(path, 'error', 'inputs', tr`${key} : '${spec.inputsLocation.join('.')}' absent`);
       return;
     }
     if (isExpression(target) || typeof target !== 'object') return;
     // Certains manifestes ont required: true (entrée obligatoire) au lieu d'une liste de champs
     for (const name of Array.isArray(spec.inputs.required) ? spec.inputs.required : []) {
-      if (target[name] === undefined) report(targetPath, 'error', 'inputs', `${key} : entrée obligatoire '${name}' absente`);
+      if (target[name] === undefined) report(targetPath, 'error', 'inputs', tr`${key} : entrée obligatoire '${name}' absente`);
     }
     for (const [name, s] of Object.entries(spec.inputs.properties ?? {})) {
       const v = target[name];
       if (v === undefined || isExpression(v) || !s.type) continue;
       const t = jsonType(v);
-      if (t !== s.type && !(s.type === 'number' && t === 'integer')) report(pointer(targetPath, name), 'error', 'inputs', `${key} : '${name}' doit être de type ${s.type} (${t} trouvé)`);
-      else if (s.enum && !s.enum.includes(v)) report(pointer(targetPath, name), 'error', 'inputs', `${key} : '${name}' vaut ${JSON.stringify(v)}, attendu : ${s.enum.join(', ')}`);
+      if (t !== s.type && !(s.type === 'number' && t === 'integer')) report(pointer(targetPath, name), 'error', 'inputs', tr`${key} : '${name}' doit être de type ${s.type} (${t} trouvé)`);
+      else if (s.enum && !s.enum.includes(v)) report(pointer(targetPath, name), 'error', 'inputs', tr`${key} : '${name}' vaut ${JSON.stringify(v)}, attendu : ${s.enum.join(', ')}`);
     }
   };
   const checkType = (node, path, triggerKind) => {
-    if (!node?.type) return report(path, 'error', 'structure', `'type' absent`);
+    if (!node?.type) return report(path, 'error', 'structure', tr`'type' absent`);
     const key = builtinKey(node);
-    if (!key && !connectorTypes.has(node.type) && !otherTypes.has(node.type)) report(pointer(path, 'type'), 'error', 'structure', `type ${triggerKind} inconnu '${node.type}${node.kind ? `/${node.kind}` : ''}'`);
+    if (!key && !connectorTypes.has(node.type) && !otherTypes.has(node.type)) report(pointer(path, 'type'), 'error', 'structure', tr`type ${triggerKind} inconnu '${node.type}${node.kind ? `/${node.kind}` : ''}'`);
     else if (key) checkInputs(node, path, key);
   };
-  for (const [name, trigger] of triggers) checkType(trigger, pointer(pointer(defPath, 'triggers'), name), 'de déclencheur');
+  for (const [name, trigger] of triggers) checkType(trigger, pointer(pointer(defPath, 'triggers'), name), tr`de déclencheur`);
 
   for (const a of actions.values()) {
     checkType(a.action, a.path, 'd\'action');
@@ -131,8 +132,8 @@ function checkFile(file, ctx) {
       const seen = new Set();
       for (const [name, c] of Object.entries(a.action.cases ?? {})) {
         const p = pointer(pointer(pointer(a.path, 'cases'), name), 'case');
-        if (!['string', 'number'].includes(typeof c?.case)) report(p, 'error', 'structure', `Switch : 'case' de '${name}' doit être une chaîne ou un nombre (${JSON.stringify(c?.case)} trouvé)`);
-        else if (seen.has(c.case)) report(p, 'error', 'structure', `Switch : valeur ${JSON.stringify(c.case)} en double`);
+        if (!['string', 'number'].includes(typeof c?.case)) report(p, 'error', 'structure', tr`Switch : 'case' de '${name}' doit être une chaîne ou un nombre (${JSON.stringify(c?.case)} trouvé)`);
+        else if (seen.has(c.case)) report(p, 'error', 'structure', tr`Switch : valeur ${JSON.stringify(c.case)} en double`);
         seen.add(c?.case);
       }
     }
@@ -140,9 +141,9 @@ function checkFile(file, ctx) {
     for (const [prev, st] of Object.entries(runAfter)) {
       const p = pointer(pointer(a.path, 'runAfter'), prev);
       if (!a.siblings.includes(prev)) {
-        report(p, 'error', 'graph', actions.has(prev) ? `runAfter : '${prev}' n'est pas au même niveau que '${a.name}'` : `runAfter : action '${prev}' inconnue`);
+        report(p, 'error', 'graph', actions.has(prev) ? tr`runAfter : '${prev}' n'est pas au même niveau que '${a.name}'` : tr`runAfter : action '${prev}' inconnue`);
       }
-      for (const s of Array.isArray(st) ? st : []) if (!statuses.has(String(s).toLowerCase())) report(p, 'error', 'graph', `runAfter : statut '${s}' invalide (Succeeded, Failed, Skipped, TimedOut)`);
+      for (const s of Array.isArray(st) ? st : []) if (!statuses.has(String(s).toLowerCase())) report(p, 'error', 'graph', tr`runAfter : statut '${s}' invalide (Succeeded, Failed, Skipped, TimedOut)`);
     }
   }
 
@@ -158,7 +159,7 @@ function checkFile(file, ctx) {
     for (const prev of Object.keys(a.action.runAfter ?? {})) {
       if (!a.siblings.includes(prev)) continue;
       if (visiting.has(prev)) {
-        report(pointer(a.path, 'runAfter'), 'error', 'graph', `cycle runAfter entre '${name}' et '${prev}'`);
+        report(pointer(a.path, 'runAfter'), 'error', 'graph', tr`cycle runAfter entre '${name}' et '${prev}'`);
         continue;
       }
       set.add(prev);
@@ -188,7 +189,7 @@ function checkFile(file, ctx) {
   const variables = new Set();
   for (const a of actions.values()) {
     if (a.action.type !== 'InitializeVariable') continue;
-    if (a.ancestors.length) report(a.path, 'error', 'variables', `'${a.name}' : une variable s'initialise au niveau racine, pas dans '${a.ancestors[0]}'`);
+    if (a.ancestors.length) report(a.path, 'error', 'variables', tr`'${a.name}' : une variable s'initialise au niveau racine, pas dans '${a.ancestors[0]}'`);
     for (const v of a.action.inputs?.variables ?? []) if (v?.name) variables.add(v.name.toLowerCase());
   }
   const parameters = new Set(['$connections', '$authentication', ...Object.keys(definition.parameters ?? {})].map((p) => p.toLowerCase()));
@@ -209,7 +210,7 @@ function checkFile(file, ctx) {
   function checkCall(call, path, owner) {
     const offset = call.start;
     const f = functions.get(call.name.toLowerCase());
-    if (!f) return report(path, 'error', 'expression', `fonction inconnue '${call.name}'`, offset);
+    if (!f) return report(path, 'error', 'expression', tr`fonction inconnue '${call.name}'`, offset);
     const n = call.args.length;
     const fits = f.signatures.some(({ params }) => {
       const min = params.filter((p) => !p.optional && !p.variadic).length;
@@ -217,29 +218,29 @@ function checkFile(file, ctx) {
     });
     if (!fits) {
       const arities = f.signatures.map(({ params }) => params.map((p) => p.name + (p.optional ? '?' : '') + (p.variadic ? '…' : '')).join(', '));
-      report(path, 'error', 'expression', `${f.name} : ${n} argument(s), attendu ${arities.map((s) => `(${s})`).join(' ou ')}`, offset);
+      report(path, 'error', 'expression', tr`${f.name} : ${n} argument(s), attendu ${arities.map((s) => `(${s})`).join(' ou ')}`, offset);
     }
     const arg = call.args[0]?.type === 'string' ? call.args[0].value : null;
     if (arg === null) return;
     const name = f.name;
     if (['actions', 'body', 'outputs', 'result'].includes(name)) {
-      if (!actions.has(arg)) return report(path, 'error', 'reference', `${name}('${arg}') : action inconnue`, offset);
-      if (!owner) return report(path, 'error', 'reference', `${name}('${arg}') : le déclencheur ne peut pas référencer une action`, offset);
+      if (!actions.has(arg)) return report(path, 'error', 'reference', tr`${name}('${arg}') : action inconnue`, offset);
+      if (!owner) return report(path, 'error', 'reference', tr`${name}('${arg}') : le déclencheur ne peut pas référencer une action`, offset);
       const ok = visibleFrom(owner).has(arg) || (owner.action.type === 'Until' && descendants(owner.name).includes(arg));
-      if (!ok) report(path, 'error', 'reference', `${name}('${arg}') : '${arg}' n'a pas encore tourné quand '${owner.name}' s'exécute (runAfter)`, offset);
+      if (!ok) report(path, 'error', 'reference', tr`${name}('${arg}') : '${arg}' n'a pas encore tourné quand '${owner.name}' s'exécute (runAfter)`, offset);
       // body('X')?['champ'] : champ de la réponse de l'opération, si elle est connue et non dynamique
       const field = name === 'body' && call.dereferences[0]?.expression.type === 'string' ? call.dereferences[0].expression.value : null;
       const fields = field && operationOf(actions.get(arg).action)?.response;
-      if (fields && !fields.includes(field)) report(path, 'warning', 'reference', `body('${arg}')?['${field}'] : champ absent de la réponse${suggest(field, fields)}`, offset);
+      if (fields && !fields.includes(field)) report(path, 'warning', 'reference', tr`body('${arg}')?['${field}'] : champ absent de la réponse${suggest(field, fields)}`, offset);
     } else if (name === 'items' || name === 'iterationIndexes') {
       const loops = name === 'items' ? ['Foreach'] : ['Foreach', 'Until'];
       const target = actions.get(arg);
       const enclosing = owner && [owner.name, ...owner.ancestors].includes(arg);
-      if (!target || !loops.includes(target.action.type) || !enclosing) report(path, 'error', 'reference', `${name}('${arg}') : pas une boucle ${loops.join(' ou ')} englobante`, offset);
+      if (!target || !loops.includes(target.action.type) || !enclosing) report(path, 'error', 'reference', tr`${name}('${arg}') : pas une boucle ${loops.join(' ou ')} englobante`, offset);
     } else if (name === 'variables') {
-      if (!variables.has(arg.toLowerCase())) report(path, 'error', 'reference', `variables('${arg}') : variable non initialisée (InitializeVariable à la racine)`, offset);
+      if (!variables.has(arg.toLowerCase())) report(path, 'error', 'reference', tr`variables('${arg}') : variable non initialisée (InitializeVariable à la racine)`, offset);
     } else if (name === 'parameters') {
-      if (!parameters.has(arg.toLowerCase())) report(path, 'error', 'reference', `parameters('${arg}') : paramètre non déclaré dans definition.parameters`, offset);
+      if (!parameters.has(arg.toLowerCase())) report(path, 'error', 'reference', tr`parameters('${arg}') : paramètre non déclaré dans definition.parameters`, offset);
     }
   }
 
@@ -251,7 +252,7 @@ function checkFile(file, ctx) {
         ast = parseTemplate(node);
       } catch (e) {
         if (!(e instanceof ExpressionError)) throw e;
-        return report(path, 'error', 'expression', `expression invalide : ${e.message}`, e.index);
+        return report(path, 'error', 'expression', tr`expression invalide : ${e.message}`, e.index);
       }
       const owner = ownerOf(path);
       for (const call of functionCalls(ast)) checkCall(call, path, owner);
@@ -269,7 +270,7 @@ function checkFile(file, ctx) {
     const name = connectorTypes.has(node.type) ? node.inputs?.host?.connectionName : null;
     if (!name) continue;
     used.add(name);
-    if (!refs[name]) report(pointer(pointer(pointer(path, 'inputs'), 'host'), 'connectionName'), 'error', 'connections', `connectionName '${name}' absent de properties.connectionReferences`);
+    if (!refs[name]) report(pointer(pointer(pointer(path, 'inputs'), 'host'), 'connectionName'), 'error', 'connections', tr`connectionName '${name}' absent de properties.connectionReferences`);
   }
   // Opérations de connecteur, d'après reference/flows/connectors/<nom>.json
   for (const [node, path] of hosts) {
@@ -281,7 +282,7 @@ function checkFile(file, ctx) {
     // La liste de l'API omet quelques connecteurs masqués (shared_sendmail) : sans fiche, simple avertissement
     const list = readConnectorList();
     if (!connector && list && !list.some((c) => c.name === api)) {
-      report(pointer(hostPath, 'apiId'), 'warning', 'connector', `connecteur '${api}' absent de reference/flows/connectors.json${suggest(api, list.map((c) => c.name))}`);
+      report(pointer(hostPath, 'apiId'), 'warning', 'connector', tr`connecteur '${api}' absent de reference/flows/connectors.json${suggest(api, list.map((c) => c.name))}`);
       continue;
     }
     if (!connector) {
@@ -290,42 +291,42 @@ function checkFile(file, ctx) {
     }
     const op = connector.operations[host.operationId];
     if (!op) {
-      report(pointer(hostPath, 'operationId'), 'error', 'connector', `${api} : opération '${host.operationId}' inconnue${suggest(host.operationId, Object.keys(connector.operations))}`);
+      report(pointer(hostPath, 'operationId'), 'error', 'connector', tr`${api} : opération '${host.operationId}' inconnue${suggest(host.operationId, Object.keys(connector.operations))}`);
       continue;
     }
-    if (op.deprecated) report(pointer(hostPath, 'operationId'), 'warning', 'connector', `${api} : '${host.operationId}' est dépréciée`);
-    else if (op.visibility === 'internal') report(pointer(hostPath, 'operationId'), 'warning', 'connector', `${api} : '${host.operationId}' est interne`);
+    if (op.deprecated) report(pointer(hostPath, 'operationId'), 'warning', 'connector', tr`${api} : '${host.operationId}' est dépréciée`);
+    else if (op.visibility === 'internal') report(pointer(hostPath, 'operationId'), 'warning', 'connector', tr`${api} : '${host.operationId}' est interne`);
     const params = node.inputs?.parameters ?? {};
     const paramsPath = pointer(pointer(path, 'inputs'), 'parameters');
     for (const [name, p] of Object.entries(op.params)) {
       // Objet dynamique (item) : fourni champ par champ (item/pptst_titre)
-      if (p.required && params[name] === undefined && !Object.keys(params).some((k) => k.startsWith(`${name}/`))) report(paramsPath, 'error', 'connector', `${api}/${host.operationId} : paramètre obligatoire '${name}' absent`);
+      if (p.required && params[name] === undefined && !Object.keys(params).some((k) => k.startsWith(`${name}/`))) report(paramsPath, 'error', 'connector', tr`${api}/${host.operationId} : paramètre obligatoire '${name}' absent`);
     }
     const dynamic = op.dynamic ?? [];
     for (const name of Object.keys(params)) {
       if (op.params[name] || dynamic.some((d) => name.startsWith(`${d}/`))) continue;
-      report(pointer(paramsPath, name), 'error', 'connector', `${api}/${host.operationId} : paramètre '${name}' inconnu${suggest(name, Object.keys(op.params))}`);
+      report(pointer(paramsPath, name), 'error', 'connector', tr`${api}/${host.operationId} : paramètre '${name}' inconnu${suggest(name, Object.keys(op.params))}`);
     }
   }
 
   const spec = readSpec(ctx.project);
   for (const [key, r] of Object.entries(refs)) {
     const path = pointer(refsPath, key);
-    if (!used.has(key)) report(path, 'warning', 'connections', `référence de connexion '${key}' inutilisée`);
+    if (!used.has(key)) report(path, 'warning', 'connections', tr`référence de connexion '${key}' inutilisée`);
     const logical = r?.connection?.connectionReferenceLogicalName;
     if (!logical) continue;
     // Le préfixe du publisher dépend de l'environnement : on compare le nom qui suit
     const entry = spec.find((s) => logical.toLowerCase().replace(/^[^_]+_/, '') === s.Name.toLowerCase());
     const p = pointer(pointer(path, 'connection'), 'connectionReferenceLogicalName');
-    if (!entry) report(p, 'warning', 'connections', `référence '${logical}' absente de connections.yaml (pp connections pull)`);
-    else if (r.api?.name && entry.Connector !== r.api.name) report(p, 'error', 'connections', `référence '${logical}' : connecteur ${r.api.name}, connections.yaml déclare ${entry.Connector}`);
+    if (!entry) report(p, 'warning', 'connections', tr`référence '${logical}' absente de connections.yaml (pp connections pull)`);
+    else if (r.api?.name && entry.Connector !== r.api.name) report(p, 'error', 'connections', tr`référence '${logical}' : connecteur ${r.api.name}, connections.yaml déclare ${entry.Connector}`);
   }
 
   // Flows enfants : le flow appelé est dans la solution
   const guids = new Set(readdirSync(dirname(file)).map((f) => f.match(/-([0-9A-F-]{36})\.json$/i)?.[1]?.toLowerCase()).filter(Boolean));
   for (const a of actions.values()) {
     const target = a.action.type === 'Workflow' ? a.action.inputs?.host?.workflowReferenceName : null;
-    if (target && !guids.has(target.toLowerCase())) report(a.path, 'warning', 'reference', `flow enfant ${target} absent de la solution`);
+    if (target && !guids.has(target.toLowerCase())) report(a.path, 'warning', 'reference', tr`flow enfant ${target} absent de la solution`);
   }
 
   return diagnostics;
@@ -333,14 +334,14 @@ function checkFile(file, ctx) {
 
 export default {
   id: 'flows-schema',
-  description: 'Flows cloud : structure, graphe runAfter, expressions, références de connexion',
+  description: tr`Flows cloud : structure, graphe runAfter, expressions, références de connexion`,
   match: (file) => /[\\/]Workflows[\\/][^\\/]+\.json$/i.test(file) && existsSync(join(dirname(dirname(file)), 'Other')),
   run(files, ctx) {
     const missingConnectors = new Set();
     const diagnostics = files.flatMap((file) => checkFile(file, { ...ctx, missingConnectors }));
     if (missingConnectors.size) {
       const names = [...missingConnectors].sort().join(' ');
-      console.log(styleText('gray', `flows-schema : paramètres non vérifiés pour ${names} (\`pp flows connectors get ${names}\`)`));
+      console.log(styleText('gray', tr`flows-schema : paramètres non vérifiés pour ${names} (\`pp flows connectors get ${names}\`)`));
     }
     return diagnostics;
   },

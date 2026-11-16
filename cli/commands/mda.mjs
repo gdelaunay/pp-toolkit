@@ -6,28 +6,29 @@ import { plan, publish, readEnvironment, readSpecs, specFiles, validateApps } fr
 import { solutionContext } from '../../core/tables.mjs';
 import { validate } from '../../validators/index.mjs';
 import { applyPlan, showPlan } from '../apply.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 export const online = true;
 
 export default async function mda(project, { args, yes, destructive }) {
   const [action = 'plan'] = args;
-  if (!['plan', 'push'].includes(action)) throw new Error(`Action inconnue : ${action} (plan ou push)`);
+  if (!['plan', 'push'].includes(action)) throw new Error(tr`Action inconnue : ${action} (plan ou push)`);
   const files = specFiles(project);
-  if (!files.length) throw new Error(`Aucune app dans ${relative(project.root, project.paths.mda)}/ (fichiers *.yaml).`);
-  if (await validate(project, files)) throw new Error('Specs invalides : corrige les erreurs ci-dessus.');
+  if (!files.length) throw new Error(tr`Aucune app dans ${relative(project.root, project.paths.mda)}/ (fichiers *.yaml).`);
+  if (await validate(project, files)) throw new Error(tr`Specs invalides : corrige les erreurs ci-dessus.`);
 
-  console.log(styleText('gray', `\nConnexion à ${project.envUrl}…`));
+  console.log(styleText('gray', tr`\nConnexion à ${project.envUrl}…`));
   const dv = await connect(project);
   const ctx = await solutionContext(dv, project.solution);
   const specs = readSpecs(files);
-  console.log(styleText('gray', `Lecture de l'existant (${specs.length} app(s))…`));
+  console.log(styleText('gray', tr`Lecture de l'existant (${specs.length} app(s))…`));
   const { steps, warnings, errors, touched } = plan(specs, await readEnvironment(dv, specs, ctx), ctx, { destructive });
 
   showPlan({ steps, warnings, errors });
   if (action !== 'push' || !steps.length) return;
 
   if (!(await applyPlan(project, dv, steps, { yes }))) return;
-  process.stdout.write('Publication… ');
+  process.stdout.write(tr`Publication… `);
   await publish(dv, touched);
   console.log(styleText('green', '✓'));
 

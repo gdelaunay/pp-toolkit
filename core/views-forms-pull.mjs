@@ -9,6 +9,7 @@ import { unpadSequences } from './tables-pull.mjs';
 import { DEFAULT_WIDTH, readEnvironment, specFiles } from './views-forms.mjs';
 import { all, child, children, parseXml, same } from './xml.mjs';
 import { schemaErrors } from './yaml-schema.mjs';
+import { tr } from './i18n.mjs';
 
 const KINDS = {
   views: { list: 'Views', what: 'Vue', items: (table) => table.views, keys: { Columns: 'colonnes', Order: 'tri', Filter: 'filtre' } },
@@ -34,7 +35,7 @@ function desiredView(saved, spell, warn) {
   for (const cell of children(child(parseXml(saved.layoutxml).documentElement, 'row'), 'cell')) {
     const name = cell.getAttribute('name');
     if (name.includes('.')) {
-      warn(`colonne liée ${name} ignorée`);
+      warn(tr`colonne liée ${name} ignorée`);
       continue;
     }
     const width = Number(cell.getAttribute('width'));
@@ -49,7 +50,7 @@ function desiredView(saved, spell, warn) {
   const simple = filters.length === 1 && filters[0].getAttribute('type') !== 'or' && !children(filters[0], 'filter').length;
   const conditions = simple ? children(filters[0], 'condition') : [];
   if (filters.length && (!simple || conditions.some((c) => c.getAttribute('entityname') || !OPERATORS.has(c.getAttribute('operator'))))) {
-    warn('filtre imbriqué, en OU ou à opérateur non géré : laissé tel quel dans le YAML');
+    warn(tr`filtre imbriqué, en OU ou à opérateur non géré : laissé tel quel dans le YAML`);
     view.Filter = null;
   } else if (conditions.length) {
     view.Filter = conditions.map((c) => {
@@ -84,7 +85,7 @@ function desiredForm(saved, current, spell, ctx, warn) {
       for (const control of all(section, 'cell').map((c) => child(c, 'control')).filter(Boolean)) {
         const name = control.getAttribute('datafieldname')?.toLowerCase();
         if (!name) ignored++;
-        else if (placed.has(name)) warn(`${name} présent deux fois, gardé à sa première place`);
+        else if (placed.has(name)) warn(tr`${name} présent deux fois, gardé à sa première place`);
         else {
           placed.add(name);
           columns.push(spell(name));
@@ -93,12 +94,12 @@ function desiredForm(saved, current, spell, ctx, warn) {
       return withLabel({ Name: matchOf(tabSpec?.Sections, section)?.Name ?? nameOf(section), Columns: columns }, section);
     });
     if (!sections.length) {
-      warn(`onglet ${nameOf(tab)} sans section ignoré`);
+      warn(tr`onglet ${nameOf(tab)} sans section ignoré`);
       continue;
     }
     tabs.push(withLabel({ Name: tabSpec?.Name ?? nameOf(tab), Sections: sections }, tab));
   }
-  if (ignored) warn(`${ignored} élément(s) sans colonne ignoré(s) (sous-grilles, ressources web…)`);
+  if (ignored) warn(tr`${ignored} élément(s) sans colonne ignoré(s) (sous-grilles, ressources web…)`);
   return { Tabs: tabs };
 }
 
@@ -171,7 +172,7 @@ export async function pull(kind, dv, project, ctx, requested = []) {
   if (tableName) {
     const { tables } = await readEnvironment(dv, [{ Table: tableName, [list]: [] }], ctx);
     const table = tables.get(tableName.toLowerCase());
-    if (!table) throw new Error(`Table '${tableName}' introuvable dans l'environnement.`);
+    if (!table) throw new Error(tr`Table '${tableName}' introuvable dans l'environnement.`);
     const inYaml = new Set();
     let file = [...docs].find(([, doc]) => {
       const spec = doc.toJS() ?? {};
@@ -185,16 +186,16 @@ export async function pull(kind, dv, project, ctx, requested = []) {
 
     if (!file) {
       file = join(project.paths[kind], `${n.bare(table.LogicalName)}.yaml`);
-      if (existsSync(file)) throw new Error(`${file} existe déjà pour une autre table : ajoute-y la table à la main, ou renomme-le.`);
+      if (existsSync(file)) throw new Error(tr`${file} existe déjà pour une autre table : ajoute-y la table à la main, ou renomme-le.`);
       const doc = new Document({ Table: n.ours(table.LogicalName) ? n.bare(table.SchemaName) : table.LogicalName, [list]: [] });
-      doc.commentBefore = ` Généré par pp ${kind} pull depuis l'environnement (table ${table.LogicalName}).`;
+      doc.commentBefore = tr` Généré par pp ${kind} pull depuis l'environnement (table ${table.LogicalName}).`;
       docs.set(file, doc);
       created.push(file);
     }
     const doc = docs.get(file);
     for (const name of names) {
       const found = items(table).find((i) => same(i.name, name));
-      if (!found) throw new Error(`${what} '${name}' introuvable pour ${table.LogicalName}. Disponibles : ${available.join(', ')}`);
+      if (!found) throw new Error(tr`${what} '${name}' introuvable pour ${table.LogicalName}. Disponibles : ${available.join(', ')}`);
       if (inYaml.has(found.name.toLowerCase())) continue;
       const item = doc.createNode({ Name: found.name });
       doc.get(list, true).items.push(item);
@@ -208,7 +209,7 @@ export async function pull(kind, dv, project, ctx, requested = []) {
     const spec = doc.toJS() ?? {};
     const table = env.tables.get(spec.Table.toLowerCase());
     if (!table) {
-      warnings.push(`${file} : table '${spec.Table}' introuvable dans l'environnement (YAML laissé tel quel).`);
+      warnings.push(tr`${file} : table '${spec.Table}' introuvable dans l'environnement (YAML laissé tel quel).`);
       continue;
     }
     const normalize = normalizer(table, ctx);
@@ -245,7 +246,7 @@ export async function pull(kind, dv, project, ctx, requested = []) {
     // Le YAML est validé avant d'être écrit : un fichier invalide bloquerait les commandes suivantes
     write() {
       const invalid = [...touched].flatMap((file) => schemaErrors(kind, docs.get(file).toJS() ?? {}).map((e) => `${file} : ${e}`));
-      if (invalid.length) throw new Error(`YAML obtenu invalide, rien n'est écrit :\n${invalid.join('\n')}`);
+      if (invalid.length) throw new Error(tr`YAML obtenu invalide, rien n'est écrit :\n${invalid.join('\n')}`);
       if (created.length) mkdirSync(project.paths[kind], { recursive: true });
       for (const file of touched) writeFileSync(file, unpadSequences(docs.get(file).toString({ lineWidth: 0 })));
       return [...touched];

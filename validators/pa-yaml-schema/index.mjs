@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import Ajv from 'ajv';
 import { parseDocument } from 'yaml';
 import { checkYaml } from '../../core/yaml-schema.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 const schemaPath = join(import.meta.dirname, '../../reference/schemas/pa.schema.yaml');
 
@@ -31,7 +32,7 @@ const check = (file) => checkYaml(file, schemaValidator()).diagnostics;
 
 export default {
   id: 'pa-yaml-schema',
-  description: 'Syntaxe YAML et schéma officiel pa.yaml v3.0 des sources canvas',
+  description: tr`Syntaxe YAML et schéma officiel pa.yaml v3.0 des sources canvas`,
   match: (file) => file.endsWith('.pa.yaml'),
   run: (files) => files.flatMap(check),
 };

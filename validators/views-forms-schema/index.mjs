@@ -1,11 +1,12 @@
 // Vues (views/*.yaml) et formulaires (forms/*.yaml) : syntaxe YAML, schémas views et forms.schema.yaml, noms en double
 import { checkYaml, lineOf, schemaOf } from '../../core/yaml-schema.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 const pattern = /[\\/](views|forms)[\\/][^\\/]+\.ya?ml$/;
 
 export default {
   id: 'views-forms-schema',
-  description: 'Vues et formulaires : syntaxe, schémas views et forms.schema.yaml, noms en double',
+  description: tr`Vues et formulaires : syntaxe, schémas views et forms.schema.yaml, noms en double`,
   match: (file) => pattern.test(file),
   run(files) {
     const diagnostics = [];
@@ -18,14 +19,14 @@ export default {
       if (!data) continue;
       const report = (path, message) => diagnostics.push({ file, line: lineOf(doc, lineCounter, path), severity: 'error', rule: 'model', message });
       const table = `${kind}:${data.Table.toLowerCase()}`;
-      if (tables.has(table)) report('/Table', `Table '${data.Table}' déjà décrite dans ${tables.get(table)}`);
+      if (tables.has(table)) report('/Table', tr`Table '${data.Table}' déjà décrite dans ${tables.get(table)}`);
       tables.set(table, file);
 
       const unique = (items, path, what) => {
         const seen = new Set();
         items?.forEach((item, i) => {
           const name = item.Name.toLowerCase();
-          if (seen.has(name)) report(`${path}/${i}/Name`, `${what} '${item.Name}' en double`);
+          if (seen.has(name)) report(`${path}/${i}/Name`, tr`${what} '${item.Name}' en double`);
           seen.add(name);
         });
       };
@@ -37,10 +38,10 @@ export default {
         const seen = new Set();
         const fields = new Set();
         for (const s of sections) {
-          if (seen.has(s.Name.toLowerCase())) report(`${s.path}/Name`, `Section '${s.Name}' en double dans le formulaire`);
+          if (seen.has(s.Name.toLowerCase())) report(`${s.path}/Name`, tr`Section '${s.Name}' en double dans le formulaire`);
           seen.add(s.Name.toLowerCase());
           s.Columns.forEach((c, i) => {
-            if (fields.has(c.toLowerCase())) report(`${s.path}/Columns/${i}`, `Colonne '${c}' déjà placée dans le formulaire`);
+            if (fields.has(c.toLowerCase())) report(`${s.path}/Columns/${i}`, tr`Colonne '${c}' déjà placée dans le formulaire`);
             fields.add(c.toLowerCase());
           });
         }

@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { solutionSrc } from './solution.mjs';
+import { tr } from './i18n.mjs';
 
 export const workflowsDir = (project) => join(solutionSrc(project), 'Workflows');
 
@@ -32,4 +33,4 @@ export async function envFlows(dv, ids) {
   return new Map(rows.map((r) => [r.workflowid.toLowerCase(), r]));
 }
 
-export const STATES = { 0: 'désactivé', 1: 'activé', 2: 'suspendu' };
+export const STATES = { 0: tr`désactivé`, 1: tr`activé`, 2: tr`suspendu` };

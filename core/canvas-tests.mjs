@@ -10,6 +10,7 @@ import { basename, join } from 'node:path';
 import { parseDocument, stringify } from 'yaml';
 import { readZipEntry, upsertZipEntry, zipEntryNames } from './zip.mjs';
 import { readYaml, stripBom } from './fs.mjs';
+import { tr } from './i18n.mjs';
 
 export const TESTS_DIR = 'tests';
 const APP_FILE = '_app.yaml';
@@ -130,36 +131,36 @@ export const caseId = (ns, s, c) => c.Id ?? uuid5(ns, `case:${s.Suite}\u0000${c.
 // Étapes normalisées : { Description?, Formula } (une formule seule est acceptée, chaîne)
 function stepsOf(raw, fail, path) {
   if (raw === undefined) return [];
-  if (!Array.isArray(raw)) fail(`${path} : Steps doit être une liste`);
+  if (!Array.isArray(raw)) fail(tr`${path} : Steps doit être une liste`);
   return raw.map((step, i) => {
     if (typeof step === 'string') return { Formula: step };
-    if (!step || typeof step !== 'object' || Array.isArray(step)) fail(`${path}/${i} : étape invalide (formule ou { Description?, Formula })`);
+    if (!step || typeof step !== 'object' || Array.isArray(step)) fail(tr`${path}/${i} : étape invalide (formule ou { Description?, Formula })`);
     const unknown = Object.keys(step).filter((k) => !['Description', 'Formula'].includes(k));
-    if (unknown.length) fail(`${path}/${i} : propriété(s) inconnue(s) ${unknown.join(', ')}`);
-    if (typeof step.Formula !== 'string' || !step.Formula.trim()) fail(`${path}/${i} : Formula doit être une formule Power Fx non vide`);
-    if (step.Description !== undefined && typeof step.Description !== 'string') fail(`${path}/${i} : Description doit être un texte`);
+    if (unknown.length) fail(tr`${path}/${i} : propriété(s) inconnue(s) ${unknown.join(', ')}`);
+    if (typeof step.Formula !== 'string' || !step.Formula.trim()) fail(tr`${path}/${i} : Formula doit être une formule Power Fx non vide`);
+    if (step.Description !== undefined && typeof step.Description !== 'string') fail(tr`${path}/${i} : Description doit être un texte`);
     return step;
   });
 }
 
 // Suite normalisée : { Id?, Suite, Description?, Cases: [{ Id?, Name, Description?, Steps }] }
 export function suiteOf(data, fail, where) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) fail('le fichier doit contenir une suite (Suite, Cases…)');
-  if (typeof data.Suite !== 'string' || !data.Suite.trim()) fail('Suite : nom de la suite attendu');
-  if (data.Description !== undefined && typeof data.Description !== 'string') fail('Description : texte attendu');
-  if (data.Id !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.Id)) fail('Id : GUID attendu (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)');
-  if (!Array.isArray(data.Cases)) fail('Cases : liste de cas de test attendue ([] si la suite est vide)');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) fail(tr`le fichier doit contenir une suite (Suite, Cases…)`);
+  if (typeof data.Suite !== 'string' || !data.Suite.trim()) fail(tr`Suite : nom de la suite attendu`);
+  if (data.Description !== undefined && typeof data.Description !== 'string') fail(tr`Description : texte attendu`);
+  if (data.Id !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.Id)) fail(tr`Id : GUID attendu (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)`);
+  if (!Array.isArray(data.Cases)) fail(tr`Cases : liste de cas de test attendue ([] si la suite est vide)`);
   const unknown = Object.keys(data).filter((k) => !['Id', 'Suite', 'Description', 'Cases'].includes(k));
-  if (unknown.length) fail(`propriété(s) inconnue(s) : ${unknown.join(', ')}`);
+  if (unknown.length) fail(tr`propriété(s) inconnue(s) : ${unknown.join(', ')}`);
   return {
     ...data,
     Cases: data.Cases.map((c, i) => {
-      if (!c || typeof c !== 'object' || Array.isArray(c)) fail(`Cases/${i} : cas invalide`);
+      if (!c || typeof c !== 'object' || Array.isArray(c)) fail(tr`Cases/${i} : cas invalide`);
       const extra = Object.keys(c).filter((k) => !['Id', 'Name', 'Description', 'Steps'].includes(k));
-      if (extra.length) fail(`Cases/${i} : propriété(s) inconnue(s) ${extra.join(', ')}`);
-      if (typeof c.Name !== 'string' || !c.Name.trim()) fail(`Cases/${i} : Name (nom du cas) attendu`);
-      if (c.Description !== undefined && typeof c.Description !== 'string') fail(`Cases/${i} : Description doit être un texte`);
-      if (c.Id !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c.Id)) fail(`Cases/${i} : Id doit être un GUID`);
+      if (extra.length) fail(tr`Cases/${i} : propriété(s) inconnue(s) ${extra.join(', ')}`);
+      if (typeof c.Name !== 'string' || !c.Name.trim()) fail(tr`Cases/${i} : Name (nom du cas) attendu`);
+      if (c.Description !== undefined && typeof c.Description !== 'string') fail(tr`Cases/${i} : Description doit être un texte`);
+      if (c.Id !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c.Id)) fail(tr`Cases/${i} : Id doit être un GUID`);
       return { ...c, Steps: stepsOf(c.Steps, fail, `${where} Cases/${i}`) };
     }),
   };
@@ -191,16 +192,16 @@ export function declaredRuntime(appDir) {
   const fail = (message) => { throw new Error(`${RUNTIME_FILE} : ${message}`); };
   const map = (value, key) => {
     if (value === undefined) return undefined;
-    if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${key} : clés et valeurs attendues`);
-    for (const [k, v] of Object.entries(value)) if (v === null || typeof v === 'object') fail(`${key}.${k} : valeur simple attendue`);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) fail(tr`${key} : clés et valeurs attendues`);
+    for (const [k, v] of Object.entries(value)) if (v === null || typeof v === 'object') fail(tr`${key}.${k} : valeur simple attendue`);
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, String(v)]));
   };
-  if (!data || typeof data !== 'object' || Array.isArray(data)) fail('clés attendues (User, Params)');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) fail(tr`clés attendues (User, Params)`);
   const unknown = Object.keys(data).filter((k) => k !== 'User' && k !== 'Params');
-  if (unknown.length) fail(`clé(s) inconnue(s) ${unknown.join(', ')} (User, Params)`);
+  if (unknown.length) fail(tr`clé(s) inconnue(s) ${unknown.join(', ')} (User, Params)`);
   const user = map(data.User, 'User');
   const extra = Object.keys(user ?? {}).filter((k) => !USER_FIELDS.includes(k));
-  if (extra.length) fail(`User : champ(s) inconnu(s) ${extra.join(', ')} (${USER_FIELDS.join(', ')})`);
+  if (extra.length) fail(tr`User : champ(s) inconnu(s) ${extra.join(', ')} (${USER_FIELDS.join(', ')})`);
   return { user, params: map(data.Params, 'Params') };
 }
 
@@ -220,10 +221,10 @@ export function declaredAppTests(appDir) {
   if (!existsSync(file)) return undefined;
   const data = readYaml(file);
   const fail = (message) => { throw new Error(`${APP_FILE} : ${message}`); };
-  if (!data || typeof data !== 'object' || Array.isArray(data)) fail(`clés attendues (${Object.keys(APP_PROPS).join(', ')})`);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) fail(tr`clés attendues (${Object.keys(APP_PROPS).join(', ')})`);
   const unknown = Object.keys(data).filter((k) => !(k in APP_PROPS));
-  if (unknown.length) fail(`propriété(s) inconnue(s) ${unknown.join(', ')} (${Object.keys(APP_PROPS).join(', ')})`);
-  for (const [key, value] of Object.entries(data)) if (typeof value !== 'string' || !value.trim()) fail(`${key} : formule Power Fx attendue`);
+  if (unknown.length) fail(tr`propriété(s) inconnue(s) ${unknown.join(', ')} (${Object.keys(APP_PROPS).join(', ')})`);
+  for (const [key, value] of Object.entries(data)) if (typeof value !== 'string' || !value.trim()) fail(tr`${key} : formule Power Fx attendue`);
   return data;
 }
 
@@ -359,7 +360,7 @@ const rulesOf = (n) => Object.fromEntries((n?.Rules ?? []).map((r) => [r.Propert
 
 // Résumé d'un nœud complet (app sans tests avant écriture)
 function summarize(top) {
-  const lines = suitesOf(top).map((s) => `+ suite « ${unquote(rulesOf(s).DisplayName)} » (${casesOf(s).length} cas)`);
+  const lines = suitesOf(top).map((s) => tr`+ suite « ${unquote(rulesOf(s).DisplayName)} » (${casesOf(s).length} cas)`);
   const props = Object.entries(APP_PROPS).filter(([, p]) => rulesOf(top)[p]);
   if (props.length) lines.push(`+ ${props.map(([k]) => k).join(', ')}`);
   return lines;
@@ -371,20 +372,20 @@ function testsDiff(oldTop, newTop) {
   const oldSuites = new Map(suitesOf(oldTop).map((s) => [s.Name, s]));
   const newSuites = new Map(suitesOf(newTop).map((s) => [s.Name, s]));
   const name = (s) => unquote(rulesOf(s).DisplayName) || s.Name;
-  for (const [guid, s] of oldSuites) if (!newSuites.has(guid)) lines.push(`- suite « ${name(s)} »`);
+  for (const [guid, s] of oldSuites) if (!newSuites.has(guid)) lines.push(tr`- suite « ${name(s)} »`);
   for (const [guid, s] of newSuites) {
     const old = oldSuites.get(guid);
-    if (!old) { lines.push(`+ suite « ${name(s)} » (${casesOf(s).length} cas)`); continue; }
+    if (!old) { lines.push(tr`+ suite « ${name(s)} » (${casesOf(s).length} cas)`); continue; }
     if (rulesOf(old).DisplayName !== rulesOf(s).DisplayName || rulesOf(old).Description !== rulesOf(s).Description) {
-      lines.push(`~ suite « ${name(old)} » (nom ou description)`);
+      lines.push(tr`~ suite « ${name(old)} » (nom ou description)`);
     }
     const oldCases = new Map(casesOf(old).map((c) => [c.Name, c]));
     const newCases = new Map(casesOf(s).map((c) => [c.Name, c]));
-    for (const [cguid, c] of oldCases) if (!newCases.has(cguid)) lines.push(`  - cas « ${unquote(rulesOf(c).DisplayName)} » (${name(s)})`);
-    for (const [cguid, c] of newCases) if (!oldCases.has(cguid)) lines.push(`  + cas « ${unquote(rulesOf(c).DisplayName)} » (${name(s)})`);
+    for (const [cguid, c] of oldCases) if (!newCases.has(cguid)) lines.push(tr`  - cas « ${unquote(rulesOf(c).DisplayName)} » (${name(s)})`);
+    for (const [cguid, c] of newCases) if (!oldCases.has(cguid)) lines.push(tr`  + cas « ${unquote(rulesOf(c).DisplayName)} » (${name(s)})`);
     for (const [cguid, c] of newCases) {
       const old = oldCases.get(cguid);
-      if (old && fingerprintCase(old) !== fingerprintCase(c)) lines.push(`  ~ cas « ${unquote(rulesOf(c).DisplayName)} » (${name(s)})`);
+      if (old && fingerprintCase(old) !== fingerprintCase(c)) lines.push(tr`  ~ cas « ${unquote(rulesOf(c).DisplayName)} » (${name(s)})`);
     }
   }
   for (const [key, prop] of Object.entries(APP_PROPS)) {
@@ -463,7 +464,7 @@ export function slug(name) {
 // tests/ reflète exactement le .msapr.
 export function writeTestsYaml(appDir, msapr) {
   const extracted = testsToYaml(msapr);
-  if (!extracted) throw new Error(`${basename(msapr)} : aucun test dans l'app (rien à extraire)`);
+  if (!extracted) throw new Error(tr`${basename(msapr)} : aucun test dans l'app (rien à extraire)`);
   const dir = join(appDir, TESTS_DIR);
   mkdirSync(dir, { recursive: true });
   const written = [];

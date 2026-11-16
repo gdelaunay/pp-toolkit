@@ -10,6 +10,7 @@ import {
   specFiles, yamlLabel,
 } from './tables.mjs';
 import { schemaErrors } from './yaml-schema.mjs';
+import { tr } from './i18n.mjs';
 
 // Merge n'est pas récupéré : Dataverse impose Cascade vers certaines tables (account…), quelle que soit la demande
 const CASCADE_KEYS = Object.keys(CASCADE_DEFAULTS).filter((k) => k !== 'Merge');
@@ -21,11 +22,11 @@ const json = (v) => JSON.stringify(v);
 
 function desiredColumn(detail, table, ctx, n) {
   const type = YAML_TYPES[detail.AttributeTypeName?.Value];
-  if (!type) return { skip: `type ${detail.AttributeTypeName?.Value} non géré` };
-  if (detail.SourceType === 1 || detail.SourceType === 2) return { skip: `colonne ${detail.SourceType === 1 ? 'calculée' : 'cumul'} non gérée` };
+  if (!type) return { skip: tr`type ${detail.AttributeTypeName?.Value} non géré` };
+  if (detail.SourceType === 1 || detail.SourceType === 2) return { skip: tr`colonne ${detail.SourceType === 1 ? tr`calculée` : tr`cumul`} non gérée` };
   const spec = { SchemaName: n.bare(detail.SchemaName), AttributeType: type, DisplayName: yamlLabel(envLabel(detail.DisplayName), ctx) };
   if (detail.SourceType === SOURCE_TYPES.Formula) {
-    if (!detail.FormulaDefinition) return { skip: 'colonne formule sans formule (à saisir dans le maker, ou Formula à écrire dans le YAML)' };
+    if (!detail.FormulaDefinition) return { skip: tr`colonne formule sans formule (à saisir dans le maker, ou Formula à écrire dans le YAML)` };
     spec.Formula = detail.FormulaDefinition;
   }
   if (type === 'Money') {
@@ -53,7 +54,7 @@ function desiredColumn(detail, table, ctx, n) {
   }
   if (type === 'Lookup') {
     const rel = table.ManyToOneRelationships.find((r) => r.ReferencingAttribute === detail.LogicalName);
-    if (!rel) return { skip: 'relation introuvable' };
+    if (!rel) return { skip: tr`relation introuvable` };
     spec.Targets = [n.ours(rel.ReferencedEntity) ? n.bare(rel.ReferencedEntity) : rel.ReferencedEntity];
     if (rel.SchemaName.toLowerCase() !== defaultRelationship(ctx.prefix, table.LogicalName, detail.LogicalName, rel.ReferencedEntity).toLowerCase()) {
       spec.RelationshipSchemaName = n.bare(rel.SchemaName);
@@ -91,7 +92,7 @@ function desiredParts(table, ctx, n, warnings) {
   for (const a of customColumns(table)) {
     if (!n.ours(a.LogicalName)) continue;
     const spec = desiredColumn(table.details.get(a.LogicalName) ?? a, table, ctx, n);
-    if (spec.skip) warnings.push(`${table.LogicalName}.${a.LogicalName} : ${spec.skip}, ignorée.`);
+    if (spec.skip) warnings.push(tr`${table.LogicalName}.${a.LogicalName} : ${spec.skip}, ignorée.`);
     else columns.set(a.LogicalName, spec);
   }
   const schemaNames = new Map(table.Attributes.map((a) => [a.LogicalName, a.SchemaName]));
@@ -173,7 +174,7 @@ function writer(doc, file, ctx, n, report) {
       if (wanted === undefined) {
         if (now === undefined || (key in defaults && same(key, now, defaults[key]))) continue;
         target.delete(key);
-        report('~', file, `${where} : ${key} ${show(key, now)} → ∅ (défaut)`);
+        report('~', file, tr`${where} : ${key} ${show(key, now)} → ∅ (défaut)`);
       } else if (!same(key, now, wanted)) {
         target.set(key, node(wanted));
         report('~', file, `${where} : ${key} ${show(key, now)} → ${show(key, wanted)}`);
@@ -217,20 +218,20 @@ function writer(doc, file, ctx, n, report) {
     seq.items.forEach((item, i) => {
       const [o, found] = pairs[i];
       if (!found) {
-        report('-', file, `${where} : option ${show('Label', o.Label)}`);
+        report('-', file, tr`${where} : option ${show('Label', o.Label)}`);
         return;
       }
       let wanted = yamlOption(found, ctx);
       if (o.Value !== undefined) wanted = { ...(isOption(wanted) ? wanted : { Label: wanted }), Value: o.Value };
       const want = isOption(wanted) ? wanted : { Label: wanted };
       const changed = !same('Label', o.Label, want.Label) || !same('Description', o.Description, want.Description) || (o.Color ?? null) !== (want.Color ?? null);
-      if (changed) report('~', file, `${where} : option ${show('Label', o.Label)} → ${show('Label', want.Label)}`);
+      if (changed) report('~', file, tr`${where} : option ${show('Label', o.Label)} → ${show('Label', want.Label)}`);
       kept.push(changed ? node(wanted) : item);
     });
     seq.items = kept;
     for (const e of orphans) {
       seq.items.push(node(yamlOption(e, ctx)));
-      report('+', file, `${where} : option ${show('Label', yamlLabel(e.label, ctx))} (${e.value})`);
+      report('+', file, tr`${where} : option ${show('Label', yamlLabel(e.label, ctx))} (${e.value})`);
     }
   }
 
@@ -245,7 +246,7 @@ function pullTable(w, target, table, ctx, n, warnings, scope, model) {
   w.map(target, desired, { defaults: defaultsOf(TABLE_PROPS), skip: ['SchemaName', 'LogicalName', 'PrimaryName', 'Attributes', 'Keys', 'ManyToMany'] }, where);
   if (desired.PrimaryName) {
     const primary = target.get('PrimaryName', true);
-    if (primary) w.map(primary, desired.PrimaryName, { defaults: { MaxLength: 100, RequiredLevel: 'ApplicationRequired', AutoNumberFormat: null }, skip: ['SchemaName'] }, `${where} (nom principal)`);
+    if (primary) w.map(primary, desired.PrimaryName, { defaults: { MaxLength: 100, RequiredLevel: 'ApplicationRequired', AutoNumberFormat: null }, skip: ['SchemaName'] }, tr`${where} (nom principal)`);
   }
 
   const { columns, keys, unlabeled, building } = desiredParts(table, ctx, n, warnings);
@@ -253,7 +254,7 @@ function pullTable(w, target, table, ctx, n, warnings, scope, model) {
     const logical = n.withPrefix(w.js(item.get('SchemaName', true))).toLowerCase();
     const at = `${where}.${logical}`;
     if (w.js(item.get('AttributeType', true)) !== wanted.AttributeType) {
-      warnings.push(`${at} : ${wanted.AttributeType} dans l'environnement, ${w.js(item.get('AttributeType', true))} dans le YAML (non modifié).`);
+      warnings.push(tr`${at} : ${wanted.AttributeType} dans l'environnement, ${w.js(item.get('AttributeType', true))} dans le YAML (non modifié).`);
       return;
     }
     w.map(item, wanted, { defaults: columnDefaults(wanted, ctx), skip: ['SchemaName', 'AttributeType', 'Options'] }, at);
@@ -266,17 +267,17 @@ function pullTable(w, target, table, ctx, n, warnings, scope, model) {
   w.list(target, 'Keys', keys, (k) => n.withPrefix(k.SchemaName).toLowerCase(), (item, wanted) => {
     const id = n.withPrefix(wanted.SchemaName).toLowerCase();
     if (building.has(id)) {
-      warnings.push(`${where}.${id} : index de la clé en cours de construction, clé non relue (relance pp tables pull plus tard).`);
+      warnings.push(tr`${where}.${id} : index de la clé en cours de construction, clé non relue (relance pp tables pull plus tard).`);
       return;
     }
     w.map(item, wanted, { skip: ['SchemaName', ...(unlabeled.has(id) ? ['DisplayName'] : [])] }, `${where}.${wanted.SchemaName}`);
-  }, `${where} (clés)`);
+  }, tr`${where} (clés)`);
   // Une relation du YAML est identifiée par son nom résolu (donné, ou par défaut d'après la cible)
   const relId = (m) => model.manyToMany.find((r) => r.spec.Target === m.Target && r.spec.SchemaName === m.SchemaName)?.schemaName.toLowerCase();
   w.list(target, 'ManyToMany', desiredManyToMany(table, ctx, n, scope), relId, (item, wanted) => {
     const id = relId(w.js(item));
     w.map(item, wanted, { defaults: { SchemaName: n.bare(id) } }, `${where} (N:N ${id})`);
-  }, `${where} (relations N:N)`);
+  }, tr`${where} (relations N:N)`);
 }
 
 // Spec complète d'une table absente du YAML, pour un nouveau fichier
@@ -343,7 +344,7 @@ export async function pull(dv, project, ctx, { requested = [] } = {}) {
     const current = env.optionSets.get(set.name);
     if (!current) {
       removed.push([doc, 'GlobalOptionSets', target]);
-      report('-', set.source.file, `choix global ${set.name}`);
+      report('-', set.source.file, tr`choix global ${set.name}`);
       continue;
     }
     const w = writers.get(set.source.file);
@@ -358,9 +359,9 @@ export async function pull(dv, project, ctx, { requested = [] } = {}) {
     if (!current) {
       if (table.isNew) {
         removed.push([doc, 'Tables', target]);
-        report('-', table.source.file, `table ${table.logicalName}`);
+        report('-', table.source.file, tr`table ${table.logicalName}`);
       } else {
-        warnings.push(`Table '${table.logicalName}' introuvable dans l'environnement (non retirée du YAML).`);
+        warnings.push(tr`Table '${table.logicalName}' introuvable dans l'environnement (non retirée du YAML).`);
       }
       continue;
     }
@@ -377,17 +378,17 @@ export async function pull(dv, project, ctx, { requested = [] } = {}) {
     const candidates = [name.toLowerCase(), n.withPrefix(name).toLowerCase()];
     if (model.tables.some((t) => candidates.includes(t.logicalName))) continue;
     const table = await readTable(dv, name.toLowerCase()) ?? await readTable(dv, n.withPrefix(name).toLowerCase());
-    if (!table) throw new Error(`Table '${name}' introuvable dans l'environnement.`);
+    if (!table) throw new Error(tr`Table '${name}' introuvable dans l'environnement.`);
     const file = join(project.paths.tables, `${n.bare(table.LogicalName)}.yaml`);
-    if (existsSync(file)) throw new Error(`${file} existe déjà : ajoute la table à ce fichier à la main, ou renomme-le.`);
+    if (existsSync(file)) throw new Error(tr`${file} existe déjà : ajoute la table à ce fichier à la main, ou renomme-le.`);
     const doc = new Document({ Tables: [newTableSpec(table, ctx, n, warnings, { inModel: (name) => name === table.LogicalName || inModel(name), owners })] });
     const spec = doc.getIn(['Tables', 0], true);
     for (const key of ['Attributes', 'Keys', 'ManyToMany']) for (const item of spec.get(key, true)?.items ?? []) item.flow = true;
     if (spec.get('PrimaryName', true)) spec.get('PrimaryName', true).flow = true;
-    doc.commentBefore = ` Généré par pp tables pull depuis l'environnement (table ${table.LogicalName}).`;
+    doc.commentBefore = tr` Généré par pp tables pull depuis l'environnement (table ${table.LogicalName}).`;
     docs.set(file, doc);
     created.push(file);
-    report('+', file, `table ${table.LogicalName} (nouveau fichier)`);
+    report('+', file, tr`table ${table.LogicalName} (nouveau fichier)`);
   }
 
   const touched = new Set([...changes.map((c) => c.file), ...created]);
@@ -397,7 +398,7 @@ export async function pull(dv, project, ctx, { requested = [] } = {}) {
     // Le YAML est validé avant d'être écrit : un fichier invalide bloquerait les commandes suivantes
     write() {
       const invalid = [...touched].flatMap((file) => schemaErrors('tables', docs.get(file).toJS() ?? {}).map((e) => `${file} : ${e}`));
-      if (invalid.length) throw new Error(`YAML obtenu invalide, rien n'est écrit :\n${invalid.join('\n')}`);
+      if (invalid.length) throw new Error(tr`YAML obtenu invalide, rien n'est écrit :\n${invalid.join('\n')}`);
       if (created.length) mkdirSync(project.paths.tables, { recursive: true });
       for (const file of touched) writeFileSync(file, unpadSequences(docs.get(file).toString({ lineWidth: 0 })));
       return [...touched];

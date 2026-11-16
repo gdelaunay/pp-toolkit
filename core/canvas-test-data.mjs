@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { isMap, isSeq, LineCounter, parseDocument } from 'yaml';
 import { GUID, readDataFile } from './data.mjs';
+import { tr } from './i18n.mjs';
 
 export const DATA_DIR = join('tests', 'data');
 
@@ -37,7 +38,7 @@ export function testData(appDir, dataSources) {
     try { data = readDataFile(file); } catch (e) { errors.push(`${at()} : ${e.message}`); continue; }
     const source = tables.find((s) => [s.name, s.logicalName, s.entitySet].some((n) => same(n, data.table)));
     if (!source) {
-      errors.push(`${at()} : table ${data.table} absente de l'app (tables Dataverse : ${tables.map((s) => s.name).join(', ') || 'aucune'})`);
+      errors.push(tr`${at()} : table ${data.table} absente de l'app (tables Dataverse : ${tables.map((s) => s.name).join(', ') || 'aucune'})`);
       continue;
     }
     const lines = data.format === 'yaml' ? yamlLines(file) : [];
@@ -51,14 +52,14 @@ export function testData(appDir, dataSources) {
       for (const [key, raw] of Object.entries(record.values)) {
         const column = findColumn(source, key);
         const fail = (message) => { errors.push(`${where} : ${key} : ${message}`); };
-        if (!column) { fail(`colonne inconnue de ${source.name}`); continue; }
+        if (!column) { fail(tr`colonne inconnue de ${source.name}`); continue; }
         if (raw === null) { row[column.name] = null; continue; }
         if (column.type === 'Lookup') { lookups.push({ column, ref: raw, where: `${where} : ${key}` }); continue; }
         const value = convert(column, raw, dataSources, fail);
         if (value !== undefined) row[column.name] = value;
       }
       const id = row[source.primaryKey];
-      if (id !== undefined && (typeof id !== 'string' || !GUID.test(id))) errors.push(`${where} : ${source.primaryKey} : GUID attendu`);
+      if (id !== undefined && (typeof id !== 'string' || !GUID.test(id))) errors.push(tr`${where} : ${source.primaryKey} : GUID attendu`);
       row[source.primaryKey] ??= randomUUID();
       rows.push({ row, lookups });
     });
@@ -69,18 +70,18 @@ export function testData(appDir, dataSources) {
     for (const { row, lookups } of rows) {
       for (const { column, ref, where } of lookups) {
         const target = tables.find((s) => column.targets?.length === 1 && same(s.logicalName, column.targets[0]));
-        if (!target) { errors.push(`${where} : table visée (${column.targets?.join(', ')}) absente de l'app ou lookup polymorphe`); continue; }
+        if (!target) { errors.push(tr`${where} : table visée (${column.targets?.join(', ')}) absente de l'app ou lookup polymorphe`); continue; }
         const candidates = (loaded.get(target.name) ?? []).map((r) => r.row);
         const matches = candidates.filter((r) => matchesRef(r, ref, target));
         if (matches.length !== 1) {
-          errors.push(`${where} : ${matches.length ? 'plusieurs lignes' : 'aucune ligne'} de ${target.name} pour ${JSON.stringify(ref)}`);
+          errors.push(tr`${where} : ${matches.length ? tr`plusieurs lignes` : tr`aucune ligne`} de ${target.name} pour ${JSON.stringify(ref)}`);
           continue;
         }
         row[column.name] = matches[0][target.primaryKey];
       }
     }
   }
-  if (errors.length) throw new Error(`Données de test invalides :\n${errors.map((e) => `  ${e}`).join('\n')}`);
+  if (errors.length) throw new Error(tr`Données de test invalides :\n${errors.map((e) => `  ${e}`).join('\n')}`);
   return Object.fromEntries([...loaded].map(([name, rows]) => [name, rows.map((r) => r.row)]));
 }
 
@@ -99,18 +100,18 @@ function convert(column, raw, dataSources, fail) {
       return text;
     case 'Number': {
       const n = typeof raw === 'number' ? raw : Number(text.replace(',', '.'));
-      return Number.isFinite(n) ? n : fail(`nombre attendu (${text})`);
+      return Number.isFinite(n) ? n : fail(tr`nombre attendu (${text})`);
     }
     case 'Boolean':
       if (typeof raw === 'boolean') return raw;
-      return /^(true|false)$/i.test(text) ? /^true$/i.test(text) : fail(`booléen attendu (${text})`);
+      return /^(true|false)$/i.test(text) ? /^true$/i.test(text) : fail(tr`booléen attendu (${text})`);
     case 'Date': case 'DateTime': {
       const value = raw instanceof Date ? raw.toISOString() : text.replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(\.\d+)?$/, '$1T$2Z');
-      if (Number.isNaN(Date.parse(value))) return fail(`date attendue (${text})`);
+      if (Number.isNaN(Date.parse(value))) return fail(tr`date attendue (${text})`);
       return column.type === 'Date' ? value.slice(0, 10) : value;
     }
     case 'Guid':
-      return GUID.test(text) ? text : fail(`GUID attendu (${text})`);
+      return GUID.test(text) ? text : fail(tr`GUID attendu (${text})`);
     case 'Choice':
       return option(column, raw, dataSources, fail);
     case 'Choices': {
@@ -119,7 +120,7 @@ function convert(column, raw, dataSources, fail) {
       return labels.includes(undefined) ? undefined : labels;
     }
     default:
-      return fail(`colonne de type ${column.type} non prise en charge dans les données de test`);
+      return fail(tr`colonne de type ${column.type} non prise en charge dans les données de test`);
   }
 }
 
@@ -130,5 +131,5 @@ function option(column, raw, dataSources, fail) {
   const labels = Object.values(mapping);
   const label = labels.find((l) => l === text) ?? labels.find((l) => same(l, text)) ?? mapping[text]
     ?? (/^(true|false)$/i.test(text) && dataSources.booleanOptionSets?.includes(column.optionSet) ? mapping[/^true$/i.test(text) ? '1' : '0'] : undefined);
-  return label ?? fail(`choix inconnu « ${text} » (${labels.join(', ')})`);
+  return label ?? fail(tr`choix inconnu « ${text} » (${labels.join(', ')})`);
 }

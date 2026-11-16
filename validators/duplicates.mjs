@@ -1,6 +1,7 @@
 // Fabrique des validateurs « syntaxe + schéma + noms en double » : un fichier YAML du projet contenant une
 // seule liste d'éléments nommés (connections.yaml, variables.yaml). Partagée pour ne pas dupliquer le run.
 import { checkYaml, lineOf, schemaOf } from '../core/yaml-schema.mjs';
+import { tr } from '../core/i18n.mjs';
 
 // schema : nom du schéma du référentiel ; file : nom du fichier (sans extension) ; path : clé de project.paths ;
 // section : clé de la liste dans le YAML ; label : mot du message (« référence », « variable »…).
@@ -17,7 +18,7 @@ export function duplicatesValidator({ id, description, schema, file, path, secti
         data[section].forEach((item, i) => {
           const name = item.Name.toLowerCase();
           if (seen.has(name)) {
-            diagnostics.push({ file: f, line: lineOf(doc, lineCounter, `/${section}/${i}/Name`), severity: 'error', rule: 'model', message: `${label} '${item.Name}' en double (voir la n° ${seen.get(name) + 1})` });
+            diagnostics.push({ file: f, line: lineOf(doc, lineCounter, `/${section}/${i}/Name`), severity: 'error', rule: 'model', message: tr`${label} '${item.Name}' en double (voir la n° ${seen.get(name) + 1})` });
           } else seen.set(name, i);
         });
         return diagnostics;

@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseDocument } from 'yaml';
 import { readYaml } from './fs.mjs';
 import { naming, solutionComponents } from './tables.mjs';
+import { tr } from './i18n.mjs';
 
 const API = '/providers/Microsoft.PowerApps/apis/';
 const SELECT = 'connectionreferenceid,connectionreferencelogicalname,connectionreferencedisplayname,connectorid,connectionid,description';
@@ -64,17 +65,17 @@ export function plan(model, { refs, componentType }, { solution, prefix }, { des
     }
     const id = existing.connectionreferenceid;
     if (connectorName(existing.connectorid).toLowerCase() !== ref.connector.toLowerCase()) {
-      errors.push(`${ref.name} : connecteur ${connectorName(existing.connectorid)} dans l'environnement, ${ref.connector} dans le YAML. Le connecteur d'une référence ne change pas : donne-lui un autre nom.`);
+      errors.push(tr`${ref.name} : connecteur ${connectorName(existing.connectorid)} dans l'environnement, ${ref.connector} dans le YAML. Le connecteur d'une référence ne change pas : donne-lui un autre nom.`);
       continue;
     }
     if (!existing.inSolution) {
       steps.push({
-        op: '+', label: `${ref.name} : ajout à la solution (référence existante)`,
+        op: '+', label: tr`${ref.name} : ajout à la solution (référence existante)`,
         run: (dv) => dv.post('AddSolutionComponent', { ComponentId: id, ComponentType: componentType, SolutionUniqueName: solution, AddRequiredComponents: false }),
       });
     }
     const changed = [];
-    if (existing.connectionreferencedisplayname !== ref.displayName) changed.push('nom affiché');
+    if (existing.connectionreferencedisplayname !== ref.displayName) changed.push(tr`nom affiché`);
     if ((existing.description ?? null) !== ref.description) changed.push('description');
     if (changed.length) {
       steps.push({
@@ -91,7 +92,7 @@ export function plan(model, { refs, componentType }, { solution, prefix }, { des
     if (destructive && ours(name)) {
       steps.push({ op: '-', label: name, run: (dv) => dv.delete(`connectionreferences(${r.connectionreferenceid})`) });
     } else {
-      warnings.push(`${name} : dans la solution, absente du YAML${ours(name) ? ' (--destructive la supprime)' : ''}`);
+      warnings.push(tr`${name} : dans la solution, absente du YAML${ours(name) ? tr` (--destructive la supprime)` : ''}`);
     }
   }
   return { steps, warnings, errors };
@@ -99,13 +100,13 @@ export function plan(model, { refs, componentType }, { solution, prefix }, { des
 
 // État de la liaison d'une référence de l'environnement, d'après les connexions listées par pa
 export function linkState(ref, connections) {
-  if (!ref) return { ok: false, absent: true, text:'absente de l\'environnement' };
-  if (!ref.connectionid) return { ok: false, text: 'non liée' };
-  if (!connections) return { ok: true, text: `liée à ${ref.connectionid}` };
+  if (!ref) return { ok: false, absent: true, text:tr`absente de l'environnement` };
+  if (!ref.connectionid) return { ok: false, text: tr`non liée` };
+  if (!connections) return { ok: true, text: tr`liée à ${ref.connectionid}` };
   const connection = connections.find((c) => c.id === ref.connectionid);
-  if (!connection) return { ok: false, text: `liée à ${ref.connectionid}, connexion introuvable (supprimée, ou d'un autre compte)` };
+  if (!connection) return { ok: false, text: tr`liée à ${ref.connectionid}, connexion introuvable (supprimée, ou d'un autre compte)` };
   const ok = connection.status === 'Connected';
-  return { ok, text: `liée à « ${connection.displayName} »${connection.createdBy ? ` (${connection.createdBy})` : ''}${ok ? '' : `, ${connection.status}`}` };
+  return { ok, text: tr`liée à « ${connection.displayName} »${connection.createdBy ? ` (${connection.createdBy})` : ''}${ok ? '' : `, ${connection.status}`}` };
 }
 
 // Écrit les références de la solution dans connections.yaml. Les entrées existantes gardent leur place et leurs commentaires.

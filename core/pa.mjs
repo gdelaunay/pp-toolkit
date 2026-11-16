@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { tr } from './i18n.mjs';
 
 // Résolu comme une dépendance : imbriquée (installation globale) ou remontée (projet, pnpm, npx)
 function paBin() {
@@ -11,7 +12,7 @@ function paBin() {
     const manifest = createRequire(import.meta.url).resolve('@microsoft/power-apps-cli/package.json');
     return join(dirname(manifest), JSON.parse(readFileSync(manifest, 'utf8')).bin.pa);
   } catch {
-    throw new Error('CLI pa absente : réinstalle le toolkit (`npm i -g @gdelaunay/pp-toolkit`).');
+    throw new Error(tr`CLI pa absente : réinstalle le toolkit (\`npm i -g @gdelaunay/pp-toolkit\`).`);
   }
 }
 
@@ -25,7 +26,7 @@ function run(args, { inherit } = {}) {
   child.stdout?.on('data', (d) => (out += d));
   child.stderr?.on('data', (d) => (err += d));
   return new Promise((resolve, reject) => {
-    child.on('error', (e) => reject(new Error(`pa non lançable : ${e.message}`)));
+    child.on('error', (e) => reject(new Error(tr`pa non lançable : ${e.message}`)));
     child.on('close', (code) => resolve({ code, out, err }));
   });
 }
@@ -39,16 +40,16 @@ async function json(args, extra, options) {
   try {
     data = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
   } catch {
-    throw new Error(`pa ${args.join(' ')} a échoué (code ${code}) :\n${(out + err).trim()}`);
+    throw new Error(tr`pa ${args.join(' ')} a échoué (code ${code}) :\n${(out + err).trim()}`);
   }
-  if (data.success === false) throw new Error(`pa ${args.join(' ')} : ${data.errorMessage ?? `échec (code ${code})`}`);
+  if (data.success === false) throw new Error(`pa ${args.join(' ')} : ${data.errorMessage ?? tr`échec (code ${code})`}`);
   return data;
 }
 
 // Commande interactive (connexion dans le navigateur)
 export async function paInteractive(...args) {
   const { code } = await run(args, { inherit: 'all' });
-  if (code !== 0) throw new Error(`pa ${args.join(' ')} a échoué (code ${code})`);
+  if (code !== 0) throw new Error(tr`pa ${args.join(' ')} a échoué (code ${code})`);
 }
 
 // Compte pa actif, undefined si aucun
@@ -75,6 +76,6 @@ export async function paCreateConnection(environmentId, connector, displayName) 
   if (displayName) args.push('--display-name', displayName);
   // Pas de --non-interactive : pa refuse alors toute connexion dans le navigateur
   const created = await json(args, [], { inherit: true });
-  if (!created.connectionId) throw new Error(`pa connection create : id de connexion absent de la réponse`);
+  if (!created.connectionId) throw new Error(tr`pa connection create : id de connexion absent de la réponse`);
   return created.connectionId;
 }

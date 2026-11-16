@@ -16,11 +16,12 @@ import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
 import { solutionSrc } from '../../core/solution.mjs';
 import { ZipArchive } from '../../core/zip.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 function appDir(project, name) {
   const dirs = appDirs(project);
   const dir = dirs.find((d) => basename(d).toLowerCase() === name.toLowerCase());
-  if (!dir) throw new Error(`App inconnue : ${name} (apps/ : ${dirs.map((d) => basename(d)).join(', ') || 'aucune'})`);
+  if (!dir) throw new Error(tr`App inconnue : ${name} (apps/ : ${dirs.map((d) => basename(d)).join(', ') || 'aucune'})`);
   return dir;
 }
 
@@ -35,19 +36,19 @@ async function syncApp(project, ctx, dir, { yes, refresh }) {
   console.log(styleText('bold', `\n${relative(project.root, dir)}`));
 
   if (removed.length) {
-    for (const t of removed) console.log(`${styleText('red', '-')} ${t.logicalName} (« ${t.name} »), absente de ${DECLARATION}`);
-    const ok = yes || (process.stdin.isTTY && await confirm('Retirer ces tables de l\'app ?', 'n'));
+    for (const t of removed) console.log(tr`${styleText('red', '-')} ${t.logicalName} (« ${t.name} »), absente de ${DECLARATION}`);
+    const ok = yes || (process.stdin.isTTY && await confirm(tr`Retirer ces tables de l'app ?`, 'n'));
     if (ok) for (const t of removed) sources = removeTable(sources, t.logicalName);
-    else console.log(styleText('yellow', `Tables gardées : ajoute-les à ${DECLARATION} pour ne plus voir ce message${process.stdin.isTTY ? '' : ', ou relance avec --yes pour les retirer'}.`));
+    else console.log(styleText('yellow', tr`Tables gardées : ajoute-les à ${DECLARATION} pour ne plus voir ce message${process.stdin.isTTY ? '' : tr`, ou relance avec --yes pour les retirer`}.`));
   }
   const present = new Set(tablesIn(sources).map((t) => t.logicalName.toLowerCase()));
   const kept = refresh ? [] : declared.filter((t) => present.has(t));
-  if (kept.length) console.log(styleText('gray', `= ${kept.join(', ')} : déjà dans l'app, non régénérée(s) (--refresh pour relire leur schéma)`));
+  if (kept.length) console.log(styleText('gray', tr`= ${kept.join(', ')} : déjà dans l'app, non régénérée(s) (--refresh pour relire leur schéma)`));
   for (const table of declared.filter((t) => !kept.includes(t))) {
     process.stdout.write(`${present.has(table) ? styleText('cyan', '~') : styleText('green', '+')} ${table}… `);
     const entries = await generate(ctx, table);
     sources = addTable(sources, entries);
-    console.log(styleText('green', `✓ « ${entries.source.Name} », ${entries.optionSets.length} choix`));
+    console.log(styleText('green', tr`✓ « ${entries.source.Name} », ${entries.optionSets.length} choix`));
   }
   writeSources(msapr, sources);
 }
@@ -59,12 +60,12 @@ function syncSettings(project, dir) {
   const msapr = msaprOf(dir);
   const changes = applySettings(msapr, declared);
   for (const c of changes) console.log(`${styleText('cyan', '~')} ${c.section}.${c.name} : ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)}`);
-  if (!changes.length) console.log(styleText('gray', `${SETTINGS} : réglages à jour`));
+  if (!changes.length) console.log(styleText('gray', tr`${SETTINGS} : réglages à jour`));
   const meta = join(solutionSrc(project), 'CanvasApps', `${basename(dir)}.meta.xml`);
   const updated = existsSync(meta) && updateTags(readFileSync(meta, 'utf8'), readProperties(msapr));
   if (updated) {
     writeFileSync(meta, updated);
-    console.log(`${styleText('cyan', '~')} ${relative(project.root, meta)} : Tags d'affichage`);
+    console.log(tr`${styleText('cyan', '~')} ${relative(project.root, meta)} : Tags d'affichage`);
   }
 }
 
@@ -81,37 +82,37 @@ function syncTests(project, dir) {
   // GUID dérivés des noms : écrits dans le YAML pour que le play link ne bouge plus, même si la suite est renommée
   for (const { file, suite } of declared) persistIds(file, appNamespace(msapr), suite);
   console.log(res.changed
-    ? styleText('gray', `${TESTS_DIR}/ : ${res.changes.length || 'aucun'} changement(s) écrit(s) dans ${res.entry}`)
-    : styleText('gray', `${TESTS_DIR}/ : tests à jour`));
+    ? styleText('gray', tr`${TESTS_DIR}/ : ${res.changes.length || 'aucun'} changement(s) écrit(s) dans ${res.entry}`)
+    : styleText('gray', tr`${TESTS_DIR}/ : tests à jour`));
 }
 
 // pp apps tests pull <App> : extrait les tests du .msapr vers apps/<App>/tests/*.yaml
 function pullTests(project, [name]) {
-  if (!name) throw new Error('Usage : pp apps tests pull <App>');
+  if (!name) throw new Error(tr`Usage : pp apps tests pull <App>`);
   const dir = appDir(project, name);
   const msapr = msaprOf(dir);
-  if (!readAppTests(msapr)) throw new Error(`${name} : aucun test dans l'app (créés dans Studio, puis publiés)`);
+  if (!readAppTests(msapr)) throw new Error(tr`${name} : aucun test dans l'app (créés dans Studio, puis publiés)`);
   const written = writeTestsYaml(dir, msapr);
   for (const file of written) console.log(`${styleText('green', '+')} ${relative(project.root, file)}`);
-  console.log(styleText('green', `\nTests extraits dans ${relative(project.root, join(dir, TESTS_DIR))}/.`)
-    + ' `pp apps sync` les réécrit dans le .msapr à partir de ces fichiers.');
+  console.log(styleText('green', tr`\nTests extraits dans ${relative(project.root, join(dir, TESTS_DIR))}/.`)
+    + tr` \`pp apps sync\` les réécrit dans le .msapr à partir de ces fichiers.`);
 }
 
 // pp apps tests sync [App…] : écrit tests/*.yaml dans le .msapr des apps concernées
 function syncTestsOnly(project, names) {
   const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter((d) => existsSync(join(d, TESTS_DIR)));
-  if (!dirs.length) throw new Error(`Aucune app avec ${TESTS_DIR}/ : \`pp apps tests pull <App>\` extrait les tests créés dans Studio.`);
+  if (!dirs.length) throw new Error(tr`Aucune app avec ${TESTS_DIR}/ : \`pp apps tests pull <App>\` extrait les tests créés dans Studio.`);
   for (const dir of dirs) {
     console.log(styleText('bold', `\n${relative(project.root, dir)}`));
     syncTests(project, dir);
   }
-  console.log(styleText('green', '\n.msapr à jour.') + ' `pp pack` ou `pp push` pour les envoyer.');
+  console.log(styleText('green', tr`\n.msapr à jour.`) + tr` \`pp pack\` ou \`pp push\` pour les envoyer.`);
 }
 
 // pp apps tests run [App…] : joue les tests sur le runtime local (moteur Power Fx), sans publier l'app
 function runTestsLocally(project, names) {
   const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter((d) => existsSync(join(d, TESTS_DIR)));
-  if (!dirs.length) throw new Error(`Aucune app avec ${TESTS_DIR}/ : \`pp apps tests pull <App>\` extrait les tests créés dans Studio.`);
+  if (!dirs.length) throw new Error(tr`Aucune app avec ${TESTS_DIR}/ : \`pp apps tests pull <App>\` extrait les tests créés dans Studio.`);
   const totals = { passed: 0, failed: 0, skipped: 0 };
   let hookErrors = 0;
   for (const dir of dirs) {
@@ -130,14 +131,14 @@ function runTestsLocally(project, names) {
       for (const c of suite.cases) {
         totals[c.status]++;
         const mark = { passed: styleText('green', '✓'), failed: styleText('red', '✗'), skipped: styleText('gray', '-') }[c.status];
-        const detail = c.status === 'failed' ? styleText('red', ` — ${c.step ? `étape ${c.step} : ` : ''}${c.message}`)
+        const detail = c.status === 'failed' ? styleText('red', ` — ${c.step ? tr`étape ${c.step} : ` : ''}${c.message}`)
           : c.status === 'skipped' ? styleText('gray', ` (${c.message})`) : '';
         console.log(`    ${mark} ${c.name}${detail}`);
       }
       if (suite.error) { hookErrors++; console.log(styleText('red', `    ✗ ${suite.error}`)); }
     }
   }
-  const summary = `\n${totals.passed} réussi(s), ${totals.failed} échoué(s)${totals.skipped ? `, ${totals.skipped} ignoré(s)` : ''}`;
+  const summary = tr`\n${totals.passed} réussi(s), ${totals.failed} échoué(s)${totals.skipped ? tr`, ${totals.skipped} ignoré(s)` : ''}`;
   console.log(totals.failed ? styleText('red', summary) : styleText('green', summary));
   if (totals.failed || hookErrors) process.exitCode = 1;
 }
@@ -146,16 +147,16 @@ function runTestsLocally(project, names) {
 function syncLibraries(project, dir) {
   const changes = updateApp(project, dir);
   for (const line of changes) console.log(`${styleText(line[0] === '!' ? 'yellow' : 'cyan', line[0])}${line.slice(1)}`);
-  if (!changes.length && libraryDependencies(msaprOf(dir)).length) console.log(styleText('gray', 'Composants de bibliothèque à jour'));
+  if (!changes.length && libraryDependencies(msaprOf(dir)).length) console.log(styleText('gray', tr`Composants de bibliothèque à jour`));
 }
 
 async function sync(project, names, options) {
   const usesLibraries = (d) => libraryDependencies(msaprOf(d)).some((dep) => existsSync(join(project.paths.libraries, dep.LibraryLogicalName)));
   const managed = (d) => existsSync(join(d, DECLARATION)) || existsSync(join(d, SETTINGS)) || existsSync(join(d, TESTS_DIR)) || usesLibraries(d);
   const dirs = names.length ? names.map((n) => appDir(project, n)) : appDirs(project).filter(managed);
-  if (!dirs.length) throw new Error(`Aucune app avec ${DECLARATION}, ${SETTINGS}, ${TESTS_DIR}/ ou composant de bibliothèque : \`pp apps add-table <App> <table…>\` crée le premier.`);
+  if (!dirs.length) throw new Error(tr`Aucune app avec ${DECLARATION}, ${SETTINGS}, ${TESTS_DIR}/ ou composant de bibliothèque : \`pp apps add-table <App> <table…>\` crée le premier.`);
   for (const dir of dirs) {
-    if (!managed(dir)) throw new Error(`${relative(project.root, dir)} : ni ${DECLARATION}, ni ${SETTINGS}, ni ${TESTS_DIR}/, ni composant de bibliothèque`);
+    if (!managed(dir)) throw new Error(tr`${relative(project.root, dir)} : ni ${DECLARATION}, ni ${SETTINGS}, ni ${TESTS_DIR}/, ni composant de bibliothèque`);
   }
   const ctx = session(project);
   for (const dir of dirs) {
@@ -165,22 +166,22 @@ async function sync(project, names, options) {
     syncTests(project, dir);
     syncLibraries(project, dir);
   }
-  console.log(styleText('green', '\n.msapr à jour.') + ' `pp pack` ou `pp push` pour les envoyer.');
+  console.log(styleText('green', tr`\n.msapr à jour.`) + tr` \`pp pack\` ou \`pp push\` pour les envoyer.`);
 }
 
 // Ajoute des tables à datasources.yaml (créé au besoin avec les tables déjà dans l'app), puis synchronise l'app
 async function addTables(project, [name, ...tables], options) {
-  if (!name || !tables.length) throw new Error('Usage : pp apps add-table <App> <table…> (noms logiques)');
+  if (!name || !tables.length) throw new Error(tr`Usage : pp apps add-table <App> <table…> (noms logiques)`);
   const dir = appDir(project, name);
   const declared = declaredTables(dir) ?? tablesIn(readSources(msaprOf(dir))).map((t) => t.logicalName.toLowerCase());
   const added = tables.map((t) => t.toLowerCase()).filter((t) => !declared.includes(t));
   const ctx = session(project);
   const { catalog } = await ctx();
-  for (const table of added) if (!catalog.has(table)) throw new Error(`Table inconnue dans l'environnement : ${table}`);
+  for (const table of added) if (!catalog.has(table)) throw new Error(tr`Table inconnue dans l'environnement : ${table}`);
   writeDeclaration(dir, [...declared, ...added]);
-  console.log(styleText('gray', `${relative(project.root, join(dir, DECLARATION))} : ${added.length ? `${added.join(', ')} ajoutée(s)` : 'déjà à jour'}`));
+  console.log(styleText('gray', `${relative(project.root, join(dir, DECLARATION))} : ${added.length ? tr`${added.join(', ')} ajoutée(s)` : tr`déjà à jour`}`));
   await syncApp(project, ctx, dir, options);
-  console.log(styleText('green', '\nSources de données écrites dans le .msapr.') + ' `pp pack` ou `pp push` pour les envoyer.');
+  console.log(styleText('green', tr`\nSources de données écrites dans le .msapr.`) + tr` \`pp pack\` ou \`pp push\` pour les envoyer.`);
 }
 
 
@@ -193,23 +194,23 @@ const FORMATS = {
 // Nouvelle app vide d'après templates/apps/canvas/ : sources dans apps/<nom>/, déclaration et .msapp dans la solution du projet.
 // library : bibliothèque de composants (libraries/<nom>/), comme une app téléphone avec le type ComponentLibrary (relevé sur une bibliothèque Studio)
 export async function create(project, [displayName], { format = 'tablette', template: templateName = 'canvas', library = false }) {
-  if (!displayName) throw new Error(library ? 'Usage : pp libraries new <Nom>' : 'Usage : pp apps new <Nom> [--format tablette|telephone] [--template <nom>]');
+  if (!displayName) throw new Error(library ? tr`Usage : pp libraries new <Nom>` : tr`Usage : pp apps new <Nom> [--format tablette|telephone] [--template <nom>]`);
   if (library) format = 'telephone';
   const f = FORMATS[format];
-  if (!f) throw new Error(`Format inconnu : ${format} (${Object.keys(FORMATS).join(' ou ')})`);
+  if (!f) throw new Error(tr`Format inconnu : ${format} (${Object.keys(FORMATS).join(' ou ')})`);
   const templates = join(import.meta.dirname, '../../templates/apps');
   const template = join(templates, templateName);
-  if (!existsSync(template)) throw new Error(`Modèle inconnu : ${templateName} (templates/apps/ : ${readdirSync(templates).join(', ')})`);
+  if (!existsSync(template)) throw new Error(tr`Modèle inconnu : ${templateName} (templates/apps/ : ${readdirSync(templates).join(', ')})`);
   const src = solutionSrc(project);
   const solutionXml = join(src, 'Other', 'Solution.xml');
   const xml = readFileSync(solutionXml, 'utf8');
   const prefix = xml.match(/<CustomizationPrefix>([^<]+)</)?.[1];
-  if (!prefix) throw new Error(`${relative(project.root, solutionXml)} : préfixe de l'éditeur introuvable`);
+  if (!prefix) throw new Error(tr`${relative(project.root, solutionXml)} : préfixe de l'éditeur introuvable`);
   const slug = displayName.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
-  if (!slug) throw new Error(`Nom invalide : ${displayName}`);
+  if (!slug) throw new Error(tr`Nom invalide : ${displayName}`);
   const parent = library ? project.paths.libraries : project.paths.apps;
   const taken = [...appDirs(project), ...libraryDirs(project)].filter((d) => basename(d).toLowerCase().startsWith(`${prefix}_${slug}_`));
-  if (taken.length) throw new Error(`${displayName} existe déjà : ${relative(project.root, taken[0])}`);
+  if (taken.length) throw new Error(tr`${displayName} existe déjà : ${relative(project.root, taken[0])}`);
   const name = `${prefix}_${slug}_${randomBytes(3).toString('hex').slice(0, 5)}`;
 
   // Sources : Src/*.pa.yaml et .msapr (nom, identifiant, format)
@@ -262,9 +263,9 @@ export async function create(project, [displayName], { format = 'tablette', temp
   writeFileSync(solutionXml, xml.replace(/(\s*)<\/RootComponents>/, (m, indent) => `${indent}  ${root}${m}`));
   await pac('canvas', 'pack', '--sources', dir, '--msapp', join(apps, `${name}_DocumentUri.msapp`), '--layout', 'SourceCode', '--overwrite');
 
-  const what = library ? `Bibliothèque ${displayName} créée` : `App ${displayName} créée (${format})`;
+  const what = library ? tr`Bibliothèque ${displayName} créée` : tr`App ${displayName} créée (${format})`;
   console.log(styleText('green', `\n${what} : ${relative(project.root, dir)}/`)
-    + `\n\`pp push\`, puis ouvrir ${library ? 'la bibliothèque' : 'l\'app'} dans Studio, l'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML), puis \`pp pull\`.`);
+    + tr`\n\`pp push\`, puis ouvrir ${library ? tr`la bibliothèque` : 'l\'app'} dans Studio, l'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML), puis \`pp pull\`.`);
 }
 
 // Seule la génération des tables de datasources.yaml appelle l'environnement
@@ -281,7 +282,7 @@ export default async function apps(project, { args, yes, refresh, format, templa
     if (sub === 'pull') return pullTests(project, subRest);
     if (sub === 'sync') return syncTestsOnly(project, subRest);
     if (sub === 'run') return runTestsLocally(project, subRest);
-    throw new Error(`Action inconnue : pp apps tests ${sub} (pull, sync ou run)`);
+    throw new Error(tr`Action inconnue : pp apps tests ${sub} (pull, sync ou run)`);
   }
-  throw new Error(`Action inconnue : ${action} (sync, add-table, new ou tests)`);
+  throw new Error(tr`Action inconnue : ${action} (sync, add-table, new ou tests)`);
 }

@@ -9,6 +9,7 @@ import { connect } from '../../core/dataverse.mjs';
 import { ask, choose, closePrompt, confirm } from '../../core/prompt.mjs';
 import { CONFIG_FILE, LOCAL_FILE, loadProject, readConfig, writeLocal } from '../../core/project.mjs';
 import pull from './pull.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 const toolRoot = resolve(import.meta.dirname, '../..');
 const title = (text) => console.log(`\n${styleText('bold', text)}`);
@@ -17,34 +18,34 @@ const title = (text) => console.log(`\n${styleText('bold', text)}`);
 const json = (out) => JSON.parse(out.slice(out.indexOf('['), out.lastIndexOf(']') + 1));
 
 async function chooseProfile() {
-  title('1. Profil pac');
+  title(tr`1. Profil pac`);
   const profiles = (await pacOutput('auth', 'list')).split('\n').filter((l) => /^\[\d+\]/.test(l));
   if (profiles.length) {
     profiles.forEach((p) => console.log(`  ${p.trim()}`));
-    const answer = await ask('Numéro du profil, Entrée pour garder l\'actif (*), n pour en créer un', '*');
+    const answer = await ask(tr`Numéro du profil, Entrée pour garder l'actif (*), n pour en créer un`, '*');
     if (answer === '*') return;
     if (answer !== 'n') return pac('auth', 'select', '--index', answer);
   }
-  console.log('Connexion dans le navigateur…');
+  console.log(tr`Connexion dans le navigateur…`);
   await pac('auth', 'create');
 }
 
 async function chooseEnvironment() {
-  title('2. Environnement de dev');
+  title(tr`2. Environnement de dev`);
   const envs = json(await pacOutput('env', 'list', '--json'));
-  const env = await choose('Numéro', envs, (e) => `${e.FriendlyName}  ${styleText('gray', e.EnvironmentUrl)}`);
+  const env = await choose(tr`Numéro`, envs, (e) => `${e.FriendlyName}  ${styleText('gray', e.EnvironmentUrl)}`);
   return env.EnvironmentUrl.replace(/\/?$/, '/');
 }
 
 async function chooseSolution(root, envUrl) {
-  title('3. Solution');
+  title(tr`3. Solution`);
   const solutions = json(await pacOutput('solution', 'list', '--environment', envUrl, '--json')).filter((s) => !s.IsManaged);
-  const NEW = { FriendlyName: 'Nouvelle solution (locale)' };
-  const solution = await choose('Numéro', [NEW, ...solutions],
+  const NEW = { FriendlyName: tr`Nouvelle solution (locale)` };
+  const solution = await choose(tr`Numéro`, [NEW, ...solutions],
     (s) => (s === NEW ? s.FriendlyName : `${s.FriendlyName}  ${styleText('gray', s.SolutionUniqueName)}`));
   if (solution !== NEW) return { name: solution.SolutionUniqueName, isNew: false };
 
-  const name = await ask('Nom unique de la solution');
+  const name = await ask(tr`Nom unique de la solution`);
   const { publisher, prefix, optionPrefix } = await choosePublisher(envUrl);
   const dir = join(root, 'solutions', name);
   await pac('solution', 'init', '--publisher-name', publisher, '--publisher-prefix', prefix, '--outputDirectory', dir);
@@ -57,25 +58,25 @@ async function chooseSolution(root, envUrl) {
 
 // Éditeur de la nouvelle solution : un de l'environnement, ou créé dans l'environnement (Web API, jeton az)
 async function choosePublisher(envUrl) {
-  title('Éditeur');
+  title(tr`Éditeur`);
   const dv = await connect({ envUrl, tenant: currentPacAccount()?.tenant });
   const publishers = (await dv.get('publishers?$select=uniquename,friendlyname,customizationprefix,customizationoptionvalueprefix&$filter=isreadonly eq false&$orderby=friendlyname')).value
     .filter((p) => p.customizationprefix); // Sans préfixe : éditeurs Microsoft
-  const NEW = { friendlyname: 'Nouvel éditeur' };
-  const chosen = await choose('Numéro', [NEW, ...publishers],
-    (p) => (p === NEW ? p.friendlyname : `${p.friendlyname}  ${styleText('gray', `${p.uniquename}, préfixe ${p.customizationprefix}`)}`));
+  const NEW = { friendlyname: tr`Nouvel éditeur` };
+  const chosen = await choose(tr`Numéro`, [NEW, ...publishers],
+    (p) => (p === NEW ? p.friendlyname : `${p.friendlyname}  ${styleText('gray', tr`${p.uniquename}, préfixe ${p.customizationprefix}`)}`));
   if (chosen !== NEW) return { publisher: chosen.uniquename, prefix: chosen.customizationprefix, optionPrefix: chosen.customizationoptionvalueprefix };
 
-  const friendlyname = await ask('Nom de l\'éditeur');
-  const uniquename = await ask('Nom unique', friendlyname.normalize('NFD').replace(/[^A-Za-z0-9]/g, ''));
+  const friendlyname = await ask(tr`Nom de l'éditeur`);
+  const uniquename = await ask(tr`Nom unique`, friendlyname.normalize('NFD').replace(/[^A-Za-z0-9]/g, ''));
   let prefix;
-  while (!/^[a-z][a-z0-9]{1,7}$/.test(prefix = (await ask('Préfixe (2 à 8 caractères, minuscules et chiffres)')).toLowerCase()) || prefix.startsWith('mscrm')) {
-    console.log('Préfixe invalide.');
+  while (!/^[a-z][a-z0-9]{1,7}$/.test(prefix = (await ask(tr`Préfixe (2 à 8 caractères, minuscules et chiffres)`)).toLowerCase()) || prefix.startsWith('mscrm')) {
+    console.log(tr`Préfixe invalide.`);
   }
   // Préfixe des valeurs de choix : 10000 à 99999, comme le maker
   const customizationoptionvalueprefix = 10000 + Math.floor(Math.random() * 90000);
   await dv.post('publishers', { uniquename, friendlyname, customizationprefix: prefix, customizationoptionvalueprefix });
-  console.log(`Éditeur ${uniquename} créé dans l'environnement.`);
+  console.log(tr`Éditeur ${uniquename} créé dans l'environnement.`);
   return { publisher: uniquename, prefix, optionPrefix: customizationoptionvalueprefix };
 }
 
@@ -102,7 +103,7 @@ export async function writeZed(root) {
     content: readFileSync(join(toolRoot, '.zed', file), 'utf8').replaceAll('./reference/schemas/', schemas),
   }));
   const modified = files.filter((f) => existsSync(f.dest) && readFileSync(f.dest, 'utf8') !== f.content);
-  const overwrite = modified.length > 0 && await confirm(`${modified.map((f) => f.name).join(' et ')} : déjà là, différent de celui du toolkit. Le réécrire ?`, 'n');
+  const overwrite = modified.length > 0 && await confirm(tr`${modified.map((f) => f.name).join(' et ')} : déjà là, différent de celui du toolkit. Le réécrire ?`, 'n');
   for (const f of files) if (overwrite || !modified.includes(f)) writeFileSync(f.dest, f.content);
 }
 
@@ -112,10 +113,10 @@ export default async function init(_project, { args }) {
   try {
     if (existsSync(configFile)) {
       const config = readConfig(configFile);
-      console.log(`Un projet est déjà configuré dans ${root} :`);
-      console.log(`  Solution : ${config.solution}`);
-      for (const [name, url] of Object.entries(config.environments ?? {})) console.log(`  Env '${name}' : ${url}`);
-      if (!(await confirm('L\'écraser ?', 'n'))) return;
+      console.log(tr`Un projet est déjà configuré dans ${root} :`);
+      console.log(tr`  Solution : ${config.solution}`);
+      for (const [name, url] of Object.entries(config.environments ?? {})) console.log(tr`  Env '${name}' : ${url}`);
+      if (!(await confirm(tr`L'écraser ?`, 'n'))) return;
     }
     mkdirSync(root, { recursive: true });
 
@@ -124,7 +125,7 @@ export default async function init(_project, { args }) {
     const envUrl = await chooseEnvironment();
     const solution = await chooseSolution(root, envUrl);
 
-    title('4. Fichiers du projet');
+    title(tr`4. Fichiers du projet`);
     const config = { solution: solution.name, environments: { dev: envUrl }, checkerGeo: 'France' };
     writeFileSync(configFile, JSON.stringify(config, null, 2) + '\n');
     // Compte pac du projet sur ce poste : resélectionné par chaque commande si un autre profil est actif
@@ -161,9 +162,9 @@ export default async function init(_project, { args }) {
     const withVariables = !existsSync(variables);
     if (withVariables) copyFileSync(join(toolRoot, 'templates', 'variables', 'exemple.yaml'), variables);
     const examples = [withTables && 'tables/_exemple.yaml', withUi.views && 'views/_exemple.yaml', withUi.forms && 'forms/_exemple.yaml', withUi.mda && 'mda/_exemple.yaml', withData && 'data/_exemple.yaml', withConnections && 'connections.yaml', withVariables && 'variables.yaml'].filter(Boolean);
-    console.log(`${CONFIG_FILE}, ${LOCAL_FILE}, .gitignore, .zed/${examples.length ? ` et ${examples.join(', ')}` : ''} écrits dans ${root}`);
+    console.log(tr`${CONFIG_FILE}, ${LOCAL_FILE}, .gitignore, .zed/${examples.length ? ` et ${examples.join(', ')}` : ''} écrits dans ${root}`);
 
-    if (!solution.isNew && (await confirm('Lancer le pull maintenant ?', 'o'))) {
+    if (!solution.isNew && (await confirm(tr`Lancer le pull maintenant ?`, 'o'))) {
       await pull(loadProject({ root }));
     }
   } finally {

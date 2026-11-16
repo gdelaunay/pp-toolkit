@@ -7,12 +7,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { currentPacAccount, ensurePac } from '../core/auth.mjs';
 import { LOCAL_FILE, loadProject, writeLocal } from '../core/project.mjs';
 import { closePrompt } from '../core/prompt.mjs';
+import { tr } from '../core/i18n.mjs';
 
 const commandsDir = join(import.meta.dirname, 'commands');
 const commands = readdirSync(commandsDir).map((f) => f.replace(/\.mjs$/, ''));
 const { version } = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'));
 
-const usage = `Usage : pp <commande> [options]  (pp-toolkit ${version})
+const usage = tr`Usage : pp <commande> [options]  (pp-toolkit ${version})
 
 Commandes : ${commands.join(', ')}
 
@@ -84,7 +85,7 @@ try {
 } catch (e) {
   // Option inconnue : message court au lieu de la pile de parseArgs
   const unknown = e.message.match(/Unknown option '([^']+)'/);
-  console.error(styleText('red', unknown ? `Option inconnue : ${unknown[1]} (\`pp --help\` pour les options).` : e.message));
+  console.error(styleText('red', unknown ? tr`Option inconnue : ${unknown[1]} (\`pp --help\` pour les options).` : e.message));
   process.exit(1);
 }
 
@@ -99,7 +100,7 @@ if (values.help || !name) {
 }
 const commandFile = join(commandsDir, `${name}.mjs`);
 if (!existsSync(commandFile)) {
-  console.error(`Commande inconnue : ${name}\n\n${usage}`);
+  console.error(tr`Commande inconnue : ${name}\n\n${usage}`);
   process.exit(1);
 }
 
@@ -115,13 +116,13 @@ try {
   // Projet sans compte pac sur ce poste (cloné) : le profil qui vient de servir devient le sien
   if (needsPac && !project.pac && !process.exitCode && currentPacAccount()) {
     writeLocal(project.root, { pac: currentPacAccount() });
-    console.log(styleText('gray', `Profil pac ${currentPacAccount().user} retenu pour ce projet (${LOCAL_FILE}).`));
+    console.log(styleText('gray', tr`Profil pac ${currentPacAccount().user} retenu pour ce projet (${LOCAL_FILE}).`));
   }
 } catch (e) {
   // Dépendance npm du toolkit absente (import d'un paquet, pas d'un fichier local) : on dit quoi faire
   const missing = e.code === 'ERR_MODULE_NOT_FOUND' && e.message.match(/Cannot find package '([^']+)'/);
   console.error(styleText('red', missing
-    ? `Dépendance ${missing[1]} absente : réinstalle le toolkit (\`npm i -g @gdelaunay/pp-toolkit\`).`
+    ? tr`Dépendance ${missing[1]} absente : réinstalle le toolkit (\`npm i -g @gdelaunay/pp-toolkit\`).`
     : e.message));
   process.exitCode = 1;
 } finally {

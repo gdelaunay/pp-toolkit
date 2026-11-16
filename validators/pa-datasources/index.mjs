@@ -8,6 +8,7 @@ import { declaredTables, DECLARATION } from '../../core/canvas-datasources.mjs';
 import { specFiles, readSpecs } from '../../core/tables.mjs';
 import { readZipEntry } from '../../core/zip.mjs';
 import { stripBom } from '../../core/fs.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 // Sources Dataverse d'une app : [{ name, logicalName, custom }]. ObjectTypeCode ≥ 10000 : table personnalisée
 export function dataverseSources(file) {
@@ -52,11 +53,11 @@ function declarationDiagnostics(file) {
   return [
     ...declared.filter((t) => !present.includes(t)).map((t) => ({
       file: join(dirname(file), DECLARATION), line: 1, severity: 'error', rule: 'sync',
-      message: `table '${t}' déclarée, absente du .msapr : lance \`pp apps sync\``,
+      message: tr`table '${t}' déclarée, absente du .msapr : lance \`pp apps sync\``,
     })),
     ...present.filter((t) => !declared.includes(t)).map((t) => ({
       file: join(dirname(file), DECLARATION), line: 1, severity: 'warning', rule: 'sync',
-      message: `table '${t}' utilisée par l'app, absente de ${DECLARATION} (\`pp apps sync\` proposera de la retirer)`,
+      message: tr`table '${t}' utilisée par l'app, absente de ${DECLARATION} (\`pp apps sync\` proposera de la retirer)`,
     })),
   ];
 }
@@ -74,13 +75,13 @@ function specDiagnostics(files, project) {
     .filter((s) => s.custom && !isDeclared(declared, s.logicalName))
     .map((s) => ({
       file, line: 1, severity: 'warning', rule: 'table',
-      message: `table '${s.logicalName}' (source « ${s.name} ») utilisée par l'app, absente de tables/*.yaml (\`pp tables pull ${s.logicalName}\` génère sa spec)`,
+      message: tr`table '${s.logicalName}' (source « ${s.name} ») utilisée par l'app, absente de tables/*.yaml (\`pp tables pull ${s.logicalName}\` génère sa spec)`,
     })));
 }
 
 export default {
   id: 'pa-datasources',
-  description: 'Tables Dataverse des canvas apps : décrites dans tables/*.yaml, synchronisées avec datasources.yaml',
+  description: tr`Tables Dataverse des canvas apps : décrites dans tables/*.yaml, synchronisées avec datasources.yaml`,
   match: (file) => /[\\/]apps[\\/][^\\/]+[\\/][^\\/]+\.msapr$/.test(file),
   run(files, { project }) {
     return [...files.flatMap(declarationDiagnostics), ...specDiagnostics(files, project)];

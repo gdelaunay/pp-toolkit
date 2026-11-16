@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { labelMap, naming, quote, solutionComponents } from './tables.mjs';
 import { readYaml } from './fs.mjs';
 import { parseXml } from './xml.mjs';
+import { tr } from './i18n.mjs';
 
 const COMPONENT = { table: 1, view: 26, form: 60, sitemap: 62, app: 80 };
 // Icône fournie par le système pour les apps
@@ -107,7 +108,7 @@ export function plan(specs, env, ctx, { destructive }) {
 
   for (const spec of specs) {
     const uniquename = withPrefix(spec.UniqueName);
-    const where = `App '${spec.Name}'`;
+    const where = tr`App '${spec.Name}'`;
     const count = errors.length;
 
     // Composants voulus : { type, id, name }
@@ -117,7 +118,7 @@ export function plan(specs, env, ctx, { destructive }) {
       for (const entry of g.Tables.map(tableEntry)) {
         const table = env.tables.get(entry.Table.toLowerCase());
         if (!table) {
-          errors.push(`${where} : table '${entry.Table}' introuvable dans l'environnement.`);
+          errors.push(tr`${where} : table '${entry.Table}' introuvable dans l'environnement.`);
           continue;
         }
         groups[i].tables.push(table);
@@ -126,7 +127,7 @@ export function plan(specs, env, ctx, { destructive }) {
           for (const name of list ?? []) {
             const found = items.find((v) => same(v.name, name));
             if (found) wanted.push({ type, id: found[idKey], name: `« ${name} » (${table.LogicalName})` });
-            else errors.push(`${where} : ${KIND[type]} '${name}' introuvable pour ${table.LogicalName} (à créer avec ${command} ?).`);
+            else errors.push(tr`${where} : ${KIND[type]} '${name}' introuvable pour ${table.LogicalName} (à créer avec ${command} ?).`);
           }
         }
       }
@@ -136,7 +137,7 @@ export function plan(specs, env, ctx, { destructive }) {
     // Dédoublonnage : une table peut être dans plusieurs groupes
     const unique = [...new Map(wanted.map((w) => [w.id, w])).values()];
     const xml = sitemapXml(groups, ctx);
-    const label = `app ${uniquename}`;
+    const label = tr`app ${uniquename}`;
     const app = env.apps.get(uniquename.toLowerCase());
     const fields = { name: spec.Name, description: spec.Description ?? null };
     // Identifiants connus à l'exécution seulement : partagés entre les étapes
@@ -164,8 +165,8 @@ export function plan(specs, env, ctx, { destructive }) {
           touched.push(state.appId);
         },
       });
-      steps.push({ op: '+', label: `${label} : sitemap (${groups.length} groupe(s))`, run: createSitemap });
-      steps.push({ op: '+', label: `${label} : ajout de ${describe(unique)}`, run: (dv) => save(dv, unique.map(element)) });
+      steps.push({ op: '+', label: tr`${label} : sitemap (${groups.length} groupe(s))`, run: createSitemap });
+      steps.push({ op: '+', label: tr`${label} : ajout de ${describe(unique)}`, run: (dv) => save(dv, unique.map(element)) });
       continue;
     }
 
@@ -173,12 +174,12 @@ export function plan(specs, env, ctx, { destructive }) {
     const before = steps.length;
     const has = new Set(app.components.map((c) => c.objectid));
     if (!app.sitemap) {
-      steps.push({ op: '+', label: `${label} : sitemap (${groups.length} groupe(s))`, run: createSitemap });
+      steps.push({ op: '+', label: tr`${label} : sitemap (${groups.length} groupe(s))`, run: createSitemap });
     } else {
       if (outline(app.sitemap.sitemapxml ?? '<SiteMap/>') !== outline(xml)) {
-        steps.push({ op: '~', label: `${label} : sitemap (${groups.length} groupe(s))`, run: (dv) => dv.patch(`sitemaps(${state.sitemapId})`, { sitemapxml: xml }) });
+        steps.push({ op: '~', label: tr`${label} : sitemap (${groups.length} groupe(s))`, run: (dv) => dv.patch(`sitemaps(${state.sitemapId})`, { sitemapxml: xml }) });
       }
-      if (!env.members.has(state.sitemapId)) steps.push(addToSolution(`${label} : sitemap`, state.sitemapId, COMPONENT.sitemap, ctx));
+      if (!env.members.has(state.sitemapId)) steps.push(addToSolution(tr`${label} : sitemap`, state.sitemapId, COMPONENT.sitemap, ctx));
     }
 
     // Tables, vues et formulaires de l'app absents du YAML ; les autres composants (tableaux de bord…) sont gardés tels quels
@@ -186,22 +187,22 @@ export function plan(specs, env, ctx, { destructive }) {
     const extra = app.components.filter((c) => KIND[c.componenttype] && !wantedIds.has(c.objectid));
     const removed = destructive ? extra : [];
     if (extra.length && !destructive) {
-      warnings.push(`${where} : ${extra.map((c) => `${KIND[c.componenttype]} ${c.objectid}`).join(', ')} absent(s) du YAML (--destructive les retire de l'app)`);
+      warnings.push(tr`${where} : ${extra.map((c) => `${KIND[c.componenttype]} ${c.objectid}`).join(', ')} absent(s) du YAML (--destructive les retire de l'app)`);
     }
     const kept = app.components.filter((c) => c.componenttype !== COMPONENT.sitemap && !removed.includes(c));
     const unknown = [...new Set(kept.filter((c) => !ELEMENT[c.componenttype]).map((c) => c.componenttype))];
     if (unknown.length) {
-      errors.push(`${where} : composants de type ${unknown.join(', ')} non pris en charge, l'app ne peut pas être enregistrée sans les perdre.`);
+      errors.push(tr`${where} : composants de type ${unknown.join(', ')} non pris en charge, l'app ne peut pas être enregistrée sans les perdre.`);
       continue;
     }
     const missing = unique.filter((w) => !has.has(w.id));
     const nameChanged = app.name !== fields.name || (app.description ?? null) !== fields.description;
     if (missing.length || removed.length || nameChanged || !has.has(state.sitemapId)) {
       const changes = [
-        nameChanged && 'nom, description',
-        missing.length && `ajout de ${describe(missing)}`,
-        removed.length && `retrait de ${removed.map((c) => `${KIND[c.componenttype]} ${c.objectid}`).join(', ')}`,
-        !has.has(state.sitemapId) && 'sitemap rattaché',
+        nameChanged && tr`nom, description`,
+        missing.length && tr`ajout de ${describe(missing)}`,
+        removed.length && tr`retrait de ${removed.map((c) => `${KIND[c.componenttype]} ${c.objectid}`).join(', ')}`,
+        !has.has(state.sitemapId) && tr`sitemap rattaché`,
       ].filter(Boolean);
       const op = missing.length && !removed.length ? '+' : removed.length && !missing.length ? '-' : '~';
       steps.push({
@@ -217,7 +218,7 @@ export function plan(specs, env, ctx, { destructive }) {
 }
 
 const addToSolution = (label, id, type, { solution }) => ({
-  op: '+', label: `${label} : ajout à la solution`,
+  op: '+', label: tr`${label} : ajout à la solution`,
   run: (dv) => dv.post('AddSolutionComponent', { ComponentId: id, ComponentType: type, SolutionUniqueName: solution, AddRequiredComponents: false }),
 });
 

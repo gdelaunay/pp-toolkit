@@ -1,5 +1,6 @@
 // JSON avec positions : parseJson(text) → { value, pos } où pos.get('/a/0/b') = { line, col } du début de la valeur
 // (pointeur JSON, '~' et '/' échappés). Lève une SyntaxError avec line et col si le texte est invalide.
+import { tr } from './i18n.mjs';
 
 export const pointer = (path, key) => `${path}/${String(key).replaceAll('~', '~0').replaceAll('/', '~1')}`;
 
@@ -21,7 +22,7 @@ export function parseJson(text) {
     }
   };
   const expect = (c) => {
-    if (text[i] !== c) fail(`'${c}' attendu`);
+    if (text[i] !== c) fail(tr`'${c}' attendu`);
     i++;
   };
 
@@ -30,7 +31,7 @@ export function parseJson(text) {
     let s = '';
     for (;;) {
       const c = text[i++];
-      if (c === undefined || c === '\n') fail('chaîne non terminée');
+      if (c === undefined || c === '\n') fail(tr`chaîne non terminée`);
       if (c === '"') return s;
       if (c !== '\\') { s += c; continue; }
       const e = text[i++];
@@ -72,13 +73,13 @@ export function parseJson(text) {
     }
     if (c === '"') return string();
     const m = /^(?:-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)/.exec(text.slice(i, i + 64));
-    if (!m) fail('valeur JSON attendue');
+    if (!m) fail(tr`valeur JSON attendue`);
     i += m[0].length;
     return JSON.parse(m[0]);
   }
 
   const result = value('');
   ws();
-  if (i < text.length) fail('contenu après la fin du JSON');
+  if (i < text.length) fail(tr`contenu après la fin du JSON`);
   return { value: result, pos };
 }

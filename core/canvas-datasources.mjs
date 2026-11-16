@@ -8,6 +8,7 @@ import { styleText } from 'node:util';
 import { connect } from './dataverse.mjs';
 import { readZipEntry, writeZipEntry } from './zip.mjs';
 import { readYaml, stripBom } from './fs.mjs';
+import { tr } from './i18n.mjs';
 
 export const DATASET = 'default.cds';
 
@@ -212,7 +213,7 @@ const SOURCES = 'References/DataSources.json';
 
 export function msaprOf(appDir) {
   const name = existsSync(appDir) && readdirSync(appDir).find((f) => f.endsWith('.msapr'));
-  if (!name) throw new Error(`${appDir} : aucun .msapr (lance \`pp pull\`)`);
+  if (!name) throw new Error(tr`${appDir} : aucun .msapr (lance \`pp pull\`)`);
   return join(appDir, name);
 }
 
@@ -235,13 +236,13 @@ export function declaredTables(appDir) {
   if (!existsSync(file)) return undefined;
   const data = readYaml(file);
   if (data.Tables !== undefined && !(Array.isArray(data.Tables) && data.Tables.every((t) => typeof t === 'string'))) {
-    throw new Error(`${file} : Tables doit être une liste de noms logiques de tables`);
+    throw new Error(tr`${file} : Tables doit être une liste de noms logiques de tables`);
   }
   return (data.Tables ?? []).map((t) => t.toLowerCase());
 }
 
 export function writeDeclaration(appDir, tables) {
-  const lines = ["# Tables Dataverse de l'app (noms logiques), ajoutées au .msapr par `pp apps sync`", 'Tables:', ...tables.map((t) => `  - ${t}`)];
+  const lines = [tr`# Tables Dataverse de l'app (noms logiques), ajoutées au .msapr par \`pp apps sync\``, 'Tables:', ...tables.map((t) => `  - ${t}`)];
   writeFileSync(join(appDir, DECLARATION), lines.join('\n') + '\n');
 }
 
@@ -255,7 +256,7 @@ export function appDirs(project) {
 export function session(project) {
   let pending;
   return () => pending ??= (async () => {
-    console.log(styleText('gray', `Connexion à ${project.envUrl}…`));
+    console.log(styleText('gray', tr`Connexion à ${project.envUrl}…`));
     const dv = await connect(project, { version: '9.0' });
     return { dv, catalog: await entityCatalog(dv) };
   })();
@@ -263,7 +264,7 @@ export function session(project) {
 
 export async function generate(ctx, table) {
   const { dv, catalog } = await ctx();
-  if (!catalog.has(table)) throw new Error(`Table inconnue dans l'environnement : ${table}`);
+  if (!catalog.has(table)) throw new Error(tr`Table inconnue dans l'environnement : ${table}`);
   return tableEntries(dv, table, catalog);
 }
 
@@ -285,6 +286,6 @@ export async function refreshApps(project, tables) {
     let sources = readSources(msapr);
     for (const table of used) sources = addTable(sources, await generate(ctx, table));
     writeSources(msapr, sources);
-    console.log(`${styleText('cyan', '~')} ${relative(project.root, dir)} : ${used.join(', ')} régénérée(s)`);
+    console.log(tr`${styleText('cyan', '~')} ${relative(project.root, dir)} : ${used.join(', ')} régénérée(s)`);
   }
 }

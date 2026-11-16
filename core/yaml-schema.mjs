@@ -3,6 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { parse, parseDocument, LineCounter } from 'yaml';
+import { tr } from './i18n.mjs';
 
 // Schémas du référentiel : reference/schemas/<nom>.schema.yaml
 const SCHEMAS = join(import.meta.dirname, '../reference/schemas');
@@ -75,7 +76,7 @@ export function checkYaml(file, validate) {
       severity: 'error',
       rule: 'schema',
       message: e.keyword === 'false schema'
-        ? `${e.instancePath} : propriété non autorisée ici`
+        ? tr`${e.instancePath} : propriété non autorisée ici`
         : `${e.instancePath || '/'} ${e.message}${extra ? ` (${extra})` : ''}`,
     };
   });

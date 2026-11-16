@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { labelMap, naming, quote, solutionComponents } from './tables.mjs';
 import { readYaml } from './fs.mjs';
 import { all, child, children, parseXml, same, serialize } from './xml.mjs';
+import { tr } from './i18n.mjs';
 
 const COMPONENT = { table: 1, view: 26, form: 60 };
 export const DEFAULT_WIDTH = 150;
@@ -124,13 +125,13 @@ export function plan(specs, env, ctx, { destructive }) {
   for (const spec of specs) {
     const table = env.tables.get(spec.Table.toLowerCase());
     if (!table) {
-      errors.push(`Table '${spec.Table}' introuvable dans l'environnement.`);
+      errors.push(tr`Table '${spec.Table}' introuvable dans l'environnement.`);
       continue;
     }
     const resolve = columnResolver(table, ctx.prefix);
     const column = (name, where) => {
       const attr = resolve(name);
-      if (!attr) errors.push(`${where} : colonne '${name}' introuvable dans ${table.LogicalName}.`);
+      if (!attr) errors.push(tr`${where} : colonne '${name}' introuvable dans ${table.LogicalName}.`);
       return attr;
     };
     const count = errors.length;
@@ -148,7 +149,7 @@ export function plan(specs, env, ctx, { destructive }) {
 }
 
 function planView(table, spec, column, env, ctx, { destructive, warnings }) {
-  const where = `Vue '${spec.Name}'`;
+  const where = tr`Vue '${spec.Name}'`;
   const columns = spec.Columns.map(columnSpec).map((c) => ({ ...c, attr: column(c.Name, where) }));
   const orders = spec.Order?.map(orderSpec).map((o) => ({ ...o, attr: column(o.Column, where) }));
   const conditions = spec.Filter?.map((f) => ({ ...f, attr: column(f.Column, where) }));
@@ -169,7 +170,7 @@ function planView(table, spec, column, env, ctx, { destructive, warnings }) {
       changes.push(`+ ${name}`);
     } else if (c.Width !== undefined && cell.getAttribute('width') !== String(c.Width)) {
       cell.setAttribute('width', c.Width);
-      changes.push(`~ largeur ${name}`);
+      changes.push(tr`~ largeur ${name}`);
     }
     if (!children(entity, 'attribute').some((a) => a.getAttribute('name') === name)) entity.appendChild(element(fetch, 'attribute', { name }));
   }
@@ -178,7 +179,7 @@ function planView(table, spec, column, env, ctx, { destructive, warnings }) {
   for (const cell of children(row, 'cell').filter((n) => !wanted.has(n.getAttribute('name')))) {
     const name = cell.getAttribute('name');
     if (!destructive) {
-      if (existing) warnings.push(`${table.LogicalName}, ${where} : colonne ${name} absente du YAML (--destructive la retire)`);
+      if (existing) warnings.push(tr`${table.LogicalName}, ${where} : colonne ${name} absente du YAML (--destructive la retire)`);
       continue;
     }
     row.removeChild(cell);
@@ -195,7 +196,7 @@ function planView(table, spec, column, env, ctx, { destructive, warnings }) {
     if (before !== after) {
       for (const o of children(entity, 'order')) entity.removeChild(o);
       for (const o of orders) entity.appendChild(element(fetch, 'order', { attribute: o.attr.LogicalName, descending: !!o.Descending }));
-      changes.push('~ tri');
+      changes.push(tr`~ tri`);
     }
   }
   if (conditions) {
@@ -209,7 +210,7 @@ function planView(table, spec, column, env, ctx, { destructive, warnings }) {
     if (!current || serialize(current) !== serialize(filter)) {
       if (current) entity.replaceChild(filter, current);
       else entity.appendChild(filter);
-      changes.push('~ filtre');
+      changes.push(tr`~ filtre`);
     }
   }
 
@@ -230,7 +231,7 @@ function planView(table, spec, column, env, ctx, { destructive, warnings }) {
 }
 
 const addToSolution = (label, id, type, { solution }) => ({
-  op: '+', label: `${label} : ajout à la solution`,
+  op: '+', label: tr`${label} : ajout à la solution`,
   run: (dv) => dv.post('AddSolutionComponent', { ComponentId: id, ComponentType: type, SolutionUniqueName: solution, AddRequiredComponents: false }),
 });
 
@@ -247,7 +248,7 @@ function classIds(table, resolveLogical) {
 }
 
 function planForm(table, spec, column, env, ctx, { destructive, warnings, errors }) {
-  const where = `Formulaire '${spec.Name}'`;
+  const where = tr`Formulaire '${spec.Name}'`;
   const tabs = spec.Tabs.map((tab) => ({
     ...tab,
     sections: tab.Sections.map((section) => ({ ...section, attrs: section.Columns.map((c) => column(c, where)) })),
@@ -277,8 +278,8 @@ function planForm(table, spec, column, env, ctx, { destructive, warnings, errors
         labelsNode(doc, labelOf(tabSpec)),
         element(doc, 'columns', {}, [element(doc, 'column', { width: '100%' }, [element(doc, 'sections')])]),
       ]));
-      changes.push(`+ onglet ${tabSpec.Name}`);
-    } else if (tabSpec.Label !== undefined && setLabels(tab, labelOf(tabSpec))) changes.push(`~ onglet ${tabSpec.Name}`);
+      changes.push(tr`+ onglet ${tabSpec.Name}`);
+    } else if (tabSpec.Label !== undefined && setLabels(tab, labelOf(tabSpec))) changes.push(tr`~ onglet ${tabSpec.Name}`);
     tabsKept.add(tab);
 
     for (const sectionSpec of tabSpec.sections) {
@@ -290,8 +291,8 @@ function planForm(table, spec, column, env, ctx, { destructive, warnings, errors
           labelsNode(doc, labelOf(sectionSpec)),
           element(doc, 'rows'),
         ]));
-        changes.push(`+ section ${path}`);
-      } else if (sectionSpec.Label !== undefined && setLabels(section, labelOf(sectionSpec))) changes.push(`~ section ${path}`);
+        changes.push(tr`+ section ${path}`);
+      } else if (sectionSpec.Label !== undefined && setLabels(section, labelOf(sectionSpec))) changes.push(tr`~ section ${path}`);
       sectionFields.set(section, new Set(sectionSpec.attrs.map((a) => a.LogicalName)));
       const rows = ensure(section, 'rows');
 
@@ -306,13 +307,13 @@ function planForm(table, spec, column, env, ctx, { destructive, warnings, errors
             row.removeChild(elsewhere);
             if (!children(row, 'cell').length) row.parentNode.removeChild(row);
             rows.appendChild(element(doc, 'row', {}, [elsewhere]));
-            changes.push(`~ ${name} déplacé dans ${path}`);
-          } else warnings.push(`${table.LogicalName}, ${where} : ${name} est déjà dans une autre section, laissé en place (--destructive le déplace dans ${path})`);
+            changes.push(tr`~ ${name} déplacé dans ${path}`);
+          } else warnings.push(tr`${table.LogicalName}, ${where} : ${name} est déjà dans une autre section, laissé en place (--destructive le déplace dans ${path})`);
           continue;
         }
         const classid = classId(attr);
         if (!classid) {
-          errors.push(`${table.LogicalName}, ${where} : pas de contrôle connu pour ${name} (type ${typeOf(attr)}). Place-le une fois dans un formulaire de la table, dans le maker : son contrôle sera repris.`);
+          errors.push(tr`${table.LogicalName}, ${where} : pas de contrôle connu pour ${name} (type ${typeOf(attr)}). Place-le une fois dans un formulaire de la table, dans le maker : son contrôle sera repris.`);
           continue;
         }
         const display = attr.DisplayName?.UserLocalizedLabel?.Label ?? '';
@@ -333,8 +334,8 @@ function planForm(table, spec, column, env, ctx, { destructive, warnings, errors
       if (!tabsKept.has(tab)) {
         if (destructive) {
           tabsNode.removeChild(tab);
-          changes.push(`- onglet ${tabName}`);
-        } else warnings.push(`${table.LogicalName}, ${where} : onglet ${tabName} absent du YAML (--destructive le retire)`);
+          changes.push(tr`- onglet ${tabName}`);
+        } else warnings.push(tr`${table.LogicalName}, ${where} : onglet ${tabName} absent du YAML (--destructive le retire)`);
         continue;
       }
       for (const section of all(tab, 'section')) {
@@ -343,8 +344,8 @@ function planForm(table, spec, column, env, ctx, { destructive, warnings, errors
         if (!fields) {
           if (destructive) {
             section.parentNode.removeChild(section);
-            changes.push(`- section ${tabName}/${sectionName}`);
-          } else warnings.push(`${table.LogicalName}, ${where} : section ${tabName}/${sectionName} absente du YAML (--destructive la retire)`);
+            changes.push(tr`- section ${tabName}/${sectionName}`);
+          } else warnings.push(tr`${table.LogicalName}, ${where} : section ${tabName}/${sectionName} absente du YAML (--destructive la retire)`);
           continue;
         }
         for (const cell of all(section, 'cell').filter((c) => field(c) && !fields.has(field(c)))) {
@@ -353,7 +354,7 @@ function planForm(table, spec, column, env, ctx, { destructive, warnings, errors
             row.removeChild(cell);
             if (!children(row, 'cell').length) row.parentNode.removeChild(row);
             changes.push(`- ${field(cell)}`);
-          } else warnings.push(`${table.LogicalName}, ${where} : ${field(cell)} dans ${tabName}/${sectionName}, absent du YAML (--destructive le retire)`);
+          } else warnings.push(tr`${table.LogicalName}, ${where} : ${field(cell)} dans ${tabName}/${sectionName}, absent du YAML (--destructive le retire)`);
         }
       }
     }

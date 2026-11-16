@@ -8,28 +8,29 @@ import { plan, publish, readEnvironment, readSpecs, specFiles } from '../../core
 import { pull } from '../../core/views-forms-pull.mjs';
 import { validate } from '../../validators/index.mjs';
 import { applyPlan, mark, showPlan } from '../apply.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 // kind : 'views' ou 'forms'
 export async function run(kind, project, { args, yes, destructive }) {
   const [action = 'plan', ...rest] = args;
   if (action === 'pull') return pullSpecs(kind, project, rest, { yes });
-  if (!['plan', 'push'].includes(action)) throw new Error(`Action inconnue : ${action} (plan, push ou pull)`);
+  if (!['plan', 'push'].includes(action)) throw new Error(tr`Action inconnue : ${action} (plan, push ou pull)`);
   const files = specFiles(project, kind);
-  if (!files.length) throw new Error(`Aucune spec dans ${relative(project.root, project.paths[kind])}/ (fichiers *.yaml).`);
-  if (await validate(project, files)) throw new Error('Specs invalides : corrige les erreurs ci-dessus.');
+  if (!files.length) throw new Error(tr`Aucune spec dans ${relative(project.root, project.paths[kind])}/ (fichiers *.yaml).`);
+  if (await validate(project, files)) throw new Error(tr`Specs invalides : corrige les erreurs ci-dessus.`);
 
-  console.log(styleText('gray', `\nConnexion à ${project.envUrl}…`));
+  console.log(styleText('gray', tr`\nConnexion à ${project.envUrl}…`));
   const dv = await connect(project);
   const ctx = await solutionContext(dv, project.solution);
   const specs = readSpecs(files);
-  console.log(styleText('gray', `Lecture de l'existant (${specs.length} table(s))…`));
+  console.log(styleText('gray', tr`Lecture de l'existant (${specs.length} table(s))…`));
   const { steps, warnings, errors, touched } = plan(specs, await readEnvironment(dv, specs, ctx), ctx, { destructive });
 
   showPlan({ steps, warnings, errors });
   if (action !== 'push' || !steps.length) return;
 
   if (!(await applyPlan(project, dv, steps, { yes }))) return;
-  process.stdout.write('Publication… ');
+  process.stdout.write(tr`Publication… `);
   await publish(dv, touched);
   console.log(styleText('green', '✓'));
 }
@@ -37,9 +38,9 @@ export async function run(kind, project, { args, yes, destructive }) {
 // Environnement → YAML : vues ou formulaires déjà dans le YAML, plus ceux nommés (rest : table, noms)
 async function pullSpecs(kind, project, rest, { yes }) {
   const files = specFiles(project, kind);
-  if (await validate(project, files)) throw new Error('Specs invalides : corrige les erreurs ci-dessus.');
-  if (!files.length && !rest.length) throw new Error(`Aucune spec dans ${relative(project.root, project.paths[kind])}/. \`pp ${kind} pull <table>\` liste ce qui peut être ajouté.`);
-  console.log(styleText('gray', `
+  if (await validate(project, files)) throw new Error(tr`Specs invalides : corrige les erreurs ci-dessus.`);
+  if (!files.length && !rest.length) throw new Error(tr`Aucune spec dans ${relative(project.root, project.paths[kind])}/. \`pp ${kind} pull <table>\` liste ce qui peut être ajouté.`);
+  console.log(styleText('gray', tr`
 Connexion à ${project.envUrl}…`));
   const dv = await connect(project);
   const ctx = await solutionContext(dv, project.solution);
@@ -48,25 +49,25 @@ Connexion à ${project.envUrl}…`));
   if (available) {
     console.log();
     for (const a of available) console.log(`${a.inYaml ? styleText('green', '✓') : ' '} ${a.name}`);
-    console.log(styleText('gray', `
+    console.log(styleText('gray', tr`
 ✓ : déjà dans le YAML. Ajouter : pp ${kind} pull ${rest[0]} "<nom>" […]`));
     return;
   }
   console.log();
   for (const c of changes) console.log(`${mark(c.op)} ${relative(project.root, c.file).padEnd(24)} ${c.label}`);
   for (const w of warnings) console.log(`${styleText('yellow', '!')} ${w}`);
-  if (!changes.length) return console.log(styleText('green', 'Rien à faire : le YAML est à jour.'));
+  if (!changes.length) return console.log(styleText('green', tr`Rien à faire : le YAML est à jour.`));
   // Absent de l'environnement : supprimé dans le maker, ou ajouté au YAML sans push
   const removals = changes.filter((c) => c.op === '-').length;
   if (removals && !yes) {
-    console.log(styleText('yellow', `
+    console.log(styleText('yellow', tr`
 ${removals} élément(s) absent(s) de l'environnement seront retirés du YAML. S'ils ont été ajoutés au YAML sans \`pp ${kind} push\`, ils seront perdus.`));
-    if (!(await confirmApply('Écrire ces changements ?', { yes }))) return;
+    if (!(await confirmApply(tr`Écrire ces changements ?`, { yes }))) return;
   }
   const written = write();
-  console.log(`
+  console.log(tr`
 ${changes.length} changement(s) dans ${written.length} fichier(s).`);
-  if (await validate(project, written)) throw new Error('YAML écrit invalide : corrige les erreurs ci-dessus.');
+  if (await validate(project, written)) throw new Error(tr`YAML écrit invalide : corrige les erreurs ci-dessus.`);
 }
 
 export const online = true;

@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { stripBom } from './fs.mjs';
+import { tr } from './i18n.mjs';
 
 export const CONFIG_FILE = 'pp.config.json';
 // Réglages propres au poste (compte pac), ignorés par Git
@@ -18,7 +19,7 @@ export const writeLocal = (root, local) => writeFileSync(join(root, LOCAL_FILE),
 function checkedUrl(url, env) {
   const parsed = URL.canParse(url) ? new URL(url) : undefined;
   if (!parsed || !/^https?:$/.test(parsed.protocol) || !/^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)$/.test(parsed.hostname)) {
-    throw new Error(`Environnement '${env}' : URL invalide dans ${CONFIG_FILE} (${url})`);
+    throw new Error(tr`Environnement '${env}' : URL invalide dans ${CONFIG_FILE} (${url})`);
   }
   return url;
 }
@@ -27,13 +28,13 @@ function checkedUrl(url, env) {
 export function findProjectRoot(explicit) {
   if (explicit) {
     const root = realpathSync.native(resolve(explicit));
-    if (!existsSync(join(root, CONFIG_FILE))) throw new Error(`${CONFIG_FILE} absent de ${root}`);
+    if (!existsSync(join(root, CONFIG_FILE))) throw new Error(tr`${CONFIG_FILE} absent de ${root}`);
     return root;
   }
   for (let dir = realpathSync.native(process.cwd()); ; dir = dirname(dir)) {
     if (existsSync(join(dir, CONFIG_FILE))) return dir;
     if (dirname(dir) === dir) {
-      throw new Error(`${CONFIG_FILE} introuvable depuis ${process.cwd()} : lance pp depuis un projet, ou passe --root.`);
+      throw new Error(tr`${CONFIG_FILE} introuvable depuis ${process.cwd()} : lance pp depuis un projet, ou passe --root.`);
     }
   }
 }
@@ -42,7 +43,7 @@ export function loadProject({ root: explicitRoot, env = 'dev', solution } = {}) 
   const root = findProjectRoot(explicitRoot);
   const config = readConfig(join(root, CONFIG_FILE));
   const solutionName = solution ?? config.solution;
-  if (!solutionName) throw new Error(`Champ "solution" absent de ${CONFIG_FILE}`);
+  if (!solutionName) throw new Error(tr`Champ "solution" absent de ${CONFIG_FILE}`);
 
   return {
     root,
@@ -54,7 +55,7 @@ export function loadProject({ root: explicitRoot, env = 'dev', solution } = {}) 
     // Résolu à la demande : status, validate et pack n'ont pas besoin d'environnement
     get envUrl() {
       const url = config.environments?.[env];
-      if (!url) throw new Error(`Environnement '${env}' absent de ${CONFIG_FILE}`);
+      if (!url) throw new Error(tr`Environnement '${env}' absent de ${CONFIG_FILE}`);
       return checkedUrl(url, env);
     },
     paths: {

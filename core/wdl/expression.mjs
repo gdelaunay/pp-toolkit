@@ -8,6 +8,7 @@
 //     | { type: 'function', name, args[], dereferences[{ expression, safe }], start, end }
 //     | { type: 'interpolation', segments[] }
 // Les positions sont des index dans la chaîne d'origine (« @ » compris).
+import { tr } from '../i18n.mjs';
 
 export class ExpressionError extends Error {
   constructor(message, index) {
@@ -34,7 +35,7 @@ function tokenize(text, offset) {
       tokens.push({ type: punctuation[c], value: c, start });
     } else if (c === "'") {
       for (i++; ; i++) {
-        if (i >= text.length) fail('chaîne non terminée', start);
+        if (i >= text.length) fail(tr`chaîne non terminée`, start);
         if (text[i] === "'") {
           if (text[i + 1] === "'") i++;
           else break;
@@ -51,15 +52,15 @@ function tokenize(text, offset) {
         if (text[i] === '+' || text[i] === '-') i++;
         while (isDigit(text[i])) i++;
       }
-      if (i < text.length && isIdentifierChar(text[i])) fail(`caractère inattendu '${text[i]}'`);
+      if (i < text.length && isIdentifierChar(text[i])) fail(tr`caractère inattendu '${text[i]}'`);
       tokens.push({ type: 'number', value: text.slice(start, i), start });
     } else if (isIdentifierChar(c)) {
       while (i < text.length && isIdentifierChar(text[i])) i++;
       const value = text.slice(start, i);
-      if (value.startsWith('"')) fail('guillemets doubles : les chaînes s\'écrivent entre apostrophes', start);
+      if (value.startsWith('"')) fail(tr`guillemets doubles : les chaînes s'écrivent entre apostrophes`, start);
       tokens.push({ type: 'identifier', value, start });
     } else {
-      fail(`caractère inattendu '${c}'`);
+      fail(tr`caractère inattendu '${c}'`);
     }
   }
   tokens.push({ type: 'end', value: '', start: text.length });
@@ -67,7 +68,7 @@ function tokenize(text, offset) {
 }
 
 const literals = { null: { type: 'null', value: null }, true: { type: 'boolean', value: true }, false: { type: 'boolean', value: false } };
-const describe = { rparen: "')'", lparen: "'('", rbracket: "']'", identifier: 'un nom', end: 'la fin de l\'expression' };
+const describe = { rparen: "')'", lparen: "'('", rbracket: "']'", identifier: tr`un nom`, end: tr`la fin de l'expression` };
 
 // Expression nue (sans « @ ») ; offset = position de text dans la chaîne d'origine
 export function parseExpression(text, offset = 0) {
@@ -75,10 +76,10 @@ export function parseExpression(text, offset = 0) {
   let k = 0;
   const peek = (type) => tokens[k].type === type;
   const take = (type) => (peek(type) ? tokens[k++] : null);
-  const expect = (type) => take(type) ?? fail(`${describe[type] ?? type} attendu`);
+  const expect = (type) => take(type) ?? fail(tr`${describe[type] ?? type} attendu`);
   function fail(message) {
     const t = tokens[k];
-    throw new ExpressionError(t.type === 'end' ? `${message}, fin de l'expression atteinte` : `${message}, '${t.value}' trouvé`, offset + t.start);
+    throw new ExpressionError(t.type === 'end' ? tr`${message}, fin de l'expression atteinte` : tr`${message}, '${t.value}' trouvé`, offset + t.start);
   }
 
   function expression() {
@@ -107,7 +108,7 @@ export function parseExpression(text, offset = 0) {
         dereferences.push({ expression: expression(), safe });
         expect('rbracket');
       } else {
-        if (safe) fail("'.' ou '[' attendu après '?'");
+        if (safe) fail(tr`'.' ou '[' attendu après '?'`);
         break;
       }
     }
@@ -115,7 +116,7 @@ export function parseExpression(text, offset = 0) {
   }
 
   const result = expression();
-  if (!peek('end')) fail('fin de l\'expression attendue');
+  if (!peek('end')) fail(tr`fin de l'expression attendue`);
   return result;
 }
 
@@ -133,7 +134,7 @@ function parseInterpolation(text) {
       if (text[i] === "'") literal = !literal;
       else if (!literal && text[i] === '}') break;
     }
-    if (i >= text.length) throw new ExpressionError("'}' manquant pour fermer '@{'", start);
+    if (i >= text.length) throw new ExpressionError(tr`'}' manquant pour fermer '@{'`, start);
     segments.push(parseExpression(text.slice(start + 2, i), start + 2));
     previous = ++i;
   }

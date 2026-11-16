@@ -1,5 +1,6 @@
 // Questions interactives dans le terminal (init, connexions pac / az, confirmation de push)
 import { createInterface } from 'node:readline';
+import { lang, tr } from './i18n.mjs';
 
 // Créé à la première question : un readline ouvert sur stdin empêche Node de se terminer
 let rl;
@@ -11,22 +12,25 @@ export async function ask(question, fallback) {
     // Lignes mises en file : marche aussi quand les réponses arrivent toutes d'un coup (stdin redirigé)
     lines = rl[Symbol.asyncIterator]();
   }
-  process.stdout.write(`${question}${fallback ? ` [${fallback}]` : ''} : `);
+  process.stdout.write(`${question}${fallback ? ` [${fallback}]` : ''}${lang === 'fr' ? ' : ' : ': '}`);
   const { value, done } = await lines.next();
-  if (done) throw new Error('Saisie interrompue.');
+  if (done) throw new Error(tr`Saisie interrompue.`);
   const answer = value.trim();
   return answer || fallback || ask(question, fallback);
 }
 
+// fallback : 'o' (oui) ou 'n' ; en anglais, oui s'écrit y. Les deux lettres sont acceptées dans les deux langues.
 export async function confirm(question, fallback = 'o') {
-  return (await ask(`${question} (o/n)`, fallback)).toLowerCase() === 'o';
+  const yes = lang === 'fr' ? 'o' : 'y';
+  const shown = fallback === 'o' ? yes : fallback;
+  return ['o', 'y'].includes((await ask(`${question} (${yes}/n)`, shown)).toLowerCase());
 }
 
 // Confirmation d'une écriture (push / pull) : --yes passe outre ; hors terminal, erreur plutôt qu'un
 // blocage (CI). Renvoie true pour appliquer, false si l'utilisateur refuse.
 export async function confirmApply(question, { yes } = {}) {
   if (yes) return true;
-  if (!process.stdin.isTTY) throw new Error('Confirmation impossible hors terminal : relance avec --yes.');
+  if (!process.stdin.isTTY) throw new Error(tr`Confirmation impossible hors terminal : relance avec --yes.`);
   return confirm(question, 'n');
 }
 

@@ -35,7 +35,9 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
     - Traduits : README, `docs/`, changelog, messages de la CLI, des validateurs et du moteur C#, fichiers créés par `pp init`. Les commentaires du code et les messages de commit restent en français.
     - `README.md` et `CHANGELOG.md` en français, chacun avec un lien absolu vers sa version anglaise (`README.en.md`, `CHANGELOG.en.md`). Doc dans `docs/fr/` et `docs/en/`.
     - Langue des messages : `PP_LANG`, sinon langue du système ; anglais si elle n'est pas le français.
-    - Fonction `t()` maison, un fichier de textes par langue, pas de dépendance ; un test vérifie que chaque texte existe dans les deux langues.
+    - Gabarit `tr` maison (`core/i18n.mjs`) : le texte français du code sert de clé, `i18n/en.json` donne l'anglais ; pas de dépendance. `scripts/i18n-test.mjs` vérifie que chaque texte est traduit (`--write` ajoute les manquants).
+  - Fait : messages de la CLI, de `core/` et des validateurs JS (625 textes).
+  - Reste : messages du moteur C#, fichiers créés par `pp init`, README, changelog et `docs/`.
   - Effort : S (README) à L (messages)
 
 - **Licence** : champ `license` absent de `package.json`, pas de fichier `LICENSE`. Les binaires tiers redistribués dans `engine/fx/dist/` (Power Fx, YamlDotNet, Microsoft.Bcl.AsyncInterfaces, tous sous MIT) sont cités dans `THIRD-PARTY-NOTICES.md` ; à revoir si les versions NuGet du moteur changent.

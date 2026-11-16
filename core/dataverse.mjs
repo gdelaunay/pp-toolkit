@@ -1,6 +1,7 @@
 // Client minimal de la Web API Dataverse, authentifié par un jeton az (sauf adresse locale)
 import tls from 'node:tls';
 import { azToken } from './auth.mjs';
+import { tr } from './i18n.mjs';
 
 // Certificats du système en plus de ceux de Node : un proxy d'entreprise qui inspecte le TLS
 // présente une autorité interne connue de Windows mais pas de Node (erreur SELF_SIGNED_CERT_IN_CHAIN)
@@ -38,7 +39,7 @@ export async function connect(project, { version = '9.2' } = {}) {
     const res = await fetch(/^https?:\/\//.test(path) ? path : base + path, { method, headers, body: body && JSON.stringify(body) });
     const text = await res.text();
     const data = text ? JSON.parse(text) : undefined;
-    if (!res.ok) throw new DataverseError(res.status, data?.error?.message ?? `${method} ${path} : HTTP ${res.status}`);
+    if (!res.ok) throw new DataverseError(res.status, data?.error?.message ?? tr`${method} ${path} : HTTP ${res.status}`);
     return raw ? text : data;
   }
 

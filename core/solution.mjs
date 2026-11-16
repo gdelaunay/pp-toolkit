@@ -5,12 +5,13 @@ import { basename, dirname, join, relative } from 'node:path';
 import { walk } from './fs.mjs';
 import { pac } from './pac.mjs';
 import { confirm } from './prompt.mjs';
+import { tr } from './i18n.mjs';
 
 // Racine SolutionPackager = dossier parent de Other/Solution.xml
 export function solutionSrc(project) {
   const xml = existsSync(project.paths.solution) &&
     walk(project.paths.solution).find((f) => basename(f) === 'Solution.xml' && basename(dirname(f)) === 'Other');
-  if (!xml) throw new Error(`Solution '${project.solution}' introuvable en local : lance d'abord 'pull'.`);
+  if (!xml) throw new Error(tr`Solution '${project.solution}' introuvable en local : lance d'abord 'pull'.`);
   return dirname(dirname(xml));
 }
 
@@ -25,15 +26,15 @@ export async function pullSolution(project) {
   const backup = join(paths.out, `${solution}.sync-backup`);
   // Copie de secours encore là : le sync précédent a été coupé avant la fin, le dossier de la solution est suspect
   if (existsSync(backup)) {
-    console.log(styleText('yellow', `Le pull précédent a été interrompu : copie de la solution d'avant ce pull trouvée dans ${relative(project.root, backup)}.`));
-    if (process.stdin.isTTY && !(await confirm('La restaurer avant de continuer ?'))) {
-      throw new Error(`Pull annulé. Pour garder solutions/${solution} tel quel, supprime ${relative(project.root, backup)}.`);
+    console.log(styleText('yellow', tr`Le pull précédent a été interrompu : copie de la solution d'avant ce pull trouvée dans ${relative(project.root, backup)}.`));
+    if (process.stdin.isTTY && !(await confirm(tr`La restaurer avant de continuer ?`))) {
+      throw new Error(tr`Pull annulé. Pour garder solutions/${solution} tel quel, supprime ${relative(project.root, backup)}.`);
     }
     await restore(project, backup);
-    console.log(styleText('yellow', `Solution locale '${solution}' restaurée.`));
+    console.log(styleText('yellow', tr`Solution locale '${solution}' restaurée.`));
   }
   if (existsSync(paths.solution) && !isHealthy(project)) {
-    console.log(styleText('yellow', `Solution locale '${solution}' incomplète (Other/Solution.xml absent) : suppression et clone.`));
+    console.log(styleText('yellow', tr`Solution locale '${solution}' incomplète (Other/Solution.xml absent) : suppression et clone.`));
     rmSync(paths.solution, { recursive: true, force: true });
   }
   if (!existsSync(paths.solution)) {
@@ -50,7 +51,7 @@ export async function pullSolution(project) {
     await pac('solution', 'sync', '--solution-folder', paths.solution, '--environment', envUrl, '--packagetype', 'Both');
   } catch (e) {
     await restore(project, backup);
-    console.log(styleText('yellow', `Solution locale '${solution}' restaurée telle qu'avant le sync.`));
+    console.log(styleText('yellow', tr`Solution locale '${solution}' restaurée telle qu'avant le sync.`));
     throw e;
   }
   rmSync(backup, { recursive: true, force: true });

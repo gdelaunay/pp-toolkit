@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { autoLayoutFiles, declaredSettings, dependencyErrors, readProperties, resolve, settingsDiff, SETTINGS } from '../../core/canvas-settings.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 // Ligne du réglage dans settings.yaml (1 si introuvable)
 function lineOf(file, name) {
@@ -23,7 +24,7 @@ function diagnostics(msapr) {
   const properties = readProperties(msapr);
   const result = (declared ? settingsDiff(properties, declared) : []).map(({ section, name, from, to }) => ({
     file, line: lineOf(file, name), severity: 'error', rule: 'sync',
-    message: `${section}.${name} : ${JSON.stringify(to)} déclaré, ${JSON.stringify(from)} dans le .msapr (\`pp apps sync\`, ou reporter dans ${SETTINGS} la valeur choisie dans Studio)`,
+    message: tr`${section}.${name} : ${JSON.stringify(to)} déclaré, ${JSON.stringify(from)} dans le .msapr (\`pp apps sync\`, ou reporter dans ${SETTINGS} la valeur choisie dans Studio)`,
   }));
   for (const message of dependencyErrors(resolve(properties, declared ?? []))) {
     result.push({ file: declared ? file : msapr, line: declared ? lineOf(file, 'NewAnalysisEngine') : 1, severity: 'error', rule: 'dependency', message });
@@ -32,7 +33,7 @@ function diagnostics(msapr) {
   if (containers.length) {
     result.push({
       file: declared ? file : msapr, line: declared ? lineOf(file, 'Layout') : 1, severity: 'warning', rule: 'layout',
-      message: `disposition fixe (Display.Layout: Fixed) avec des conteneurs AutoLayout (${containers.join(', ')}) : l'app est mise à l'échelle au lieu de s'adapter à l'écran (Display.Layout: Responsive)`,
+      message: tr`disposition fixe (Display.Layout: Fixed) avec des conteneurs AutoLayout (${containers.join(', ')}) : l'app est mise à l'échelle au lieu de s'adapter à l'écran (Display.Layout: Responsive)`,
     });
   }
   return result;
@@ -40,7 +41,7 @@ function diagnostics(msapr) {
 
 export default {
   id: 'pa-settings',
-  description: 'Réglages des canvas apps : settings.yaml appliqué au .msapr, dépendances, disposition cohérente avec les conteneurs',
+  description: tr`Réglages des canvas apps : settings.yaml appliqué au .msapr, dépendances, disposition cohérente avec les conteneurs`,
   match: (file) => /[\\/]apps[\\/][^\\/]+[\\/][^\\/]+\.msapr$/.test(file),
   run: (files) => files.flatMap(diagnostics),
 };

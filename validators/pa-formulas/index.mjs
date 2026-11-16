@@ -5,6 +5,7 @@
 // Connecteurs d'action : opérations typées d'après leur WADL ; réponses simulées (tests/connectors/*.yaml) vérifiées.
 import { checkApps } from '../../engine/fx/index.mjs';
 import { AppModel } from './model.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 // Dossier de l'app : apps/<App>/ ou libraries/<Lib>/
 function appDirOf(file) {
@@ -14,7 +15,7 @@ function appDirOf(file) {
 
 export default {
   id: 'pa-formulas',
-  description: 'Formules Power Fx des canvas apps : noms, colonnes et types (moteur open source Microsoft) ; réponses simulées des connecteurs',
+  description: tr`Formules Power Fx des canvas apps : noms, colonnes et types (moteur open source Microsoft) ; réponses simulées des connecteurs`,
   match: (file) => appDirOf(file) !== null
     && ((file.endsWith('.pa.yaml') && !file.endsWith('_EditorState.pa.yaml')) || /[\\/]tests[\\/](?:connectors[\\/])?[^\\/]+\.ya?ml$/.test(file)),
   run(files) {
@@ -26,7 +27,7 @@ export default {
       try {
         loaded.push({ targets, wanted: new Set(targets), model: AppModel.load(appDir) });
       } catch (e) {
-        diagnostics.push({ file: targets[0], line: 1, severity: 'error', rule: 'model', message: `app non analysée : ${e.message}` });
+        diagnostics.push({ file: targets[0], line: 1, severity: 'error', rule: 'model', message: tr`app non analysée : ${e.message}` });
       }
     }
     if (!loaded.length) return diagnostics;

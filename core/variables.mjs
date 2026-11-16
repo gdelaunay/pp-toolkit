@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseDocument } from 'yaml';
 import { readYaml } from './fs.mjs';
 import { naming, solutionComponents } from './tables.mjs';
+import { tr } from './i18n.mjs';
 
 export const TYPES = { String: 100000000, Number: 100000001, Boolean: 100000002, JSON: 100000003, DataSource: 100000004, Secret: 100000005 };
 const typeName = (code) => Object.keys(TYPES).find((k) => TYPES[k] === code);
@@ -88,16 +89,16 @@ export function plan(model, { vars, types }, { solution, prefix }, { destructive
       const id = existing.environmentvariabledefinitionid;
       definition = async () => id;
       if (existing.type !== TYPES[v.type]) {
-        errors.push(`${v.name} : type ${typeName(existing.type)} dans l'environnement, ${v.type} dans le YAML. Le type d'une variable ne change pas : donne-lui un autre nom.`);
+        errors.push(tr`${v.name} : type ${typeName(existing.type)} dans l'environnement, ${v.type} dans le YAML. Le type d'une variable ne change pas : donne-lui un autre nom.`);
         continue;
       }
       if (!existing.inSolution) {
         steps.push({
-          op: '+', label: `${v.name} : ajout à la solution (variable existante)`,
+          op: '+', label: tr`${v.name} : ajout à la solution (variable existante)`,
           run: (dv) => dv.post('AddSolutionComponent', { ComponentId: id, ComponentType: types.definition, SolutionUniqueName: solution, AddRequiredComponents: false }),
         });
       }
-      const changed = [['nom affiché', 'displayname'], ['description', 'description'], ['défaut', 'defaultvalue']]
+      const changed = [[tr`nom affiché`, 'displayname'], ['description', 'description'], [tr`défaut`, 'defaultvalue']]
         .filter(([, k]) => (existing[k] ?? null) !== fields[k]).map(([label]) => label);
       if (changed.length) {
         steps.push({ op: '~', label: `${v.name} : ${changed.join(', ')}`, run: (dv) => dv.patch(`environmentvariabledefinitions(${id})`, fields) });
@@ -107,7 +108,7 @@ export function plan(model, { vars, types }, { solution, prefix }, { destructive
     const current = existing?.current;
     if (v.value !== null && !current) {
       steps.push({
-        op: '+', label: `${v.name} : valeur`,
+        op: '+', label: tr`${v.name} : valeur`,
         run: async (dv) => dv.post('environmentvariablevalues', {
           schemaname: `${v.name}_value`,
           value: v.value,
@@ -115,13 +116,13 @@ export function plan(model, { vars, types }, { solution, prefix }, { destructive
         }),
       });
     } else if (v.value !== null && current.value !== v.value) {
-      steps.push({ op: '~', label: `${v.name} : valeur`, run: (dv) => dv.patch(`environmentvariablevalues(${current.id})`, { value: v.value }) });
+      steps.push({ op: '~', label: tr`${v.name} : valeur`, run: (dv) => dv.patch(`environmentvariablevalues(${current.id})`, { value: v.value }) });
     } else if (v.value === null && current) {
-      if (destructive) steps.push({ op: '-', label: `${v.name} : valeur (le défaut s'applique)`, run: (dv) => dv.delete(`environmentvariablevalues(${current.id})`) });
-      else warnings.push(`${v.name} : valeur dans l'environnement, absente du YAML (--destructive la supprime)`);
+      if (destructive) steps.push({ op: '-', label: tr`${v.name} : valeur (le défaut s'applique)`, run: (dv) => dv.delete(`environmentvariablevalues(${current.id})`) });
+      else warnings.push(tr`${v.name} : valeur dans l'environnement, absente du YAML (--destructive la supprime)`);
     }
     if (current?.inSolution && !(v.value === null && destructive)) {
-      steps.push({ op: '~', label: `${v.name} : valeur retirée de la solution (sinon déployée avec elle)`, run: removeFromSolution(current.id, types.value) });
+      steps.push({ op: '~', label: tr`${v.name} : valeur retirée de la solution (sinon déployée avec elle)`, run: removeFromSolution(current.id, types.value) });
     }
   }
 
@@ -132,7 +133,7 @@ export function plan(model, { vars, types }, { solution, prefix }, { destructive
     if (destructive && ours(name)) {
       steps.push({ op: '-', label: name, run: (dv) => dv.delete(`environmentvariabledefinitions(${v.environmentvariabledefinitionid})`) });
     } else {
-      warnings.push(`${name} : dans la solution, absente du YAML${ours(name) ? ' (--destructive la supprime)' : ''}`);
+      warnings.push(tr`${name} : dans la solution, absente du YAML${ours(name) ? tr` (--destructive la supprime)` : ''}`);
     }
   }
   return { steps, warnings, errors };

@@ -7,6 +7,7 @@ import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { styleText } from 'node:util';
 import { walk } from '../core/fs.mjs';
+import { tr } from '../core/i18n.mjs';
 
 async function loadValidators() {
   const dirs = readdirSync(import.meta.dirname, { withFileTypes: true }).filter((e) => e.isDirectory());
@@ -35,9 +36,9 @@ export async function validate(project, scope = [project.root]) {
       if (d.severity === 'warning') warnings++;
       else errors++;
     }
-    console.log(styleText('gray', `${validator.id} : ${targets.length} fichier(s), ${diagnostics.length} problème(s)`));
+    console.log(styleText('gray', tr`${validator.id} : ${targets.length} fichier(s), ${diagnostics.length} problème(s)`));
   }
 
-  console.log(`${errors} erreur(s), ${warnings} avertissement(s).`);
+  console.log(tr`${errors} erreur(s), ${warnings} avertissement(s).`);
   return errors;
 }

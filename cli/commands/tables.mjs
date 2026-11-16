@@ -12,26 +12,27 @@ import { pull } from '../../core/tables-pull.mjs';
 import { validate } from '../../validators/index.mjs';
 import { refreshApps } from '../../core/canvas-datasources.mjs';
 import { applyPlan, mark, seconds } from '../apply.mjs';
+import { tr } from '../../core/i18n.mjs';
 
 async function connectTo(project) {
-  console.log(styleText('gray', `\nConnexion à ${project.envUrl}…`));
+  console.log(styleText('gray', tr`\nConnexion à ${project.envUrl}…`));
   const dv = await connect(project);
   const ctx = await solutionContext(dv, project.solution);
-  console.log(styleText('gray', `Solution ${ctx.solution}, préfixe ${ctx.prefix}, options ${ctx.optionPrefix}xxxx, langue ${ctx.language}`));
+  console.log(styleText('gray', tr`Solution ${ctx.solution}, préfixe ${ctx.prefix}, options ${ctx.optionPrefix}xxxx, langue ${ctx.language}`));
   return { dv, ctx };
 }
 
 async function validated(project, files) {
-  if (files.length && await validate(project, files)) throw new Error('Specs invalides : corrige les erreurs ci-dessus.');
+  if (files.length && await validate(project, files)) throw new Error(tr`Specs invalides : corrige les erreurs ci-dessus.`);
 }
 
 async function prepare(project, { destructive }) {
   const files = specFiles(project);
-  if (!files.length) throw new Error(`Aucune spec dans ${relative(project.root, project.paths.tables) || '.'}/ (fichiers *.yaml). \`pp tables pull <table>\` en génère une depuis l'environnement.`);
+  if (!files.length) throw new Error(tr`Aucune spec dans ${relative(project.root, project.paths.tables) || '.'}/ (fichiers *.yaml). \`pp tables pull <table>\` en génère une depuis l'environnement.`);
   await validated(project, files);
   const { dv, ctx } = await connectTo(project);
   const model = resolveSpecs(readSpecs(files), ctx);
-  console.log(styleText('gray', `Lecture de l'existant (${model.tables.length} table(s), ${model.optionSets.length} choix global(aux))…`));
+  console.log(styleText('gray', tr`Lecture de l'existant (${model.tables.length} table(s), ${model.optionSets.length} choix global(aux))…`));
   return { dv, ctx, result: await plan(dv, model, ctx, { destructive }) };
 }
 
@@ -41,24 +42,24 @@ function show({ steps, warnings, errors }) {
   for (const w of warnings) console.log(`${styleText('yellow', '!')} ${w}`);
   for (const e of errors) console.log(`${styleText('red', '✗')} ${e}`);
   const count = (op) => steps.filter((s) => s.op === op).length;
-  if (!steps.length && !errors.length) console.log(styleText('green', 'Rien à faire : l\'environnement est à jour.'));
-  else console.log(`\n${count('+')} à créer, ${count('~')} à modifier, ${count('-') ? `${count('-')} à supprimer, ` : ''}${warnings.length} avertissement(s), ${errors.length} erreur(s).`);
+  if (!steps.length && !errors.length) console.log(styleText('green', tr`Rien à faire : l'environnement est à jour.`));
+  else console.log(tr`\n${count('+')} à créer, ${count('~')} à modifier, ${count('-') ? tr`${count('-')} à supprimer, ` : ''}${warnings.length} avertissement(s), ${errors.length} erreur(s).`);
   // Un écart peut venir du YAML (à appliquer) ou du maker (à récupérer) : rien ne permet de le savoir
   if (steps.some((s) => s.op === '~') || warnings.some((w) => w.includes('absente du YAML'))) {
-    console.log(styleText('gray', 'Écarts venus de modifications dans le maker ? `pp tables pull` les récupère dans le YAML au lieu de les écraser.'));
+    console.log(styleText('gray', tr`Écarts venus de modifications dans le maker ? \`pp tables pull\` les récupère dans le YAML au lieu de les écraser.`));
   }
   if (warnings.some((w) => w.includes('absente du YAML') || w.includes('--destructive'))) {
-    console.log(styleText('gray', 'Éléments en trop ou types à changer dans l\'environnement : `pp tables push --destructive` les supprime ou recrée (données perdues).'));
+    console.log(styleText('gray', tr`Éléments en trop ou types à changer dans l'environnement : \`pp tables push --destructive\` les supprime ou recrée (données perdues).`));
   }
 }
 
 async function pushTables(project, dv, { steps, touched }, { yes }) {
   const removals = steps.filter((s) => s.op === '-').length;
-  if (!yes && removals) console.log(styleText('red', `\n${removals} suppression(s) : les données des colonnes supprimées ou recréées sont perdues.`));
+  if (!yes && removals) console.log(styleText('red', tr`\n${removals} suppression(s) : les données des colonnes supprimées ou recréées sont perdues.`));
   const total = Date.now();
-  const hint = 'Les éléments déjà créés le restent : corrige puis relance `pp tables push`, ils seront ignorés.';
+  const hint = tr`Les éléments déjà créés le restent : corrige puis relance \`pp tables push\`, ils seront ignorés.`;
   if (!(await applyPlan(project, dv, steps, { yes, label: (step) => `${step.kind} ${step.label}`, hint }))) return;
-  process.stdout.write('Publication… ');
+  process.stdout.write(tr`Publication… `);
   const start = Date.now();
   await publish(dv, touched);
   console.log(styleText('green', `✓ ${seconds(start)}`));
@@ -66,49 +67,49 @@ async function pushTables(project, dv, { steps, touched }, { yes }) {
   try {
     await refreshApps(project, touched.tables);
   } catch (e) {
-    console.log(`${styleText('yellow', '!')} Sources de données des apps non régénérées (${e.message.split('\n')[0]}) : \`pp apps sync --refresh\` le fait.`);
+    console.log(tr`${styleText('yellow', '!')} Sources de données des apps non régénérées (${e.message.split('\n')[0]}) : \`pp apps sync --refresh\` le fait.`);
   }
-  console.log(styleText('green', `\nTerminé en ${seconds(total)}.`) + ' Lance `pp pull` pour récupérer les tables dans la solution locale.');
+  console.log(styleText('green', tr`\nTerminé en ${seconds(total)}.`) + tr` Lance \`pp pull\` pour récupérer les tables dans la solution locale.`);
 }
 
 async function pullTables(project, requested, { yes }) {
   await validated(project, specFiles(project));
   const { dv, ctx } = await connectTo(project);
-  console.log(styleText('gray', 'Lecture de l\'environnement…'));
+  console.log(styleText('gray', tr`Lecture de l'environnement…`));
   const { changes, warnings, write } = await pull(dv, project, ctx, { requested });
 
   console.log();
   for (const c of changes) console.log(`${mark(c.op)} ${relative(project.root, c.file).padEnd(24)} ${c.label}`);
   for (const w of warnings) console.log(`${styleText('yellow', '!')} ${w}`);
   if (!changes.length) {
-    console.log(styleText('green', 'Rien à faire : le YAML est à jour.'));
+    console.log(styleText('green', tr`Rien à faire : le YAML est à jour.`));
     return;
   }
   // Un élément absent de l'environnement peut aussi avoir été ajouté au YAML sans push : confirmation avant de le retirer
   const removals = changes.filter((c) => c.op === '-').length;
   if (removals && !yes) {
-    console.log(styleText('yellow', `\n${removals} élément(s) absent(s) de l'environnement seront retirés du YAML. S'ils ont été ajoutés au YAML sans \`pp tables push\`, ils seront perdus.`));
-    if (!(await confirmApply('Écrire ces changements ?', { yes }))) return;
+    console.log(styleText('yellow', tr`\n${removals} élément(s) absent(s) de l'environnement seront retirés du YAML. S'ils ont été ajoutés au YAML sans \`pp tables push\`, ils seront perdus.`));
+    if (!(await confirmApply(tr`Écrire ces changements ?`, { yes }))) return;
   }
   const files = write();
-  console.log(`\n${changes.length} changement(s) dans ${files.length} fichier(s).`);
+  console.log(tr`\n${changes.length} changement(s) dans ${files.length} fichier(s).`);
   // Le YAML réécrit doit rester valide : sinon le plan suivant serait bloqué
-  if (await validate(project, files)) throw new Error('YAML écrit invalide : corrige les erreurs ci-dessus.');
+  if (await validate(project, files)) throw new Error(tr`YAML écrit invalide : corrige les erreurs ci-dessus.`);
 }
 
 // Hors ligne : diagramme Mermaid écrit dans tables/erd.md (erd-detailed.md), et en .html pour le lire dans un navigateur
 async function diagram(project, { detailed, open }) {
   const files = specFiles(project);
-  if (!files.length) throw new Error(`Aucune spec dans ${relative(project.root, project.paths.tables) || '.'}/ (fichiers *.yaml).`);
+  if (!files.length) throw new Error(tr`Aucune spec dans ${relative(project.root, project.paths.tables) || '.'}/ (fichiers *.yaml).`);
   await validated(project, files);
   const mermaid = erd(readSpecs(files), { detailed });
   const command = `pp tables erd${detailed ? ' --detailed' : ''}`;
   const name = detailed ? 'erd-detailed' : 'erd';
   const md = join(project.paths.tables, `${name}.md`);
   const html = join(project.paths.tables, `${name}.html`);
-  writeFileSync(md, `# Tables\n\nGénéré par \`${command}\` depuis tables/*.yaml.\n\n\`\`\`mermaid\n${mermaid}\n\`\`\`\n`);
+  writeFileSync(md, tr`# Tables\n\nGénéré par \`${command}\` depuis tables/*.yaml.\n\n\`\`\`mermaid\n${mermaid}\n\`\`\`\n`);
   writeFileSync(html, page(mermaid, command));
-  console.log(`Diagramme écrit dans ${relative(project.root, md)} et ${relative(project.root, html)}.`);
+  console.log(tr`Diagramme écrit dans ${relative(project.root, md)} et ${relative(project.root, html)}.`);
   if (open) openFile(html);
 }
 
@@ -144,12 +145,12 @@ export const online = ([action]) => action !== 'erd';
 
 export default async function tables(project, { args, yes, destructive, detailed, open }) {
   const [action = 'plan', ...rest] = args;
-  if (!['plan', 'push', 'pull', 'erd'].includes(action)) throw new Error(`Action inconnue : ${action} (plan, push, pull ou erd)`);
+  if (!['plan', 'push', 'pull', 'erd'].includes(action)) throw new Error(tr`Action inconnue : ${action} (plan, push, pull ou erd)`);
   if (action === 'pull') return pullTables(project, rest, { yes });
   if (action === 'erd') return diagram(project, { detailed, open });
 
   const { dv, result } = await prepare(project, { destructive });
   show(result);
-  if (result.errors.length) throw new Error('Plan bloqué : corrige les erreurs ci-dessus.');
+  if (result.errors.length) throw new Error(tr`Plan bloqué : corrige les erreurs ci-dessus.`);
   if (action === 'push' && result.steps.length) await pushTables(project, dv, result, { yes });
 }

@@ -41,7 +41,7 @@ for (const file of discover()) {
     continue;
   }
   // Entrée standard fermée : un test qui poserait une question échoue au lieu d'attendre
-  const r = spawnSync(process.execPath, [file], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: timeout * 1000 });
+  const r = spawnSync(process.execPath, [file], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: timeout * 1000, env: { ...process.env, PP_LANG: 'fr' } });
   const ok = r.status === 0;
   if (!ok) failed++;
   const output = (r.stderr || r.stdout || '').trim().split('\n').filter(Boolean).slice(-3).join(' | ');
