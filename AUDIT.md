@@ -11,7 +11,7 @@ Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 3. Le compte pac du projet est dans `pp.local.json`, ignoré par Git : le travail à plusieurs sur un même dépôt est possible.
 4. `pp push` demande confirmation avec l'URL visée ; hors de `dev`, `--yes` est refusé pour `pp push` et pour toute suppression.
 5. Le moteur Power Fx est livré compilé (`engine/fx/dist/`, 2,9 Mo) : il suffit du runtime .NET 10. Paquet : 1,4 Mo compressé, 4,9 Mo décompressé.
-6. `npm publish` refuse un arbre Git sale, un lint ou un test en échec. Un workflow de CI (Linux et Windows) est écrit, pas encore essayé faute de runners.
+6. `npm publish` refuse un arbre Git sale, un lint ou un test en échec. Un workflow de CI (Linux et Windows) est écrit.
 7. Reste à faire : fiches de connecteurs hors du dossier d'installation (S3), internationalisation (Doc3), licence.
 8. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, le détail du moteur C# (survolé).
 
@@ -31,17 +31,17 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
   - Effort : M
 
 - **[Important] Doc3. Tout est en français : messages de la CLI, docs, commentaires**
-  - Décision : internationalisation FR + EN.
+  - Décision : internationalisation FR + EN, français comme langue de référence.
+    - Traduits : README, `docs/`, changelog, messages de la CLI, des validateurs et du moteur C#, fichiers créés par `pp init`. Les commentaires du code et les messages de commit restent en français.
+    - `README.md` et `CHANGELOG.md` en français, chacun avec un lien absolu vers sa version anglaise (`README.en.md`, `CHANGELOG.en.md`). Doc dans `docs/fr/` et `docs/en/`.
+    - Langue des messages : `PP_LANG`, sinon langue du système ; anglais si elle n'est pas le français.
+    - Fonction `t()` maison, un fichier de textes par langue, pas de dépendance ; un test vérifie que chaque texte existe dans les deux langues.
   - Effort : S (README) à L (messages)
 
 - **Licence** : champ `license` absent de `package.json`, pas de fichier `LICENSE`. Les binaires tiers redistribués dans `engine/fx/dist/` (Power Fx, YamlDotNet, Microsoft.Bcl.AsyncInterfaces, tous sous MIT) sont cités dans `THIRD-PARTY-NOTICES.md` ; à revoir si les versions NuGet du moteur changent.
 
 - **Mineurs**
   - m16. `docs/flows.md:12` et `cli/pp.mjs` (aide de `pp flows connectors`) donnent des chemins `reference/flows/…` sans dire qu'ils sont dans l'installation du toolkit (avec S3).
-
-## À essayer
-
-- **CI** : `.forgejo/workflows/ci.yml` est écrit, pas lancé. Il faut des runners Forgejo Actions dont les libellés correspondent à `ubuntu-latest` et `windows-latest` (ou adapter `runs-on`). Les tests n'ont jamais tourné sous Linux.
 
 ---
 
