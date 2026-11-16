@@ -23,6 +23,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 - Écriture atomique du `.msapr`.
 
 ### Ajouté
+- Anglais : messages de la CLI, des validateurs et du moteur Power Fx, fichiers créés par `pp init` et `pp apps new` (exemples en `_example.yaml`). Langue choisie par `PP_LANG` (`fr` ou `en`), sinon celle du système.
 - `THIRD-PARTY-NOTICES.md` : code et bibliothèques tiers redistribués, avertissement de non-affiliation à Microsoft.
 - `npm publish` refuse un arbre Git sale, un lint ou un test en échec, et vérifie que le moteur livré correspond à ses sources.
 - Workflow de CI Forgejo (Linux et Windows).

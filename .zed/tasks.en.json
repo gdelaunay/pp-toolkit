@@ -1,0 +1,175 @@
+// Power Platform tasks: alt-shift-t (task: spawn) then type "PP", alt-t to rerun the last one.
+// Only frequent commands are exposed; the others (mda, libraries new…) go through the terminal.
+// All the logic is in cli/pp.mjs (reusable outside Zed / in CI).
+[
+  {
+    "label": "PP: Status (profile + env)",
+    "command": "pp",
+    "args": ["status"],
+    "reveal": "always"
+  },
+  {
+    "label": "PP: Pull (env → local, unpacks canvas apps)",
+    "command": "pp",
+    "args": ["pull"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Validate (all validators)",
+    "command": "pp",
+    "args": ["validate"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Pack (local → out/*.zip, no import)",
+    "command": "pp",
+    "args": ["pack"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Pack (only the canvas app of the current file)",
+    "command": "pp",
+    "args": ["pack", "--file", "$ZED_FILE"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Push to dev (pack + import + publish)",
+    "command": "pp",
+    "args": ["push", "--env", "dev"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Tables plan (tables/*.yaml → what would be created)",
+    "command": "pp",
+    "args": ["tables", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Tables push (creates in the env and the solution)",
+    "command": "pp",
+    "args": ["tables", "push"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Tables pull (brings the env into the YAML)",
+    "command": "pp",
+    "args": ["tables", "pull"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Data plan (data/* → what would be written)",
+    "command": "pp",
+    "args": ["data", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Data push (writes the records to the env)",
+    "command": "pp",
+    "args": ["data", "push"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Connections plan (connections.yaml → references and links)",
+    "command": "pp",
+    "args": ["connections", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Connections push (references in the env and the solution)",
+    "command": "pp",
+    "args": ["connections", "push"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Connections link (links references to connections)",
+    "command": "pp",
+    "args": ["connections", "link"],
+    "reveal": "always"
+  },
+  {
+    "label": "PP: Variables plan (variables.yaml → definitions and values)",
+    "command": "pp",
+    "args": ["variables", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Variables push (definitions in the solution, values in the env)",
+    "command": "pp",
+    "args": ["variables", "push"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Apps sync (datasources.yaml and settings.yaml → .msapr)",
+    "command": "pp",
+    "args": ["apps", "sync"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Solution Checker",
+    "command": "pp",
+    "args": ["check"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Open the Maker portal",
+    "command": "pp",
+    "args": ["maker"],
+    "reveal": "never",
+    "hide": "on_success"
+  },
+  {
+    "label": "PP: Flows plan (flows/*.yaml → what would be created)",
+    "command": "pp",
+    "args": ["flows", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Data pull (env → data/*.yaml)",
+    "command": "pp",
+    "args": ["data", "pull"],
+    "reveal": "always"
+  },
+  {
+    "label": "PP: Data query (FetchXML/online filtering)",
+    "command": "pp",
+    "args": ["data", "query"],
+    "reveal": "always"
+  },
+  {
+    "label": "PP: Tables erd (entity-relationship diagram)",
+    "command": "pp",
+    "args": ["tables", "erd"],
+    "reveal": "never",
+    "hide": "on_success"
+  },
+  {
+    "label": "PP: Connections pull (env → connections.yaml)",
+    "command": "pp",
+    "args": ["connections", "pull"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Variables pull (env → variables.yaml)",
+    "command": "pp",
+    "args": ["variables", "pull"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Views plan (views/*.yaml → what would be created)",
+    "command": "pp",
+    "args": ["views", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Forms plan (forms/*.yaml → what would be created)",
+    "command": "pp",
+    "args": ["forms", "plan"],
+    "save": "all"
+  },
+  {
+    "label": "PP: Apps tests run (canvas app tests)",
+    "command": "pp",
+    "args": ["apps", "tests", "run"],
+    "save": "all"
+  }
+]

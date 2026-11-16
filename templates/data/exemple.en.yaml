@@ -1,0 +1,23 @@
+# Example data for `pp data`: copied by `pp init` to data/_example.yaml.
+# Files starting with _ are validated but ignored by `pp data`: rename them (without _) to push them.
+# Format: reference/schemas/data.schema.yaml. Tables and columns as in tables/*.yaml (without prefix).
+# Here, the Project table of tables/_example.yaml.
+
+Table: Project
+# Columns that identify a record: optional (default: unique alternate key, here CodeKey)
+Key: Code
+Records:
+  - Name: Website redesign
+    Code: PRJ-001
+    Status: Active                    # choice: label
+    Tags: [Internal, Urgent]          # multi-select choice
+    StartDate: 2026-11-01
+    Budget: 15000
+    Active: true
+    Customer: Contoso                 # lookup: primary name of the target, or its key { accountnumber: C-042 }
+  - Name: Migration
+    Code: PRJ-002
+    Status: Draft
+    DueDate: 2026-12-15T17:00:00+01:00
+    ManyToMany:
+      contact: [{ emailaddress1: anne@contoso.com }]

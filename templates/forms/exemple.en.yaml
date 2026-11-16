@@ -1,0 +1,12 @@
+# Main forms of a table (pp forms). Copied by pp init to forms/_example.yaml: ignored while the name starts with _.
+# The YAML guarantees its tabs, sections and fields are present; the rest of the form (maker, PCF…) is kept.
+Table: Project                     # name without prefix (table of the YAML) or logical name (account)
+Forms:
+  - Name: Information              # matched by its name
+    Tabs:
+      - Name: general              # matched by its name, otherwise by its label
+        Label: General
+        Sections:
+          - Name: details
+            Label: Details
+            Columns: [Name, Customer]

@@ -1,0 +1,64 @@
+# Example specs for `pp tables`: copied by `pp init` to tables/_example.yaml.
+# Files starting with _ are validated but ignored by `pp tables`: rename them (without _) to apply them.
+# Format: reference/schemas/tables.schema.yaml (Dataverse Web API names, with shortcuts).
+# SchemaNames have no prefix: the prefix of the solution's publisher is added (e.g. pptst_Project).
+
+GlobalOptionSets:
+  - Name: Category
+    DisplayName: Category
+    Options: [Internal, External]
+
+Tables:
+  - SchemaName: Project
+    # Label as plain text (base language), or per language: { en: Project, fr: Projet }
+    DisplayName: Project
+    DisplayCollectionName: Projects
+    Description: Projects followed by the team
+    HasNotes: true
+    PrimaryName: { SchemaName: Name, DisplayName: Name, MaxLength: 200 }
+    Attributes:
+      - { SchemaName: Code, AttributeType: String, DisplayName: Code, MaxLength: 20, RequiredLevel: ApplicationRequired }
+      - { SchemaName: OwnerEmail, AttributeType: String, DisplayName: Owner email, FormatName: Email }
+      - { SchemaName: Notes, AttributeType: Memo, DisplayName: Notes }
+      - { SchemaName: Priority, AttributeType: Integer, DisplayName: Priority, MinValue: 1, MaxValue: 5 }
+      - { SchemaName: Progress, AttributeType: Decimal, DisplayName: Progress (%), Precision: 1, MinValue: 0, MaxValue: 100 }
+      - { SchemaName: Budget, AttributeType: Money, DisplayName: Budget, Precision: 2 }
+      - { SchemaName: StartDate, AttributeType: DateTime, DisplayName: Start date, Format: DateOnly, DateTimeBehavior: DateOnly }
+      - { SchemaName: DueDate, AttributeType: DateTime, DisplayName: Due date }
+      - { SchemaName: Active, AttributeType: Boolean, DisplayName: Active, DefaultValue: true }
+      - SchemaName: Status
+        AttributeType: Picklist
+        DisplayName: Status
+        Options:
+          - Draft
+          - Active
+          # Existing options are matched by their label; to rename one, give its Value
+          - { Label: Closed, Color: '#808080' }
+      - { SchemaName: Tags, AttributeType: MultiSelectPicklist, DisplayName: Tags, Options: [Internal, Customer, Urgent] }
+      - { SchemaName: Category, AttributeType: Picklist, DisplayName: Category, GlobalOptionSet: Category }
+      - { SchemaName: Customer, AttributeType: Lookup, DisplayName: Customer, Targets: [account] }
+      - { SchemaName: Contract, AttributeType: File, DisplayName: Signed contract, MaxSizeInKB: 10240 }
+      - { SchemaName: Logo, AttributeType: Image, DisplayName: Logo }
+      # Formula column (Power Fx, validated by Dataverse): logical names with the prefix (here pptst),
+      # lookup through its navigation property (pptst_Customer)
+      - { SchemaName: FullLabel, AttributeType: String, DisplayName: Full label, Formula: 'pptst_code & " - " & pptst_Customer.name' }
+    Keys:
+      - { SchemaName: CodeKey, DisplayName: Unique code, KeyAttributes: [Code] }
+    # N:N relationships: named <prefix>_<table>_<target> by default (e.g. pptst_project_contact)
+    ManyToMany:
+      - { Target: contact }
+      - { Target: Project, SchemaName: Project_Related }
+
+  - SchemaName: Task
+    DisplayName: Task
+    DisplayCollectionName: Tasks
+    OwnershipType: OrganizationOwned
+    PrimaryName: { SchemaName: Title, DisplayName: Title }
+    Attributes:
+      # Target defined in this YAML: referenced by its SchemaName without prefix
+      - { SchemaName: Project, AttributeType: Lookup, DisplayName: Project, Targets: [Project], CascadeConfiguration: { Delete: Cascade } }
+
+  # Existing table: LogicalName, and only columns, keys or N:N relationships
+  - LogicalName: contact
+    Attributes:
+      - { SchemaName: ProjectReferent, AttributeType: Boolean, DisplayName: Project referent }

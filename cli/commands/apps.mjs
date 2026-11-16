@@ -16,7 +16,7 @@ import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
 import { solutionSrc } from '../../core/solution.mjs';
 import { ZipArchive } from '../../core/zip.mjs';
-import { tr } from '../../core/i18n.mjs';
+import { localized, tr } from '../../core/i18n.mjs';
 
 function appDir(project, name) {
   const dirs = appDirs(project);
@@ -242,7 +242,7 @@ export async function create(project, [displayName], { format = 'tablette', temp
   archive.flush();
   // Réglages par défaut du modèle (settings.yaml), gardés dans l'app pour pp apps sync et pa-settings
   if (!library) {
-    copyFileSync(join(template, SETTINGS), join(dir, SETTINGS));
+    copyFileSync(localized(join(template, SETTINGS)), join(dir, SETTINGS));
     applySettings(msapr, declaredSettings(dir));
   }
 

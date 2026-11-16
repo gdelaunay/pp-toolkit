@@ -37,7 +37,8 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
     - Langue des messages : `PP_LANG`, sinon langue du système ; anglais si elle n'est pas le français.
     - Gabarit `tr` maison (`core/i18n.mjs`) : le texte français du code sert de clé, `i18n/en.json` donne l'anglais ; pas de dépendance. `scripts/i18n-test.mjs` vérifie que chaque texte est traduit (`--write` ajoute les manquants).
   - Fait : messages de la CLI, de `core/`, des validateurs et du moteur C# (686 textes ; le moteur reçoit la langue et le catalogue de Node, les messages de Power Fx suivent la même langue).
-  - Reste : fichiers créés par `pp init`, README, changelog et `docs/`.
+  - Fait aussi : fichiers créés par `pp init` et `pp apps new` (variantes `.en` des modèles : `exemple.en.yaml`, `gitignore.en`, `.zed/tasks.en.json`…).
+  - Reste : README, changelog et `docs/`.
   - Effort : S (README) à L (messages)
 
 - **Licence** : champ `license` absent de `package.json`, pas de fichier `LICENSE`. Les binaires tiers redistribués dans `engine/fx/dist/` (Power Fx, YamlDotNet, Microsoft.Bcl.AsyncInterfaces, tous sous MIT) sont cités dans `THIRD-PARTY-NOTICES.md` ; à revoir si les versions NuGet du moteur changent.

@@ -1,0 +1,9 @@
+# Model-driven app (pp mda). Copied by pp init to mda/_example.yaml: ignored while the name starts with _.
+# The sitemap is generated from Navigation; the rest of the app (maker) is kept.
+Name: Project management
+UniqueName: ProjectManagement      # without prefix: the app is matched by this name
+Navigation:
+  - Group: Projects
+    Tables:
+      - Project                    # all its views and forms
+      - { Table: account, Views: [Active Accounts], Forms: [Account] }

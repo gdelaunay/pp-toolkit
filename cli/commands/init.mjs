@@ -9,7 +9,7 @@ import { connect } from '../../core/dataverse.mjs';
 import { ask, choose, closePrompt, confirm } from '../../core/prompt.mjs';
 import { CONFIG_FILE, LOCAL_FILE, loadProject, readConfig, writeLocal } from '../../core/project.mjs';
 import pull from './pull.mjs';
-import { tr } from '../../core/i18n.mjs';
+import { EXAMPLE, localized, tr } from '../../core/i18n.mjs';
 
 const toolRoot = resolve(import.meta.dirname, '../..');
 const title = (text) => console.log(`\n${styleText('bold', text)}`);
@@ -82,7 +82,7 @@ async function choosePublisher(envUrl) {
 
 // .gitignore du projet : celui du modèle, ou l'existant complété des entrées du modèle qui lui manquent
 export function writeGitignore(root) {
-  const template = readFileSync(join(toolRoot, 'templates', 'project', 'gitignore'), 'utf8');
+  const template = readFileSync(localized(join(toolRoot, 'templates', 'project', 'gitignore')), 'utf8');
   const file = join(root, '.gitignore');
   if (!existsSync(file)) return writeFileSync(file, template);
   const entries = (text) => text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
@@ -92,15 +92,16 @@ export function writeGitignore(root) {
 }
 
 // Zed du projet : tasks telles quelles (elles appellent pp du PATH), schémas YAML en chemins absolus vers l'installation npm du toolkit.
+// Variantes .en (tasks.en.json) : copiées sous le nom de base quand les messages sont en anglais.
 // Un fichier déjà là et différent n'est réécrit qu'après confirmation.
 export async function writeZed(root) {
   const zed = join(root, '.zed');
   mkdirSync(zed, { recursive: true });
   const schemas = pathToFileURL(join(toolRoot, 'reference', 'schemas')).href + '/';
-  const files = readdirSync(join(toolRoot, '.zed')).map((file) => ({
+  const files = readdirSync(join(toolRoot, '.zed')).filter((file) => !file.includes('.en.')).map((file) => ({
     name: `.zed/${file}`,
     dest: join(zed, file),
-    content: readFileSync(join(toolRoot, '.zed', file), 'utf8').replaceAll('./reference/schemas/', schemas),
+    content: readFileSync(localized(join(toolRoot, '.zed', file)), 'utf8').replaceAll('./reference/schemas/', schemas),
   }));
   const modified = files.filter((f) => existsSync(f.dest) && readFileSync(f.dest, 'utf8') !== f.content);
   const overwrite = modified.length > 0 && await confirm(tr`${modified.map((f) => f.name).join(' et ')} : déjà là, différent de celui du toolkit. Le réécrire ?`, 'n');
@@ -137,7 +138,7 @@ export default async function init(_project, { args }) {
     const withTables = !existsSync(tables);
     if (withTables) {
       mkdirSync(tables);
-      copyFileSync(join(toolRoot, 'templates', 'tables', 'exemple.yaml'), join(tables, '_exemple.yaml'));
+      copyFileSync(localized(join(toolRoot, 'templates', 'tables', 'exemple.yaml')), join(tables, EXAMPLE));
     }
     // Vues, formulaires et apps model-driven : même principe, un dossier chacun
     const withUi = {};
@@ -146,23 +147,23 @@ export default async function init(_project, { args }) {
       withUi[kind] = !existsSync(dir);
       if (!withUi[kind]) continue;
       mkdirSync(dir);
-      copyFileSync(join(toolRoot, 'templates', kind, 'exemple.yaml'), join(dir, '_exemple.yaml'));
+      copyFileSync(localized(join(toolRoot, 'templates', kind, 'exemple.yaml')), join(dir, EXAMPLE));
     }
     const data = join(root, 'data');
     const withData = !existsSync(data);
     if (withData) {
       mkdirSync(data);
-      copyFileSync(join(toolRoot, 'templates', 'data', 'exemple.yaml'), join(data, '_exemple.yaml'));
+      copyFileSync(localized(join(toolRoot, 'templates', 'data', 'exemple.yaml')), join(data, EXAMPLE));
     }
     // Liste vide, entrées en commentaire : rien n'est créé tant qu'elles ne sont pas décommentées
     const connections = join(root, 'connections.yaml');
     const withConnections = !existsSync(connections);
-    if (withConnections) copyFileSync(join(toolRoot, 'templates', 'connections', 'exemple.yaml'), connections);
+    if (withConnections) copyFileSync(localized(join(toolRoot, 'templates', 'connections', 'exemple.yaml')), connections);
     const variables = join(root, 'variables.yaml');
     const withVariables = !existsSync(variables);
-    if (withVariables) copyFileSync(join(toolRoot, 'templates', 'variables', 'exemple.yaml'), variables);
-    const examples = [withTables && 'tables/_exemple.yaml', withUi.views && 'views/_exemple.yaml', withUi.forms && 'forms/_exemple.yaml', withUi.mda && 'mda/_exemple.yaml', withData && 'data/_exemple.yaml', withConnections && 'connections.yaml', withVariables && 'variables.yaml'].filter(Boolean);
-    console.log(tr`${CONFIG_FILE}, ${LOCAL_FILE}, .gitignore, .zed/${examples.length ? ` et ${examples.join(', ')}` : ''} écrits dans ${root}`);
+    if (withVariables) copyFileSync(localized(join(toolRoot, 'templates', 'variables', 'exemple.yaml')), variables);
+    const examples = [withTables && `tables/${EXAMPLE}`, withUi.views && `views/${EXAMPLE}`, withUi.forms && `forms/${EXAMPLE}`, withUi.mda && `mda/${EXAMPLE}`, withData && `data/${EXAMPLE}`, withConnections && 'connections.yaml', withVariables && 'variables.yaml'].filter(Boolean);
+    console.log(tr`${CONFIG_FILE}, ${LOCAL_FILE}, .gitignore, .zed/${examples.length ? tr` et ${examples.join(', ')}` : ''} écrits dans ${root}`);
 
     if (!solution.isNew && (await confirm(tr`Lancer le pull maintenant ?`, 'o'))) {
       await pull(loadProject({ root }));

@@ -46,7 +46,7 @@ await check('.gitignore existant : entrées gardées, celles du modèle ajoutée
 await check('.zed/ absent : fichiers du toolkit, schémas en chemins absolus', async () => {
   const root = mkdtempSync(join(tmp, 'zed-'));
   await writeZed(root);
-  deepStrictEqual(readdirSync(join(root, '.zed')).sort(), readdirSync(join(toolRoot, '.zed')).sort());
+  deepStrictEqual(readdirSync(join(root, '.zed')).sort(), readdirSync(join(toolRoot, '.zed')).filter((f) => !f.includes('.en.')).sort());
   ok(!read(root, '.zed/settings.json').includes('./reference/schemas/'), 'chemin relatif resté');
   // Déjà à jour : réécrit sans question
   await writeZed(root);

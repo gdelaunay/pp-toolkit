@@ -1,0 +1,22 @@
+// Live validation: official pa.yaml schema for canvas sources, pp schemas for table specs and tests
+{
+  "lsp": {
+    "yaml-language-server": {
+      "settings": {
+        "yaml": {
+          "schemas": {
+            "./reference/schemas/pa.schema.yaml": "*.pa.yaml",
+            "./reference/schemas/tables.schema.yaml": "tables/*.yaml",
+            "./reference/schemas/views.schema.yaml": "views/*.yaml",
+            "./reference/schemas/forms.schema.yaml": "forms/*.yaml",
+            "./reference/schemas/mda.schema.yaml": "mda/*.yaml",
+            "./reference/schemas/data.schema.yaml": "data/*.yaml",
+            "./reference/schemas/connections.schema.yaml": "connections.yaml",
+            "./reference/schemas/variables.schema.yaml": "variables.yaml",
+            "./reference/schemas/app-tests.schema.yaml": ["apps/*/tests/*.yaml", "!apps/*/tests/_app.yaml"]
+          }
+        }
+      }
+    }
+  }
+}

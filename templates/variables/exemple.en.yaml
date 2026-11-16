@@ -1,0 +1,14 @@
+# Environment variables for `pp variables`: copied by `pp init` to variables.yaml.
+# Format: reference/schemas/variables.schema.yaml (see docs/variables.md).
+# Names have no prefix: the publisher's prefix is added (ApiUrl → pptst_ApiUrl).
+# Empty list: nothing is created. Uncomment and adapt, then `pp variables push`.
+
+EnvironmentVariables: []
+#  - Name: ApiUrl
+#    Type: String
+#    DisplayName: API URL
+#    Default: https://api.example.com
+#    Value: https://api-dev.example.com   # dev value, outside the solution
+#  - Name: RemindersEnabled
+#    Type: Boolean
+#    Default: false

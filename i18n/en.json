@@ -146,6 +146,7 @@
   "L'écraser ?": "Overwrite it?",
   "4. Fichiers du projet": "4. Project files",
   "{0}, {1}, .gitignore, .zed/{2} écrits dans {3}": "{0}, {1}, .gitignore, .zed/{2} written to {3}",
+  " et {0}": " and {0}",
   "Lancer le pull maintenant ?": "Run the pull now?",
   "Action inconnue : pp libraries {0} (new)": "Unknown action: pp libraries {0} (new)",
   "Action inconnue : {0} (plan ou push)": "Unknown action: {0} (plan or push)",

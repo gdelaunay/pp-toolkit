@@ -1,0 +1,8 @@
+# App settings (Studio: Settings), written to the .msapr by `pp apps sync`. List: reference/app-settings.md
+Display:
+  Layout: Responsive
+General:
+  DataRowLimit: 2000
+  AppOnStart: false   # App.StartScreen, named formulas (App.Formulas), actions in OnVisible of the first screen
+Updates:
+  ModernControls: true
