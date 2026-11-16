@@ -100,7 +100,6 @@ Les commandes en ligne vérifient le profil pac (`pac auth create` si manquant) 
 | Références de connexion : `connections.yaml`, `pp connections` | [docs/connections.md](docs/connections.md) |
 | Variables d'environnement : `variables.yaml`, `pp variables` | [docs/variables.md](docs/variables.md) |
 | Flows Power Automate : `pp flows`, écriture du JSON, validation `flows-schema`, fiches de connecteurs | [docs/flows.md](docs/flows.md) |
-| État et suite du projet | [ROADMAP.md](ROADMAP.md) |
 
 ## Structure
 
@@ -121,7 +120,7 @@ sandbox/      projet de test local, non versionné : pp --root sandbox (ou pp de
 
 - **Flows** : `reference/flows/functions.json` et `builtins.json` sont générés depuis [Azure/LogicAppsUX](https://github.com/Azure/LogicAppsUX) (MIT), cloné dans `_upstream/logic-apps/` ; `core/wdl/expression.mjs` en est un portage. Commandes de clone et de régénération : [reference/flows/UPSTREAM.md](reference/flows/UPSTREAM.md).
 - **QA canvas** : les règles `QACHK-*` du validateur `pa-qa` viennent du plugin canvas-apps de [power-platform-skills](https://github.com/microsoft/power-platform-skills/tree/main/plugins/canvas-apps) (`references/QAChecks.md`), attendu dans `_upstream/canvas-apps/`.
-- **Runtime** : `_upstream/` contient aussi `pp-runtimes` (`canvas/`, `database/`), référence pour le runtime local complet (serveur, recalcul, rendu) et DataWorld ([ROADMAP.md](ROADMAP.md)).
+- **Runtime** : `_upstream/` contient aussi `pp-runtimes` (`canvas/`, `database/`), référence pour le runtime local complet (serveur, recalcul, rendu) et DataWorld.
 
 Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/` : il est extrait du serveur MCP `canvas-authoring` ([reference/controls/README.md](reference/controls/README.md)).
 

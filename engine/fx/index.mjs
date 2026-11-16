@@ -98,6 +98,10 @@ export function compile({ quiet = false } = {}) {
   }
 }
 
+// Runtime .NET capable de lancer le moteur présent sur le poste (vérification de pp init)
+export const hasEngineRuntime = () => findDotnet(hasRuntime) !== null;
+export const engineTarget = target;
+
 // Chemin du dotnet retenu, ou l'erreur qui empêche de se servir du moteur (mémorisée : un échec serait sinon
 // rejoué à chaque app, avec la même erreur affichée autant de fois)
 let ready;

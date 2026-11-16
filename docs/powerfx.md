@@ -167,8 +167,6 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 - Une table n'est connue que si elle figure dans le `.msapr` de l'app. Ses colonnes sont celles enregistrées à l'ajout de la source ou au dernier rafraîchissement dans Studio.
 - Délégation non analysée.
 
-Évolutions prévues : `ROADMAP.md`.
-
 ## Exécution locale
 
 `pp apps tests run` ([tests.md](tests.md)) joue les tests Test Studio sur l'interpréteur Power Fx (`Microsoft.PowerFx.Interpreter`), à partir des sources de l'app. Pas de publication, de navigateur ni de réseau. `Runtime.cs` fournit ce que Studio ajoute au moteur pour exécuter : l'état de l'app, les contrôles, les fonctions canvas.

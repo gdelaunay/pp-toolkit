@@ -8,15 +8,19 @@ import { styleText } from 'node:util';
 import { pac, pacOutput } from './pac.mjs';
 import { closePrompt, confirm } from './prompt.mjs';
 import { spawnCli } from './shell.mjs';
+import { engineTarget, hasEngineRuntime } from '../engine/fx/index.mjs';
 
 const interactive = () => process.stdin.isTTY;
 
 const has = (cmd) => spawnSync(`${cmd} --version`, { shell: true, stdio: 'ignore' }).status === 0;
 
-// pac est indispensable ; az ne sert qu'à la création de tables
+// pac est indispensable ; az ne sert qu'aux modules Dataverse, le runtime .NET qu'à la validation des formules
 export function checkTools() {
   if (!has('pac')) throw new Error('pac introuvable : installer Power Platform CLI (https://aka.ms/PowerAppsCLI)');
   if (!has('az')) console.log(styleText('yellow', 'az introuvable : requis pour la création de tables (https://aka.ms/installazurecli)'));
+  if (!hasEngineRuntime()) {
+    console.log(styleText('yellow', `Runtime .NET ${engineTarget} ou plus récent introuvable : requis pour valider les formules Power Fx (https://dotnet.microsoft.com/download)`));
+  }
 }
 
 // Profils pac, lus dans leur fichier : `pac auth who` peut prendre 30 s. Format non documenté : undefined s'il change.

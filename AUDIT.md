@@ -39,7 +39,8 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
 - **[Important] Doc2. Il manque le parcours d'un nouvel utilisateur et le dépannage**
   - Où : `README.md`
   - Problème : pas d'enchaînement type (init → pull → modifier → validate → push → ouvrir dans Studio → pull), pas de section sur les pannes prévisibles (runtime .NET absent, proxy, profil pac d'un autre compte), pas de changelog, pas de section « contribuer » (`npm ci`, `npm test`, `sandbox/`). Le README mêle ce qui sert à l'utilisateur et au mainteneur (`_upstream/`, Zed, publication).
-  - Correction suggérée : une section « Démarrage » de dix lignes en tête, un `CHANGELOG.md`, et déplacer structure, sources externes et publication dans un `CONTRIBUTING.md`.
+  - Correction suggérée : une section « Démarrage » de dix lignes en tête du README et une section « Dépannage », sans réorganiser la doc existante.
+  - Décision : `CHANGELOG.md` reconstruit depuis l'historique Git, plus tard.
   - Effort : S
 
 - **[Important] Doc3. Tout est en français : messages de la CLI, docs, commentaires**
@@ -49,8 +50,6 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
 - **Licence** : champ `license` absent de `package.json`, pas de fichier `LICENSE`. Les binaires tiers redistribués dans `engine/fx/dist/` (Power Fx, YamlDotNet, Microsoft.Bcl.AsyncInterfaces, tous sous MIT) sont cités dans `THIRD-PARTY-NOTICES.md` ; à revoir si les versions NuGet du moteur changent.
 
 - **Mineurs**
-  - m12. `README.md` pointe vers `ROADMAP.md`, absent du paquet publié (avec la doc).
-  - m15. `README.md`, Prérequis : « `pp init` vérifie leur présence » est faux pour le runtime .NET (avec la doc).
   - m16. `docs/flows.md:12` et `cli/pp.mjs` (aide de `pp flows connectors`) donnent des chemins `reference/flows/…` sans dire qu'ils sont dans l'installation du toolkit (avec S3).
 
 ## À essayer
