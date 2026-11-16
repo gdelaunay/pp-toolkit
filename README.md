@@ -57,6 +57,23 @@ Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp d
 
 `pp.local.json` (ignoré par Git) porte le compte du profil pac du projet sur ce poste : `{ "pac": { "user": "moi@client.com", "tenant": "<tenant id>" } }`. Écrit par `init` ; dans un projet cloné, par la première commande en ligne qui réussit, avec le profil actif. Le profil pac actif est global à la machine : chaque commande resélectionne celui du projet s'il en est actif un autre.
 
+## Démarrage
+
+Cycle de travail type, dans le repo du projet :
+
+1. `pp init` : profil pac, environnement, solution ; propose un premier `pull`.
+2. `git commit` : point de départ propre.
+3. Modifier les sources : `apps/<App>/Src/*.pa.yaml`, `tables/*.yaml`, `views/`, `forms/`, `data/`…
+4. `pp validate` : les erreurs apparaissent avant tout envoi.
+5. Modules Dataverse : `pp tables` affiche le plan, `pp tables push` l'applique (de même pour `views`, `forms`, `mda`, `data`, `connections`, `variables`).
+6. `pp push` : pack, import et publication de la solution dans `dev`.
+7. Ouvrir chaque canvas app modifiée dans Power Apps Studio, l'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML).
+8. `git commit`, puis `pp pull` : récupère ce que Studio et le maker ont changé.
+
+### Committer avant de tirer
+
+`pp pull` remplace `solutions/<nom>/`, `apps/` et `libraries/` par le contenu de l'environnement : une modification locale qui n'a pas été poussée est perdue. Il demande confirmation s'il voit du travail non committé dans ces dossiers. Les pull des modules (`pp tables pull`, `pp views pull`…) réécrivent les YAML et demandent confirmation avant d'en retirer un élément ; `pp data pull <table>` remplace les enregistrements du fichier sans confirmation. Committer avant tout pull permet de relire l'écart avec `git diff` et de revenir en arrière.
+
 ## Commandes
 
 `pp <commande> [--env dev] [--solution X] [--file f] [--root dir] [--yes]`
@@ -100,6 +117,18 @@ Les commandes en ligne vérifient le profil pac (`pac auth create` si manquant) 
 | Références de connexion : `connections.yaml`, `pp connections` | [docs/connections.md](docs/connections.md) |
 | Variables d'environnement : `variables.yaml`, `pp variables` | [docs/variables.md](docs/variables.md) |
 | Flows Power Automate : `pp flows`, écriture du JSON, validation `flows-schema`, fiches de connecteurs | [docs/flows.md](docs/flows.md) |
+
+## Dépannage
+
+| Message | Que faire |
+|---|---|
+| `Runtime .NET 10 ou plus récent introuvable`, formules non vérifiées | Installer le runtime .NET (le SDK n'est pas nécessaire). `dotnet` est cherché dans `DOTNET_ROOT`, le PATH, `%LOCALAPPDATA%\Microsoft\dotnet` puis `~/.dotnet`. Tant que les formules ne sont pas vérifiées, `pack` et `push` sont bloqués |
+| `Aucun profil pac pour <compte>` | `pac auth create --tenant <tenant>` pour ce compte. Si `pp.local.json` porte le compte de quelqu'un d'autre, le supprimer : la commande suivante retient le profil pac actif |
+| `Jeton az indisponible`, `Pas de session az valide` | `az login --allow-no-subscriptions --tenant <tenant>` ; `pp status` affiche le tenant du projet |
+| `SELF_SIGNED_CERT_IN_CHAIN` (proxy d'entreprise) | Le toolkit ajoute les certificats du système à ceux de Node quand Node le permet ; sinon, `NODE_EXTRA_CA_CERTS` vers le certificat de l'autorité du proxy |
+| `Confirmation impossible hors terminal : relance avec --yes` | Lancer la commande dans un terminal, ou ajouter `--yes` (refusé hors de `dev` pour `pp push` et les suppressions) |
+| `Le pull précédent a été interrompu` | Accepter la restauration proposée : elle remet la solution telle qu'avant ce pull |
+| `CLI pa absente`, `CLI pa non connectée` | Réinstaller le toolkit ; `pa auth login` pour la connexion |
 
 ## Structure
 

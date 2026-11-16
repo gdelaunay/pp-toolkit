@@ -12,7 +12,7 @@ Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 4. `pp push` demande confirmation avec l'URL visée ; hors de `dev`, `--yes` est refusé pour `pp push` et pour toute suppression.
 5. Le moteur Power Fx est livré compilé (`engine/fx/dist/`, 2,9 Mo) : il suffit du runtime .NET 10. Paquet : 1,4 Mo compressé, 4,9 Mo décompressé.
 6. `npm publish` refuse un arbre Git sale, un lint ou un test en échec. Un workflow de CI (Linux et Windows) est écrit, pas encore essayé faute de runners.
-7. Reste à faire : fiches de connecteurs hors du dossier d'installation (S3), documentation (Doc1 à Doc3), licence.
+7. Reste à faire : fiches de connecteurs hors du dossier d'installation (S3), changelog, internationalisation (Doc3), licence.
 8. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, le détail du moteur C# (survolé).
 
 ## Méthode et limites
@@ -30,18 +30,7 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
   - Correction suggérée : cache par projet (dossier ignoré par Git) ou par utilisateur et par environnement ; `connectors.json` livré en lecture seule.
   - Effort : M
 
-- **[Important] Doc1. Rien ne prévient des opérations qui écrasent le travail local**
-  - Où : `README.md` (`pull`, `init`), `docs/data.md` (`data pull`)
-  - Problème : la doc décrit `pull` comme une récupération. Elle ne dit pas qu'il remplace `solutions/` et `apps/` (une confirmation le signale s'il y a du travail non committé), ni que `pp data pull <table>` remplace les enregistrements du fichier sans confirmation (`core/data-pull.mjs:94-103`), alors que les autres pull demandent confirmation avant de retirer.
-  - Correction suggérée : un paragraphe « Committer avant de tirer » dans le README.
-  - Effort : S
-
-- **[Important] Doc2. Il manque le parcours d'un nouvel utilisateur et le dépannage**
-  - Où : `README.md`
-  - Problème : pas d'enchaînement type (init → pull → modifier → validate → push → ouvrir dans Studio → pull), pas de section sur les pannes prévisibles (runtime .NET absent, proxy, profil pac d'un autre compte), pas de changelog, pas de section « contribuer » (`npm ci`, `npm test`, `sandbox/`). Le README mêle ce qui sert à l'utilisateur et au mainteneur (`_upstream/`, Zed, publication).
-  - Correction suggérée : une section « Démarrage » de dix lignes en tête du README et une section « Dépannage », sans réorganiser la doc existante.
-  - Décision : `CHANGELOG.md` reconstruit depuis l'historique Git, plus tard.
-  - Effort : S
+- **Changelog** : `CHANGELOG.md` à reconstruire depuis l'historique Git (tags `v0.9.0`, `v0.9.1`).
 
 - **[Important] Doc3. Tout est en français : messages de la CLI, docs, commentaires**
   - Décision : internationalisation FR + EN.
