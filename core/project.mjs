@@ -1,13 +1,27 @@
 // Projet = dossier qui contient pp.config.json (repo de solution, ou ce repo en mode POC).
 // L'outil est installé à part (npm global) : rien ici ne dépend de son emplacement.
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { stripBom } from './fs.mjs';
 
 export const CONFIG_FILE = 'pp.config.json';
+// Réglages propres au poste (compte pac), ignorés par Git
+export const LOCAL_FILE = 'pp.local.json';
 
 // pp.config.json, BOM toléré (fichier enregistré par PowerShell 5 ou le Bloc-notes)
 export const readConfig = (file) => JSON.parse(stripBom(readFileSync(file, 'utf8')));
+
+const readLocal = (root) => (existsSync(join(root, LOCAL_FILE)) ? readConfig(join(root, LOCAL_FILE)) : {});
+export const writeLocal = (root, local) => writeFileSync(join(root, LOCAL_FILE), JSON.stringify({ ...readLocal(root), ...local }, null, 2) + '\n');
+
+// L'URL part en argument de pac et az : hôte limité aux caractères d'un nom de domaine ou d'une adresse IP
+function checkedUrl(url, env) {
+  const parsed = URL.canParse(url) ? new URL(url) : undefined;
+  if (!parsed || !/^https?:$/.test(parsed.protocol) || !/^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)$/.test(parsed.hostname)) {
+    throw new Error(`Environnement '${env}' : URL invalide dans ${CONFIG_FILE} (${url})`);
+  }
+  return url;
+}
 
 // Racine explicite (--root), sinon on remonte depuis le dossier courant jusqu'au pp.config.json
 export function findProjectRoot(explicit) {
@@ -35,11 +49,13 @@ export function loadProject({ root: explicitRoot, env = 'dev', solution } = {}) 
     config,
     solution: solutionName,
     env,
+    // Compte pac du projet sur ce poste ; pp.config.json le porte encore dans les projets créés avant pp.local.json
+    pac: readLocal(root).pac ?? config.pac,
     // Résolu à la demande : status, validate et pack n'ont pas besoin d'environnement
     get envUrl() {
       const url = config.environments?.[env];
       if (!url) throw new Error(`Environnement '${env}' absent de ${CONFIG_FILE}`);
-      return url;
+      return checkedUrl(url, env);
     },
     paths: {
       solutions: join(root, 'solutions'),

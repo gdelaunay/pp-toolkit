@@ -4,6 +4,8 @@ import { pac } from '../../core/pac.mjs';
 import { plan as flowsPlan } from './flows.mjs';
 import { build } from '../build.mjs';
 
+export const online = true;
+
 export default async function check(project, options) {
   const zip = await build(project, options);
   const geo = project.config.checkerGeo ?? 'Europe';

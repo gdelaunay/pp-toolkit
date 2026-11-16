@@ -85,6 +85,8 @@ async function queryData(project, [table], options) {
 
 const query = ({ filter, top, columns }) => ({ filter, top, columns: columns?.split(',').map((c) => c.trim()).filter(Boolean) });
 
+export const online = true;
+
 export default async function data(project, { args, ...options }) {
   const [action = 'plan', ...rest] = args;
   switch (action) {

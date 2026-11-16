@@ -184,6 +184,9 @@ async function create(project, [displayName], { template = 'manual' }) {
     + '\n`pp validate`, `pp push`, puis `pp flows activate`.');
 }
 
+// new travaille sur les fichiers
+export const online = ([action]) => action !== 'new';
+
 export default async function flows(project, { args, template }) {
   const [action = 'plan', ...rest] = args;
   if (action === 'plan') return plan(project);

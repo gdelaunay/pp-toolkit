@@ -9,6 +9,7 @@ Le toolkit s'installe globalement via npm (une fois par machine). Un projet corr
 ```
 mon-projet/            repo Git du projet
   pp.config.json       solution et environnements, écrit par pp init
+  pp.local.json        compte pac du projet sur ce poste, ignoré par Git
   solutions/<nom>/     sources de la solution, extraites par pp pull
   apps/<nom>/          canvas apps décompressées (+ datasources.yaml, settings.yaml, tests/)
   tables/*.yaml        specs des tables (pp tables)
@@ -48,14 +49,13 @@ Puis dans le repo du projet (nouveau dossier, `git init` fait) : `pp init`.
 {
   "solution": "MaSolution",
   "environments": { "dev": "https://<org>.crm<N>.dynamics.com/" },
-  "pac": { "user": "moi@client.com", "tenant": "<tenant id>" },
   "checkerGeo": "France"
 }
 ```
 
 Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp data` l'appelle sans jeton az.
 
-`pac` : compte du profil pac choisi à l'init. Le profil pac actif est global à la machine : chaque commande resélectionne celui du projet s'il en est actif un autre.
+`pp.local.json` (ignoré par Git) porte le compte du profil pac du projet sur ce poste : `{ "pac": { "user": "moi@client.com", "tenant": "<tenant id>" } }`. Écrit par `init` ; dans un projet cloné, par la première commande en ligne qui réussit, avec le profil actif. Le profil pac actif est global à la machine : chaque commande resélectionne celui du projet s'il en est actif un autre.
 
 ## Commandes
 
@@ -63,9 +63,9 @@ Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp d
 
 | Commande | Effet |
 |---|---|
-| `init [dossier]` | Interactif : profil pac, environnement, solution (existante ou nouvelle) ; écrit `pp.config.json`, la config éditeur et des exemples de specs, puis propose un `pull` |
+| `init [dossier]` | Interactif : profil pac, environnement, solution (existante ou nouvelle) ; écrit `pp.config.json`, `pp.local.json`, la config éditeur et des exemples de specs, complète le `.gitignore`, puis propose un `pull` |
 | `status` | Profil pac, compte az, solution et environnement ciblés |
-| `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` et les bibliothèques de composants dans `libraries/<nom>/` |
+| `pull` | `clone` puis `sync` de la solution ; décompresse les canvas dans `apps/<nom>/` et les bibliothèques de composants dans `libraries/<nom>/`. Demande confirmation si `solutions/`, `apps/` ou `libraries/` portent du travail non committé (`--yes` passe outre) |
 | `validate [chemins…]` | Lance les validateurs (tout le projet, chemins donnés ou composant de `--file`) |
 | `pack` | `validate`, repack des canvas, puis `out/<solution>.zip`. `--file` limite au composant concerné |
 | `push` | `pack`, puis import et publish sur `--env` |

@@ -2,6 +2,8 @@ import { azAccount } from '../../core/auth.mjs';
 import { pac } from '../../core/pac.mjs';
 import { paAccount } from '../../core/pa.mjs';
 
+export const online = true;
+
 export default async function status(project) {
   await pac('auth', 'who');
   const az = await azAccount(project.tenant);

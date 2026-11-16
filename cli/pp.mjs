@@ -4,8 +4,8 @@ import { parseArgs, styleText } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { ensurePac } from '../core/auth.mjs';
-import { loadProject } from '../core/project.mjs';
+import { currentPacAccount, ensurePac } from '../core/auth.mjs';
+import { LOCAL_FILE, loadProject, writeLocal } from '../core/project.mjs';
 import { closePrompt } from '../core/prompt.mjs';
 
 const commandsDir = join(import.meta.dirname, 'commands');
@@ -21,7 +21,7 @@ Options :
   --solution <nom>   remplace la solution de pp.config.json
   --file <chemin>    limite pack/validate au composant qui contient ce fichier
   --root <dossier>   racine du projet (défaut : recherche de pp.config.json en remontant)
-  --yes              pas de confirmation (pp tables push, pp tables pull, pp views push/pull, pp forms push/pull, pp mda push, pp apps sync, pp data push, pp connections push/pull, pp variables push/pull)
+  --yes              pas de confirmation (pp pull, pp tables push, pp tables pull, pp views push/pull, pp forms push/pull, pp mda push, pp apps sync, pp data push, pp connections push/pull, pp variables push/pull)
   --destructive      pp tables, pp views, pp forms, pp mda, pp data, pp connections, pp variables : supprime aussi ce qui manque dans les fichiers (données perdues)
   --detailed         pp tables erd : colonnes des tables dans le diagramme
   --open             pp tables erd : ouvre le diagramme dans le navigateur
@@ -88,12 +88,7 @@ try {
   process.exit(1);
 }
 
-// Commandes qui appellent pac en ligne : profil vérifié (ou créé) avant de commencer.
-// `pp apps tests`, `pp tables erd` et `pp flows new` sont hors ligne : pas de profil exigé.
-const online = new Set(['status', 'pull', 'push', 'check', 'maker', 'tables', 'views', 'forms', 'mda', 'apps', 'libraries', 'data', 'connections', 'variables', 'flows']);
-
 const [name, ...rest] = positionals;
-const needsPac = online.has(name) && !(name === 'apps' && rest[0] === 'tests') && !(name === 'tables' && rest[0] === 'erd') && !(name === 'flows' && rest[0] === 'new');
 if (values.version) {
   console.log(version);
   process.exit(0);
@@ -109,11 +104,19 @@ if (!existsSync(commandFile)) {
 }
 
 try {
-  const { default: run } = await import(pathToFileURL(commandFile));
+  // online (export de la commande, booléen ou fonction des arguments) : elle appelle l'environnement,
+  // le profil pac est vérifié (ou créé) avant de commencer
+  const { default: run, online } = await import(pathToFileURL(commandFile));
   // init crée le projet : il n'y en a pas encore à charger
   const project = name === 'init' ? undefined : loadProject(values);
-  if (needsPac) project.tenant = await ensurePac(project.config.pac);
+  const needsPac = typeof online === 'function' ? online(rest, project) : online;
+  if (needsPac) project.tenant = await ensurePac(project.pac);
   await run(project, { ...values, args: rest });
+  // Projet sans compte pac sur ce poste (cloné) : le profil qui vient de servir devient le sien
+  if (needsPac && !project.pac && !process.exitCode && currentPacAccount()) {
+    writeLocal(project.root, { pac: currentPacAccount() });
+    console.log(styleText('gray', `Profil pac ${currentPacAccount().user} retenu pour ce projet (${LOCAL_FILE}).`));
+  }
 } catch (e) {
   // Dépendance npm du toolkit absente (import d'un paquet, pas d'un fichier local) : la cause est noyée
   // dans le message de Node, et la commande échoue sans dire quoi faire

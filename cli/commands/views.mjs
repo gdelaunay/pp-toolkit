@@ -86,4 +86,6 @@ ${changes.length} changement(s) dans ${written.length} fichier(s).`);
   if (await validate(project, written)) throw new Error('YAML écrit invalide : corrige les erreurs ci-dessus.');
 }
 
+export const online = true;
+
 export default (project, options) => run('views', project, options);

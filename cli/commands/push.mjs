@@ -7,6 +7,8 @@ import { pac } from '../../core/pac.mjs';
 import { activate } from './flows.mjs';
 import { build } from '../build.mjs';
 
+export const online = true;
+
 export default async function push(project, options) {
   const flows = localFlows(project);
   await ensureConnectors(project, flows, async () => environmentId(await connect(project)));

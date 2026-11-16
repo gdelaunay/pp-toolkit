@@ -38,15 +38,14 @@ export default {
   async afterPull(project) {
     for (const msapp of msapps(project)) {
       const dest = sourceDir(project, msapp);
-      // L'unpack vide le dossier : les fichiers du toolkit (sources de données, réglages, tests) sont remis ensuite
-      const kept = [DECLARATION, SETTINGS].map((f) => join(dest, f)).filter((f) => existsSync(f)).map((f) => [f, readFileSync(f)]);
+      // L'unpack vide le dossier : les fichiers du toolkit (sources de données, réglages, tout tests/) sont remis ensuite
       const tests = join(dest, TESTS_DIR);
-      const keptTests = existsSync(tests)
-        ? readdirSync(tests, { recursive: true }).map(String).filter((f) => f.endsWith('.yaml')).map((f) => [join(tests, f), readFileSync(join(tests, f))])
+      const testFiles = existsSync(tests)
+        ? readdirSync(tests, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name))
         : [];
+      const kept = [join(dest, DECLARATION), join(dest, SETTINGS), ...testFiles].filter((f) => existsSync(f)).map((f) => [f, readFileSync(f)]);
       await pac('canvas', 'unpack', '--msapp', msapp, '--sources', dest, '--layout', 'SourceCode', '--overwrite');
-      for (const [f, content] of kept) writeFileSync(f, content);
-      for (const [f, content] of keptTests) {
+      for (const [f, content] of kept) {
         mkdirSync(dirname(f), { recursive: true });
         writeFileSync(f, content);
       }

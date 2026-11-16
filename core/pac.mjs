@@ -1,14 +1,8 @@
-import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { styleText } from 'node:util';
+import { spawnCli } from './shell.mjs';
 
-const isWindows = process.platform === 'win32';
-
-// Sous Windows, pac est un pac.cmd : il faut passer par le shell, donc quoter nous-mêmes
-const quote = (arg) => (/[\s"&|<>^()]/.test(arg) ? `"${arg.replace(/"/g, '""')}"` : arg);
-
-const spawnPac = (args) =>
-  isWindows ? spawn(['pac', ...args.map(quote)].join(' '), { shell: true }) : spawn('pac', args);
+const spawnPac = (args) => spawnCli('pac', args);
 
 // Variante silencieuse qui renvoie la sortie (ex. listes en --json)
 export function pacOutput(...args) {

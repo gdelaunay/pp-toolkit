@@ -267,6 +267,10 @@ export async function create(project, [displayName], { format = 'tablette', temp
     + `\n\`pp push\`, puis ouvrir ${library ? 'la bibliothèque' : 'l\'app'} dans Studio, l'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML), puis \`pp pull\`.`);
 }
 
+// Seule la génération des tables de datasources.yaml appelle l'environnement
+export const online = ([action = 'sync'], project) =>
+  action === 'add-table' || (action === 'sync' && appDirs(project).some((d) => existsSync(join(d, DECLARATION))));
+
 export default async function apps(project, { args, yes, refresh, format, template }) {
   const [action = 'sync', ...rest] = args;
   if (action === 'sync') return sync(project, rest, { yes, refresh });

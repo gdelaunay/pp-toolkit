@@ -1,14 +1,14 @@
 // Connexions : profil pac (toutes les commandes en ligne) et Azure CLI (jeton pour la Web API Dataverse)
 // Si une connexion manque, on propose de la lancer au lieu d'échouer (sauf hors terminal, ex. CI).
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { styleText } from 'node:util';
 import { pac, pacOutput } from './pac.mjs';
 import { closePrompt, confirm } from './prompt.mjs';
+import { spawnCli } from './shell.mjs';
 
-const isWindows = process.platform === 'win32';
 const interactive = () => process.stdin.isTTY;
 
 const has = (cmd) => spawnSync(`${cmd} --version`, { shell: true, stdio: 'ignore' }).status === 0;
@@ -35,7 +35,7 @@ function pacProfiles() {
 
 const sameAccount = (a, b) => !!a && !!b && a.tenant === b.tenant && a.user?.toLowerCase() === b.user?.toLowerCase();
 
-// Compte du profil pac actif (écrit par pp init dans pp.config.json)
+// Compte du profil pac actif (écrit dans pp.local.json)
 export const currentPacAccount = () => pacProfiles()?.current;
 
 async function pacTenant() {
@@ -55,7 +55,7 @@ async function selectProjectProfile(account) {
   await pacOutput('auth', 'select', '--index', String(index + 1));
 }
 
-// Profil pac du projet (account : pac de pp.config.json, absent pour un ancien projet), sinon le profil actif,
+// Profil pac du projet (account : project.pac, absent tant qu'aucune commande en ligne n'a réussi sur ce poste), sinon le profil actif,
 // sinon proposition de connexion. Renvoie le tenant (réutilisé pour az).
 export async function ensurePac(account) {
   if (account) await selectProjectProfile(account);
@@ -68,11 +68,8 @@ export async function ensurePac(account) {
   return ensurePac();
 }
 
-// az est un az.cmd sous Windows : passage par le shell, arguments sans espaces ni caractères spéciaux
 function az(args, { inherit = false } = {}) {
-  const child = isWindows
-    ? spawn(['az', ...args].join(' '), { shell: true, stdio: inherit ? 'inherit' : 'pipe' })
-    : spawn('az', args, { stdio: inherit ? 'inherit' : 'pipe' });
+  const child = spawnCli('az', args, { stdio: inherit ? 'inherit' : 'pipe' });
   let out = '';
   let err = '';
   child.stdout?.on('data', (d) => (out += d));

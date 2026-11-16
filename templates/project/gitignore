@@ -1,3 +1,6 @@
+# Réglages du poste (compte pac)
+pp.local.json
+
 # Artefacts de build / pack
 out/
 bin/

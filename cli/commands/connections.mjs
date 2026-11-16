@@ -152,6 +152,8 @@ async function link(project, names) {
   }
 }
 
+export const online = true;
+
 export default async function connections(project, { args, yes, destructive }) {
   const [action = 'plan', ...rest] = args;
   if (action === 'pull') return pullRefs(project, { yes });

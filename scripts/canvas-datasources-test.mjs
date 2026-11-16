@@ -50,7 +50,7 @@ function compareObjects(where, got, want) {
 }
 
 const project = loadProject({});
-project.tenant = project.config.pac.tenant;
+project.tenant = project.pac?.tenant;
 const dv = await connect(project, { version: '9.0' });
 const catalog = await entityCatalog(dv);
 const tables = process.argv.slice(2).length ? process.argv.slice(2) : expected.filter((s) => s.Type === 'NativeCDSDataSourceInfo').map((s) => s.LogicalName);

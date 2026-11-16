@@ -11,6 +11,7 @@
 /connections.yaml
 /variables.yaml
 pp.config.json
+pp.local.json
 # Apps de test des validateurs : versionnées
 !/validators/*/fixtures/apps/
 

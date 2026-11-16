@@ -1,4 +1,4 @@
-// Prépare un projet : profil pac, environnement, solution (existante ou nouvelle), puis pp.config.json, .gitignore, .zed/, tables/, views/, forms/, mda/, data/, connections.yaml, variables.yaml
+// Prépare un projet : profil pac, environnement, solution (existante ou nouvelle), puis pp.config.json, pp.local.json, .gitignore, .zed/, tables/, views/, forms/, mda/, data/, connections.yaml, variables.yaml
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -7,7 +7,7 @@ import { checkTools, currentPacAccount } from '../../core/auth.mjs';
 import { pac, pacOutput } from '../../core/pac.mjs';
 import { connect } from '../../core/dataverse.mjs';
 import { ask, choose, closePrompt, confirm } from '../../core/prompt.mjs';
-import { CONFIG_FILE, loadProject, readConfig } from '../../core/project.mjs';
+import { CONFIG_FILE, LOCAL_FILE, loadProject, readConfig, writeLocal } from '../../core/project.mjs';
 import pull from './pull.mjs';
 
 const toolRoot = resolve(import.meta.dirname, '../..');
@@ -79,16 +79,31 @@ async function choosePublisher(envUrl) {
   return { publisher: uniquename, prefix, optionPrefix: customizationoptionvalueprefix };
 }
 
-// Zed du projet : tasks telles quelles (elles appellent pp du PATH), schémas YAML en chemins absolus vers l'installation npm du toolkit
-function writeZed(root) {
+// .gitignore du projet : celui du modèle, ou l'existant complété des entrées du modèle qui lui manquent
+export function writeGitignore(root) {
+  const template = readFileSync(join(toolRoot, 'templates', 'project', 'gitignore'), 'utf8');
+  const file = join(root, '.gitignore');
+  if (!existsSync(file)) return writeFileSync(file, template);
+  const entries = (text) => text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const current = readFileSync(file, 'utf8');
+  const missing = entries(template).filter((l) => !entries(current).includes(l));
+  if (missing.length) writeFileSync(file, `${current.replace(/\r?\n?$/, '\n')}\n# pp-toolkit\n${missing.join('\n')}\n`);
+}
+
+// Zed du projet : tasks telles quelles (elles appellent pp du PATH), schémas YAML en chemins absolus vers l'installation npm du toolkit.
+// Un fichier déjà là et différent n'est réécrit qu'après confirmation.
+export async function writeZed(root) {
   const zed = join(root, '.zed');
   mkdirSync(zed, { recursive: true });
   const schemas = pathToFileURL(join(toolRoot, 'reference', 'schemas')).href + '/';
-  for (const file of readdirSync(join(toolRoot, '.zed'))) {
-    const content = readFileSync(join(toolRoot, '.zed', file), 'utf8')
-      .replaceAll('./reference/schemas/', schemas);
-    writeFileSync(join(zed, file), content);
-  }
+  const files = readdirSync(join(toolRoot, '.zed')).map((file) => ({
+    name: `.zed/${file}`,
+    dest: join(zed, file),
+    content: readFileSync(join(toolRoot, '.zed', file), 'utf8').replaceAll('./reference/schemas/', schemas),
+  }));
+  const modified = files.filter((f) => existsSync(f.dest) && readFileSync(f.dest, 'utf8') !== f.content);
+  const overwrite = modified.length > 0 && await confirm(`${modified.map((f) => f.name).join(' et ')} : déjà là, différent de celui du toolkit. Le réécrire ?`, 'n');
+  for (const f of files) if (overwrite || !modified.includes(f)) writeFileSync(f.dest, f.content);
 }
 
 export default async function init(_project, { args }) {
@@ -110,11 +125,12 @@ export default async function init(_project, { args }) {
     const solution = await chooseSolution(root, envUrl);
 
     title('4. Fichiers du projet');
-    // Compte pac du projet : resélectionné par chaque commande si un autre profil est actif
-    const config = { solution: solution.name, environments: { dev: envUrl }, pac: currentPacAccount(), checkerGeo: 'France' };
+    const config = { solution: solution.name, environments: { dev: envUrl }, checkerGeo: 'France' };
     writeFileSync(configFile, JSON.stringify(config, null, 2) + '\n');
-    copyFileSync(join(toolRoot, 'templates', 'project', 'gitignore'), join(root, '.gitignore'));
-    writeZed(root);
+    // Compte pac du projet sur ce poste : resélectionné par chaque commande si un autre profil est actif
+    writeLocal(root, { pac: currentPacAccount() });
+    writeGitignore(root);
+    await writeZed(root);
     // Exemples en _ : ignorés par pp tables, pp views, pp forms, pp mda et pp data, à renommer pour les appliquer
     const tables = join(root, 'tables');
     const withTables = !existsSync(tables);
@@ -145,7 +161,7 @@ export default async function init(_project, { args }) {
     const withVariables = !existsSync(variables);
     if (withVariables) copyFileSync(join(toolRoot, 'templates', 'variables', 'exemple.yaml'), variables);
     const examples = [withTables && 'tables/_exemple.yaml', withUi.views && 'views/_exemple.yaml', withUi.forms && 'forms/_exemple.yaml', withUi.mda && 'mda/_exemple.yaml', withData && 'data/_exemple.yaml', withConnections && 'connections.yaml', withVariables && 'variables.yaml'].filter(Boolean);
-    console.log(`${CONFIG_FILE}, .gitignore, .zed/${examples.length ? ` et ${examples.join(', ')}` : ''} écrits dans ${root}`);
+    console.log(`${CONFIG_FILE}, ${LOCAL_FILE}, .gitignore, .zed/${examples.length ? ` et ${examples.join(', ')}` : ''} écrits dans ${root}`);
 
     if (!solution.isNew && (await confirm('Lancer le pull maintenant ?', 'o'))) {
       await pull(loadProject({ root }));

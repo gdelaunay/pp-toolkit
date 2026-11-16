@@ -2,17 +2,17 @@
 
 Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 
-**État au 16/11/2026** : tous les arbitrages sont tranchés (lignes « Décision »). Les lots 1 à 3 du plan d'action sont prêts à être développés en autonomie ; le reste est reporté. Les mineurs sont répartis dans ces lots.
+**État au 16/11/2026** : tous les arbitrages sont tranchés (lignes « Décision »). Le lot 1 (bloquants, `init` et `pull` : S1, S2, R1, R2, R3, T1, m1, m4) est fait et retiré de ce document. Les lots 2 et 3 du plan d'action sont prêts à être développés en autonomie ; le reste est reporté. Les mineurs sont répartis dans ces lots.
 
 ## Résumé exécutif
 
 1. Le projet est sain dans l'ensemble : 26 tests hors ligne passent, le paquet est petit (410 Ko) et propre, aucun secret n'est stocké, la structure est lisible.
-2. **Trois points bloquent une publication responsable**, corrigibles en moins d'une journée au total : une injection de commande est possible depuis `pp.config.json` (S1), `pp init` écrase `.gitignore` (R1), et `pp pull` supprime probablement les données de test CSV des apps (R2).
-3. Le compte pac personnel écrit dans `pp.config.json` (S2) empêche le travail à plusieurs sur un même dépôt : à corriger avant toute diffusion hors de ton usage solo.
+2. Les trois bloquants relevés (injection de commande depuis `pp.config.json`, `.gitignore` écrasé par `pp init`, données de test perdues au `pp pull`) sont corrigés et testés.
+3. Le compte pac du projet est sorti de `pp.config.json` (`pp.local.json`, ignoré par Git) : le travail à plusieurs sur un même dépôt est possible.
 4. Le toolkit écrit dans son propre dossier d'installation (moteur compilé, fiches de connecteurs) : fragile, et source de mélange entre clients (S3, B1).
 5. Livrer le moteur précompilé (3 Mo) supprime le SDK .NET, l'accès NuGet et la compilation silencieuse au premier appel (B1) : retenu.
 6. `pp push` et `pp data push --destructive` manquent de garde-fous sur l'environnement visé (R4, R5).
-7. Les commandes qui parlent à `pac`, `az` et au système de fichiers (`init`, `pull`, `push`, `auth`) n'ont aucun test : c'est là que sont tous les bloquants.
+7. Les commandes qui parlent à `pac`, `az` et au système de fichiers sont testées avec un faux `pac` pour `init`, `pull` et la ligne de commande `az` ; `push` ne l'est pas encore.
 8. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, et le détail du moteur C# (survolé).
 
 ## Méthode et limites
@@ -44,24 +44,7 @@ Rien n'a été lancé contre un environnement : pas de `pac` connecté, pas de j
 
 ## 1. Sécurité
 
-Aucun secret stocké ni journalisé, pas d'extraction d'archive sur disque par le toolkit, analyse YAML et XML sans exécution. Trois points.
-
-- **[Bloquant] S1. Injection de commande par l'URL d'environnement de `pp.config.json`**
-  - Où : `core/auth.mjs:72-75` (`az`), appelé par `azToken` `core/auth.mjs:88-92`
-  - Problème : sous Windows, `az` est lancé par `spawn(['az', ...args].join(' '), { shell: true })`, sans aucun échappement. L'argument `--resource` vaut `new URL(envUrl).origin`, et un `&` dans le nom d'hôte survit à l'analyse d'URL (vérifié : `https://x&echo.crm4.dynamics.com/` → origine identique).
-  - Scénario concret : quelqu'un clone un projet dont `pp.config.json` contient `"dev": "https://x&calc&.crm4.dynamics.com/"` et lance `pp tables` ou `pp data` : `cmd.exe` exécute la commande intercalée. Un fichier de configuration JSON n'est pas censé pouvoir exécuter du code.
-  - Correction suggérée : passer les arguments de `az` par la même fonction `quote` que `pac`, et refuser dans `loadProject` toute URL d'environnement dont l'hôte ne correspond pas à `[a-z0-9.-]+` (ou adresse locale).
-  - Effort : S
-  - Confiance : vérifié par lecture et par l'analyse d'URL ; l'injection elle-même n'a pas été exécutée
-
-- **[Important] S2. Compte pac personnel écrit dans un fichier versionné**
-  - Où : `cli/commands/init.mjs:114`, `core/auth.mjs:49-56`, `templates/project/gitignore` (n'ignore pas `pp.config.json`)
-  - Problème : `pp.config.json` reçoit `pac: { user, tenant }` du développeur qui a fait l'init. Le fichier est versionné (il porte la solution et les environnements). Chaque commande en ligne exige ensuite un profil pac pour ce compte précis.
-  - Scénario concret : un second développeur clone le projet et lance `pp pull` : « Aucun profil pac pour devA@client.com ». Il doit modifier le fichier, ce qui casse le premier. Par ailleurs l'adresse et l'identifiant de tenant du développeur partent dans le dépôt du client.
-  - Correction suggérée : sortir `pac` dans un fichier local ignoré par Git (`pp.local.json`), ou ne garder que le tenant et accepter tout profil de ce tenant.
-  - Effort : S
-  - Confiance : vérifié par lecture
-  - Décision : bloc `pac` dans `pp.local.json`, créé par `pp init` et ignoré par le `.gitignore` du template ; `pp.config.json` reste versionné.
+Aucun secret stocké ni journalisé, pas d'extraction d'archive sur disque par le toolkit, analyse YAML et XML sans exécution. Un point restant.
 
 - **[Important] S3. Fiches de connecteurs écrites dans le dossier d'installation, partagées entre projets**
   - Où : `core/flows-connectors.mjs:9`, `:113-125`, `:128-137` ; appelé par `cli/commands/push.mjs:12` et `cli/commands/flows.mjs:24`
@@ -72,33 +55,9 @@ Aucun secret stocké ni journalisé, pas d'extraction d'archive sur disque par l
   - Confiance : vérifié par lecture
   - Décision : reporté, à traiter plus tard.
 
-Mineurs de l'axe : voir la liste finale (m1, m2).
+Mineur de l'axe : voir la liste finale (m2).
 
 ## 2. Correction et robustesse
-
-- **[Bloquant] R1. `pp init` écrase `.gitignore` et `.zed/` sans prévenir**
-  - Où : `cli/commands/init.mjs:116` (`copyFileSync` du `.gitignore`), `:83-92` (`writeZed`)
-  - Problème : les exemples de specs ne sont copiés que s'ils sont absents, mais `.gitignore`, `.zed/tasks.json` et `.zed/settings.json` sont réécrits à chaque init.
-  - Scénario concret : `pp init` dans un dépôt existant remplace son `.gitignore`. Les entrées propres au dépôt (secrets, `node_modules`, fichiers du client) ne sont plus ignorées et partent au commit suivant.
-  - Correction suggérée : ne pas écraser un `.gitignore` existant (ajouter les lignes manquantes), et demander avant de réécrire `.zed/`.
-  - Effort : S
-  - Confiance : vérifié par lecture
-
-- **[Bloquant] R2. `pp pull` ne remet pas les données de test CSV des apps**
-  - Où : `components/canvas-app.mjs:41-52`
-  - Problème : `pac canvas unpack --overwrite` vide `apps/<App>/` (commentaire ligne 41). Le toolkit sauvegarde puis remet `datasources.yaml`, `settings.yaml` et les fichiers de `tests/` qui finissent par `.yaml`. Or `docs/tests.md:89` et `core/canvas-test-data.mjs:33` acceptent aussi `tests/data/*.csv` et `*.yml`.
-  - Scénario concret : un développeur écrit `apps/MonApp/tests/data/clients.csv`, lance `pp pull` avant de committer : le fichier a disparu.
-  - Correction suggérée : sauvegarder tout le contenu de `tests/` (pas un filtre par extension), ou mieux, tout fichier que `pac` ne produit pas.
-  - Effort : S
-  - Confiance : probable (le filtre est vérifié ; le vidage du dossier par `pac` repose sur le commentaire du code, non rejoué)
-
-- **[Important] R3. `pp pull` remplace les sources locales sans vérifier le travail non committé**
-  - Où : `cli/commands/pull.mjs:4-7`, `core/solution.mjs:26-39`, `components/canvas-app.mjs:47`
-  - Problème : le sync vide `solutions/<nom>/` et l'unpack vide chaque `apps/<App>/`, sans regarder l'état Git. De plus la copie de secours est supprimée au début du pull suivant (`core/solution.mjs:28`) : après un sync interrompu au clavier (le `finally` ne s'exécute pas), relancer `pp pull` détruit la seule copie saine.
-  - Scénario concret : modification d'un écran en YAML, `pp pull` par habitude avant le `pp push` : la modification est perdue, sans message.
-  - Correction suggérée : avant le pull, `git status --porcelain` sur `solutions/`, `apps/`, `libraries/` et confirmation s'il y a des changements ; si une copie de secours existe au démarrage, proposer de la restaurer au lieu de l'effacer.
-  - Effort : S
-  - Confiance : vérifié par lecture
 
 - **[Important] R4. `pp push` importe et publie sans confirmation, quel que soit l'environnement**
   - Où : `cli/commands/push.mjs:14`
@@ -135,7 +94,7 @@ Mineurs de l'axe : voir la liste finale (m1, m2).
   - Effort : S
   - Confiance : vérifié par lecture, non rejoué
 
-Mineurs de l'axe : m3 à m7.
+Mineurs de l'axe : m3, m5 à m7.
 
 ## 3. Architecture et conception
 
@@ -197,15 +156,7 @@ Quatre dépendances d'exécution, à jour sauf une, toutes sous licence permissi
 
 ## 7. Tests
 
-Le lanceur maison est un choix défendable : un test = un programme Node, zéro dépendance, 35 s pour tout jouer. Les `plan()` des modules Dataverse, le zip, le CSV, les validateurs et le moteur sont couverts.
-
-- **[Important] T1. Aucun test sur les chemins où se trouvent tous les bloquants**
-  - Où : jamais importés par un test : `cli/commands/init.mjs`, `pull.mjs`, `push.mjs`, `components/canvas-app.mjs`, `core/solution.mjs`, `core/pac.mjs`, `core/auth.mjs`, `core/flows-connectors.mjs`, et les `*-pull.mjs` (`tables-pull`, `views-forms-pull`, `data-pull`) qui réécrivent les YAML de l'utilisateur
-  - Problème : le code testé est celui qui calcule ; le code non testé est celui qui écrit sur le disque, lance des processus et supprime des dossiers. S1, R1, R2, R3 sont tous dans cette zone.
-  - Scénario concret : la correction de R2 ne peut pas être vérifiée sans un environnement réel, et régressera sans bruit.
-  - Correction suggérée : trois tests suffisent pour l'essentiel, avec un faux `pac` (script placé en tête du PATH) : `afterPull` conserve tout `tests/`, `pullSolution` restaure après un échec, `init` dans un dossier qui a déjà un `.gitignore`. Plus un test unitaire de `quote` et de la ligne de commande `az`.
-  - Effort : M
-  - Confiance : vérifié (recherche des imports dans tous les tests)
+Le lanceur maison est un choix défendable : un test = un programme Node, zéro dépendance, 35 s pour tout jouer. Les `plan()` des modules Dataverse, le zip, le CSV, les validateurs et le moteur sont couverts, ainsi que `init`, `pull` et le lancement de `pac` et `az`, avec un faux `pac` (`scripts/fake-cli.mjs`).
 
 Mineurs de l'axe : m13, m14.
 
@@ -215,9 +166,9 @@ Le README actuel est exact sur les commandes et leurs options (comparé à `cli/
 
 - **[Important] Doc1. Rien ne prévient des opérations qui écrasent le travail local**
   - Où : `README.md:68` (`pull`), `:66` (`init`), `docs/data.md` (`data pull`)
-  - Problème : la doc décrit `pull` comme une récupération. Elle ne dit pas qu'il remplace `solutions/` et `apps/` (R3), que `init` réécrit `.gitignore` (R1), ni que `pp data pull <table>` remplace les enregistrements du fichier sans confirmation (`core/data-pull.mjs:94-103`), alors que les autres pull demandent confirmation avant de retirer.
+  - Problème : la doc décrit `pull` comme une récupération. Elle ne dit pas qu'il remplace `solutions/` et `apps/` (une confirmation le signale désormais s'il y a du travail non committé), ni que `pp data pull <table>` remplace les enregistrements du fichier sans confirmation (`core/data-pull.mjs:94-103`), alors que les autres pull demandent confirmation avant de retirer.
   - Scénario concret : c'est la première erreur qu'un nouvel utilisateur fera.
-  - Correction suggérée : un paragraphe « Committer avant de tirer » dans le README, une fois R1 à R3 corrigés.
+  - Correction suggérée : un paragraphe « Committer avant de tirer » dans le README.
   - Effort : S
   - Confiance : vérifié
 
@@ -248,11 +199,11 @@ Inexactitudes relevées : m15 à m17.
 Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 
 1. **Le YAML n'est pas la source de vérité partout.** Pour les tables, « une propriété absente du YAML vaut son défaut » : le YAML décrit l'état complet (`core/tables.mjs:661`). Pour les vues et formulaires, il ne fait que garantir la présence de ses éléments. Pour les canvas apps, une partie de la vérité est dans le `.msapr` binaire. Ces trois régimes cohabitent.
-2. **`pac` vide les dossiers qu'il écrit.** Toute la mécanique de sauvegarde et de remise (`core/solution.mjs`, `components/canvas-app.mjs`) existe pour compenser. Tout nouveau fichier que le toolkit pose dans `apps/<App>/` doit être ajouté à cette liste, sinon il disparaît au pull suivant (c'est R2).
+2. **`pac` vide les dossiers qu'il écrit.** Toute la mécanique de sauvegarde et de remise (`core/solution.mjs`, `components/canvas-app.mjs`) existe pour compenser. Tout nouveau fichier que le toolkit pose dans `apps/<App>/` doit être ajouté à cette liste, sinon il disparaît au pull suivant (`tests/` est gardé en entier).
 3. **Le toolkit modifie l'état global du poste.** Chaque commande en ligne peut changer le profil pac actif de la machine (`core/auth.mjs:49-56`), et `pp connections link` change puis rétablit le compte `pa`. Deux projets de clients différents dans deux terminaux se marchent dessus.
 4. **Trois dépendances reposent sur du non documenté** : le fichier `authprofiles_v2.json` de pac (repli prévu sur `pac auth who`, `core/auth.mjs:22-34` : bien fait), la détection d'erreur de pac par les lignes `Error:` malgré un code 0 (`core/pac.mjs:32-37`), et le format interne des `.msapr`. Une mise à jour de `pac` peut casser l'un des trois sans prévenir.
 5. **`core/zip.mjs` est une implémentation maison.** Elle réécrit l'archive entière en mémoire et cherche les entrées par fin de chemin (`find`, ligne 69). Pas de zip64. Elle est testée, mais c'est toi qui la maintiens.
-6. **La chaîne Windows passe par `cmd.exe`.** `pac` et `az` sont des `.cmd`, donc lancés par le shell avec un échappement fait main (`core/pac.mjs:8`). C'est la zone de S1 ; tout nouvel argument venant de l'utilisateur ou d'un fichier doit passer par `quote`.
+6. **La chaîne Windows passe par `cmd.exe`.** `pac` et `az` sont des `.cmd`, donc lancés par le shell avec un échappement fait main (`quote`, `core/shell.mjs`). Tout nouveau programme lancé par le shell doit passer par `spawnCli`.
 7. **Le moteur C# est la partie la moins relue de cet audit** et la plus dense (3 600 lignes, membres internes de Power Fx). Ce qu'il sait et ne sait pas évaluer est décrit dans `docs/powerfx.md` ; c'est le document à maîtriser avant de promettre quoi que ce soit sur la validation des formules.
 8. **`--destructive` est une seule option pour sept commandes** aux conséquences très différentes : retirer une vue d'une app, ou supprimer des colonnes et leurs données.
 9. **`pp data pull` met des enregistrements de l'environnement dans le dépôt.** C'est voulu, mais c'est le seul endroit où des données de client peuvent entrer dans Git par le toolkit.
@@ -260,14 +211,6 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 ## Plan d'action
 
 **Méthode de travail** : Claude avance en autonomie, un item ou un lot cohérent à la fois, dans l'ordre ci-dessous, vite et sans effort gaspillé. À la fin de chaque lot : tests lancés, item retiré de ce document, puis arrêt pour faire valider la solution et confirmer le commit (message proposé). Les décisions déjà notées (« Décision ») ne se rediscutent pas.
-
-**Lot 1 : bloquants et `init`/`pull`** (une journée)
-
-1. S1 et m1 : échapper les arguments de `az`, échapper `%` dans `quote`, valider l'URL d'environnement.
-2. R1 : compléter un `.gitignore` existant au lieu de l'écraser, demander avant de réécrire `.zed/`.
-3. S2 et m4 : bloc `pac` dans `pp.local.json`, ajouté au `.gitignore` du template ; chaque commande déclare si elle travaille hors ligne.
-4. R2 et R3 : conserver tout `tests/`, vérifier l'état Git avant `pull`, ne pas effacer une copie de secours orpheline.
-5. T1 : les trois tests avec un faux `pac`, écrits en même temps que ces corrections.
 
 **Lot 2 : garde-fous d'écriture** (une journée)
 
@@ -280,7 +223,7 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 
 10. B1, m5 et m6 : moteur précompilé dans le paquet, prérequis ramené au runtime .NET, compilation à la volée en repli avec message et verrou ; délai maximal sur l'appel du moteur.
 11. A2 : projet de test dans `sandbox/`, utilisé avec `--root`.
-12. B2, m13 et m14 : `prepublishOnly` (test, lint, arbre Git propre) et CI minimale sur Windows et Linux ; tests en ligne repérés par le suffixe `-online-test.mjs`, délai maximal par test.
+12. B2, m13 et m14 : `prepublishOnly` (test, lint, arbre Git propre) et workflow de CI minimale sur Windows et Linux (écrit seulement : runners et essai reportés) ; tests en ligne repérés par le suffixe `-online-test.mjs`, délai maximal par test.
 13. R7 : CLI `pa` résolue par `import.meta.resolve` ou `createRequire`.
 14. Mineurs restants : m2 (`npm audit fix`), m7 (BOM en `'﻿'`), m10 (`engines` à 22.2), m11 (`validators/*/test.mjs` hors paquet), m17 (commentaires historiques).
 
@@ -292,10 +235,8 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 
 ## Mineurs
 
-- m1. `core/pac.mjs:8` : `quote` ne traite pas `%` (expansion de variables par `cmd.exe`, même entre guillemets).
 - m2. `fast-uri` (via `ajv`) : vulnérabilité modérée, corrigée par `npm audit fix` ; non exploitable ici, les schémas sont les tiens.
 - m3. `core/zip.mjs:140` : le `.msapr` est réécrit en place, et `pp apps sync` le réécrit à chaque étape (tables, réglages, tests) ; une interruption laisse une archive tronquée.
-- m4. `cli/pp.mjs:93-96` : `pp apps new`, `pp libraries new` et `pp apps sync` sans table exigent un profil pac alors qu'ils travaillent hors ligne ; la liste des exceptions est tenue à la main.
 - m5. `engine/fx/index.mjs:71` : pas de délai maximal sur l'appel du moteur ; un blocage du moteur bloque `pp validate`.
 - m6. `engine/fx/index.mjs:57` : deux commandes `pp` lancées en même temps au premier appel compilent en parallèle dans le même dossier.
 - m7. `cli/commands/flows.mjs:155` : caractère BOM littéral et invisible dans le source ; un éditeur ou un formateur peut le retirer sans que rien ne le signale.

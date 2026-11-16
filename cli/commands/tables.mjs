@@ -148,6 +148,9 @@ function openFile(file) {
   spawn(cmd, [...args, file], { detached: true, stdio: 'ignore' }).unref();
 }
 
+// erd travaille sur les fichiers
+export const online = ([action]) => action !== 'erd';
+
 export default async function tables(project, { args, yes, destructive, detailed, open }) {
   const [action = 'plan', ...rest] = args;
   if (!['plan', 'push', 'pull', 'erd'].includes(action)) throw new Error(`Action inconnue : ${action} (plan, push, pull ou erd)`);

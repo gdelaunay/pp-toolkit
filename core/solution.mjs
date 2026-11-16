@@ -1,9 +1,10 @@
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { cp } from 'node:fs/promises';
 import { styleText } from 'node:util';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { walk } from './fs.mjs';
 import { pac } from './pac.mjs';
+import { confirm } from './prompt.mjs';
 
 // Racine SolutionPackager = dossier parent de Other/Solution.xml
 export function solutionSrc(project) {
@@ -13,8 +14,24 @@ export function solutionSrc(project) {
   return dirname(dirname(xml));
 }
 
+async function restore(project, backup) {
+  rmSync(project.paths.solution, { recursive: true, force: true });
+  await cp(backup, project.paths.solution, { recursive: true });
+  rmSync(backup, { recursive: true, force: true });
+}
+
 export async function pullSolution(project) {
   const { paths, solution, envUrl } = project;
+  const backup = join(paths.out, `${solution}.sync-backup`);
+  // Copie de secours encore là : le sync précédent a été coupé avant la fin, le dossier de la solution est suspect
+  if (existsSync(backup)) {
+    console.log(styleText('yellow', `Le pull précédent a été interrompu : copie de la solution d'avant ce pull trouvée dans ${relative(project.root, backup)}.`));
+    if (process.stdin.isTTY && !(await confirm('La restaurer avant de continuer ?'))) {
+      throw new Error(`Pull annulé. Pour garder solutions/${solution} tel quel, supprime ${relative(project.root, backup)}.`);
+    }
+    await restore(project, backup);
+    console.log(styleText('yellow', `Solution locale '${solution}' restaurée.`));
+  }
   if (existsSync(paths.solution) && !isHealthy(project)) {
     console.log(styleText('yellow', `Solution locale '${solution}' incomplète (Other/Solution.xml absent) : suppression et clone.`));
     rmSync(paths.solution, { recursive: true, force: true });
@@ -23,20 +40,20 @@ export async function pullSolution(project) {
     await pac('solution', 'clone', '--name', solution, '--outputDirectory', paths.solutions, '--environment', envUrl, '--packagetype', 'Both');
     return;
   }
-  // sync vide le dossier avant d'extraire : on garde une copie pour revenir en arrière s'il plante
-  const backup = join(paths.out, `${solution}.sync-backup`);
-  rmSync(backup, { recursive: true, force: true });
-  await cp(paths.solution, backup, { recursive: true });
+  // sync vide le dossier avant d'extraire : on garde une copie pour revenir en arrière s'il plante.
+  // Copiée sous un nom provisoire puis renommée : une copie de secours présente est toujours complète.
+  const partial = `${backup}.partial`;
+  rmSync(partial, { recursive: true, force: true });
+  await cp(paths.solution, partial, { recursive: true });
+  renameSync(partial, backup);
   try {
     await pac('solution', 'sync', '--solution-folder', paths.solution, '--environment', envUrl, '--packagetype', 'Both');
   } catch (e) {
-    rmSync(paths.solution, { recursive: true, force: true });
-    await cp(backup, paths.solution, { recursive: true });
+    await restore(project, backup);
     console.log(styleText('yellow', `Solution locale '${solution}' restaurée telle qu'avant le sync.`));
     throw e;
-  } finally {
-    rmSync(backup, { recursive: true, force: true });
   }
+  rmSync(backup, { recursive: true, force: true });
 }
 
 function isHealthy(project) {

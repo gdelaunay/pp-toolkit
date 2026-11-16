@@ -64,6 +64,8 @@ async function pullVars(project, { yes }) {
   console.log(`\n${changes.length} changement(s) dans ${relative(project.root, project.paths.variables)}.`);
 }
 
+export const online = true;
+
 export default async function variables(project, { args, yes, destructive }) {
   const [action = 'plan'] = args;
   if (action === 'pull') return pullVars(project, { yes });

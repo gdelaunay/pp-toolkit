@@ -9,6 +9,8 @@ import { validate } from '../../validators/index.mjs';
 
 const mark = (op) => styleText({ '+': 'green', '~': 'cyan', '-': 'red' }[op], op);
 
+export const online = true;
+
 export default async function mda(project, { args, yes, destructive }) {
   const [action = 'plan'] = args;
   if (!['plan', 'push'].includes(action)) throw new Error(`Action inconnue : ${action} (plan ou push)`);
