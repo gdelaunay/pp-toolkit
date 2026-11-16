@@ -34,7 +34,7 @@ export default {
     try {
       results = checkApps(loaded.map((l) => l.model.toJSON()));
     } catch (e) {
-      // Moteur inutilisable (SDK, build) : formules non vérifiées, une seule erreur ; les autres validateurs continuent
+      // Moteur inutilisable (runtime .NET absent, compilation) : formules non vérifiées, une seule erreur ; les autres validateurs continuent
       diagnostics.push({ file: loaded[0].targets[0], line: 1, severity: 'error', rule: 'engine', message: e.message });
       return diagnostics;
     }

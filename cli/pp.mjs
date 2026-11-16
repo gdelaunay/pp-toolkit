@@ -82,7 +82,7 @@ try {
     },
   }));
 } catch (e) {
-  // parseArgs est hors du try/catch principal : une option inconnue affichait une pile Node brute
+  // Option inconnue : message court au lieu de la pile de parseArgs
   const unknown = e.message.match(/Unknown option '([^']+)'/);
   console.error(styleText('red', unknown ? `Option inconnue : ${unknown[1]} (\`pp --help\` pour les options).` : e.message));
   process.exit(1);
@@ -118,8 +118,7 @@ try {
     console.log(styleText('gray', `Profil pac ${currentPacAccount().user} retenu pour ce projet (${LOCAL_FILE}).`));
   }
 } catch (e) {
-  // Dépendance npm du toolkit absente (import d'un paquet, pas d'un fichier local) : la cause est noyée
-  // dans le message de Node, et la commande échoue sans dire quoi faire
+  // Dépendance npm du toolkit absente (import d'un paquet, pas d'un fichier local) : on dit quoi faire
   const missing = e.code === 'ERR_MODULE_NOT_FOUND' && e.message.match(/Cannot find package '([^']+)'/);
   console.error(styleText('red', missing
     ? `Dépendance ${missing[1]} absente : réinstalle le toolkit (\`npm i -g @gdelaunay/pp-toolkit\`).`

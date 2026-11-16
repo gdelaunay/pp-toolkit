@@ -1,4 +1,4 @@
-// Projet = dossier qui contient pp.config.json (repo de solution, ou ce repo en mode POC).
+// Projet = dossier qui contient pp.config.json (repo de solution ; pour le toolkit lui-même : sandbox/).
 // L'outil est installé à part (npm global) : rien ici ne dépend de son emplacement.
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

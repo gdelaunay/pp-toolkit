@@ -1,24 +1,43 @@
-// Lancement du moteur Power Fx (.NET) : compilé au premier appel, puis à chaque modification de ses sources.
+// Lancement du moteur Power Fx (.NET). Le paquet livre le moteur compilé (dist/, écrit par scripts/build-engine.mjs
+// avant chaque pack) : il suffit du runtime .NET. Si les sources ne correspondent plus à dist/ (développement du
+// toolkit), il est recompilé, ce qui demande le SDK.
 // dotnet : DOTNET_ROOT, PATH, sinon installation utilisateur sans admin (%LOCALAPPDATA%\Microsoft\dotnet, ~/.dotnet).
-// Chaque installation ne voit que ses propres SDK : le premier capable de compiler le projet est retenu.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { styleText } from 'node:util';
 
 const dir = import.meta.dirname;
-const out = join(dir, 'bin', 'out');
-const dll = join(out, 'PpFx.dll');
+const dist = join(dir, 'dist');
+const dll = join(dist, 'PpFx.dll');
+const stamp = join(dist, 'sources.sha256');
+const lock = join(dir, 'dist.lock');
 
-// net10.0 dans PpFx.csproj : un SDK plus récent sait aussi le cibler
+// net10.0 dans PpFx.csproj : un runtime ou un SDK plus récent convient aussi (RollForward Major)
 const target = Number(readFileSync(join(dir, 'PpFx.csproj'), 'utf8').match(/<TargetFramework>net(\d+)/)?.[1] ?? 0);
 
-const hasSdk = (exe) => {
-  const r = spawnSync(exe, ['--list-sdks'], { encoding: 'utf8' });
-  return r.status === 0 && r.stdout.split('\n').some((l) => Number(l.split('.')[0]) >= target);
-};
+// Délai maximal d'un appel au moteur, en secondes
+const timeout = Number(process.env.PP_ENGINE_TIMEOUT) || 300;
 
-function findDotnet() {
+// Empreinte des sources : les dates ne servent pas, npm les remplace toutes dans le paquet
+function sourcesHash() {
+  const hash = createHash('sha256');
+  for (const f of readdirSync(dir).filter((f) => /\.(cs|csproj)$/.test(f)).sort()) hash.update(f).update(readFileSync(join(dir, f)));
+  return hash.digest('hex');
+}
+const upToDate = () => existsSync(dll) && existsSync(stamp) && readFileSync(stamp, 'utf8').trim() === sourcesHash();
+
+// Version majeure ≥ target dans --list-runtimes (lignes « Microsoft.NETCore.App 10.0.8 [...] ») ou --list-sdks
+function lists(exe, option, prefix) {
+  const r = spawnSync(exe, [option], { encoding: 'utf8' });
+  return r.status === 0 && r.stdout.split('\n').some((l) => l.startsWith(prefix) && Number(l.slice(prefix.length).split('.')[0]) >= target);
+}
+const hasRuntime = (exe) => lists(exe, '--list-runtimes', 'Microsoft.NETCore.App ');
+const hasSdk = (exe) => lists(exe, '--list-sdks', '');
+
+function findDotnet(usable) {
   const exe = process.platform === 'win32' ? 'dotnet.exe' : 'dotnet';
   const candidates = [
     process.env.DOTNET_ROOT && join(process.env.DOTNET_ROOT, exe),
@@ -26,10 +45,8 @@ function findDotnet() {
     process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Microsoft', 'dotnet', exe),
     join(homedir(), '.dotnet', exe),
   ].filter(Boolean);
-  return candidates.find((c) => (c === exe || existsSync(c)) && hasSdk(c)) ?? null;
+  return candidates.find((c) => (c === exe || existsSync(c)) && usable(c)) ?? null;
 }
-
-const sources = () => readdirSync(dir).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => statSync(join(dir, f)).mtimeMs);
 
 function env(dotnet) {
   const root = dotnet.includes('/') || dotnet.includes('\\') ? join(dotnet, '..') : undefined;
@@ -44,20 +61,54 @@ function why(out) {
   return lines.slice(0, 3).join('\n');
 }
 
-// Chemin du dotnet retenu, ou l'erreur qui empêche de se servir du moteur (mémorisée : un échec de
-// compilation serait sinon rejoué à chaque app, avec la même erreur affichée autant de fois)
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+// Prend le verrou de compilation (dossier dist.lock, création atomique) : deux commandes lancées ensemble ne
+// compilent pas dans le même dossier, la seconde attend. Verrou de plus de 10 min : laissé par un processus tué.
+function acquire() {
+  for (const started = Date.now(); ;) {
+    try {
+      return mkdirSync(lock);
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+    const age = Date.now() - (existsSync(lock) ? statSync(lock).mtimeMs : Date.now());
+    if (age > 600_000) rmSync(lock, { recursive: true, force: true });
+    else if (Date.now() - started > 600_000) throw new Error(`moteur Power Fx compilé par une autre commande depuis plus de 10 min (${lock})`);
+    else sleep(500);
+  }
+}
+
+// Compile dist/ depuis les sources (SDK requis). quiet : pas de message (script de build)
+export function compile({ quiet = false } = {}) {
+  const dotnet = findDotnet(hasSdk);
+  if (!dotnet) throw new Error(`SDK .NET ${target} ou plus récent introuvable : les sources du moteur ont changé, il faut le recompiler (https://dotnet.microsoft.com/download)`);
+  acquire();
+  try {
+    if (upToDate()) return;
+    if (!quiet) console.error(styleText('gray', 'Compilation du moteur Power Fx (sources modifiées)…'));
+    const hash = sourcesHash();
+    rmSync(dist, { recursive: true, force: true });
+    const r = spawnSync(dotnet, ['publish', join(dir, 'PpFx.csproj'), '-c', 'Release', '-o', dist, '--nologo', '-v', 'q', '-p:DebugType=none'],
+      { encoding: 'utf8', env: env(dotnet) });
+    if (r.status !== 0) throw new Error(`compilation du moteur Power Fx échouée (${dotnet}) :\n${why(r.stdout + r.stderr)}`);
+    writeFileSync(stamp, hash + '\n');
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+// Chemin du dotnet retenu, ou l'erreur qui empêche de se servir du moteur (mémorisée : un échec serait sinon
+// rejoué à chaque app, avec la même erreur affichée autant de fois)
 let ready;
 
-function build() {
+function prepare() {
   if (ready instanceof Error) throw ready;
   if (ready) return ready;
   try {
-    const dotnet = findDotnet();
-    if (!dotnet) throw new Error(`SDK .NET ${target} ou plus récent introuvable (PATH, DOTNET_ROOT ou %LOCALAPPDATA%\\Microsoft\\dotnet) : installer le SDK (https://dotnet.microsoft.com/download), formules non vérifiées`);
-    if (!existsSync(dll) || Math.max(...sources()) > statSync(dll).mtimeMs) {
-      const r = spawnSync(dotnet, ['build', dir, '-c', 'Release', '-o', out, '--nologo', '-v', 'q'], { encoding: 'utf8', env: env(dotnet) });
-      if (r.status !== 0) throw new Error(`compilation du moteur Power Fx échouée (${dotnet}) :\n${why(r.stdout + r.stderr)}`);
-    }
+    if (!upToDate()) compile();
+    const dotnet = findDotnet(hasRuntime);
+    if (!dotnet) throw new Error(`runtime .NET ${target} ou plus récent introuvable (PATH, DOTNET_ROOT ou %LOCALAPPDATA%\\Microsoft\\dotnet) : installer le runtime .NET (https://dotnet.microsoft.com/download), formules non vérifiées`);
     return (ready = dotnet);
   } catch (e) {
     // Moteur inutilisable quelle que soit l'app : pa-formulas le signale une fois
@@ -67,8 +118,9 @@ function build() {
 }
 
 function exec(input) {
-  const dotnet = build();
-  const r = spawnSync(dotnet, [dll], { input: JSON.stringify(input), encoding: 'utf8', env: env(dotnet), maxBuffer: 256 * 1024 * 1024 });
+  const dotnet = prepare();
+  const r = spawnSync(dotnet, [dll], { input: JSON.stringify(input), encoding: 'utf8', env: env(dotnet), maxBuffer: 256 * 1024 * 1024, timeout: timeout * 1000 });
+  if (r.error?.code === 'ETIMEDOUT') throw new Error(`moteur Power Fx : pas de réponse après ${timeout} s (PP_ENGINE_TIMEOUT pour allonger)`);
   // 2 : données de test invalides, message complet
   if (r.status === 2) throw new Error(r.stderr.trim());
   if (r.status !== 0) throw new Error(`moteur Power Fx : ${(r.stderr || r.stdout).trim().split('\n')[0]}`);

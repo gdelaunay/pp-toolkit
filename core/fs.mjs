@@ -9,9 +9,8 @@ export const stripBom = (text) => (text?.charCodeAt(0) === 0xfeff ? text.slice(1
 // Lecture d'un fichier YAML en objet ({} si vide). Primitive partagée par les readSpecs et les lecteurs de specs.
 export const readYaml = (file) => parse(readFileSync(file, 'utf8')) ?? {};
 
-// Dossiers jamais parcourus : dépendances, builds,
-// apps de test des validateurs (erreurs volontaires), sources externes non versionnées
-const SKIP = new Set(['node_modules', '.git', 'out', 'bin', 'obj', 'fixtures', '_upstream']);
+// Dossiers jamais parcourus : dépendances, builds
+const SKIP = new Set(['node_modules', '.git', 'out', 'bin', 'obj']);
 
 // Tous les fichiers sous les chemins donnés (fichiers ou dossiers), chemins absolus.
 // Les chemins explicites doivent exister (statSync lève sinon) ; en revanche, ce qui est rencontré

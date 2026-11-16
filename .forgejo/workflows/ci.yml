@@ -1,0 +1,28 @@
+# Lint et tests hors ligne à chaque push et pull request, sous Linux et Windows.
+# Les libellés de runs-on doivent correspondre à ceux des runners enregistrés sur l'instance Forgejo.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # SDK : le moteur Power Fx n'est pas versionné, les tests le compilent
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test

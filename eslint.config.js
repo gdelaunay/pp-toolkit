@@ -1,7 +1,7 @@
 import js from "@eslint/js";
 
 export default [
-  { ignores: ["node_modules/", "engine/fx/bin/", "engine/fx/obj/"] },
+  { ignores: ["node_modules/", "_upstream/", "sandbox/", "engine/fx/bin/", "engine/fx/obj/", "engine/fx/dist/"] },
   {
     files: ["**/*.mjs"],
     languageOptions: {

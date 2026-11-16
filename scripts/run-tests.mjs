@@ -1,13 +1,15 @@
 // Lanceur des tests du toolkit : découvre les programmes de test (scripts/, validators/*/test.mjs,
 // engine/fx/), les exécute et affiche un bilan. Sort en code 1 au premier échec constaté.
-// Les tests « en ligne » (qui appellent l'environnement, signalés par leur en-tête) sont ignorés par
+// Les tests « en ligne » (qui appellent l'environnement : fichiers *-online-test.mjs) sont ignorés par
 // défaut ; --online les joue. node scripts/run-tests.mjs [--online]  (ou npm test / npm run test:online)
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
 const online = process.argv.includes('--online');
+// Délai maximal par test, en secondes : un test bloqué (moteur, invite) ne fige pas toute la suite
+const timeout = Number(process.env.PP_TEST_TIMEOUT) || 300;
 
 // Découverte : scripts/*-test.mjs et *-roundtrip.mjs, validators/*/test.mjs, engine/fx/*-test.mjs
 function discover() {
@@ -26,11 +28,7 @@ function discover() {
   return files.sort();
 }
 
-// En-tête « … (en ligne, …) » : test qui appelle l'environnement. « hors ligne » ne compte pas.
-const isOnline = (file) => {
-  const head = readFileSync(file, 'utf8').split('\n')[0];
-  return /en ligne/.test(head) && !/hors ligne/.test(head);
-};
+const isOnline = (file) => file.endsWith('-online-test.mjs');
 
 const results = [];
 let failed = 0;
@@ -42,10 +40,12 @@ for (const file of discover()) {
     results.push({ status: 'ignoré', label, detail: 'en ligne (--online pour le jouer)' });
     continue;
   }
-  const r = spawnSync(process.execPath, [file], { cwd: root, encoding: 'utf8' });
+  // Entrée standard fermée : un test qui poserait une question échoue au lieu d'attendre
+  const r = spawnSync(process.execPath, [file], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: timeout * 1000 });
   const ok = r.status === 0;
   if (!ok) failed++;
-  const detail = ok ? '' : (r.stderr || r.stdout || '').trim().split('\n').filter(Boolean).slice(-3).join(' | ');
+  const output = (r.stderr || r.stdout || '').trim().split('\n').filter(Boolean).slice(-3).join(' | ');
+  const detail = ok ? '' : r.error?.code === 'ETIMEDOUT' ? `arrêté après ${timeout} s (PP_TEST_TIMEOUT pour allonger)` : output;
   results.push({ status: ok ? 'ok' : 'ÉCHEC', label, detail });
 }
 

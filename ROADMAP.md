@@ -14,7 +14,7 @@
 - Variables d'environnement : `pp variables` ([docs/variables.md](docs/variables.md)).
 - Flows Power Automate : `pp flows` (création, activation, fiches de connecteurs), validation du JSON et des opérations de connecteur ([docs/flows.md](docs/flows.md)).
 - Projet : `pp init`, `pp status`.
-- Le repo sert aussi de projet de test.
+- Projet de test local dans `sandbox/` (ignoré par Git), avec `pp --root sandbox`.
 
 ## Plugins .NET
 

@@ -1,6 +1,6 @@
-// Test d'or de core/canvas-datasources.mjs (en ligne, projet courant) : régénère les tables de l'app fixture
+// Test d'or de core/canvas-datasources.mjs (en ligne, projet sandbox/) : régénère les tables de l'app fixture
 // (validators/pa-formulas/fixtures/apps/Test/Test.msapr, écrite par Studio) et compare champ à champ.
-// Ignorés : ordre des entrées, des clés et des relations, @odata.etag, dates de modification, origine de l'environnement. node scripts/canvas-datasources-test.mjs [table…]
+// Ignorés : ordre des entrées, des clés et des relations, @odata.etag, dates de modification, origine de l'environnement. node scripts/canvas-datasources-online-test.mjs [table…]
 import { isDeepStrictEqual } from 'node:util';
 import { join } from 'node:path';
 import { connect } from '../core/dataverse.mjs';
@@ -49,7 +49,7 @@ function compareObjects(where, got, want) {
   }
 }
 
-const project = loadProject({});
+const project = loadProject({ root: join(import.meta.dirname, '..', 'sandbox') });
 project.tenant = project.pac?.tenant;
 const dv = await connect(project, { version: '9.0' });
 const catalog = await entityCatalog(dv);

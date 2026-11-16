@@ -1,14 +1,23 @@
 // CLI Power Apps (pa, dépendance npm du toolkit) : connexions aux connecteurs, comptes pa.
 // Lancée avec le Node courant : pas de pa.cmd ni de shell sous Windows.
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 
-const bin = join(import.meta.dirname, '..', 'node_modules', '@microsoft', 'power-apps-cli', 'dist', 'Bin.js');
+// Résolu comme une dépendance : imbriquée (installation globale) ou remontée (projet, pnpm, npx)
+function paBin() {
+  try {
+    const manifest = createRequire(import.meta.url).resolve('@microsoft/power-apps-cli/package.json');
+    return join(dirname(manifest), JSON.parse(readFileSync(manifest, 'utf8')).bin.pa);
+  } catch {
+    throw new Error('CLI pa absente : réinstalle le toolkit (`npm i -g @gdelaunay/pp-toolkit`).');
+  }
+}
 
 // inherit : terminal laissé à pa (questions, connexion dans le navigateur) ; stdout capté sauf pour 'all'
 function run(args, { inherit } = {}) {
-  if (!existsSync(bin)) throw new Error('CLI pa absente : réinstalle le toolkit (`npm i -g @gdelaunay/pp-toolkit`).');
+  const bin = paBin();
   const stdio = inherit === 'all' ? 'inherit' : inherit ? ['inherit', 'pipe', 'inherit'] : ['ignore', 'pipe', 'pipe'];
   const child = spawn(process.execPath, [bin, ...args], { stdio });
   let out = '';

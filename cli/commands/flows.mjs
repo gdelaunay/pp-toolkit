@@ -152,7 +152,7 @@ async function create(project, [displayName], { template = 'manual' }) {
   writeFileSync(join(dir, file), crlf(definition.trimEnd()));
   const name = xmlText(displayName);
   // Comme les flows exportés du maker (BOM, CRLF) ; StateCode ignoré à l'import : le flow arrive désactivé
-  writeFileSync(join(dir, `${file}.data.xml`), `﻿${crlf(`<?xml version="1.0" encoding="utf-8"?>
+  writeFileSync(join(dir, `${file}.data.xml`), `\uFEFF${crlf(`<?xml version="1.0" encoding="utf-8"?>
 <Workflow WorkflowId="{${id}}" Name="${name}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <JsonFileName>/Workflows/${file}</JsonFileName>
   <Type>1</Type>

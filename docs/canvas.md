@@ -30,7 +30,7 @@ apps/<App>/
 | `pa-yaml-schema` | `*.pa.yaml` | syntaxe YAML, schéma officiel pa.yaml v3.0 (remplace `pac canvas validate`, retiré) |
 | `pa-controls` | `*.pa.yaml` | d'après le catalogue `reference/controls/` (contrôles, App, écrans) : contrôle connu, `Variant` et `Layout`, propriété inconnue ou en lecture seule, valeur d'enum littérale, imbrication. En avertissement : propriété acceptée par Studio mais sans effet (conteneur, autre variante) |
 | `pa-qa` | `*.pa.yaml` | avertissements de `QAChecks.md` décidables sur le YAML : mise en page (tailles, défilement, FillPortions, galeries), accessibilité (`AccessibleLabel`), contraste |
-| `pa-formulas` | `Src/*.pa.yaml`, `tests/*.yaml`, `tests/connectors/*.yaml` | typage Power Fx des formules : noms, colonnes, choix, types attendus, fonctions d'action, opérations des connecteurs ; réponses simulées des connecteurs. Moteur `engine/fx/` (SDK .NET 10). Doc : [powerfx.md](powerfx.md) |
+| `pa-formulas` | `Src/*.pa.yaml`, `tests/*.yaml`, `tests/connectors/*.yaml` | typage Power Fx des formules : noms, colonnes, choix, types attendus, fonctions d'action, opérations des connecteurs ; réponses simulées des connecteurs. Moteur `engine/fx/` (runtime .NET 10). Doc : [powerfx.md](powerfx.md) |
 | `pa-datasources` | `apps/<App>/*.msapr` | tables personnalisées de l'app décrites dans `tables/*.yaml` (avertissement) ; tables de `datasources.yaml` présentes dans le `.msapr` (erreur sinon : `pp apps sync`) |
 | `pa-settings` | `apps/<App>/*.msapr` | `settings.yaml` bien formé, et ses valeurs présentes dans le `.msapr` (erreur sinon : `pp apps sync`) ; disposition fixe avec des conteneurs AutoLayout (avertissement) |
 | `pa-libraries` | `apps/<App>/*.msapr` | composants importés d'une bibliothèque de `libraries/` : copie de l'app à jour avec la version publiée (erreur sinon : `pp apps sync`) |
@@ -63,7 +63,7 @@ Tables:
 
 ### Format (`core/canvas-datasources.mjs`)
 
-Relevé sur une app où Studio a ajouté trois tables : `validators/pa-formulas/fixtures/apps/Test/Test.msapr`. Test d'or en ligne : `node scripts/canvas-datasources-test.mjs`. Il compare les entrées générées au fixture, sans tenir compte de l'ordre des relations (variable côté serveur) ni des dérives connues de l'environnement après un import de solution.
+Relevé sur une app où Studio a ajouté trois tables : `validators/pa-formulas/fixtures/apps/Test/Test.msapr`. Test d'or en ligne : `node scripts/canvas-datasources-online-test.mjs`. Il compare les entrées générées au fixture, sans tenir compte de l'ordre des relations (variable côté serveur) ni des dérives connues de l'environnement après un import de solution.
 
 - **`NativeCDSDataSourceInfo`** : `TableDefinition` contient les réponses brutes de la Web API **v9.0**, conservées en texte. Les requêtes sont celles de Studio : métadonnées de la table, six types de choix, vues (`statecode eq 0`, types 0/1/2/64, sans `queryapi`), vue publique par défaut, formulaires.
 - **`NativeCDSDataSourceInfoNameMapping`** : noms utilisables dans les formules.

@@ -30,8 +30,8 @@ put('a.yaml');
 put('src/b.yaml');
 put('src/deep/c.yaml');
 put('node_modules/dep/d.yaml');
-put('_upstream/ext/e.yaml');
-put('fixtures/f.yaml');
+put('bin/e.yaml');
+put('obj/f.yaml');
 put('out/g.yaml');
 
 // Liens symboliques : création possible sans privilège selon la plateforme, sinon checks ignorés
@@ -48,9 +48,9 @@ check('parcours nominal : tous les fichiers, chemins relatifs stables', () => {
   deepStrictEqual(rel(walk(tmp)), ['a.yaml', 'src/b.yaml', 'src/deep/c.yaml']);
 });
 
-check('dossiers SKIP ignorés (node_modules, _upstream, fixtures, out)', () => {
+check('dossiers SKIP ignorés (node_modules, bin, obj, out)', () => {
   const files = rel(walk(tmp));
-  for (const bad of ['node_modules', '_upstream', 'fixtures', 'out']) {
+  for (const bad of ['node_modules', 'bin', 'obj', 'out']) {
     if (files.some((f) => f.startsWith(bad + '/'))) throw new Error(`${bad} parcouru`);
   }
 });

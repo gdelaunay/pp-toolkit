@@ -1,17 +1,5 @@
-# Projet de test local (POC) : ce repo est l'outillage, pas un projet.
-# Dans un repo de solution, ces entrées sont au contraire versionnées.
-/apps/
-/libraries/
-/solutions/
-/tables/
-/data/
-/mda/
-/views/
-/forms/
-/connections.yaml
-/variables.yaml
-pp.config.json
-pp.local.json
+# Projet de test local : pp --root sandbox
+/sandbox/
 # Apps de test des validateurs : versionnées
 !/validators/*/fixtures/apps/
 
@@ -20,6 +8,9 @@ out/
 bin/
 obj/
 *.zip
+# Moteur Power Fx compilé : livré dans le paquet, régénéré avant chaque pack
+/engine/fx/dist/
+/engine/fx/dist.lock/
 
 # Dépendances
 node_modules/

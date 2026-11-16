@@ -23,16 +23,16 @@ mon-projet/            repo Git du projet
 
 ## Prérequis
 
-- [Node.js 22+](https://nodejs.org/fr/download)
+- [Node.js 22.2+](https://nodejs.org/fr/download)
 - [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction) (`pac`)
 - [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (`az`) : `pp tables`, `pp data` et tables des canvas apps
-- [SDK .NET 10](https://dotnet.microsoft.com/download) : validation des formules Power Fx
+- [Runtime .NET 10](https://dotnet.microsoft.com/download) ou plus récent : validation des formules Power Fx (moteur livré compilé)
 
 `pp init` vérifie leur présence.
 
 ## Installation
 
-Une fois par machine (Node 22+) :
+Une fois par machine (Node 22.2+) :
 
 ```
 npm config set "@gdelaunay:registry" https://forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/
@@ -109,11 +109,12 @@ cli/          point d'entrée et commandes
 core/         config projet, appels pac et pa, connexions, Web API Dataverse, solution, tables, vues/formulaires, apps model-driven, données, références de connexion, variables d'environnement, flows
 components/   transformations par type de composant (canvas-app, flow)
 validators/   validateurs, découverts automatiquement
-engine/fx/    moteur Power Fx (.NET) : typage des formules, exécution locale des tests
+engine/fx/    moteur Power Fx (.NET) : typage des formules, exécution locale des tests ; compilé dans dist/ (npm run build:engine, automatique avant chaque pack)
 reference/    schémas (pa.yaml, tables, vues, formulaires, mda, données, connexions, variables, tests), catalogue des contrôles, réglages des apps, référentiel flows (connecteurs, fonctions, built-ins), doc pac et Web API
 templates/    fichiers copiés dans les projets : modèles de canvas app et de flows, exemples de specs (tables, vues, formulaires, mda, données, connexions, variables)
 scripts/      régénération du référentiel (contrôles, flows), lanceur de tests (npm test), tests hors ligne et en ligne
 _upstream/    sources externes, non versionnées
+sandbox/      projet de test local, non versionné : pp --root sandbox (ou pp depuis sandbox/)
 ```
 
 **Sources externes** : `_upstream/` contient des sources externes, ignorées par Git, à copier ou cloner après un clone du toolkit. Elles servent à régénérer le référentiel ou de référence pour le runtime ; le toolkit fonctionne sans elles.

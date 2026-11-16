@@ -52,5 +52,5 @@ const quoteCell = (value) => (/[",\r\n]/.test(value) || /^\s|\s$/.test(value) ? 
 // Comme l'export du maker : virgule, CRLF, UTF-8 avec BOM (ouvert correctement par Excel)
 export function stringifyCsv(header, rows) {
   const lines = [header, ...rows].map((cells) => cells.map((c) => quoteCell(c ?? '')).join(','));
-  return `﻿${lines.join('\r\n')}\r\n`;
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
 }

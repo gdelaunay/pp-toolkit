@@ -20,7 +20,7 @@ const check = (label, fn) => {
 };
 
 check('CSV : guillemets, virgule, saut de ligne, BOM, ligne vide', () => {
-  const rows = parseCsv('﻿a,b\r\n"x, y","l1\nl2"\r\n\r\n"q""q",\r\n');
+  const rows = parseCsv('\uFEFFa,b\r\n"x, y","l1\nl2"\r\n\r\n"q""q",\r\n');
   deepStrictEqual(rows.map((r) => r.cells), [['a', 'b'], ['x, y', 'l1\nl2'], ['q"q', '']]);
   deepStrictEqual(rows.map((r) => r.line), [1, 2, 5]);
 });
