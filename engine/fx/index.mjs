@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { styleText } from 'node:util';
-import { tr } from '../../core/i18n.mjs';
+import { catalogFile, lang, tr } from '../../core/i18n.mjs';
 
 const dir = import.meta.dirname;
 const dist = join(dir, 'dist');
@@ -51,7 +51,7 @@ function findDotnet(usable) {
 
 function env(dotnet) {
   const root = dotnet.includes('/') || dotnet.includes('\\') ? join(dotnet, '..') : undefined;
-  return { ...process.env, ...(root && { DOTNET_ROOT: root }), DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1' };
+  return { ...process.env, ...(root && { DOTNET_ROOT: root }), DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1', PP_LANG: lang, PP_I18N: catalogFile };
 }
 
 // Cause d'un échec de msbuild : lignes « error MSB1234: » (présentes à la fois sur stdout et stderr,

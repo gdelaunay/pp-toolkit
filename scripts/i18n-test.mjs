@@ -1,4 +1,4 @@
-// Chaque texte tr`…` du code a sa traduction dans i18n/en.json, avec les mêmes {0}, {1}… ; pas de traduction orpheline.
+// Chaque texte tr`…` (JS) ou T($"…") (moteur C#) a sa traduction dans i18n/en.json, avec les mêmes {0}, {1}… ; pas de traduction orpheline.
 // --write : réécrit en.json dans l'ordre du code, textes manquants à "" (à traduire), orphelins retirés.
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { catalogFile } from '../core/i18n.mjs';
 
 const root = join(import.meta.dirname, '..');
-const sources = execSync('git ls-files -co --exclude-standard cli core components validators engine/fx/index.mjs', { cwd: root, encoding: 'utf8' })
-  .split('\n').filter((f) => f.endsWith('.mjs') && !/(-test|\/test)\.mjs$|fixtures|i18n\.mjs$/.test(f));
+const sources = execSync('git ls-files -co --exclude-standard cli core components validators engine/fx/index.mjs engine/fx/*.cs', { cwd: root, encoding: 'utf8' })
+  .split('\n').filter((f) => /\.(mjs|cs)$/.test(f) && !/(-test|\/test)\.mjs$|fixtures|i18n\.(mjs|cs)$/i.test(f));
 
 // Fin d'une expression ${…} commencée en i (après « ${ ») : accolades, chaînes et gabarits imbriqués
 function skipExpression(src, i) {
@@ -36,16 +36,36 @@ function readTemplate(src, i) {
 }
 
 const cooked = (raw) => new Function(`return \`${raw}\`;`)();
+const jsKey = (src, i) => readTemplate(src, i).parts.map(cooked).reduce((k, s, n) => k + `{${n - 1}}` + s);
+
+// Chaîne interpolée C# commencée en i (après $") : clé au format de FormattableString.Format ({0}, {1}… ; {{ et }} gardés)
+function csKey(src, i) {
+  let key = '';
+  let hole = 0;
+  for (; src[i] !== '"'; i++) {
+    if (src[i] === '\\') key += JSON.parse(`"${src[i] + src[++i]}"`);
+    else if (src.startsWith('{{', i) || src.startsWith('}}', i)) key += src[i] + src[++i];
+    else if (src[i] === '{') {
+      for (let depth = 1; depth;) {
+        i++;
+        if (src[i] === '"') for (i++; src[i] !== '"'; i++) { if (src[i] === '\\') i++; }
+        else if (src[i] === '{') depth++;
+        else if (src[i] === '}') depth--;
+      }
+      key += `{${hole++}}`;
+    } else key += src[i];
+  }
+  return key;
+}
 
 function keys() {
   const found = new Map();
   for (const f of sources) {
     const src = readFileSync(join(root, f), 'utf8');
-    for (const m of src.matchAll(/(?<![\w$.])tr`/g)) {
-      const { parts } = readTemplate(src, m.index + 3);
-      const key = parts.map(cooked).reduce((k, s, i) => k + `{${i - 1}}` + s);
-      if (!found.has(key)) found.set(key, `${f}:${src.slice(0, m.index).split('\n').length}`);
-    }
+    const calls = f.endsWith('.cs')
+      ? [...src.matchAll(/(?<![\w.])T\(\$"/g)].map((m) => ({ at: m.index, key: csKey(src, m.index + 4) }))
+      : [...src.matchAll(/(?<![\w$.])tr`/g)].map((m) => ({ at: m.index, key: jsKey(src, m.index + 3) }));
+    for (const { at, key } of calls) if (!found.has(key)) found.set(key, `${f}:${src.slice(0, at).split('\n').length}`);
   }
   return found;
 }

@@ -24,19 +24,19 @@ sealed partial class Runtime : IConnectorHost
 
         var match = _connectorCases.GetValueOrDefault(connector.Name)?.GetValueOrDefault(operation.Name)?.FirstOrDefault(c =>
             c.Args == null || c.Args.All(a => JsonNode.DeepEquals(a.Value, named.GetValueOrDefault(a.Key))));
-        var error = match == null ? $"{connector.Name}.{operation.Name} : appel non simulé ({Describe(named)}), à déclarer dans tests/connectors"
+        var error = match == null ? T($"{connector.Name}.{operation.Name} : appel non simulé ({Describe(named)}), à déclarer dans tests/connectors")
             : match.Error;
         if (error != null) return Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Kind = ErrorKind.Network, Message = error }, returnType));
         if (operation.Response == null) return Task.FromResult<FormulaValue>(FormulaValue.New(true));
         try { return Task.FromResult(Value(match!.Response?.DeepClone(), returnType)); }
         catch (JsonException e)
         {
-            return Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Kind = ErrorKind.InvalidJSON, Message = $"{connector.Name}.{operation.Name} : réponse invalide ({e.Message})" }, returnType));
+            return Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Kind = ErrorKind.InvalidJSON, Message = T($"{connector.Name}.{operation.Name} : réponse invalide ({e.Message})") }, returnType));
         }
     }
 
     static string Describe(IReadOnlyDictionary<string, JsonNode?> args) =>
-        args.Count == 0 ? "sans argument" : string.Join(", ", args.Select(a => $"{a.Key}: {a.Value?.ToJsonString() ?? "vide"}"));
+        args.Count == 0 ? T($"sans argument") : string.Join(", ", args.Select(a => $"{a.Key}: {a.Value?.ToJsonString() ?? T($"vide")}"));
 
     // Valeur Power Fx → JSON : table à une colonne Value en tableau de scalaires, date en ISO 8601
     static JsonNode? Json(FormulaValue value) => value switch

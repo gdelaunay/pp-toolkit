@@ -360,26 +360,26 @@ sealed partial class Runtime
     async Task<FormulaValue> SubmitAsync(Element f, FormState state)
     {
         if (state.Mode == "View") return FormulaValue.New(true);
-        if (Formula(f, "DataSource") is not { } source) return Error($"{f.Name} : DataSource absent", null);
+        if (Formula(f, "DataSource") is not { } source) return Error(T($"{f.Name} : DataSource absent"), null);
         if (!await FormValidAsync(f))
         {
-            (state.Error, state.ErrorKind) = ("Valeur obligatoire absente", "Validation");
+            (state.Error, state.ErrorKind) = (T($"Valeur obligatoire absente"), "Validation");
             return await RunRuleAsync(f, "OnFailure");
         }
         var updates = await UpdatesAsync(f);
         FormulaValue result;
-        if (updates == null) result = Error($"{f.Name} : une carte est en erreur", null);
+        if (updates == null) result = Error(T($"{f.Name} : une carte est en erreur"), null);
         else if (state.Mode == "New")
             result = await EvalAsync(f, $"Collect({source}, __updates)", true, null, FormulaValue.NewRecordFromFields(new NamedValue("__updates", updates)));
         else if (await FormRecordAsync(f) is { } current)
             result = await EvalAsync(f, $"Patch({source}, __record, __updates)", true, null,
                 FormulaValue.NewRecordFromFields(new NamedValue("__record", current), new NamedValue("__updates", updates)));
-        else result = Error($"{f.Name} : aucun enregistrement (Item)", null);
+        else result = Error(T($"{f.Name} : aucun enregistrement (Item)"), null);
 
         if (result is TableValue added) result = Rows(added).LastOrDefault() is { } last ? last : result;
         if (result is not RecordValue submitted)
         {
-            state.Error = result is ErrorValue error ? Errors(error) : "échec de l'enregistrement";
+            state.Error = result is ErrorValue error ? Errors(error) : T($"échec de l'enregistrement");
             state.ErrorKind = "Sync";
             SetSourceErrors(FormSourceName(source), state.Error, state.ErrorKind, await FormRecordAsync(f));
             return await RunRuleAsync(f, "OnFailure");

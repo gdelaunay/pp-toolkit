@@ -17,7 +17,7 @@ try
     using var input = JsonDocument.Parse(Console.In.ReadToEnd());
     if (input.RootElement.TryGetProperty("tests", out var tests))
     {
-        var run = tests.Deserialize<TestRun>(Json.Options) ?? throw new InvalidOperationException("entrée vide");
+        var run = tests.Deserialize<TestRun>(Json.Options) ?? throw new InvalidOperationException(T($"entrée vide"));
         Console.Out.Write(JsonSerializer.Serialize(new { suites = await new TestRunner(run).RunAsync() }, Json.Options));
         return 0;
     }
@@ -29,7 +29,7 @@ try
         {
             try
             {
-                var model = app.Deserialize<AppModel>(Json.Options) ?? throw new InvalidOperationException("entrée vide");
+                var model = app.Deserialize<AppModel>(Json.Options) ?? throw new InvalidOperationException(T($"entrée vide"));
                 results.Add(new { diagnostics = new AppChecker(model).Run() });
             }
             catch (Exception e)
@@ -41,8 +41,8 @@ try
         return 0;
     }
     var diagnostics = input.RootElement.TryGetProperty("formulaColumns", out var columns)
-        ? new FormulaColumnChecker(columns.Deserialize<FormulaColumnsModel>(Json.Options) ?? throw new InvalidOperationException("entrée vide")).Run()
-        : new AppChecker(input.RootElement.Deserialize<AppModel>(Json.Options) ?? throw new InvalidOperationException("entrée vide")).Run();
+        ? new FormulaColumnChecker(columns.Deserialize<FormulaColumnsModel>(Json.Options) ?? throw new InvalidOperationException(T($"entrée vide"))).Run()
+        : new AppChecker(input.RootElement.Deserialize<AppModel>(Json.Options) ?? throw new InvalidOperationException(T($"entrée vide"))).Run();
     Console.Out.Write(JsonSerializer.Serialize(new { diagnostics }, Json.Options));
     return 0;
 }

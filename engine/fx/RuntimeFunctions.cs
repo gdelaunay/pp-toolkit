@@ -38,7 +38,7 @@ sealed partial class Runtime
                 return ok;
             case "LoadData" when args is [TableValue table, var key, ..]:
                 if (!_saved.TryGetValue(Text(key), out var saved))
-                    return args.Count > 2 && args[2] is BooleanValue { Value: true } ? ok : Error($"LoadData : aucune donnée enregistrée sous « {Text(key)} »", returnType);
+                    return args.Count > 2 && args[2] is BooleanValue { Value: true } ? ok : Error(T($"LoadData : aucune donnée enregistrée sous « {Text(key)} »"), returnType);
                 // Lignes ajoutées à la collection (doc Microsoft)
                 foreach (var row in saved)
                     if (await table.AppendAsync(Coerce(row, table.Type.ToRecord()) as RecordValue ?? row, CancellationToken.None) is { IsError: true } failed)

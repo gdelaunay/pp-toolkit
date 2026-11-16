@@ -55,11 +55,11 @@ sealed class TestRunner(TestRun run)
             _runtime.Traces.Select(t => new TraceReport(t.Message, t.Timestamp)).ToList(), [.. _runtime.Notifications], [.. _runtime.Launches]);
 
         // Cas sans étape : non jouable dans Test Studio
-        if (c.Steps.Count == 0) return Report("skipped", null, "aucune étape");
+        if (c.Steps.Count == 0) return Report("skipped", null, T($"aucune étape"));
 
         int? failedStep = null;
         string? failure = null;
-        if (await _runtime.StartAsync() is { } startError) failure = $"démarrage de l'app : {startError}";
+        if (await _runtime.StartAsync() is { } startError) failure = T($"démarrage de l'app : {startError}");
         else if (Property("OnTestCaseStart") is { } onStart && Failure(await _runtime.EvalAsync(null, onStart, true, null)) is { } e)
             failure = $"OnTestCaseStart : {e}";
         else

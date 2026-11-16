@@ -30,7 +30,6 @@ record FcFormula(string Id, string Table, string Column, string Text, string Exp
 sealed class FormulaColumnChecker
 {
     static readonly CultureInfo EnUs = new("en-US");
-    static readonly CultureInfo FrFr = new("fr-FR");
     const int MaxLength = 1000;
     const int LookupDepth = 2;
     const double MaxLiteral = 100_000_000_000;
@@ -97,7 +96,7 @@ sealed class FormulaColumnChecker
         {
             if (!_tables.TryGetValue(f.Table, out var table)) continue;
             try { diagnostics.AddRange(Check(f, table).Where(_ => f.Check)); }
-            catch (Exception ex) { if (f.Check) diagnostics.Add(new Diagnostic(f.Id, 0, f.Text.Length, "warning", "EngineException", $"formule non vérifiée : {ex.Message}")); } // bug interne PowerFx : warning au lieu d’un crash
+            catch (Exception ex) { if (f.Check) diagnostics.Add(new Diagnostic(f.Id, 0, f.Text.Length, "warning", "EngineException", T($"formule non vérifiée : {ex.Message}"))); } // bug interne PowerFx : warning au lieu d’un crash
         }
         diagnostics.AddRange(Cycles());
         return diagnostics;
@@ -106,7 +105,7 @@ sealed class FormulaColumnChecker
     IEnumerable<Diagnostic> Check(FcFormula f, FcTable table)
     {
         var options = new ParserOptions { Culture = EnUs, NumberIsFloat = false };
-        var check = new CheckResult(_engine).SetText(f.Text, options).SetBindingInfo(Record(table, 0)).SetDefaultErrorCulture(FrFr);
+        var check = new CheckResult(_engine).SetText(f.Text, options).SetBindingInfo(Record(table, 0)).SetDefaultErrorCulture(Culture);
         check.ApplyErrors();
         var list = new List<Diagnostic>();
         Diagnostic At(TexlNode node, string code, string message)
@@ -116,7 +115,7 @@ sealed class FormulaColumnChecker
         }
 
         if (f.Text.Length > MaxLength)
-            list.Add(new Diagnostic(f.Id, 0, f.Text.Length, "error", "FcLength", $"Formule de {f.Text.Length} caractères : {MaxLength} au maximum."));
+            list.Add(new Diagnostic(f.Id, 0, f.Text.Length, "error", "FcLength", T($"Formule de {f.Text.Length} caractères : {MaxLength} au maximum.")));
 
         var binding = check.Binding;
         var fuzzy = binding != null ? FuzzySpans(check.Parse.Root, binding) : [];
@@ -156,7 +155,7 @@ sealed class FormulaColumnChecker
             DKind.DateTime or DKind.DateTimeNoTimeZone => "DateTime", DKind.Date => "Date", DKind.OptionSetValue => "Choice",
             _ => kind.ToString(),
         };
-        hint = $"Résultat de type {shown} : AttributeType {expected} dans le YAML.";
+        hint = T($"Résultat de type {shown} : AttributeType {expected} dans le YAML.");
         switch (expected)
         {
             case "String": return kind == DKind.String;
@@ -164,7 +163,7 @@ sealed class FormulaColumnChecker
             case "DateTime": return kind is DKind.DateTime or DKind.Date or DKind.DateTimeNoTimeZone;
             case "Integer": return kind is DKind.Decimal or DKind.Number;
             case "Decimal":
-                if (kind == DKind.Number) hint = "Résultat Float (Float, Sqrt, Ln, Power, Exp, ^, ou premier opérande Float) : la colonne serait de type Float, pas Decimal.";
+                if (kind == DKind.Number) hint = T($"Résultat Float (Float, Sqrt, Ln, Power, Exp, ^, ou premier opérande Float) : la colonne serait de type Float, pas Decimal.");
                 return kind == DKind.Decimal;
             default: return true;
         }
@@ -223,7 +222,7 @@ sealed class FormulaColumnChecker
             var path = FindCycle(start, start, formulas, [start], new(StringComparer.OrdinalIgnoreCase));
             if (path != null)
                 yield return new Diagnostic(f.Id, 0, f.Text.Length, "error", "FcCycle",
-                    $"Référence circulaire entre colonnes formule : {string.Join(" → ", path.Select(p => p[(p.IndexOf('.') + 1)..]))}.");
+                    T($"Référence circulaire entre colonnes formule : {string.Join(" → ", path.Select(p => p[(p.IndexOf('.') + 1)..]))}."));
         }
     }
 
@@ -270,7 +269,7 @@ sealed class FormulaColumnChecker
                     break;
                 case NumLitNode n when Math.Abs(n.ActualNumValue) > MaxLiteral:
                 case DecLitNode m when Math.Abs((double)m.ActualDecValue) > MaxLiteral:
-                    report(node, "FcRange", "Valeur hors de la plage de Dataverse (±100 000 000 000).");
+                    report(node, "FcRange", T($"Valeur hors de la plage de Dataverse (±100 000 000 000)."));
                     return;
             }
             foreach (var child in Children(node)) Visit(child, null);
@@ -283,34 +282,34 @@ sealed class FormulaColumnChecker
             var args = c.Args.ChildNodes;
             if (!Allowed.Contains(name))
             {
-                report(c, "FcFunction", $"Fonction {name} non disponible dans une colonne formule.");
+                report(c, "FcFunction", T($"Fonction {name} non disponible dans une colonne formule."));
                 return;
             }
             if (name == "Text" && args.Count == 1 && IsNumber(args[0]))
-                report(c, "FcTextNumber", "Text sur un nombre exige un format dans une colonne formule : Text(nombre, \"0\").");
+                report(c, "FcTextNumber", T($"Text sur un nombre exige un format dans une colonne formule : Text(nombre, \"0\")."));
             if (name == "Text" && args.Count >= 1 && !IsNumber(args[0]) && Kind(args[0]) != DKind.String) TextArg(args[0]);
             if (name == "Text" && args.Count >= 2)
             {
-                if (Kind(args[0]) == DKind.String) report(c, "FcTextFormat", "Format de Text non permis quand l'argument est un texte (colonne formule).");
+                if (Kind(args[0]) == DKind.String) report(c, "FcTextFormat", T($"Format de Text non permis quand l'argument est un texte (colonne formule)."));
                 else if (args[1] is StrLitNode s && (s.Value.Contains('.') || s.Value.Contains(',')))
-                    report(args[1], "FcTextLocale", "« . » et « , » non permis dans le format de Text : une colonne formule est évaluée sans paramètres régionaux.");
+                    report(args[1], "FcTextLocale", T($"« . » et « , » non permis dans le format de Text : une colonne formule est évaluée sans paramètres régionaux."));
             }
             if (TextArgs.TryGetValue(name, out var positions))
                 for (var i = 0; i < args.Count; i++)
                     if (positions == null || positions.Contains(i)) TextArg(args[i]);
             if (name is "WeekNum" or "Weekday" && args.Count >= 2)
-                report(args[1], "FcStartOfWeek", $"Argument StartOfWeek de {name} non permis dans une colonne formule.");
+                report(args[1], "FcStartOfWeek", T($"Argument StartOfWeek de {name} non permis dans une colonne formule."));
             if (name == "DateDiff" && args.Count >= 2) DateBehaviors(c, args[0], args[1]);
         }
 
         // Argument attendu en texte : pas de conversion implicite d'un nombre, d'une date ou d'un choix
         void TextArg(TexlNode node)
         {
-            if (IsNumber(node)) report(node, "FcNumberToText", "Nombre converti en texte : utiliser Text(nombre, format) dans une colonne formule.");
+            if (IsNumber(node)) report(node, "FcNumberToText", T($"Nombre converti en texte : utiliser Text(nombre, format) dans une colonne formule."));
             else if (Kind(node) is DKind.DateTime or DKind.Date or DKind.Time or DKind.DateTimeNoTimeZone)
-                report(node, "FcDateToText", "Date passée à une fonction texte : non permis dans une colonne formule.");
+                report(node, "FcDateToText", T($"Date passée à une fonction texte : non permis dans une colonne formule."));
             else if (Kind(node) is DKind.OptionSetValue or DKind.Boolean)
-                report(node, "FcChoiceToText", "Choix ou booléen passé à une fonction texte : non permis dans une colonne formule (Value donne la valeur numérique d'un choix).");
+                report(node, "FcChoiceToText", T($"Choix ou booléen passé à une fonction texte : non permis dans une colonne formule (Value donne la valeur numérique d'un choix)."));
         }
 
         // Heure locale de l'utilisateur seulement avec heure locale ; indépendant du fuseau et date seule ensemble
@@ -318,7 +317,7 @@ sealed class FormulaColumnChecker
         {
             var (a, b) = (Behavior(left), Behavior(right));
             if (a != null && b != null && (a == "UserLocal") != (b == "UserLocal"))
-                report(at, "FcDateBehavior", "Date « heure locale de l'utilisateur » avec une date indépendante du fuseau ou date seule : non permis dans une colonne formule.");
+                report(at, "FcDateBehavior", T($"Date « heure locale de l'utilisateur » avec une date indépendante du fuseau ou date seule : non permis dans une colonne formule."));
         }
 
         string? Behavior(TexlNode node) => node switch
@@ -336,19 +335,19 @@ sealed class FormulaColumnChecker
             if (!related)
             {
                 if (string.Equals(col.Name, formula.Column, StringComparison.OrdinalIgnoreCase))
-                    report(node, "FcSelf", "Une colonne formule ne peut pas se référencer elle-même.");
+                    report(node, "FcSelf", T($"Une colonne formule ne peut pas se référencer elle-même."));
                 refs.Add(col.Name);
             }
             if (col.Name.EndsWith("_base", StringComparison.OrdinalIgnoreCase)
                 && owner.Find(related ? owner.TableOf(node, table) : table, col.Name[..^5]) is { Type: "Money" })
-                report(node, "FcMoneyBase", $"Colonne en devise de base ({col.Name}) non permise : utiliser Decimal(colonne) / Decimal(exchangerate).");
+                report(node, "FcMoneyBase", T($"Colonne en devise de base ({col.Name}) non permise : utiliser Decimal(colonne) / Decimal(exchangerate)."));
             else if (col.Type == "Money" || col.Name.Equals("exchangerate", StringComparison.OrdinalIgnoreCase))
             {
-                if (related) report(node, "FcMoneyRelated", $"Colonne monétaire d'une table liée ({name}) non permise dans une colonne formule.");
-                else if (parentCall?.Head.Name.Value != "Decimal") report(node, "FcMoney", $"Colonne monétaire ({name}) : passer par Decimal({col.Name}) dans une colonne formule.");
+                if (related) report(node, "FcMoneyRelated", T($"Colonne monétaire d'une table liée ({name}) non permise dans une colonne formule."));
+                else if (parentCall?.Head.Name.Value != "Decimal") report(node, "FcMoney", T($"Colonne monétaire ({name}) : passer par Decimal({col.Name}) dans une colonne formule."));
             }
             if (col.Format != null && UnsupportedFormats.Contains(col.Format) && col.Type is "String" or "Integer")
-                report(node, "FcColumnFormat", $"Colonne {name} au format {col.Format} non permise dans une colonne formule.");
+                report(node, "FcColumnFormat", T($"Colonne {name} au format {col.Format} non permise dans une colonne formule."));
         }
 
         bool IsNumber(TexlNode node) => Kind(node) is DKind.Number or DKind.Decimal or DKind.Currency;

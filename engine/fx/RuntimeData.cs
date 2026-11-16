@@ -21,8 +21,8 @@ sealed partial class Runtime
         var rows = source != null && _data.TryGetValue(name, out var r) ? r : [];
         var record = type.ToRecord();
         return new KeyedTable(record, rows.Select(row => Row(source!, row, record)), source?.PrimaryKey, changes => Reject(source, changes),
-            id => "Erreur réseau lors de l'utilisation de la fonction Remove : L'enregistrement spécifié est introuvable."
-                + (source?.LogicalName is { } entity && id is { } g ? $" Réponse du serveur : [{name}] Entity '{entity}' With Id = {g} Does Not Exist" : ""));
+            id => T($"Erreur réseau lors de l'utilisation de la fonction Remove : L'enregistrement spécifié est introuvable.")
+                + (source?.LogicalName is { } entity && id is { } g ? T($" Réponse du serveur : [{name}] Entity '{entity}' With Id = {g} Does Not Exist") : ""));
     }
 
     // Defaults(T) : record de la forme de T, valeurs par défaut des colonnes d'après le .msapr, vide sinon (clé générée à l'ajout)

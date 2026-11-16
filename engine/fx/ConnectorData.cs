@@ -47,7 +47,7 @@ static class ConnectorData
                 yaml.Load(new StringReader(text));
                 if (yaml.Documents.FirstOrDefault()?.RootNode is not YamlMappingNode map)
                 {
-                    Error(null, "clés Connector et Operations attendues");
+                    Error(null, T($"clés Connector et Operations attendues"));
                     continue;
                 }
                 root = map;
@@ -58,13 +58,13 @@ static class ConnectorData
                 continue;
             }
             foreach (var key in root.Children.Keys.Where(k => Text(k) is not ("Connector" or "Operations")))
-                Error(key, $"clé inconnue {Text(key)} (Connector, Operations)");
+                Error(key, T($"clé inconnue {Text(key)} (Connector, Operations)"));
             var nameNode = Child(root, "Connector");
             var name = nameNode is YamlScalarNode c ? c.Value! : Path.GetFileNameWithoutExtension(file);
             var connector = connectors.FirstOrDefault(x => new[] { x.Name, x.Api, x.Api.Replace("shared_", "") }.Any(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase)));
             if (connector == null)
             {
-                Error(nameNode, $"connecteur {name} absent de l'app (connecteurs : {(connectors.Count > 0 ? string.Join(", ", connectors.Select(x => x.Name)) : "aucun")})");
+                Error(nameNode, T($"connecteur {name} absent de l'app (connecteurs : {(connectors.Count > 0 ? string.Join(", ", connectors.Select(x => x.Name)) : T($"aucun"))})"));
                 continue;
             }
             var operations = result.TryGetValue(connector.Name, out var existing) ? existing : result[connector.Name] = new(StringComparer.Ordinal);
@@ -72,7 +72,7 @@ static class ConnectorData
             {
                 if (connector.Operations.FirstOrDefault(o => o.Name == Text(key)) is not { } operation)
                 {
-                    Error(key, $"{Text(key)} : opération inconnue de {connector.Name}");
+                    Error(key, T($"{Text(key)} : opération inconnue de {connector.Name}"));
                     continue;
                 }
                 var cases = value is YamlSequenceNode list ? list.Children : [value];
@@ -86,11 +86,11 @@ static class ConnectorData
     {
         if (node is not YamlMappingNode map)
         {
-            error(node, "Args, Response ou Error attendus");
+            error(node, T($"Args, Response ou Error attendus"));
             return new ConnectorCase(null, null, null);
         }
         foreach (var key in map.Children.Keys.Where(k => Text(k) is not ("Args" or "Response" or "Error")))
-            error(key, $"clé inconnue {Text(key)} (Args, Response, Error)");
+            error(key, T($"clé inconnue {Text(key)} (Args, Response, Error)"));
         Dictionary<string, JsonNode?>? args = null;
         if (Child(map, "Args") is { } argsNode)
         {
@@ -106,7 +106,7 @@ static class ConnectorData
         JsonNode? response = null;
         if (Child(map, "Response") is { } responseNode)
         {
-            if (operation.Response == null) error(responseNode, "Response : l'opération ne renvoie rien");
+            if (operation.Response == null) error(responseNode, T($"Response : l'opération ne renvoie rien"));
             else response = Json(responseNode, ConnectorFunction.Type(connector, operation.Response), "Response", error);
         }
         var message = Child(map, "Error") is YamlScalarNode e ? e.Value : null;
@@ -133,22 +133,22 @@ static class ConnectorData
                 }
                 return o;
             case RecordType:
-                return Fail("record attendu");
+                return Fail(T($"record attendu"));
             case TableType table when node is YamlSequenceNode list:
                 var row = table.ToRecord();
                 var scalar = row.FieldNames.SequenceEqual(["Value"]);
                 return new JsonArray([.. list.Children.Select((item, i) => Json(item, scalar ? row.GetFieldType("Value") : row, $"{where}[{i}]", error))]);
             case TableType:
-                return Fail("liste attendue");
+                return Fail(T($"liste attendue"));
         }
         if (type == FormulaType.UntypedObject) return Untyped(node);
-        if (node is not YamlScalarNode { Value: { } text }) return Fail("valeur simple attendue");
+        if (node is not YamlScalarNode { Value: { } text }) return Fail(T($"valeur simple attendue"));
         if (type == FormulaType.String) return text;
         if (type == FormulaType.Number)
-            return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : Fail("nombre attendu");
-        if (type == FormulaType.Boolean) return bool.TryParse(text, out var b) ? b : Fail("booléen attendu (true, false)");
+            return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : Fail(T($"nombre attendu"));
+        if (type == FormulaType.Boolean) return bool.TryParse(text, out var b) ? b : Fail(T($"booléen attendu (true, false)"));
         if (type == FormulaType.DateTime || type == FormulaType.Date)
-            return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ? text : Fail("date attendue (2026-11-05, 2026-11-05T10:00:00Z)");
+            return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ? text : Fail(T($"date attendue (2026-11-05, 2026-11-05T10:00:00Z)"));
         return Fail($"{type._type.GetKindString()} attendu");
     }
 

@@ -13,7 +13,6 @@ namespace PpFx;
 sealed partial class Runtime : ICanvasHost, ITracer
 {
     static readonly CultureInfo EnUs = new("en-US");
-    static readonly CultureInfo FrFr = new("fr-FR");
     const int MaxDepth = 64;
 
     readonly AppModel _model;
@@ -55,7 +54,7 @@ sealed partial class Runtime : ICanvasHost, ITracer
         var connectorErrors = new List<ConnectorDataError>();
         _connectorCases = ConnectorData.Load(model.ConnectorFiles ?? [], _types.Connectors, connectorErrors);
         if (connectorErrors.Count > 0)
-            throw new InvalidDataException($"Réponses simulées invalides :\n{string.Join("\n", connectorErrors.Select(e => $"  {e}"))}");
+            throw new InvalidDataException(T($"Réponses simulées invalides :\n{string.Join("\n", connectorErrors.Select(e => $"  {e}"))}"));
         _engine = new Engine(_types.Config);
         _elements = model.Elements.Where(e => e.Kind != "test").GroupBy(e => e.Name).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         _namedFormulas = model.Elements.Where(e => e.Kind == "app").SelectMany(e => e.Rules ?? []).Where(r => r.Property == "Formulas").ToList();
@@ -142,7 +141,7 @@ sealed partial class Runtime : ICanvasHost, ITracer
     // du formulaire de l'élément (rowScope = false : Items de la galerie elle-même, ThisItem de la galerie qui l'englobe)
     public async Task<FormulaValue> EvalAsync(Element? owner, string text, bool behavior, FormulaType? expected, RecordValue? locals = null, bool rowScope = true)
     {
-        if (_depth >= MaxDepth) return Error("référence circulaire ou imbrication trop profonde", expected);
+        if (_depth >= MaxDepth) return Error(T($"référence circulaire ou imbrication trop profonde"), expected);
         if (locals == null && (rowScope ? owner?.ItemScope : owner?.OuterScope) is { } scope && await ThisItemAsync(scope, text.Contains("IsSelected")) is { } row)
             locals = FormulaValue.NewRecordFromFields(new NamedValue("ThisItem", row));
         var screen = owner?.Screen ?? CurrentScreen;
@@ -154,14 +153,14 @@ sealed partial class Runtime : ICanvasHost, ITracer
             var check = new CheckResult(_engine)
                 .SetText(Rewrite(text, owner, behavior), Options(behavior))
                 .SetBindingInfo(symbols)
-                .SetDefaultErrorCulture(FrFr);
+                .SetDefaultErrorCulture(Culture);
             if (expected != null) check.SetExpectedReturnValue(expected, allowCoerceTo: true);
             check.ApplyErrors();
             var compiled = check.IsSuccess ? check.GetEvaluator() : null;
             if (compiled == null) _invalid[key] = (text, string.Join(" ; ", check.Errors.Where(e => !e.IsWarning).Select(e => e.Message)));
             _evaluators[key] = bound = (compiled, localTable);
         }
-        if (bound.Evaluator is not { } evaluator) return Error($"formule invalide : {_invalid[key].Error}", expected);
+        if (bound.Evaluator is not { } evaluator) return Error(T($"formule invalide : {_invalid[key].Error}"), expected);
 
         var values = new List<ReadOnlySymbolValues>();
         if (locals != null) values.Add(ReadOnlySymbolValues.NewFromRecord(bound.Locals!, locals));
@@ -388,7 +387,7 @@ sealed partial class Runtime : ICanvasHost, ITracer
                 return ok;
         }
         if (await InvokeMoreAsync(name, args, returnType) is { } more) return more;
-        return Error($"{name} : non pris en charge par le runtime", returnType);
+        return Error(T($"{name} : non pris en charge par le runtime"), returnType);
     }
 
     // Trace : fonction du moteur, journal fourni par le runtime

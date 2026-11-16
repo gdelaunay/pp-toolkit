@@ -170,7 +170,7 @@ static class CanvasLibrary
         public Task<FormulaValue> InvokeAsync(FunctionInvokeInfo info, CancellationToken cancel) =>
             info.FunctionServices?.GetService(typeof(ICanvasHost)) is ICanvasHost host
                 ? host.InvokeAsync(Name, info.Args, info.ReturnType)
-                : Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Message = $"{Name} : pas de runtime", Kind = ErrorKind.NotSupported }, info.ReturnType));
+                : Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Message = T($"{Name} : pas de runtime"), Kind = ErrorKind.NotSupported }, info.ReturnType));
 
         static DType StaticType(Ret ret) => ret switch
         {

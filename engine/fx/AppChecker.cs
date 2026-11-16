@@ -19,7 +19,6 @@ sealed class AppChecker
 {
     // Syntaxe des formules : en-US (séparateur virgule), comme les sources pa.yaml ; messages en français
     static readonly CultureInfo EnUs = new("en-US");
-    static readonly CultureInfo FrFr = new("fr-FR");
     const int MaxPasses = 5;
 
     // Erreurs sans objet dans Studio : Table.Colonne y reste permis
@@ -143,7 +142,7 @@ sealed class AppChecker
         public Task<FormulaValue> InvokeAsync(FunctionInvokeInfo info, CancellationToken cancel) =>
             info.FunctionServices?.GetService(typeof(ICanvasHost)) is ICanvasHost host
                 ? host.InvokeAsync($"{component}.{Name}", info.Args, info.ReturnType)
-                : Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Message = $"{component}.{Name} : pas de runtime", Kind = ErrorKind.NotSupported }, info.ReturnType));
+                : Task.FromResult<FormulaValue>(FormulaValue.NewError(new ExpressionError { Message = T($"{component}.{Name} : pas de runtime"), Kind = ErrorKind.NotSupported }, info.ReturnType));
 
         public override bool IsSelfContained => !behavior;
     }
@@ -274,7 +273,7 @@ sealed class AppChecker
         _engine.Current = symbols;
         _engine.SelfType = e.Kind is "app" or "test" ? null : Record(e);
         _engine.ParentType = e.Parent != null && _elements.TryGetValue(e.Parent, out var parent) ? Record(parent) : null;
-        var check = new CheckResult(_engine).SetText(text, options).SetBindingInfo(symbols).SetDefaultErrorCulture(FrFr);
+        var check = new CheckResult(_engine).SetText(text, options).SetBindingInfo(symbols).SetDefaultErrorCulture(Culture);
         if (expected != null) check.SetExpectedReturnValue(expected, allowCoerceTo: true);
         check.ApplyErrors();
         return check;
@@ -417,7 +416,7 @@ sealed class AppChecker
             }
             catch (Exception ex)
             { // bug interne PowerFx : warning au lieu d'un crash
-                diagnostics.Add(new Diagnostic(rule.Id, 0, rule.Text.Length, "warning", "EngineException", $"formule non vérifiée : {ex.Message}"));
+                diagnostics.Add(new Diagnostic(rule.Id, 0, rule.Text.Length, "warning", "EngineException", T($"formule non vérifiée : {ex.Message}")));
                 continue;
             }
             // Enums : Studio accepte une valeur d'un autre enum (vérifié par compile_canvas), rien à contrôler
@@ -497,7 +496,7 @@ sealed class AppChecker
             if (!_elements.TryGetValue(target.Ident.Name.Value, out var el) || el.Kind != "control" || el.Control is null or "CanvasComponent"
                 || ResettableControls.Contains(el.Control)) continue;
             var span = target.GetCompleteSpan();
-            yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrNotResettable", $"La fonction attend un contrôle réinitialisable comme entrée ({el.Control} ne l'est pas).");
+            yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrNotResettable", T($"La fonction attend un contrôle réinitialisable comme entrée ({el.Control} ne l'est pas)."));
         }
     }
 
@@ -544,7 +543,7 @@ sealed class AppChecker
             if (e.Kind != "test")
             {
                 yield return new Diagnostic(rule.Id, head.Min, head.Lim, "error", "ErrTestOnlyFunction",
-                    "Fonction de test dans une propriété qui n'est pas un test. Vous ne pouvez pas utiliser cette propriété pour appeler des fonctions de test uniquement.");
+                    T($"Fonction de test dans une propriété qui n'est pas un test. Vous ne pouvez pas utiliser cette propriété pour appeler des fonctions de test uniquement."));
                 continue;
             }
             if (name != "SetProperty" || call.Args.ChildNodes.Count == 0) continue;
@@ -560,13 +559,13 @@ sealed class AppChecker
                         || el.Control != null && SettableProperties.TryGetValue(el.Control, out var settable) && !settable.Contains(property);
                     if (refused)
                         yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrSetPropertyNotSettable",
-                            $"La propriété {ownerName}.{property} ne peut pas être utilisée dans une automatisation de test.");
+                            T($"La propriété {ownerName}.{property} ne peut pas être utilisée dans une automatisation de test."));
                     continue;
                 }
                 // Nom inconnu : déjà signalé par le moteur
                 if (!_globals.ContainsKey(ownerName) && !_named.ContainsKey(ownerName) && !_tables.ContainsKey(ownerName)) continue;
             }
-            yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrSetPropertyTarget", "L'appel de la fonction SetProperty n'est pas valide.");
+            yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrSetPropertyTarget", T($"L'appel de la fonction SetProperty n'est pas valide."));
         }
     }
 
