@@ -169,7 +169,7 @@ Setup unique : token Forgejo (Settings → Applications, permission package Read
 npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>
 ```
 
-Release (`npm version` bumpe package.json, committe et tague) :
+Release : passer la section `[Non publié]` de `CHANGELOG.md` sous le numéro de version et la committer, puis (`npm version` bumpe package.json, committe et tague) :
 
 ```
 npm version patch|minor|major

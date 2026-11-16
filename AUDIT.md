@@ -12,7 +12,7 @@ Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 4. `pp push` demande confirmation avec l'URL visée ; hors de `dev`, `--yes` est refusé pour `pp push` et pour toute suppression.
 5. Le moteur Power Fx est livré compilé (`engine/fx/dist/`, 2,9 Mo) : il suffit du runtime .NET 10. Paquet : 1,4 Mo compressé, 4,9 Mo décompressé.
 6. `npm publish` refuse un arbre Git sale, un lint ou un test en échec. Un workflow de CI (Linux et Windows) est écrit, pas encore essayé faute de runners.
-7. Reste à faire : fiches de connecteurs hors du dossier d'installation (S3), changelog, internationalisation (Doc3), licence.
+7. Reste à faire : fiches de connecteurs hors du dossier d'installation (S3), internationalisation (Doc3), licence.
 8. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, le détail du moteur C# (survolé).
 
 ## Méthode et limites
@@ -29,8 +29,6 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
   - Scénario concret : `pp push` chez le client A télécharge le swagger d'un connecteur custom et le range dans l'installation globale. Chez le client B, un connecteur de même nom est validé contre la fiche de A. `npm update -g` efface tout. Sur une installation non inscriptible, l'écriture échoue. Le chemin affiché (`file.slice(project.root.length + 1)`) est faux puisque le fichier n'est pas sous le projet.
   - Correction suggérée : cache par projet (dossier ignoré par Git) ou par utilisateur et par environnement ; `connectors.json` livré en lecture seule.
   - Effort : M
-
-- **Changelog** : `CHANGELOG.md` à reconstruire depuis l'historique Git (tags `v0.9.0`, `v0.9.1`).
 
 - **[Important] Doc3. Tout est en français : messages de la CLI, docs, commentaires**
   - Décision : internationalisation FR + EN.
