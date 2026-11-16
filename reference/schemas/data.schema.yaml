@@ -1,5 +1,5 @@
 # Schéma des données Dataverse (data/*.yaml), lu par le validateur data-schema et par l'éditeur.
-# Noms de tables et de colonnes comme dans tables/*.yaml (sans préfixe) ou noms logiques ; voir docs/data.md.
+# Noms de tables et de colonnes comme dans tables/*.yaml (sans préfixe) ou noms logiques ; voir docs/fr/data.md.
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://pp-toolkit/data.schema.yaml
 title: Données Dataverse (pp data)

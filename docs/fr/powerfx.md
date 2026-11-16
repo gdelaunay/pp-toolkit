@@ -63,7 +63,7 @@ Toute l'app est chargée, car une formule peut référencer les contrôles des a
    - `Items`, `DataSource` → `ThisItem`, `Selected`, `SelectedItems`, `AllItems`, `LastSubmit`.
 3. Vérification de chaque formule, avec le type attendu par la propriété.
 
-Syntaxe en-US (virgule entre les arguments, comme les `.pa.yaml` exportés), messages en français.
+Syntaxe en-US (virgule entre les arguments, comme les `.pa.yaml` exportés), messages dans la langue choisie (`PP_LANG`).
 
 ### Version du langage : Power Fx 1.0
 
@@ -94,6 +94,7 @@ Chaque ligne de formule est retrouvée dans la source YAML (scalaire simple ou b
 | `engine/fx/RuntimeControls.cs` | Exécution : contrôles de saisie et de sélection, galeries, formulaires |
 | `engine/fx/RuntimeConnectors.cs` | Exécution : appel d'une opération, réponse simulée |
 | `engine/fx/TestRunner.cs` | Déroulé des suites et cas, rapport |
+| `engine/fx/I18n.cs` | Messages du moteur dans la langue choisie (catalogue `i18n/en.json`) |
 | `engine/fx/runtime-test.mjs` | Test du runtime (app `engine/fx/fixtures/apps/Runtime`) |
 
 ## Règles
@@ -180,7 +181,7 @@ Sont aussi retirés : les avertissements du moteur, les erreurs en cascade d'une
 - **Types** : ceux de `AppChecker` (`InferTypes` : variables, collections, contexte des écrans, formules nommées, `Items`), avec les mêmes règles que la validation.
 - **Moteur** : `Engine` standard, pas `CanvasEngine` (son `Filter` multi-conditions ne fait que du typage). Les fonctions canvas sont des `IFunctionInvoker` qui appellent le service `ICanvasHost` du `RuntimeConfig` (`Runtime`), `Trace` passe par `ITracer`.
 - **Réécriture** avant liaison : `Self` et `Parent` deviennent le nom du contrôle, la cible de `SetProperty(Ctrl.Prop, v)` un texte, `Set(v, x)` un `__Set("v", x)` (fonction du runtime : record complété aux champs du type de la variable, union de ses `Set` comme dans Studio, champs absents vides), `Filter(T, c1, c2)` un `Filter(T, (c1) && (c2))`.
-- **Évaluation** : formule liée une fois (clé : écran, élément, mode, type attendu, locaux, texte), évaluateur mis en cache, profondeur limitée à 64. Les formules nommées de `App.Formulas` sont recalculées avant chaque évaluation de premier niveau. Messages d'erreur en français.
+- **Évaluation** : formule liée une fois (clé : écran, élément, mode, type attendu, locaux, texte), évaluateur mis en cache, profondeur limitée à 64. Les formules nommées de `App.Formulas` sont recalculées avant chaque évaluation de premier niveau. Messages d'erreur dans la langue choisie.
 - **État** (`Reset` à chaque cas) : variables, collections, tables en mémoire avec les données de test ([tests.md](tests.md#données-de-test), `core/canvas-test-data.mjs` puis `RuntimeData.cs` : lignes typées ; lookups et relations lus dans l'état courant de la table liée, ramenés au type demandé champ par champ) ; contexte de chaque écran ; valeurs saisies (`SetProperty`, par contrôle, propriété et ligne de galerie) ; sélections de galeries ; état des formulaires.
 - **Contrôles** : chaque contrôle, écran et `App` est un `RecordValue` dont les champs sont évalués à chaque lecture (pas de recalcul en avance : inutile sans rendu). Ordre de résolution d'une propriété : calculée (galerie, formulaire, liste) → valeur saisie → formule → entrée qui l'initialise → défaut du catalogue → vide. Valeur convertie vers le type de la propriété, comme Studio (`Text: =unNombre` → texte).
 - **Locaux** d'une formule : `ThisItem` (ligne de galerie, enregistrement de formulaire), `TestCaseResult` et `TestSuiteResult`, liés comme table de symboles propre à la formule.

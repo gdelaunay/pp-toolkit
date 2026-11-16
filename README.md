@@ -1,5 +1,7 @@
 # pp-toolkit
 
+[English](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/src/branch/main/README.en.md)
+
 CLI `pp` pour développer des solutions Power Platform en local : orchestration de `pac`, validation statique des sources et référentiel technique (schémas, doc `pac`).
 
 Projet indépendant, non affilié à Microsoft ni approuvé par Microsoft. Les formats et comportements de Power Apps qu'il prend en charge ont été relevés par observation (fichiers exportés, résultats dans Studio), pour l'interopérabilité. Microsoft, Power Platform, Power Apps, Power Automate et Dataverse sont des marques du groupe Microsoft.
@@ -42,6 +44,8 @@ npm install -g @gdelaunay/pp-toolkit
 Le scope `@gdelaunay` vient du registry Forgejo, le reste de npmjs. Mise à jour : `npm update -g @gdelaunay/pp-toolkit`. `pp --version` affiche la version installée.
 
 Puis dans le repo du projet (nouveau dossier, `git init` fait) : `pp init`.
+
+**Langue** : messages, exemples écrits par `pp init` et tasks Zed en français ou en anglais. `PP_LANG=fr` ou `PP_LANG=en`, sinon la langue du système (anglais si ce n'est pas le français).
 
 `init` demande le profil pac, l'environnement et la solution (existante, ou nouvelle avec un éditeur de l'environnement ou créé à la volée, ce qui demande `az`), puis génère `pp.config.json` :
 
@@ -87,15 +91,15 @@ Cycle de travail type, dans le repo du projet :
 | `pack` | `validate`, repack des canvas, puis `out/<solution>.zip`. `--file` limite au composant concerné |
 | `push` | `pack`, puis import et publish sur `--env`, après confirmation avec l'URL visée (`--yes` passe outre, sauf hors de `dev`) |
 | `check` | `pack`, puis Solution Checker (`out/checker`) |
-| `tables [push\|pull]` | Tables, colonnes, choix, lookups, clés : push crée ou met à jour dans la solution puis régénère les tables touchées dans les apps qui les utilisent, pull récupère dans `tables/*.yaml` ([docs/tables.md](docs/tables.md)) |
-| `views [push\|pull]`, `forms [push\|pull]` | Vues publiques et formulaires principaux : push complète sans écraser les réglages maker, pull récupère dans le YAML ([docs/views-forms.md](docs/views-forms.md)) |
-| `mda [push]` | Apps model-driven : push crée ou met à jour l'app, son sitemap (généré) et ses composants ([docs/model-apps.md](docs/model-apps.md)) |
-| `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` applique tables, réglages, tests et composants des bibliothèques au `.msapr`, `add-table` ajoute des tables, `tests` gère et joue les tests Test Studio, `new` crée une app ([docs/canvas.md](docs/canvas.md), [docs/tests.md](docs/tests.md)) |
-| `libraries new <Nom>` | Crée une bibliothèque de composants vide dans la solution ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)) |
-| `data [push\|pull\|query]` | Enregistrements : push/pull via `data/*.yaml\|csv`, `query <table>` affiche ([docs/data.md](docs/data.md)) |
-| `connections [push\|pull\|link]` | Références de connexion : push/pull via `connections.yaml`, `link` lie chaque référence à une connexion existante ou créée avec `pa` ([docs/connections.md](docs/connections.md)) |
-| `variables [push\|pull]` | Variables d'environnement : push crée ou met à jour définitions (solution) et valeurs (`--env`), pull récupère dans le YAML ([docs/variables.md](docs/variables.md)) |
-| `flows [new\|activate\|connectors]` | Flows de la solution : sans action, état et références pas prêtes ; `new` crée depuis un template, `activate` active après vérification des références, `connectors` récupère les fiches de connecteurs ([docs/flows.md](docs/flows.md)) |
+| `tables [push\|pull]` | Tables, colonnes, choix, lookups, clés : push crée ou met à jour dans la solution puis régénère les tables touchées dans les apps qui les utilisent, pull récupère dans `tables/*.yaml` ([docs/fr/tables.md](docs/fr/tables.md)) |
+| `views [push\|pull]`, `forms [push\|pull]` | Vues publiques et formulaires principaux : push complète sans écraser les réglages maker, pull récupère dans le YAML ([docs/fr/views-forms.md](docs/fr/views-forms.md)) |
+| `mda [push]` | Apps model-driven : push crée ou met à jour l'app, son sitemap (généré) et ses composants ([docs/fr/model-apps.md](docs/fr/model-apps.md)) |
+| `apps [sync\|add-table\|tests\|new]` | Canvas apps : `sync` applique tables, réglages, tests et composants des bibliothèques au `.msapr`, `add-table` ajoute des tables, `tests` gère et joue les tests Test Studio, `new` crée une app ([docs/fr/canvas.md](docs/fr/canvas.md), [docs/fr/tests.md](docs/fr/tests.md)) |
+| `libraries new <Nom>` | Crée une bibliothèque de composants vide dans la solution ([docs/fr/canvas.md](docs/fr/canvas.md#bibliothèques-de-composants)) |
+| `data [push\|pull\|query]` | Enregistrements : push/pull via `data/*.yaml\|csv`, `query <table>` affiche ([docs/fr/data.md](docs/fr/data.md)) |
+| `connections [push\|pull\|link]` | Références de connexion : push/pull via `connections.yaml`, `link` lie chaque référence à une connexion existante ou créée avec `pa` ([docs/fr/connections.md](docs/fr/connections.md)) |
+| `variables [push\|pull]` | Variables d'environnement : push crée ou met à jour définitions (solution) et valeurs (`--env`), pull récupère dans le YAML ([docs/fr/variables.md](docs/fr/variables.md)) |
+| `flows [new\|activate\|connectors]` | Flows de la solution : sans action, état et références pas prêtes ; `new` crée depuis un template, `activate` active après vérification des références, `connectors` récupère les fiches de connecteurs ([docs/fr/flows.md](docs/fr/flows.md)) |
 | `maker` | Ouvre le maker portal sur l'environnement |
 
 Les commandes `push`/`pull` comparent les YAML à l'environnement ou à la solution et affichent un plan. `--yes` saute la confirmation, `--destructive` supprime aussi ce qui manque dans le YAML. Hors de l'environnement `dev`, la cible est rappelée, et `--yes` est refusé dès qu'il y a des suppressions (ainsi que pour `pp push`) : confirmation à la main, dans un terminal. Détails par module : docs ci-dessous.
@@ -108,15 +112,15 @@ Les commandes en ligne vérifient le profil pac (`pac auth create` si manquant) 
 
 | Module | Doc |
 |---|---|
-| Canvas apps : cycle de travail, validateurs, tables Dataverse des apps, bibliothèques de composants | [docs/canvas.md](docs/canvas.md) |
-| Tests Test Studio : `apps/<App>/tests/*.yaml`, `pp apps tests` (dont exécution locale) | [docs/tests.md](docs/tests.md) |
-| Formules Power Fx : validateur `pa-formulas`, moteur `engine/fx/`, exécution locale des tests | [docs/powerfx.md](docs/powerfx.md) |
-| Tables Dataverse : specs `tables/*.yaml`, `pp tables` | [docs/tables.md](docs/tables.md) |
-| Vues et formulaires : `views/*.yaml`, `forms/*.yaml`, `pp views`, `pp forms` | [docs/views-forms.md](docs/views-forms.md) |
-| Données Dataverse : `data/*.yaml` et `data/*.csv`, `pp data` | [docs/data.md](docs/data.md) |
-| Références de connexion : `connections.yaml`, `pp connections` | [docs/connections.md](docs/connections.md) |
-| Variables d'environnement : `variables.yaml`, `pp variables` | [docs/variables.md](docs/variables.md) |
-| Flows Power Automate : `pp flows`, écriture du JSON, validation `flows-schema`, fiches de connecteurs | [docs/flows.md](docs/flows.md) |
+| Canvas apps : cycle de travail, validateurs, tables Dataverse des apps, bibliothèques de composants | [docs/fr/canvas.md](docs/fr/canvas.md) |
+| Tests Test Studio : `apps/<App>/tests/*.yaml`, `pp apps tests` (dont exécution locale) | [docs/fr/tests.md](docs/fr/tests.md) |
+| Formules Power Fx : validateur `pa-formulas`, moteur `engine/fx/`, exécution locale des tests | [docs/fr/powerfx.md](docs/fr/powerfx.md) |
+| Tables Dataverse : specs `tables/*.yaml`, `pp tables` | [docs/fr/tables.md](docs/fr/tables.md) |
+| Vues et formulaires : `views/*.yaml`, `forms/*.yaml`, `pp views`, `pp forms` | [docs/fr/views-forms.md](docs/fr/views-forms.md) |
+| Données Dataverse : `data/*.yaml` et `data/*.csv`, `pp data` | [docs/fr/data.md](docs/fr/data.md) |
+| Références de connexion : `connections.yaml`, `pp connections` | [docs/fr/connections.md](docs/fr/connections.md) |
+| Variables d'environnement : `variables.yaml`, `pp variables` | [docs/fr/variables.md](docs/fr/variables.md) |
+| Flows Power Automate : `pp flows`, écriture du JSON, validation `flows-schema`, fiches de connecteurs | [docs/fr/flows.md](docs/fr/flows.md) |
 
 ## Dépannage
 
@@ -139,7 +143,9 @@ components/   transformations par type de composant (canvas-app, flow)
 validators/   validateurs, découverts automatiquement
 engine/fx/    moteur Power Fx (.NET) : typage des formules, exécution locale des tests ; compilé dans dist/ (npm run build:engine, automatique avant chaque pack)
 reference/    schémas (pa.yaml, tables, vues, formulaires, mda, données, connexions, variables, tests), catalogue des contrôles, réglages des apps, référentiel flows (connecteurs, fonctions, built-ins), doc pac et Web API
-templates/    fichiers copiés dans les projets : modèles de canvas app et de flows, exemples de specs (tables, vues, formulaires, mda, données, connexions, variables)
+templates/    fichiers copiés dans les projets : modèles de canvas app et de flows, exemples de specs (tables, vues, formulaires, mda, données, connexions, variables) ; variante anglaise en .en (exemple.en.yaml)
+i18n/         traduction anglaise des messages (en.json, clés : texte français du code)
+docs/         documentation des modules, fr/ et en/
 scripts/      régénération du référentiel (contrôles, flows), lanceur de tests (npm test), tests hors ligne et en ligne
 _upstream/    sources externes, non versionnées
 sandbox/      projet de test local, non versionné : pp --root sandbox (ou pp depuis sandbox/)
@@ -159,7 +165,7 @@ Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/`
 
 ## Zed
 
-`.zed/tasks.json` expose les commandes en tasks `PP: …` (`alt-shift-t`) : elles appellent `pp` du PATH, donc identiques sur tous les postes. `.zed/settings.json` associe 9 schémas YAML : pa.yaml (`*.pa.yaml`), tables, views, forms, mda, data, connections, variables et app-tests ; `pp init` les réécrit en chemins absolus vers l'installation du toolkit.
+`.zed/tasks.json` (en anglais : `tasks.en.json`, copié par `pp init` sous le nom `tasks.json`) expose les commandes en tasks `PP: …` (`alt-shift-t`) : elles appellent `pp` du PATH, donc identiques sur tous les postes. `.zed/settings.json` associe 9 schémas YAML : pa.yaml (`*.pa.yaml`), tables, views, forms, mda, data, connections, variables et app-tests ; `pp init` les réécrit en chemins absolus vers l'installation du toolkit.
 
 ## Publication (mainteneurs)
 
@@ -169,7 +175,7 @@ Setup unique : token Forgejo (Settings → Applications, permission package Read
 npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>
 ```
 
-Release : passer la section `[Non publié]` de `CHANGELOG.md` sous le numéro de version et la committer, puis (`npm version` bumpe package.json, committe et tague) :
+Release : passer la section `[Non publié]` de `CHANGELOG.md` (et `[Unreleased]` de `CHANGELOG.en.md`) sous le numéro de version et la committer, puis (`npm version` bumpe package.json, committe et tague) :
 
 ```
 npm version patch|minor|major

@@ -390,7 +390,7 @@ definitions:
           properties:
             PropertyKind: { const: "InputFunction" }
         then:
-          # pp-toolkit : DataType et non ReturnType (schéma Microsoft contredit par compile_canvas, voir docs/canvas.md)
+          # pp-toolkit : DataType et non ReturnType (schéma Microsoft contredit par compile_canvas, voir docs/fr/canvas.md)
           required: [DataType]
           additionalProperties: false
           properties:
@@ -404,7 +404,7 @@ definitions:
           properties:
             PropertyKind: { const: "OutputFunction" }
         then:
-          # pp-toolkit : DataType et non ReturnType (schéma Microsoft contredit par compile_canvas, voir docs/canvas.md)
+          # pp-toolkit : DataType et non ReturnType (schéma Microsoft contredit par compile_canvas, voir docs/fr/canvas.md)
           required: [DataType]
           additionalProperties: false
           properties:

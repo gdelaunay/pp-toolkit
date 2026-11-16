@@ -1,4 +1,4 @@
-// Données de test d'une canvas app (tests/data/*.yaml, *.csv), au format de `pp data` (docs/data.md) : lues, vérifiées et
+// Données de test d'une canvas app (tests/data/*.yaml, *.csv), au format de `pp data` (docs/fr/data.md) : lues, vérifiées et
 // normalisées hors ligne d'après les tables de l'app (.msapr), puis chargées par le runtime au début de chaque cas.
 // Sortie : { <source>: [{ <colonne>: valeur }] } ; choix en libellé, lookup en GUID de la ligne visée, clé primaire toujours renseignée.
 import { randomUUID } from 'node:crypto';

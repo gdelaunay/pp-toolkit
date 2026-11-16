@@ -1,5 +1,5 @@
 # Variables d'environnement pour `pp variables` : copié par `pp init` en variables.yaml.
-# Format : reference/schemas/variables.schema.yaml (voir docs/variables.md).
+# Format : reference/schemas/variables.schema.yaml (voir docs/fr/variables.md).
 # Les Name sont sans préfixe : celui du publisher est ajouté (UrlApi → pptst_UrlApi).
 # Liste vide : rien n'est créé. Décommenter et adapter, puis `pp variables push`.
 

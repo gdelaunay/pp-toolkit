@@ -37,6 +37,8 @@
     ".zed",
     "THIRD-PARTY-NOTICES.md",
     "CHANGELOG.md",
+    "CHANGELOG.en.md",
+    "README.en.md",
     "!reference/controls/raw",
     "!reference/flows/connectors",
     "!reference/apptests",

@@ -1,5 +1,5 @@
 // Test de fumée du moteur Power Fx : canari rapide des internes utilisés via Krafs.Publicizer (typage +
-// interpréteur). À lancer après une montée de version ou un fork de Microsoft.PowerFx (voir docs/powerfx.md,
+// interpréteur). À lancer après une montée de version ou un fork de Microsoft.PowerFx (voir docs/fr/powerfx.md,
 // « Montée de version du moteur ») : il échoue bruyamment si le moteur ne répond plus comme attendu, avant
 // même les tests de non-régression sur fixtures. node engine/fx/smoke-test.mjs
 import { deepStrictEqual } from 'node:assert';

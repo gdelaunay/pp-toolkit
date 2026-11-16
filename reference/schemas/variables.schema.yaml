@@ -1,5 +1,5 @@
 # Schéma des variables d'environnement (variables.yaml), lu par le validateur variables-schema et par l'éditeur.
-# Voir docs/variables.md.
+# Voir docs/fr/variables.md.
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://pp-toolkit/variables.schema.yaml
 title: Variables d'environnement (pp variables)

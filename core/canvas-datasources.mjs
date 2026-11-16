@@ -1,6 +1,6 @@
 // Sources de données Dataverse d'une canvas app (References/DataSources.json du .msapr), générées comme Studio les écrit
 // à l'ajout d'une table : entrée NativeCDSDataSourceInfo, une entrée OptionSetInfo par choix, une entrée ViewInfo.
-// Format relevé sur une app réelle : voir docs/canvas.md. Réponses de la Web API v9.0 conservées telles quelles.
+// Format relevé sur une app réelle : voir docs/fr/canvas.md. Réponses de la Web API v9.0 conservées telles quelles.
 // Tables voulues : apps/<App>/datasources.yaml (Tables: [nom logique…]), synchronisées dans le .msapr par `pp apps sync`.
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';

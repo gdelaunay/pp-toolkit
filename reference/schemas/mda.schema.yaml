@@ -1,5 +1,5 @@
 # Schéma des apps model-driven (mda/*.yaml), lu par le validateur mda-schema et par l'éditeur.
-# Voir docs/model-apps.md.
+# Voir docs/fr/model-apps.md.
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://pp-toolkit/mda.schema.yaml
 title: Apps model-driven (pp mda)

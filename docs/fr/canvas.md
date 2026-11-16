@@ -96,7 +96,7 @@ Flags:                        # indicateurs absents de l'écran, par leur clé d
   powerfxv1: false
 ```
 
-Liste complète (libellés Studio, clés, défauts) : [reference/app-settings.md](../reference/app-settings.md).
+Liste complète (libellés Studio, clés, défauts) : [reference/app-settings.md](../../reference/app-settings.md).
 
 - **Mises à jour** : la valeur est celle de l'indicateur, pas celle du bouton. Les libellés « Désactiver… » (onglet Mis hors service) sont inversés : `DelayLoadScreens: true` correspond à « Désactiver le chargement retardé » sur Désactivé.
 - **Orientation** : `pp apps sync` permute largeur et hauteur sans toucher aux contrôles. Studio, lui, réduit tous les contrôles à chaque changement d'orientation, sans les restaurer au retour.

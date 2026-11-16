@@ -1,5 +1,7 @@
 # Changelog
 
+[English](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/src/branch/main/CHANGELOG.en.md)
+
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à 0.9.0 sont reconstituées depuis l'historique Git : ni taguées ni publiées, chacune pointe vers son dernier commit.
 
 ## [Non publié]
@@ -16,6 +18,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 - Fiches de connecteurs ni versionnées ni publiées, récupérées à la demande (`connectors.json` reste livré).
 - CLI Power Apps (`pa`) résolue comme une dépendance npm.
 - Node 22.2 minimum.
+- Documentation des modules déplacée dans `docs/fr/`.
 
 ### Corrigé
 - `pp init` n'écrase plus `.gitignore` ni `.zed/`.
@@ -23,7 +26,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 - Écriture atomique du `.msapr`.
 
 ### Ajouté
-- Anglais : messages de la CLI, des validateurs et du moteur Power Fx, fichiers créés par `pp init` et `pp apps new` (exemples en `_example.yaml`). Langue choisie par `PP_LANG` (`fr` ou `en`), sinon celle du système.
+- Anglais : messages de la CLI, des validateurs et du moteur Power Fx, fichiers créés par `pp init` et `pp apps new` (exemples en `_example.yaml`), README, changelog et documentation (`README.en.md`, `CHANGELOG.en.md`, `docs/en/`). Langue des messages choisie par `PP_LANG` (`fr` ou `en`), sinon celle du système.
 - `THIRD-PARTY-NOTICES.md` : code et bibliothèques tiers redistribués, avertissement de non-affiliation à Microsoft.
 - `npm publish` refuse un arbre Git sale, un lint ou un test en échec, et vérifie que le moteur livré correspond à ses sources.
 - Workflow de CI Forgejo (Linux et Windows).

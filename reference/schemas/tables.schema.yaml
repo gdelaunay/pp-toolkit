@@ -30,7 +30,7 @@ $defs:
     pattern: ^[A-Za-z][A-Za-z0-9_]*$
     maxLength: 50
   Label:
-    description: Texte dans la langue de base de l'organisation, ou dictionnaire par code de langue (fr, en, pt-BR… voir docs/tables.md)
+    description: Texte dans la langue de base de l'organisation, ou dictionnaire par code de langue (fr, en, pt-BR… voir docs/fr/tables.md)
     oneOf:
       - type: string
         minLength: 1

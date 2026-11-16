@@ -2,7 +2,7 @@
 
 Correspondance entre l'écran **Paramètres** de Power Apps Studio et les fichiers de l'app. Relevé le 28/10/2026 sur Studio 3.26102.13 (app téléphone), par allers-retours dans les deux sens : changer un réglage dans Studio, publier, `pp pull` et comparer le `.msapr` ; ou écrire la clé hors Studio, `pp push` et lire l'écran Paramètres.
 
-- **Nom YAML** : clé de `apps/<App>/settings.yaml` (section entre parenthèses), voir [docs/canvas.md](../docs/canvas.md#réglages-de-lapp). Code : `core/canvas-settings.mjs`.
+- **Nom YAML** : clé de `apps/<App>/settings.yaml` (section entre parenthèses), voir [docs/fr/canvas.md](../docs/fr/canvas.md#réglages-de-lapp). Code : `core/canvas-settings.mjs`.
 - **Vérifié** : la clé a été vue changer dans le diff quand on a basculé le réglage dans Studio, ou le bouton de Studio a changé d'état quand on a basculé la clé hors Studio (`pp apps sync`, `pp push`). Une seule correspondance reste déduite : « Propriétés du composant amélioré ».
 - Sauf mention, la clé est dans `msapp/Properties.json` ; « flag » = `AppPreviewFlagsMap.<clé>`.
 

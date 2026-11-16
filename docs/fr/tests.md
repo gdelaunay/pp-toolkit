@@ -31,7 +31,7 @@ Cases:
       - Assert(CountRows(Kudos) = avant + 1, "un kudo créé")
 ```
 
-Schéma : [reference/schemas/app-tests.schema.yaml](../reference/schemas/app-tests.schema.yaml) (associé aux fichiers dans Zed).
+Schéma : [reference/schemas/app-tests.schema.yaml](../../reference/schemas/app-tests.schema.yaml) (associé aux fichiers dans Zed).
 
 Propriétés globales, dans `_app.yaml` (noms affichés dans Studio ; toutes facultatives) :
 

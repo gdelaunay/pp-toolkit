@@ -6,14 +6,15 @@ Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 
 ## Résumé
 
-1. Le projet est sain : 30 tests hors ligne passent, lint sans erreur, aucune vulnérabilité npm en production, aucun secret stocké.
+1. Le projet est sain : 31 tests hors ligne passent, lint sans erreur, aucune vulnérabilité npm en production, aucun secret stocké.
 2. Les trois bloquants relevés (injection de commande depuis `pp.config.json`, `.gitignore` écrasé par `pp init`, données de test perdues au `pp pull`) sont corrigés et testés.
 3. Le compte pac du projet est dans `pp.local.json`, ignoré par Git : le travail à plusieurs sur un même dépôt est possible.
 4. `pp push` demande confirmation avec l'URL visée ; hors de `dev`, `--yes` est refusé pour `pp push` et pour toute suppression.
 5. Le moteur Power Fx est livré compilé (`engine/fx/dist/`, 2,9 Mo) : il suffit du runtime .NET 10. Paquet : 1,4 Mo compressé, 4,9 Mo décompressé.
 6. `npm publish` refuse un arbre Git sale, un lint ou un test en échec. Un workflow de CI (Linux et Windows) est écrit.
-7. Reste à faire : fiches de connecteurs hors du dossier d'installation (S3), internationalisation (Doc3), licence.
-8. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, le détail du moteur C# (survolé).
+7. Interface et doc en français et en anglais (`PP_LANG`, sinon langue du système).
+8. Reste à faire : fiches de connecteurs hors du dossier d'installation (S3), licence.
+9. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, le détail du moteur C# (survolé).
 
 ## Méthode et limites
 
@@ -30,21 +31,10 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
   - Correction suggérée : cache par projet (dossier ignoré par Git) ou par utilisateur et par environnement ; `connectors.json` livré en lecture seule.
   - Effort : M
 
-- **[Important] Doc3. Tout est en français : messages de la CLI, docs, commentaires**
-  - Décision : internationalisation FR + EN, français comme langue de référence.
-    - Traduits : README, `docs/`, changelog, messages de la CLI, des validateurs et du moteur C#, fichiers créés par `pp init`. Les commentaires du code et les messages de commit restent en français.
-    - `README.md` et `CHANGELOG.md` en français, chacun avec un lien absolu vers sa version anglaise (`README.en.md`, `CHANGELOG.en.md`). Doc dans `docs/fr/` et `docs/en/`.
-    - Langue des messages : `PP_LANG`, sinon langue du système ; anglais si elle n'est pas le français.
-    - Gabarit `tr` maison (`core/i18n.mjs`) : le texte français du code sert de clé, `i18n/en.json` donne l'anglais ; pas de dépendance. `scripts/i18n-test.mjs` vérifie que chaque texte est traduit (`--write` ajoute les manquants).
-  - Fait : messages de la CLI, de `core/`, des validateurs et du moteur C# (686 textes ; le moteur reçoit la langue et le catalogue de Node, les messages de Power Fx suivent la même langue).
-  - Fait aussi : fichiers créés par `pp init` et `pp apps new` (variantes `.en` des modèles : `exemple.en.yaml`, `gitignore.en`, `.zed/tasks.en.json`…).
-  - Reste : README, changelog et `docs/`.
-  - Effort : S (README) à L (messages)
-
 - **Licence** : champ `license` absent de `package.json`, pas de fichier `LICENSE`. Les binaires tiers redistribués dans `engine/fx/dist/` (Power Fx, YamlDotNet, Microsoft.Bcl.AsyncInterfaces, tous sous MIT) sont cités dans `THIRD-PARTY-NOTICES.md` ; à revoir si les versions NuGet du moteur changent.
 
 - **Mineurs**
-  - m16. `docs/flows.md:12` et `cli/pp.mjs` (aide de `pp flows connectors`) donnent des chemins `reference/flows/…` sans dire qu'ils sont dans l'installation du toolkit (avec S3).
+  - m16. `docs/fr/flows.md:12`, `docs/en/flows.md:12` et `cli/pp.mjs` (aide de `pp flows connectors`) donnent des chemins `reference/flows/…` sans dire qu'ils sont dans l'installation du toolkit (avec S3).
 
 ---
 
@@ -62,3 +52,4 @@ Ce qu'il faut avoir en tête pour le défendre et le maintenir.
 8. **Le moteur livré est lié à ses sources par une empreinte** (`engine/fx/dist/sources.sha256`). Modifier un `.cs` sans recompiler déclenche une compilation au premier appel, qui demande le SDK ; `npm pack` et `npm publish` vérifient l'empreinte et recompilent si besoin avant d'emballer.
 9. **`--destructive` est une seule option pour sept commandes** aux conséquences très différentes : retirer une vue d'une app, ou supprimer des colonnes et leurs données.
 10. **`pp data pull` met des enregistrements de l'environnement dans le dépôt.** C'est voulu, mais c'est le seul endroit où des données de client peuvent entrer dans Git par le toolkit.
+11. **Tout message affiché passe par `tr` (JS) ou `T` (C#)**, le texte français servant de clé dans `i18n/en.json`. Modifier un texte français change sa clé : `npm test` échoue tant que `node scripts/i18n-test.mjs --write` n'a pas été lancé et la traduction écrite. Les modèles livrés ont une variante `.en`, la doc existe dans `docs/fr/` et `docs/en/` : les deux sont à tenir à jour ensemble.

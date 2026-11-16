@@ -1,5 +1,5 @@
 # Connection references for `pp connections`: copied by `pp init` to connections.yaml.
-# Format: reference/schemas/connections.schema.yaml (see docs/connections.md).
+# Format: reference/schemas/connections.schema.yaml (see docs/en/connections.md).
 # Names have no prefix: the publisher's prefix is added (Outlook → pptst_outlook).
 # Empty list: nothing is created. Uncomment and adapt, then `pp connections push` and `pp connections link`.
 

@@ -1,5 +1,5 @@
 # Schéma des vues (views/*.yaml), lu par le validateur views-forms-schema et par l'éditeur.
-# Voir docs/views-forms.md.
+# Voir docs/fr/views-forms.md.
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://pp-toolkit/views.schema.yaml
 title: Vues (pp views)

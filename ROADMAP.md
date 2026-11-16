@@ -3,16 +3,16 @@
 ## État actuel
 
 - Cycle pull → validate → pack → push / check.
-- Canvas apps : validation sans Studio, `pp apps new` / `add-table` / `sync`, index des contrôles ([docs/canvas.md](docs/canvas.md)).
-- Bibliothèques de composants : `pp libraries new`, mise à jour des apps qui les importent ([docs/canvas.md](docs/canvas.md#bibliothèques-de-composants)).
-- Tests Test Studio : `pp apps tests`, exécution locale `pp apps tests run`, connecteurs simulés ([docs/tests.md](docs/tests.md)) ; limites : [docs/powerfx.md](docs/powerfx.md#limites-de-lexécution). Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes/canvas`.
-- Tables Dataverse : `pp tables`, diagramme `pp tables erd` ([docs/tables.md](docs/tables.md)).
-- Vues et formulaires : `pp views`, `pp forms`, dans les deux sens ([docs/views-forms.md](docs/views-forms.md)).
-- Apps model-driven : `pp mda` ([docs/model-apps.md](docs/model-apps.md)).
-- Données Dataverse : `pp data` ([docs/data.md](docs/data.md)).
-- Références de connexion : `pp connections` ([docs/connections.md](docs/connections.md)).
-- Variables d'environnement : `pp variables` ([docs/variables.md](docs/variables.md)).
-- Flows Power Automate : `pp flows` (création, activation, fiches de connecteurs), validation du JSON et des opérations de connecteur ([docs/flows.md](docs/flows.md)).
+- Canvas apps : validation sans Studio, `pp apps new` / `add-table` / `sync`, index des contrôles ([docs/fr/canvas.md](docs/fr/canvas.md)).
+- Bibliothèques de composants : `pp libraries new`, mise à jour des apps qui les importent ([docs/fr/canvas.md](docs/fr/canvas.md#bibliothèques-de-composants)).
+- Tests Test Studio : `pp apps tests`, exécution locale `pp apps tests run`, connecteurs simulés ([docs/fr/tests.md](docs/fr/tests.md)) ; limites : [docs/fr/powerfx.md](docs/fr/powerfx.md#limites-de-lexécution). Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes/canvas`.
+- Tables Dataverse : `pp tables`, diagramme `pp tables erd` ([docs/fr/tables.md](docs/fr/tables.md)).
+- Vues et formulaires : `pp views`, `pp forms`, dans les deux sens ([docs/fr/views-forms.md](docs/fr/views-forms.md)).
+- Apps model-driven : `pp mda` ([docs/fr/model-apps.md](docs/fr/model-apps.md)).
+- Données Dataverse : `pp data` ([docs/fr/data.md](docs/fr/data.md)).
+- Références de connexion : `pp connections` ([docs/fr/connections.md](docs/fr/connections.md)).
+- Variables d'environnement : `pp variables` ([docs/fr/variables.md](docs/fr/variables.md)).
+- Flows Power Automate : `pp flows` (création, activation, fiches de connecteurs), validation du JSON et des opérations de connecteur ([docs/fr/flows.md](docs/fr/flows.md)).
 - Projet : `pp init`, `pp status`.
 - Projet de test local dans `sandbox/` (ignoré par Git), avec `pp --root sandbox`.
 

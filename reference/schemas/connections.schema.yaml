@@ -1,5 +1,5 @@
 # Schéma des références de connexion (connections.yaml), lu par le validateur connections-schema et par l'éditeur.
-# Voir docs/connections.md.
+# Voir docs/fr/connections.md.
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://pp-toolkit/connections.schema.yaml
 title: Références de connexion (pp connections)
