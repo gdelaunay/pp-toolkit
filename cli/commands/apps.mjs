@@ -1,10 +1,12 @@
-// pp apps [sync|add-table|new|tests] : tables Dataverse (apps/<App>/datasources.yaml), réglages (apps/<App>/settings.yaml),
+// pp apps [sync|add-table|new|export|tests] : tables Dataverse (apps/<App>/datasources.yaml), réglages (apps/<App>/settings.yaml),
 // tests Test Studio (apps/<App>/tests/*.yaml) et composants des bibliothèques (libraries/) des canvas apps, écrits dans le .msapr comme Studio le ferait.
 // Ensuite, pp pack / pp push ; pa-formulas les voit dès l'écriture.
 import { randomBytes, randomUUID } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join, relative } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir, userInfo } from 'node:os';
+import { basename, join, relative, resolve } from 'node:path';
 import { styleText } from 'node:util';
+import { packageEntries, writePackage } from '../../core/canvas-export.mjs';
 import { addTable, appDirs, declaredTables, DECLARATION, generate, msaprOf, readSources, removeTable, session, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
 import { libraryDependencies, libraryDirs, updateApp } from '../../core/canvas-libraries.mjs';
 import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
@@ -268,15 +270,52 @@ export async function create(project, [displayName], { format = 'tablette', temp
     + tr`\n\`pp push\`, puis ouvrir ${library ? tr`la bibliothèque` : 'l\'app'} dans Studio, l'enregistrer et la publier (exigence de pac pour une app packée depuis le YAML), puis \`pp pull\`.`);
 }
 
+// Package hors solution (make.powerapps.com : « Importer une app canvas ») d'après l'app de la solution, .msapp repacké depuis les sources
+async function exportApp(project, [name], { out, env }) {
+  if (!name) throw new Error(tr`Usage : pp apps export <App> [--out <fichier.zip>]`);
+  if (libraryDirs(project).some((d) => basename(d).toLowerCase() === name.toLowerCase())) {
+    throw new Error(tr`${name} est une bibliothèque de composants : hors solution, seules les apps s'exportent`);
+  }
+  const dir = appDir(project, name);
+  const app = basename(dir);
+  const apps = join(solutionSrc(project), 'CanvasApps');
+  const meta = join(apps, `${app}.meta.xml`);
+  const identity = join(apps, `${app}_AdditionalUris0_identity.json`);
+  if (!existsSync(meta) || !existsSync(identity)) throw new Error(tr`${app} absente de la solution (${relative(project.root, apps)}) : lance \`pp pull\``);
+  if (libraryDependencies(msaprOf(dir)).length) {
+    console.warn(styleText('yellow', tr`${app} importe des composants de bibliothèque : dépendance de solution, que le package ne porte pas.`));
+  }
+
+  const tmp = mkdtempSync(join(tmpdir(), 'pp-export-'));
+  try {
+    const msapp = join(tmp, `${app}.msapp`);
+    await pac('canvas', 'pack', '--sources', dir, '--msapp', msapp, '--layout', 'SourceCode', '--overwrite');
+    const image = join(apps, `${app}_BackgroundImageUri`);
+    const entries = packageEntries(readFileSync(meta, 'utf8'), {
+      msapp: readFileSync(msapp),
+      identity: readFileSync(identity),
+      image: existsSync(image) ? readFileSync(image) : undefined,
+    }, { creator: project.pac?.user ?? userInfo().username, environment: env });
+    const file = out ? resolve(out) : join(project.paths.out, `${app}.zip`);
+    mkdirSync(join(file, '..'), { recursive: true });
+    writePackage(file, entries);
+    console.log(styleText('green', tr`\nPackage exporté : ${relative(project.root, file)}`)
+      + tr`\nÀ importer dans make.powerapps.com : Applications > Importer une app canvas.`);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 // Seule la génération des tables de datasources.yaml appelle l'environnement
 export const online = ([action = 'sync'], project) =>
   action === 'add-table' || (action === 'sync' && appDirs(project).some((d) => existsSync(join(d, DECLARATION))));
 
-export default async function apps(project, { args, yes, refresh, format, template }) {
+export default async function apps(project, { args, yes, refresh, format, template, out, env }) {
   const [action = 'sync', ...rest] = args;
   if (action === 'sync') return sync(project, rest, { yes, refresh });
   if (action === 'add-table') return addTables(project, rest, { yes });
   if (action === 'new') return create(project, rest, { format, template });
+  if (action === 'export') return exportApp(project, rest, { out, env });
   if (action === 'tests') {
     const [sub = 'sync', ...subRest] = rest;
     if (sub === 'pull') return pullTests(project, subRest);
@@ -284,5 +323,5 @@ export default async function apps(project, { args, yes, refresh, format, templa
     if (sub === 'run') return runTestsLocally(project, subRest);
     throw new Error(tr`Action inconnue : pp apps tests ${sub} (pull, sync ou run)`);
   }
-  throw new Error(tr`Action inconnue : ${action} (sync, add-table, new ou tests)`);
+  throw new Error(tr`Action inconnue : ${action} (sync, add-table, new, export ou tests)`);
 }

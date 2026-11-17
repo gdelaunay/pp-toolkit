@@ -43,6 +43,7 @@ function newCentral(name) {
   central.writeUInt16LE(20, 4);
   central.writeUInt16LE(20, 6);
   central.writeUInt16LE(8, 10);
+  central.writeUInt16LE(0x21, 14); // 1980-01-01, plus petite date DOS valide
   central.writeUInt16LE(nameBuf.length, 28);
   nameBuf.copy(central, 46);
   return central;
@@ -53,6 +54,11 @@ export class ZipArchive {
   static open(file) {
     const buf = readFileSync(file);
     return new ZipArchive(file, buf, entries(buf, file));
+  }
+
+  // Archive vide, écrite sur le disque au premier flush()
+  static create(file) {
+    return new ZipArchive(file, Buffer.alloc(0), []);
   }
 
   constructor(file, buf, list) {

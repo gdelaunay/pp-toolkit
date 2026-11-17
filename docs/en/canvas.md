@@ -23,6 +23,15 @@ apps/<App>/
 
 `pp apps new <Name> [--format tablette|telephone] [--template <name>]` creates an app from the template `templates/apps/<name>/` (default: `canvas`, empty app; a template has the same structure as this one) (the format sets size, orientation and breakpoints; settings: see [App settings](#app-settings)). Sources in `apps/<prefix>_<name>_<5 hex>/`, declaration and `.msapp` in the project's solution. Then, steps 4 and 5 of the cycle.
 
+## Export outside a solution
+
+`pp apps export <App> [--out <file.zip>]` writes the package produced by the "Export package" button of make.powerapps.com: `manifest.json` and `Microsoft.PowerApps/apps/<id>/` (`<id>.json`, `.msapp`, identities, image). It is imported with "Import canvas app", without a solution. The `.msapp` is repacked from the sources; the rest comes from the solution's `meta.xml` (default: `out/<App>.zip`). Code: `core/canvas-export.mjs`.
+
+- As after `pp pack`, the imported app has to be opened and saved in Studio.
+- The manifest's app resource key and the number of its folder form a pair that the service checks ("internal server error" otherwise) and computes in an unknown way: every package reuses a pair taken from a Studio export, which designates no app.
+- Libraries are not exported: Microsoft does not accept in a package apps that depend on Dataverse (flows, connection references…), and an app that imports library components is flagged.
+- Connections, custom connectors and Dataverse tables are not in the package: they must exist in the target environment ([Microsoft docs](https://learn.microsoft.com/power-apps/maker/canvas-apps/export-import-app)).
+
 ## Validators
 
 | Validator | Files | Checks |

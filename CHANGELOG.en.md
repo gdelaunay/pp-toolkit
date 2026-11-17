@@ -26,6 +26,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 - Atomic write of the `.msapr`.
 
 ### Added
+- `pp apps export <App>`: out-of-solution package of the app (`manifest.json` + `.msapp`), to import with "Import canvas app".
 - English: messages of the CLI, the validators and the Power Fx engine, files created by `pp init` and `pp apps new` (examples as `_example.yaml`), README, changelog and documentation (`README.en.md`, `CHANGELOG.en.md`, `docs/en/`). Message language chosen by `PP_LANG` (`fr` or `en`), otherwise the system language.
 - `THIRD-PARTY-NOTICES.md`: redistributed third-party code and libraries, notice of non-affiliation with Microsoft.
 - `npm publish` refuses a dirty Git tree, a failing lint or test, and checks that the shipped engine matches its sources.

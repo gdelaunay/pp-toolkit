@@ -28,6 +28,7 @@ Options :
   --open             pp tables erd : ouvre le diagramme dans le navigateur
   --activate         pp push : active ensuite les flows désactivés (pp flows activate)
   --refresh          pp apps sync : régénère aussi les tables déjà dans l'app (schéma relu dans l'environnement)
+  --out <fichier>    pp apps export : chemin du package (défaut : out/<App>.zip)
 
 pp init [dossier]    prépare un projet (défaut : dossier courant)
 pp tables [plan|push] [--destructive]   applique tables/*.yaml à l'environnement (défaut : plan)
@@ -43,6 +44,7 @@ pp apps add-table <App> <table…>   ajoute des tables à datasources.yaml, puis
 pp apps tests pull <App>   extrait les tests Test Studio de l'app dans apps/<App>/tests/*.yaml
 pp apps tests sync [App…]   écrit tests/*.yaml dans le .msapr
 pp apps new <Nom> [--format tablette|telephone] [--template <nom>]   crée une app dans la solution d'après templates/apps/<nom>/ (défaut : tablette, canvas)
+pp apps export <App> [--out <fichier.zip>]   package hors solution de l'app (manifest.json + .msapp), à importer par « Importer une app canvas »
 pp libraries new <Nom>   crée une bibliothèque de composants vide dans la solution (libraries/)
 pp data [plan|push] [fichier…] [--destructive]   pousse data/*.yaml et data/*.csv dans l'environnement --env (défaut : plan)
 pp data pull <table> [--filter <odata>] [--top N] [--columns a,b] [--csv]   écrit data/<table>.yaml (ou .csv)
@@ -71,6 +73,7 @@ try {
       destructive: { type: 'boolean' },
       format: { type: 'string' },
       template: { type: 'string' },
+      out: { type: 'string' },
       filter: { type: 'string' },
       top: { type: 'string' },
       columns: { type: 'string' },
