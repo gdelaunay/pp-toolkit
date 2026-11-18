@@ -6,6 +6,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## [Non publié]
 
+## [0.10.0] - 2026-11-18
+
 ### Sécurité
 - Arguments de `pac` et `az` échappés, URL d'environnement validée (injection possible depuis `pp.config.json`).
 
@@ -141,7 +143,8 @@ Première version distribuée : paquet npm global sur le registry Forgejo.
 - CLI `pp` en Node (`cli`, `core`, `components`, `validators`, `reference`) : `pull`, `push`, `pack`, `status`, `check`, `validate`, `maker`.
 - Validateur `pa.yaml`, tâches Zed.
 
-[Non publié]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.9.1...main
+[Non publié]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.10.0...main
+[0.10.0]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.9.1...v0.10.0
 [0.9.1]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.9.0...v0.9.1
 [0.9.0]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/8687610...v0.9.0
 [0.8.0]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/src/commit/8687610
