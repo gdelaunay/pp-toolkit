@@ -1,6 +1,7 @@
 {
   "name": "@gdelaunay/pp-toolkit",
   "version": "0.9.1",
+  "license": "UNLICENSED",
   "type": "module",
   "repository": {
     "type": "git",

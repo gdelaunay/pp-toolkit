@@ -2,7 +2,7 @@
 
 Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 
-**État au 16/11/2026** : les lots 1 à 3 du plan d'action sont faits ; leurs items sont retirés de ce document. Il ne reste que les points reportés, à traiter plus tard.
+**État au 18/11/2026** : tous les items sont traités et retirés de ce document.
 
 ## Résumé
 
@@ -13,7 +13,7 @@ Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 5. Le moteur Power Fx est livré compilé (`engine/fx/dist/`, 2,9 Mo) : il suffit du runtime .NET 10. Paquet : 1,4 Mo compressé, 4,9 Mo décompressé.
 6. `npm publish` refuse un arbre Git sale, un lint ou un test en échec. Un workflow de CI (Linux et Windows) est écrit.
 7. Interface et doc en français et en anglais (`PP_LANG`, sinon langue du système).
-8. Reste à faire : licence.
+8. Licence : aucune pour l'instant (`UNLICENSED`, tous droits réservés), en attendant de confirmer la propriété du code.
 9. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, le détail du moteur C# (survolé).
 
 ## Méthode et limites
@@ -24,7 +24,7 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
 
 ## Points reportés
 
-- **Licence** : champ `license` absent de `package.json`, pas de fichier `LICENSE`. Les binaires tiers redistribués dans `engine/fx/dist/` (Power Fx, YamlDotNet, Microsoft.Bcl.AsyncInterfaces, tous sous MIT) sont cités dans `THIRD-PARTY-NOTICES.md` ; à revoir si les versions NuGet du moteur changent. Les fiches de connecteurs livrées (`reference/flows/connectors/`) sont dérivées des swaggers servis par l'API Power Apps, sans licence explicite : seule la description des opérations est gardée (noms, paramètres, champs), mais les connecteurs Microsoft ne sont pas dans le dépôt MIT `microsoft/PowerPlatformConnectors`.
+Aucun.
 
 ---
 

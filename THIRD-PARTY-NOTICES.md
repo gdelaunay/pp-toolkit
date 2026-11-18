@@ -179,3 +179,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Microsoft Power Platform connectors
+
+https://learn.microsoft.com/connectors/connector-reference/
+
+Used in: `reference/flows/connectors.json`, `reference/flows/connectors/*.json`.
+
+Derived from the connector metadata and OpenAPI definitions served by the Power Apps API (`api.powerapps.com`). Only the interface description is kept: connector names, operation identifiers, parameters, types and response fields. Connectors and their definitions © Microsoft Corporation and their respective publishers; no license is stated for these definitions.
