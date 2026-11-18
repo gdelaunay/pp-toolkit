@@ -167,6 +167,7 @@ Code: `core/data.mjs` (YAML/CSV reading, resolution, plan, push), `core/data-pul
 
 ## Watch out
 
+- `pp data pull` writes the environment's records to the repository: it is the only way customer data enters Git. Review before committing.
 - The environment's flows and plugins run on each write, as in an app.
 - Non-unique primary name: a lookup or an identification by name fails if it matches several records; give a key.
 - Dates: a `UserLocal` column stores UTC; `2026-11-01` without time is midnight UTC. The pull writes the time in UTC (`2026-12-15T16:00:00Z`).

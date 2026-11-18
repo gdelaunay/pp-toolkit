@@ -30,7 +30,7 @@ mon-projet/            repo Git du projet
 - [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (`az`) : `pp tables`, `pp data` et tables des canvas apps
 - [Runtime .NET 10](https://dotnet.microsoft.com/download) ou plus récent : validation des formules Power Fx (moteur livré compilé)
 
-`pp init` vérifie leur présence.
+`pp init` vérifie leur présence. Le toolkit s'appuie sur deux comportements non documentés de `pac` : son fichier de profils (`authprofiles_v2.json`, repli sur `pac auth who`) et les erreurs signalées par une ligne `Error:` malgré un code de sortie 0. Une mise à jour de `pac` peut les changer.
 
 ## Installation
 
@@ -59,7 +59,7 @@ Puis dans le repo du projet (nouveau dossier, `git init` fait) : `pp init`.
 
 Environnement à une adresse locale (`http://localhost:5555`, DataWorld) : `pp data` l'appelle sans jeton az.
 
-`pp.local.json` (ignoré par Git) porte le compte du profil pac du projet sur ce poste : `{ "pac": { "user": "moi@client.com", "tenant": "<tenant id>" } }`. Écrit par `init` ; dans un projet cloné, par la première commande en ligne qui réussit, avec le profil actif. Le profil pac actif est global à la machine : chaque commande resélectionne celui du projet s'il en est actif un autre.
+`pp.local.json` (ignoré par Git) porte le compte du profil pac du projet sur ce poste : `{ "pac": { "user": "moi@client.com", "tenant": "<tenant id>" } }`. Écrit par `init` ; dans un projet cloné, par la première commande en ligne qui réussit, avec le profil actif. Le profil pac actif est global à la machine : chaque commande resélectionne celui du projet s'il en est actif un autre. Deux projets de comptes différents, dans deux terminaux, se le disputent : lancer leurs commandes l'une après l'autre. `pp connections link` change de même le compte de la CLI `pa`, puis le rétablit.
 
 ## Démarrage
 

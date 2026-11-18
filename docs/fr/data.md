@@ -167,6 +167,7 @@ Code : `core/data.mjs` (lecture YAML/CSV, résolution, plan, push), `core/data-p
 
 ## Points d'attention
 
+- `pp data pull` écrit des enregistrements de l'environnement dans le dépôt : c'est le seul chemin par lequel des données de client entrent dans Git. Relire avant de committer.
 - Les flows et plugins de l'environnement se déclenchent sur chaque écriture, comme dans une app.
 - Nom principal non unique : un lookup ou une identification par nom échoue s'il correspond à plusieurs enregistrements ; donner une clé.
 - Dates : une colonne `UserLocal` stocke de l'UTC ; `2026-11-01` sans heure vaut minuit UTC. Le pull écrit l'heure en UTC (`2026-12-15T16:00:00Z`).

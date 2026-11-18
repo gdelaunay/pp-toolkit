@@ -84,7 +84,7 @@ Relevé sur une app où Studio a ajouté trois tables : `validators/pa-formulas/
 - **`OptionSetInfo`** : une entrée par choix, `Name` = nom du jeu d'options. Un choix global partagé par plusieurs tables a une seule entrée, avec une référence par table.
 - **`ViewInfo`** : suffixe « (Affichages) », libellé de Studio en français.
 
-Le `.msapr` est réécrit par `core/zip.mjs`, sans dépendance : seule l'entrée `DataSources.json` change, les autres sont recopiées telles quelles.
+Le `.msapr` est réécrit par `core/zip.mjs`, implémentation maison sans dépendance (archive réécrite en mémoire, pas de zip64) : seule l'entrée `DataSources.json` change, les autres sont recopiées telles quelles. Son format interne n'est pas documenté par Microsoft : une mise à jour de Studio ou de `pac` peut le changer.
 
 ## Réglages de l'app
 

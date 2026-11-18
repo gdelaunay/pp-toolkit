@@ -84,7 +84,7 @@ Taken from an app where Studio added three tables: `validators/pa-formulas/fixtu
 - **`OptionSetInfo`**: one entry per choice, `Name` = name of the option set. A global choice shared by several tables has a single entry, with one reference per table.
 - **`ViewInfo`**: suffix "(Affichages)", Studio label in French.
 
-The `.msapr` is rewritten by `core/zip.mjs`, without dependency: only the `DataSources.json` entry changes, the others are copied as is.
+The `.msapr` is rewritten by `core/zip.mjs`, an in-house implementation without dependency (archive rewritten in memory, no zip64): only the `DataSources.json` entry changes, the others are copied as is. Its internal format is not documented by Microsoft: a Studio or `pac` update can change it.
 
 ## App settings
 
