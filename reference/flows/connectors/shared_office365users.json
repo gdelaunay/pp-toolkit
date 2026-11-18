@@ -1,0 +1,661 @@
+{
+ "name": "shared_office365users",
+ "displayName": "Office 365 Users",
+ "publisher": "Microsoft",
+ "tier": "Standard",
+ "operations": {
+  "UpdateMyProfile": {
+   "summary": "Update my profile",
+   "method": "patch",
+   "path": "/{connectionId}/codeless/v1.0/me",
+   "visibility": "advanced",
+   "params": {
+    "body/aboutMe": {
+     "type": "string",
+     "summary": "About Me"
+    },
+    "body/birthday": {
+     "type": "string",
+     "summary": "Birthday"
+    },
+    "body/interests": {
+     "type": "array",
+     "summary": "Interests"
+    },
+    "body/mySite": {
+     "type": "string",
+     "summary": "My Site"
+    },
+    "body/pastProjects": {
+     "type": "array",
+     "summary": "Past Projects"
+    },
+    "body/schools": {
+     "type": "array",
+     "summary": "Schools"
+    },
+    "body/skills": {
+     "type": "array",
+     "summary": "Skills"
+    }
+   },
+   "response": null
+  },
+  "MyProfile_V2": {
+   "summary": "Get my profile (V2)",
+   "method": "get",
+   "path": "/{connectionId}/codeless/v1.0/me",
+   "params": {
+    "$select": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Select fields"
+    }
+   },
+   "response": [
+    "aboutMe",
+    "accountEnabled",
+    "birthday",
+    "businessPhones",
+    "city",
+    "companyName",
+    "country",
+    "department",
+    "displayName",
+    "givenName",
+    "hireDate",
+    "id",
+    "interests",
+    "jobTitle",
+    "mail",
+    "mailNickname",
+    "mobilePhone",
+    "mySite",
+    "officeLocation",
+    "pastProjects",
+    "postalCode",
+    "preferredLanguage",
+    "preferredName",
+    "responsibilities",
+    "schools",
+    "skills",
+    "state",
+    "streetAddress",
+    "surname",
+    "userPrincipalName",
+    "userType"
+   ]
+  },
+  "UpdateMyPhoto": {
+   "summary": "Update my profile photo",
+   "method": "put",
+   "path": "/{connectionId}/codeless/v1.0/me/photo/$value",
+   "visibility": "advanced",
+   "params": {
+    "body": {
+     "type": "string",
+     "required": true
+    },
+    "Content-Type": {
+     "type": "string",
+     "required": true,
+     "visibility": "advanced",
+     "summary": "Content-Type"
+    }
+   },
+   "response": null
+  },
+  "MyTrendingDocuments": {
+   "summary": "Get my trending documents",
+   "method": "get",
+   "path": "/{connectionId}/codeless/beta/me/insights/trending",
+   "params": {
+    "$filter": {
+     "type": "string",
+     "summary": "Filter query"
+    },
+    "extractSensitivityLabel": {
+     "type": "boolean",
+     "summary": "Extract Sensitivity Label"
+    },
+    "fetchSensitivityLabelMetadata": {
+     "type": "boolean",
+     "summary": "Sensitivity Label Metadata"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "RelevantPeople": {
+   "summary": "Get relevant people",
+   "method": "get",
+   "path": "/{connectionId}/users/{userId}/relevantpeople",
+   "visibility": "advanced",
+   "params": {
+    "userId": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "MyProfile": {
+   "summary": "Get my profile (V1)",
+   "method": "get",
+   "path": "/{connectionId}/users/me",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {},
+   "response": [
+    "Id",
+    "AccountEnabled",
+    "BusinessPhones",
+    "City",
+    "CompanyName",
+    "Country",
+    "Department",
+    "DisplayName",
+    "GivenName",
+    "JobTitle",
+    "Mail",
+    "MailNickname",
+    "mobilePhone",
+    "OfficeLocation",
+    "PostalCode",
+    "Surname",
+    "TelephoneNumber",
+    "UserPrincipalName"
+   ]
+  },
+  "UserProfile": {
+   "summary": "Get user profile (V1)",
+   "method": "get",
+   "path": "/{connectionId}/users/{userId}",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {
+    "userId": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    }
+   },
+   "response": [
+    "Id",
+    "AccountEnabled",
+    "BusinessPhones",
+    "City",
+    "CompanyName",
+    "Country",
+    "Department",
+    "DisplayName",
+    "GivenName",
+    "JobTitle",
+    "Mail",
+    "MailNickname",
+    "mobilePhone",
+    "OfficeLocation",
+    "PostalCode",
+    "Surname",
+    "TelephoneNumber",
+    "UserPrincipalName"
+   ]
+  },
+  "UserPhotoMetadata": {
+   "summary": "Get user photo metadata",
+   "method": "get",
+   "path": "/{connectionId}/users/photo",
+   "params": {
+    "userId": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    }
+   },
+   "response": [
+    "HasPhoto",
+    "Height",
+    "Width",
+    "ContentType",
+    "ImageFileExtension"
+   ]
+  },
+  "UserPhoto": {
+   "summary": "Get user photo (V1)",
+   "method": "get",
+   "path": "/{connectionId}/users/photo/value",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {
+    "userId": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    }
+   },
+   "response": null
+  },
+  "Manager": {
+   "summary": "Get manager (V1)",
+   "method": "get",
+   "path": "/{connectionId}/users/{userId}/manager",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {
+    "userId": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    }
+   },
+   "response": [
+    "Id",
+    "AccountEnabled",
+    "BusinessPhones",
+    "City",
+    "CompanyName",
+    "Country",
+    "Department",
+    "DisplayName",
+    "GivenName",
+    "JobTitle",
+    "Mail",
+    "MailNickname",
+    "mobilePhone",
+    "OfficeLocation",
+    "PostalCode",
+    "Surname",
+    "TelephoneNumber",
+    "UserPrincipalName"
+   ]
+  },
+  "DirectReports": {
+   "summary": "Get direct reports (V1)",
+   "method": "get",
+   "path": "/{connectionId}/users/{userId}/directReports",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {
+    "userId": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    }
+   },
+   "response": null
+  },
+  "SearchUser": {
+   "summary": "Search for users",
+   "method": "get",
+   "path": "/{connectionId}/users",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {
+    "searchTerm": {
+     "type": "string",
+     "summary": "Search term"
+    },
+    "top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top"
+    }
+   },
+   "response": null
+  },
+  "SearchUserV2": {
+   "summary": "Search for users (V2)",
+   "method": "get",
+   "path": "/{connectionId}/v2/users",
+   "visibility": "advanced",
+   "params": {
+    "searchTerm": {
+     "type": "string",
+     "summary": "Search term"
+    },
+    "top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top"
+    },
+    "isSearchTermRequired": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Is search term required"
+    },
+    "skipToken": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Skip token"
+    }
+   },
+   "response": [
+    "value",
+    "@odata.nextLink"
+   ]
+  },
+  "TestConnection": {
+   "summary": "Tests the connection",
+   "method": "get",
+   "path": "/{connectionId}/testconnection",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "UserProfile_V2": {
+   "summary": "Get user profile (V2)",
+   "method": "get",
+   "path": "/{connectionId}/codeless/v1.0/users/{id}",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Select fields"
+    }
+   },
+   "response": [
+    "aboutMe",
+    "accountEnabled",
+    "birthday",
+    "businessPhones",
+    "city",
+    "companyName",
+    "country",
+    "department",
+    "displayName",
+    "givenName",
+    "hireDate",
+    "id",
+    "interests",
+    "jobTitle",
+    "mail",
+    "mailNickname",
+    "mobilePhone",
+    "mySite",
+    "officeLocation",
+    "pastProjects",
+    "postalCode",
+    "preferredLanguage",
+    "preferredName",
+    "responsibilities",
+    "schools",
+    "skills",
+    "state",
+    "streetAddress",
+    "surname",
+    "userPrincipalName",
+    "userType"
+   ]
+  },
+  "Manager_V2": {
+   "summary": "Get manager (V2)",
+   "method": "get",
+   "path": "/{connectionId}/codeless/v1.0/users/{id}/manager",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Select fields"
+    }
+   },
+   "response": [
+    "aboutMe",
+    "accountEnabled",
+    "birthday",
+    "businessPhones",
+    "city",
+    "companyName",
+    "country",
+    "department",
+    "displayName",
+    "givenName",
+    "hireDate",
+    "id",
+    "interests",
+    "jobTitle",
+    "mail",
+    "mailNickname",
+    "mobilePhone",
+    "mySite",
+    "officeLocation",
+    "pastProjects",
+    "postalCode",
+    "preferredLanguage",
+    "preferredName",
+    "responsibilities",
+    "schools",
+    "skills",
+    "state",
+    "streetAddress",
+    "surname",
+    "userPrincipalName",
+    "userType"
+   ]
+  },
+  "DirectReports_V2": {
+   "summary": "Get direct reports (V2)",
+   "method": "get",
+   "path": "/{connectionId}/codeless/v1.0/users/{id}/directReports",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Select fields"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "UserPhoto_V2": {
+   "summary": "Get user photo (V2)",
+   "method": "get",
+   "path": "/{connectionId}/codeless/v1.0/users/{id}/photo/$value",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    }
+   },
+   "response": null
+  },
+  "TrendingDocuments": {
+   "summary": "Get trending documents",
+   "method": "get",
+   "path": "/{connectionId}/codeless/beta/users/{id}/insights/trending",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    },
+    "$filter": {
+     "type": "string",
+     "summary": "Filter query"
+    },
+    "extractSensitivityLabel": {
+     "type": "boolean",
+     "summary": "Extract Sensitivity Label"
+    },
+    "fetchSensitivityLabelMetadata": {
+     "type": "boolean",
+     "summary": "Sensitivity Label Metadata"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "HttpRequest": {
+   "summary": "Send an HTTP request",
+   "method": "post",
+   "path": "/{connectionId}/codeless/httprequest",
+   "visibility": "important",
+   "params": {
+    "Uri": {
+     "type": "string",
+     "required": true,
+     "summary": "URI"
+    },
+    "Method": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+     ],
+     "summary": "Method"
+    },
+    "Body": {
+     "type": "string"
+    },
+    "ContentType": {
+     "type": "string",
+     "summary": "Content-Type"
+    },
+    "CustomHeader1": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader1"
+    },
+    "CustomHeader2": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader2"
+    },
+    "CustomHeader3": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader3"
+    },
+    "CustomHeader4": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader4"
+    },
+    "CustomHeader5": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader5"
+    }
+   },
+   "response": null
+  },
+  "SearchUserIBEnforced": {
+   "summary": "Search for people (Information Barriers enforced)",
+   "method": "get",
+   "path": "/{connectionId}/codeless/substrate/people/search",
+   "params": {
+    "searchTerm": {
+     "type": "string",
+     "summary": "Search term"
+    },
+    "top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top"
+    },
+    "isSearchTermRequired": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Is search term required"
+    },
+    "serveNoEmailContacts": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Include contacts without email addresses"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "RelevantPeopleIBEnforced": {
+   "summary": "Get relevant people (Information Barriers enforced)",
+   "method": "get",
+   "path": "/{connectionId}/codeless/substrate/people/relevant",
+   "visibility": "advanced",
+   "params": {
+    "top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top"
+    },
+    "serveNoEmailContacts": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Include contacts without email addresses"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "UserProfileIBEnforced": {
+   "summary": "Get user profile (Information Barriers enforced)",
+   "method": "get",
+   "path": "/{connectionId}/codeless/substrate/people/{id}",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "User (UPN)"
+    }
+   },
+   "response": [
+    "id",
+    "tenantId",
+    "concatenatedId",
+    "adObjectId",
+    "mri",
+    "alias",
+    "displayName",
+    "text",
+    "givenName",
+    "surname",
+    "emailAddresses",
+    "proxyEmailAddresses",
+    "userPrincipalName",
+    "jobTitle",
+    "department",
+    "companyName",
+    "officeLocation",
+    "imAddress",
+    "phones",
+    "peopleType",
+    "peopleSubtype",
+    "externalDirectoryObjectId",
+    "confidence",
+    "inferences"
+   ]
+  }
+ }
+}

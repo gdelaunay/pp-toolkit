@@ -1,0 +1,4059 @@
+{
+ "name": "shared_sharepointonline",
+ "displayName": "SharePoint",
+ "publisher": "Microsoft",
+ "tier": "Standard",
+ "operations": {
+  "GetDataSetsMetadata": {
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/datasets",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "tabular",
+    "blob"
+   ]
+  },
+  "ODataStyleGetTable": {
+   "summary": "Get list metadata",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/datasets('{dataset}')/tables('{table}')",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    },
+    "operation": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Requesting Operation"
+    }
+   },
+   "response": [
+    "name",
+    "title",
+    "x-ms-permission",
+    "x-ms-capabilities",
+    "schema",
+    "referencedEntities",
+    "webUrl"
+   ]
+  },
+  "GetTable": {
+   "summary": "Get list metadata",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/datasets/{dataset}/tables/{table}",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    },
+    "contentTypeId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by Content Type"
+    },
+    "operation": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Requesting Operation"
+    }
+   },
+   "response": [
+    "name",
+    "title",
+    "x-ms-permission",
+    "x-ms-capabilities",
+    "schema",
+    "referencedEntities",
+    "webUrl"
+   ]
+  },
+  "GetItemHybridTriggerSchema": {
+   "summary": "For a Selected Item",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/datasets/{dataset}/tables/{table}/hybridtrigger/item",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    }
+   },
+   "response": [
+    "ID",
+    "itemUrl",
+    "fileName"
+   ]
+  },
+  "GetItemChangesMetadata": {
+   "summary": "Get metadata about the return type of the GetItemChanges operation",
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/datasets/{dataset}/tables/{table}/items/changes",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetDataSets": {
+   "summary": "Get datasets",
+   "method": "get",
+   "path": "/{connectionId}/datasets",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetTables": {
+   "summary": "Get lists",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetFileItems": {
+   "summary": "Get files (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/getfileitems",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Filter Query"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Order By"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Limit Entries to Folder"
+    },
+    "viewScopeOption": {
+     "type": "string",
+     "summary": "Include Nested Items"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetItems": {
+   "summary": "Get items",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/items",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Filter Query"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Order By"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Limit Entries to Folder"
+    },
+    "viewScopeOption": {
+     "type": "string",
+     "summary": "Include Nested Items"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStylePostItem": {
+   "summary": "Create item",
+   "method": "post",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/items",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "ODataStyleGetItem": {
+   "summary": "Get item",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/items({id})",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": null
+  },
+  "ODataStyleDeleteItem": {
+   "summary": "Delete item",
+   "method": "delete",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/items({id})",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    }
+   },
+   "response": null
+  },
+  "ODataStylePatchItem": {
+   "summary": "Update item",
+   "method": "patch",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/items({id})",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "ODataStyleGetFileItem": {
+   "summary": "Get file properties",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/items({id})/getfileitem",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": null
+  },
+  "ODataStylePatchFileItem": {
+   "summary": "Update file properties",
+   "method": "patch",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/items({id})/patchfileitem",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "ODataStyleGetOnChangedItems": {
+   "summary": "When an item or a file is modified",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/onchangeditems",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetOnDeletedFileItems": {
+   "summary": "When a file is deleted",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/ondeletedfileitems",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetOnDeletedItems": {
+   "summary": "When an item is deleted",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/ondeleteditems",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetOnNewFileItems": {
+   "summary": "When a file is created (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/onnewfileitems",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetOnNewItems": {
+   "summary": "When an item is created",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/onnewitems",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetOnNewItemsFromForm": {
+   "summary": "When a form is submitted (preview)",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/onnewitemsfromform",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    },
+    "form": {
+     "type": "string",
+     "required": true,
+     "summary": "Form Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetOnUpdatedFileClassifiedTimes": {
+   "summary": "When a file is classified by a Microsoft Syntex model",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/onupdatedfileclassifiedtimes",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetOnUpdatedFileItems": {
+   "summary": "When a file is created or modified (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/onupdatedfileitems",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ODataStyleGetOnUpdatedItems": {
+   "summary": "When an item is created or modified",
+   "method": "get",
+   "path": "/{connectionId}/datasets({dataset})/tables({table})/onupdateditems",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetAgreementsSolutionTemplates": {
+   "summary": "Agreements Solution - Get Templates",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/agreements/templates",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    }
+   },
+   "response": null
+  },
+  "CreateAgreementsSolutionDocument": {
+   "summary": "Agreements Solution - Generate document within Agreements Solution workspace",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/agreements/templates/{template}/createnewdocument",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Agreements Solution Workspace"
+    },
+    "template": {
+     "type": "string",
+     "required": true,
+     "summary": "Agreements Solution Template"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "documentName": {
+     "type": "string",
+     "summary": "File Name"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "GetAgreementsSolutionTemplateFields": {
+   "summary": "Agreements Solution - Get template fields",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/agreements/templates/{template}/fields",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    },
+    "template": {
+     "type": "string",
+     "required": true,
+     "summary": "Agreements Solution template"
+    }
+   },
+   "response": [
+    "name",
+    "title",
+    "x-ms-permission",
+    "x-ms-capabilities",
+    "schema",
+    "referencedEntities",
+    "webUrl"
+   ]
+  },
+  "GetAllTables": {
+   "summary": "Get all lists and libraries",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/alltables",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ApproveHubSiteJoin": {
+   "summary": "Approve hub site join request",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/approvehubsitejoin",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Hub Site Address"
+    },
+    "joiningSiteId": {
+     "type": "string",
+     "required": true,
+     "summary": "Requesting Site Id"
+    }
+   },
+   "response": [
+    "ApprovalToken"
+   ]
+  },
+  "CancelHubSiteJoinApproval": {
+   "summary": "Cancel hub site join request",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/cancelhubsitejoinapproval",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Requesting Site Address"
+    },
+    "approvalCorrelationId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Approval Correlation Id"
+    }
+   },
+   "response": null
+  },
+  "CreateSharingLink": {
+   "summary": "Create sharing link for a file or folder",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/codeless/_api/v2.0/sites/root/lists/{table}/items/{id}/driveItem/createLink",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Item Id"
+    },
+    "permission/type": {
+     "type": "string",
+     "required": true,
+     "summary": "Link Type"
+    },
+    "permission/scope": {
+     "type": "string",
+     "required": true,
+     "summary": "Link Scope"
+    },
+    "permission/expirationDateTime": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Link Expiration"
+    }
+   },
+   "response": [
+    "link"
+   ]
+  },
+  "AddItemPermission": {
+   "summary": "Add permission for a file or folder",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/codeless/_api/v2.0/sites/root/lists/{table}/items/{id}/driveItem/invite",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Item Id"
+    },
+    "permission/recipients": {
+     "type": "array",
+     "required": true,
+     "summary": "Recipients"
+    },
+    "permission/roles": {
+     "type": "array",
+     "required": true,
+     "summary": "Roles"
+    },
+    "permission/requireSignIn": {
+     "type": "boolean",
+     "required": true,
+     "summary": "Require Sign-In"
+    },
+    "permission/sendInvitation": {
+     "type": "boolean",
+     "required": true,
+     "summary": "Send Invitation"
+    },
+    "permission/message": {
+     "type": "string",
+     "summary": "Message"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ListItemPermissions": {
+   "summary": "List permissions for a file or folder",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/codeless/_api/v2.0/sites/root/lists/{table}/items/{id}/driveItem/permissions",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Item Id"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "DeleteItemPermission": {
+   "summary": "Remove permission from a file or folder",
+   "method": "delete",
+   "path": "/{connectionId}/datasets/{dataset}/codeless/_api/v2.0/sites/root/lists/{table}/items/{id}/driveItem/permissions/{permissionId}",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Item Id"
+    },
+    "permissionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Permission Id"
+    }
+   },
+   "response": []
+  },
+  "UpdateItemPermission": {
+   "summary": "Update permission for a file or folder",
+   "method": "patch",
+   "path": "/{connectionId}/datasets/{dataset}/codeless/_api/v2.0/sites/root/lists/{table}/items/{id}/driveItem/permissions/{permissionId}",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Item Id"
+    },
+    "permissionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Permission Id"
+    },
+    "permission/roles": {
+     "type": "array",
+     "required": true,
+     "summary": "Roles"
+    }
+   },
+   "response": [
+    "id",
+    "grantedTo",
+    "grantedToIdentities",
+    "invitation",
+    "inheritedFrom",
+    "link",
+    "roles"
+   ]
+  },
+  "RenderItemAttachmentThumbnailByParameterSyntex": {
+   "summary": "Render item attachment thumbnail, with key-as-parameter syntax",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/codeless/_api/v2.1/{siteId}/{listId}/{itemId}/{fileName}/thumbnails/{thumbnailId}/{size}/content",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    },
+    "siteId": {
+     "type": "string",
+     "required": true,
+     "summary": "SharePoint site id"
+    },
+    "listId": {
+     "type": "string",
+     "required": true,
+     "summary": "SharePoint list id"
+    },
+    "itemId": {
+     "type": "string",
+     "required": true,
+     "summary": "Id of the list item"
+    },
+    "fileName": {
+     "type": "string",
+     "required": true,
+     "summary": "name of the file"
+    },
+    "thumbnailId": {
+     "type": "string",
+     "required": true,
+     "summary": "Thumbnail id"
+    },
+    "size": {
+     "type": "string",
+     "required": true,
+     "summary": "Size Id"
+    },
+    "prefer": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "RenderItemThumbnail": {
+   "summary": "Render item thumbnail",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/codeless/_api/v2.1/drives/{driveId}/items/{itemId}/thumbnails/{thumbnailId}/{size}/content",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    },
+    "driveId": {
+     "type": "string",
+     "required": true,
+     "summary": "SharePoint site id"
+    },
+    "itemId": {
+     "type": "string",
+     "required": true,
+     "summary": "Id of the file item"
+    },
+    "thumbnailId": {
+     "type": "string",
+     "required": true,
+     "summary": "Thumbnail id"
+    },
+    "size": {
+     "type": "string",
+     "required": true,
+     "summary": "Size Id"
+    },
+    "prefer": {
+     "type": "string",
+     "required": true
+    },
+    "cb": {
+     "type": "string",
+     "required": true
+    },
+    "s": {
+     "type": "string"
+    }
+   },
+   "response": null
+  },
+  "RenderItemAttachmentThumbnail": {
+   "summary": "Render item attachment thumbnail",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/codeless/_api/v2.1/sites/{siteId}/lists/{listId}/items/{itemId}/attachments/{fileName}/thumbnails/{thumbnailId}/{size}/content",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    },
+    "siteId": {
+     "type": "string",
+     "required": true,
+     "summary": "SharePoint site id"
+    },
+    "listId": {
+     "type": "string",
+     "required": true,
+     "summary": "SharePoint list id"
+    },
+    "itemId": {
+     "type": "string",
+     "required": true,
+     "summary": "Id of the list item"
+    },
+    "fileName": {
+     "type": "string",
+     "required": true,
+     "summary": "name of the file"
+    },
+    "thumbnailId": {
+     "type": "string",
+     "required": true,
+     "summary": "Thumbnail id"
+    },
+    "size": {
+     "type": "string",
+     "required": true,
+     "summary": "Size Id"
+    },
+    "prefer": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "CopyFile": {
+   "summary": "Copy file (deprecated)",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/copyFile",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "source": {
+     "type": "string",
+     "required": true,
+     "summary": "Source File Path"
+    },
+    "destination": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination File Path"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "summary": "Overwrite Flag"
+    },
+    "queryParametersSingleEncoded": {
+     "type": "boolean",
+     "visibility": "internal"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "CopyFileAsync": {
+   "summary": "Copy file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/copyFileAsync",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Current Site Address"
+    },
+    "parameters/sourceFileId": {
+     "type": "string",
+     "required": true,
+     "summary": "File to Copy"
+    },
+    "parameters/destinationDataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Site Address"
+    },
+    "parameters/destinationFolderPath": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Folder"
+    },
+    "parameters/nameConflictBehavior": {
+     "type": "integer",
+     "required": true,
+     "summary": "If another file is already there"
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "CopyFolderAsync": {
+   "summary": "Copy folder",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/copyFolderAsync",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Current Site Address"
+    },
+    "parameters/sourceFolderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder to Copy"
+    },
+    "parameters/destinationDataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Site Address"
+    },
+    "parameters/destinationFolderPath": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Folder"
+    },
+    "parameters/nameConflictBehavior": {
+     "type": "integer",
+     "required": true,
+     "summary": "If another folder is already there"
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "ExtractFolderV2": {
+   "summary": "Extract folder",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/extractFolderV2",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "source": {
+     "type": "string",
+     "required": true,
+     "summary": "Source File Path"
+    },
+    "destination": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Folder Path"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "summary": "Overwrite Flag"
+    },
+    "queryParametersSingleEncoded": {
+     "type": "boolean",
+     "visibility": "internal"
+    }
+   },
+   "response": null
+  },
+  "CreateFile": {
+   "summary": "Create file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/files",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "folderPath": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder Path"
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "summary": "File Name"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    },
+    "queryParametersSingleEncoded": {
+     "type": "boolean",
+     "visibility": "internal"
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "GetFileMetadata": {
+   "summary": "Get file metadata",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/files/{id}",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "UpdateFile": {
+   "summary": "Update file",
+   "method": "put",
+   "path": "/{connectionId}/datasets/{dataset}/files/{id}",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "DeleteFile": {
+   "summary": "Delete file",
+   "method": "delete",
+   "path": "/{connectionId}/datasets/{dataset}/files/{id}",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    }
+   },
+   "response": null
+  },
+  "GetFileContent": {
+   "summary": "Get file content",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/files/{id}/content",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer content type"
+    }
+   },
+   "response": null
+  },
+  "GetFileThumbnail": {
+   "summary": "Get file thumbnail",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/files/{id}/thumbnail",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    },
+    "size": {
+     "type": "string",
+     "required": true,
+     "summary": "Thumbnail Size"
+    }
+   },
+   "response": null
+  },
+  "ContinueUpload": {
+   "summary": "Continue chunked file upload",
+   "method": "patch",
+   "path": "/{connectionId}/datasets/{dataset}/files/{id}/continueupload",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File identifier"
+    },
+    "uploadId": {
+     "type": "string",
+     "required": true,
+     "summary": "Id of upload session from SharePoint"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "RenameFile": {
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/files/{id}/rename",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    },
+    "newName": {
+     "type": "string",
+     "required": true,
+     "summary": "New Name"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "ListRootFolder": {
+   "summary": "List root folder",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/folders",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    }
+   },
+   "response": null
+  },
+  "CreateFolder": {
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/folders",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true
+    },
+    "folderPath": {
+     "type": "string",
+     "required": true
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "ListFolder": {
+   "summary": "List folder",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/folders/{id}",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    }
+   },
+   "response": null
+  },
+  "ListRootFolderV2": {
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/foldersV2",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true
+    },
+    "nextPageMarker": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Paging Marker"
+    },
+    "useFlatListing": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Flat Listing"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ListFolderV2": {
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/foldersV2/{id}",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true
+    },
+    "id": {
+     "type": "string",
+     "required": true
+    },
+    "nextPageMarker": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Paging Marker"
+    },
+    "useFlatListing": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Flat Listing"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetFileMetadataByPath": {
+   "summary": "Get file metadata using path",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/GetFileByPath",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "summary": "File Path"
+    },
+    "queryParametersSingleEncoded": {
+     "type": "boolean",
+     "visibility": "internal"
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "GetFileContentByPath": {
+   "summary": "Get file content using path",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/GetFileContentByPath",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "summary": "File Path"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer content type"
+    },
+    "queryParametersSingleEncoded": {
+     "type": "boolean",
+     "visibility": "internal"
+    }
+   },
+   "response": null
+  },
+  "GetFolderMetadata": {
+   "summary": "Get folder metadata",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/GetFolder",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "GetFolderMetadataByPath": {
+   "summary": "Get folder metadata using path",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/GetFolderByPath",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder Path"
+    },
+    "queryParametersSingleEncoded": {
+     "type": "boolean",
+     "visibility": "internal"
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "GetMoveCopyJobProgress": {
+   "summary": "Get move-copy job progress",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/getMoveCopyProgress",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    },
+    "job": {
+     "type": "string",
+     "required": true,
+     "summary": "Job parameters"
+    }
+   },
+   "response": []
+  },
+  "HttpRequest": {
+   "summary": "Send an HTTP request to SharePoint",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/httprequest",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "parameters/method": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "GET",
+      "PUT",
+      "POST",
+      "PATCH",
+      "DELETE"
+     ],
+     "summary": "Method"
+    },
+    "parameters/uri": {
+     "type": "string",
+     "required": true,
+     "summary": "Uri"
+    },
+    "parameters/headers": {
+     "type": "object",
+     "summary": "Headers"
+    },
+    "parameters/body": {
+     "type": "string",
+     "summary": "Body"
+    }
+   },
+   "dynamic": [
+    "parameters/headers"
+   ],
+   "response": null
+  },
+  "OnHubSiteJoinApproval": {
+   "summary": "When a site has requested to join a hub site",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/hubsiteid/{hubSiteId}/onhubsitejoinapproval",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "hubSiteId": {
+     "type": "string",
+     "required": true,
+     "summary": "Hub Site Id"
+    }
+   },
+   "response": [
+    "RequestingSiteUrl",
+    "RequestingSiteId",
+    "RequestingSiteTitle",
+    "ApprovalCorrelationId"
+   ]
+  },
+  "JoinHubSite": {
+   "summary": "Join hub site",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/joinhubsite",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Requesting Site Address"
+    },
+    "hubSiteId": {
+     "type": "string",
+     "required": true,
+     "summary": "Hub Site Id"
+    },
+    "approvalToken": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Approval Token"
+    },
+    "approvalCorrelationId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Approval Correlation Id"
+    }
+   },
+   "response": null
+  },
+  "MoveFileAsync": {
+   "summary": "Move file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/moveFileAsync",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Current Site Address"
+    },
+    "parameters/sourceFileId": {
+     "type": "string",
+     "required": true,
+     "summary": "File to Move"
+    },
+    "parameters/destinationDataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Site Address"
+    },
+    "parameters/destinationFolderPath": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Folder"
+    },
+    "parameters/nameConflictBehavior": {
+     "type": "integer",
+     "required": true,
+     "summary": "If another file is already there"
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "MoveFolderAsync": {
+   "summary": "Move folder",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/moveFolderAsync",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Current Site Address"
+    },
+    "parameters/sourceFolderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder to Move"
+    },
+    "parameters/destinationDataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Site Address"
+    },
+    "parameters/destinationFolderPath": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Folder"
+    },
+    "parameters/nameConflictBehavior": {
+     "type": "integer",
+     "required": true,
+     "summary": "If another folder is already there"
+    }
+   },
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "NotifyHubSiteJoinApprovalStarted": {
+   "summary": "Set hub site join status to pending",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/notifyhubsitejoinapprovalstarted",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Requesting Site Address"
+    },
+    "approvalCorrelationId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Approval Correlation Id"
+    }
+   },
+   "response": null
+  },
+  "ListAllRootFolders": {
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/rootfolders",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "ListAllRootFoldersV2": {
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/rootfoldersV2",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true
+    },
+    "nextPageMarker": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Paging Marker"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetTables": {
+   "summary": "Get lists",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "CreateNewDocumentSet": {
+   "summary": "Create new document set",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/createnewdocumentset",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library"
+    },
+    "parameters/path": {
+     "type": "string",
+     "required": true,
+     "summary": "Document Set Path"
+    },
+    "parameters/contentTypeId": {
+     "type": "string",
+     "required": true,
+     "summary": "Content Type Id"
+    },
+    "parameters/DynamicProperties": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "parameters/DynamicProperties"
+   ],
+   "response": null
+  },
+  "CreateNewFolder": {
+   "summary": "Create new folder",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/createnewfolder",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library"
+    },
+    "parameters/path": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder Path"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": null
+  },
+  "GetDocGenForms": {
+   "summary": "Get document generation forms",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/docgenforms",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Document Library Name"
+    }
+   },
+   "response": null
+  },
+  "GetDocGenFormFields": {
+   "summary": "Get document generation form fields",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/docgenforms/{form}/fields",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "SharePoint list name"
+    },
+    "form": {
+     "type": "string",
+     "required": true,
+     "summary": "Form identifier"
+    }
+   },
+   "response": [
+    "name",
+    "title",
+    "x-ms-permission",
+    "x-ms-capabilities",
+    "schema",
+    "referencedEntities",
+    "webUrl"
+   ]
+  },
+  "SearchForUser": {
+   "summary": "Resolve person",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/entities/{entityId}/searchforuser",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library"
+    },
+    "entityId": {
+     "type": "string",
+     "required": true,
+     "summary": "Column"
+    },
+    "searchValue": {
+     "type": "string",
+     "required": true,
+     "summary": "Email or name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "Claims",
+    "DisplayName",
+    "Email",
+    "Picture",
+    "Department",
+    "JobTitle",
+    "@odata.type"
+   ]
+  },
+  "GetEntityValues": {
+   "summary": "Get entity values",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/entities/{id}",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "Entity Id"
+    }
+   },
+   "response": []
+  },
+  "GetEntitiesForUser": {
+   "summary": "Returns User fields for a list",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/entitiesfor/user",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": null
+  },
+  "GetTableForms": {
+   "summary": "Get list forms",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/forms",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    }
+   },
+   "response": null
+  },
+  "GetTableForm": {
+   "summary": "Get form metadata (preview)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/forms/{form}",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    },
+    "form": {
+     "type": "string",
+     "required": true,
+     "summary": "Form Name"
+    }
+   },
+   "response": [
+    "FormID",
+    "DisplayName",
+    "Type",
+    "Link",
+    "CreatedBy",
+    "Created",
+    "Modified",
+    "ModifiedBy",
+    "OutputFormat",
+    "FieldsMetadata"
+   ]
+  },
+  "SubmitDocGenForm": {
+   "summary": "Generate a document from a form (preview)",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/forms/{form}/submitdocgenform",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Document Library Name"
+    },
+    "form": {
+     "type": "string",
+     "required": true,
+     "summary": "Form Name"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "View (no effect)"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "GetDocumentSetContentTypesInLibrary": {
+   "summary": "Get document set content types in a document library",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/getdocumentsetcontenttypesinlib",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library"
+    }
+   },
+   "response": null
+  },
+  "GetFileItems": {
+   "summary": "Get files (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/getfileitems",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Filter Query"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Order By"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Limit Entries to Folder"
+    },
+    "viewScopeOption": {
+     "type": "string",
+     "summary": "Include Nested Items"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ForASelectedFileHybridTrigger": {
+   "summary": "For a Selected File Hybrid Trigger. The actual API is not called at runtime",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/hybridtrigger/foraselectedfile",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    }
+   },
+   "response": [
+    "ID",
+    "itemUrl",
+    "fileName"
+   ]
+  },
+  "GetListImageFields": {
+   "summary": "Get list image fields",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/imagefields",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    }
+   },
+   "response": null
+  },
+  "GetItems": {
+   "summary": "Get items",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Filter Query"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Order By"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Limit Entries to Folder"
+    },
+    "viewScopeOption": {
+     "type": "string",
+     "summary": "Include Nested Items"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "PostItem": {
+   "summary": "Create item",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "GetItem": {
+   "summary": "Get item",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": null
+  },
+  "DeleteItem": {
+   "summary": "Delete item",
+   "method": "delete",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    }
+   },
+   "response": null
+  },
+  "PatchItem": {
+   "summary": "Update item",
+   "method": "patch",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "CreateApprovalRequest": {
+   "summary": "Create an approval request for an item or file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/approval",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "approvalType": {
+     "type": "integer",
+     "required": true,
+     "summary": "Approval Type"
+    },
+    "approvalSchema": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "approvalSchema"
+   ],
+   "response": [
+    "ApprovalId"
+   ]
+  },
+  "GetItemChanges": {
+   "summary": "Get changes for an item or a file (properties only)",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/changes",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "since": {
+     "type": "string",
+     "required": true,
+     "summary": "Since"
+    },
+    "until": {
+     "type": "string",
+     "summary": "Until"
+    },
+    "includeDrafts": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Include Minor Versions"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": null
+  },
+  "CheckIfFileIsPublished": {
+   "summary": "Check if the scheduled version of the item is published",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/checkiffileispublished",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Item ID"
+    },
+    "scheduledVersion": {
+     "type": "string",
+     "required": true,
+     "summary": "Scheduled Version"
+    }
+   },
+   "response": [
+    "IsFilePublished"
+   ]
+  },
+  "CheckInFile": {
+   "summary": "Check in file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/checkinfile",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "parameter/comment": {
+     "type": "string",
+     "required": true,
+     "summary": "Comments"
+    },
+    "parameter/checkinType": {
+     "type": "integer",
+     "required": true,
+     "summary": "Check in type"
+    }
+   },
+   "response": null
+  },
+  "CheckOutFile": {
+   "summary": "Check out file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/checkoutfile",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    }
+   },
+   "response": null
+  },
+  "DiscardFileCheckOut": {
+   "summary": "Discard check out",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/discardfilecheckout",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    }
+   },
+   "response": null
+  },
+  "GetFileItem": {
+   "summary": "Get file properties",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/getfileitem",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": null
+  },
+  "GrantAccess": {
+   "summary": "Grant access to an item or a folder",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/grantaccess",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "parameter/recipients": {
+     "type": "string",
+     "required": true,
+     "summary": "Recipients"
+    },
+    "parameter/roleValue": {
+     "type": "string",
+     "required": true,
+     "summary": "Roles"
+    },
+    "parameter/emailBody": {
+     "type": "string",
+     "summary": "Message"
+    },
+    "parameter/sendEmail": {
+     "type": "boolean",
+     "summary": "Notify Recipients"
+    }
+   },
+   "response": null
+  },
+  "PatchFileItem": {
+   "summary": "Update file properties",
+   "method": "patch",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/patchfileitem",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": null
+  },
+  "PatchFileItemWithPredictedValues": {
+   "summary": "Update file properties using AI Builder model results",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/patchfileitemwithpredictedvalues",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "parameters/modelId": {
+     "type": "string",
+     "summary": "ModelId"
+    },
+    "parameters/predictResult": {
+     "type": "string",
+     "summary": "PredictResult"
+    }
+   },
+   "response": null
+  },
+  "SetApprovalStatus": {
+   "summary": "Set content approval status",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/setapprovalstatus",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "approvalAction": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Submit",
+      "Approve",
+      "Reject"
+     ],
+     "summary": "Action"
+    },
+    "comments": {
+     "type": "string",
+     "summary": "Comments"
+    },
+    "entityTag": {
+     "type": "string",
+     "summary": "ETag"
+    }
+   },
+   "response": [
+    "ETag",
+    "ApprovalLink",
+    "PublishStartDate",
+    "ContentApprovalStatus",
+    "ScheduledVersion"
+   ]
+  },
+  "SetSignoffStatus": {
+   "summary": "Set request sign-off status",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/setsignoffstatus",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "status": {
+     "type": "string",
+     "required": true,
+     "summary": "Sign-off Status"
+    }
+   },
+   "response": null
+  },
+  "UnshareItem": {
+   "summary": "Stop sharing an item or a file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{id}/unshare",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    },
+    "id": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    }
+   },
+   "response": null
+  },
+  "GetItemAttachments": {
+   "summary": "Get attachments",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{itemId}/attachments",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "itemId": {
+     "type": "string",
+     "required": true,
+     "summary": "Id"
+    }
+   },
+   "response": null
+  },
+  "CreateAttachment": {
+   "summary": "Add attachment",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{itemId}/attachments",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "displayName": {
+     "type": "string",
+     "required": true,
+     "summary": "File Name"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "AbsoluteUri",
+    "DisplayName"
+   ]
+  },
+  "DeleteAttachment": {
+   "summary": "Delete attachment",
+   "method": "delete",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{itemId}/attachments/{attachmentId}",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "attachmentId": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    }
+   },
+   "response": null
+  },
+  "GetAttachmentContent": {
+   "summary": "Get attachment content",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{itemId}/attachments/{attachmentId}/$value",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "attachmentId": {
+     "type": "string",
+     "required": true,
+     "summary": "File Identifier"
+    }
+   },
+   "response": null
+  },
+  "GetItemImageFieldValue": {
+   "summary": "Get item image field content",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{itemId}/imagefields/{fieldName}",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "fieldName": {
+     "type": "string",
+     "required": true,
+     "summary": "Image Field"
+    }
+   },
+   "response": null
+  },
+  "UpdateItemImageFieldValue": {
+   "summary": "Update item image field",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{itemId}/imagefields/{fieldName}",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "fieldName": {
+     "type": "string",
+     "required": true,
+     "summary": "Image Field"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "ClearItemImageFieldValue": {
+   "summary": "Clear item image field",
+   "method": "delete",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/items/{itemId}/imagefields/{fieldName}",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "summary": "Id"
+    },
+    "fieldName": {
+     "type": "string",
+     "required": true,
+     "summary": "Image Field"
+    }
+   },
+   "response": null
+  },
+  "GetOnChangedItems": {
+   "summary": "When an item or a file is modified",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/onchangeditems",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetOnDeletedFileItems": {
+   "summary": "When a file is deleted",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/ondeletedfileitems",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetOnDeletedItems": {
+   "summary": "When an item is deleted",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/ondeleteditems",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetOnNewFileItems": {
+   "summary": "When a file is created (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/onnewfileitems",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetOnNewItems": {
+   "summary": "When an item is created",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/onnewitems",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetOnNewItemsFromForm": {
+   "summary": "When a form is submitted (preview)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/onnewitemsfromform",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    },
+    "form": {
+     "type": "string",
+     "required": true,
+     "summary": "Form Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetOnRecurrenceDigest": {
+   "summary": "Recurring digest of updates (preview)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/onrecurrencedigest",
+   "trigger": "single",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List or Library Name"
+    },
+    "update": {
+     "type": "boolean",
+     "required": true,
+     "summary": "Include edits"
+    },
+    "add": {
+     "type": "boolean",
+     "required": true,
+     "summary": "Include new items or files"
+    },
+    "runSchedule": {
+     "type": "string",
+     "required": true,
+     "summary": "When to run"
+    },
+    "folderPath": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Folder"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    },
+    "startTime": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Start Time"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetOnUpdatedFileClassifiedTimes": {
+   "summary": "When a file is classified by a Microsoft Syntex model",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/onupdatedfileclassifiedtimes",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetOnUpdatedFileItems": {
+   "summary": "When a file is created or modified (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/onupdatedfileitems",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Library Name"
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetOnUpdatedItems": {
+   "summary": "When an item is created or modified",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/onupdateditems",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Limit Columns by View"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetContentAssemblyTemplates": {
+   "summary": "Get document library templates",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/templates",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "SharePoint document library name"
+    }
+   },
+   "response": null
+  },
+  "CreateContentAssemblyDocument": {
+   "summary": "Generate document using Microsoft Syntex (preview)",
+   "method": "post",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/templates/{template}/createnewdocument",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "Document Library Name"
+    },
+    "template": {
+     "type": "string",
+     "required": true,
+     "summary": "Document Template"
+    },
+    "item": {
+     "type": "object",
+     "required": true
+    },
+    "folderPath": {
+     "type": "string",
+     "summary": "Folder Path"
+    },
+    "fileName": {
+     "type": "string",
+     "summary": "File Name"
+    },
+    "view": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "View (no effect)"
+    }
+   },
+   "dynamic": [
+    "item"
+   ],
+   "response": [
+    "ItemId",
+    "Id",
+    "Name",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator"
+   ]
+  },
+  "GetContentAssemblyPlaceholders": {
+   "summary": "Get placeholders from template",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/templates/{template}/placeholders",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Example: https://contoso.sharepoint.com/sites/sitename"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "SharePoint document library name"
+    },
+    "template": {
+     "type": "string",
+     "required": true,
+     "summary": "Document template"
+    }
+   },
+   "response": [
+    "name",
+    "title",
+    "x-ms-permission",
+    "x-ms-capabilities",
+    "schema",
+    "referencedEntities",
+    "webUrl"
+   ]
+  },
+  "GetTableViews": {
+   "summary": "Get list views",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tables/{table}/views",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "table": {
+     "type": "string",
+     "required": true,
+     "summary": "List Name"
+    }
+   },
+   "response": null
+  },
+  "GetTablesForApproval": {
+   "summary": "Get libraries where Content Approval is supported",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tablesfor/approval",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetTablesForLibraries": {
+   "summary": "Get libraries",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tablesfor/libraries",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetTablesForLightweightApproval": {
+   "summary": "Get lists and libraries where lightweight approvals is enabled",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tablesfor/lightweightapproval",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "GetTablesForListsAndLibraries": {
+   "summary": "Get lists and libraries",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/tablesfor/listsandlibraries",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "OnNewFiles": {
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/triggers/batch/onnewfile",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true
+    },
+    "folderId": {
+     "type": "string",
+     "required": true
+    },
+    "maxFileCount": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Number of files to return from the trigger"
+    }
+   },
+   "response": null
+  },
+  "OnUpdatedFiles": {
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/triggers/batch/onupdatedfile",
+   "trigger": "batch",
+   "visibility": "internal",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true
+    },
+    "folderId": {
+     "type": "string",
+     "required": true
+    },
+    "maxFileCount": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Number of files to return from the trigger"
+    },
+    "checkBothCreatedAndModifiedDateTime": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Check Created and Modified Time"
+    }
+   },
+   "response": null
+  },
+  "OnNewFile": {
+   "summary": "When a file is created in a folder (deprecated)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/triggers/onnewfile",
+   "trigger": "single",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder Id"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer content type"
+    },
+    "queryParametersSingleEncoded": {
+     "type": "boolean",
+     "visibility": "internal"
+    }
+   },
+   "response": null
+  },
+  "OnUpdatedFile": {
+   "summary": "When a file is created or modified in a folder (deprecated)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/{dataset}/triggers/onupdatedfile",
+   "trigger": "single",
+   "visibility": "advanced",
+   "params": {
+    "dataset": {
+     "type": "string",
+     "required": true,
+     "summary": "Site Address"
+    },
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder Id"
+    },
+    "includeFileContent": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Include file content"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer content type"
+    },
+    "queryParametersSingleEncoded": {
+     "type": "boolean",
+     "visibility": "internal"
+    }
+   },
+   "response": null
+  },
+  "GetApprovalSchema": {
+   "summary": "Get the appropriate creation schema for the approval request type",
+   "method": "get",
+   "path": "/{connectionId}/getApprovalSchema",
+   "visibility": "internal",
+   "params": {
+    "approvalType": {
+     "type": "integer",
+     "required": true,
+     "summary": "Approval Type"
+    }
+   },
+   "response": []
+  },
+  "GetDayOfWeekOptions": {
+   "summary": "When to send updates",
+   "method": "get",
+   "path": "/{connectionId}/getDayOfWeekOptions",
+   "visibility": "internal",
+   "params": {},
+   "response": []
+  },
+  "GetApprovalTypes": {
+   "summary": "Get available approval request types",
+   "method": "get",
+   "path": "/{connectionId}/getApprovalTypes",
+   "visibility": "internal",
+   "params": {},
+   "response": []
+  },
+  "GetFileCheckInTypeOptions": {
+   "summary": "Get file checkin type options",
+   "method": "get",
+   "path": "/{connectionId}/getFileCheckInTypeOptions",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "GetItemAccessRoleOptions": {
+   "summary": "Get item access role options",
+   "method": "get",
+   "path": "/{connectionId}/getItemAccessRoleOptions",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "GetMoveCopyNameConflictBehaviorOptions": {
+   "summary": "Get move-copy name conflict behavior options",
+   "method": "get",
+   "path": "/{connectionId}/getMoveCopyNameConflictBehaviorOptions",
+   "visibility": "internal",
+   "params": {
+    "isMove": {
+     "type": "boolean",
+     "required": true,
+     "summary": "is a move operation"
+    }
+   },
+   "response": null
+  },
+  "GetPermissionsRoleOptions": {
+   "summary": "Get permissions role options",
+   "method": "get",
+   "path": "/{connectionId}/getPermissionsRoleOptions",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "GetSharingLinkScopeOptions": {
+   "summary": "Get sharing link scope options",
+   "method": "get",
+   "path": "/{connectionId}/getSharingLinkScopeOptions",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "GetSharingLinkTypeOptions": {
+   "summary": "Get sharing link type options",
+   "method": "get",
+   "path": "/{connectionId}/getSharingLinkTypeOptions",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "GetThumbnailSizeOptions": {
+   "summary": "Get thumbnail size options",
+   "method": "get",
+   "path": "/{connectionId}/getThumbnailSizeOptions",
+   "visibility": "internal",
+   "params": {},
+   "response": []
+  },
+  "GetViewScopeOptions": {
+   "summary": "Get SPViewScope options to use for folder querying behavior",
+   "method": "get",
+   "path": "/{connectionId}/getViewScopeOptions",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "TestConnection": {
+   "summary": "Test connection",
+   "method": "get",
+   "path": "/{connectionId}/testconnection",
+   "visibility": "internal",
+   "params": {},
+   "response": []
+  },
+  "OnTableUpdatedHook": {
+   "summary": "Endpoint for notifications from SharePoint WebHooks",
+   "method": "post",
+   "path": "/ontableupdatedhook",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  }
+ }
+}

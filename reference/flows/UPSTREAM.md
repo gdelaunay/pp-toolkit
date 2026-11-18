@@ -14,3 +14,7 @@ node scripts/flows-upstream.mjs
 ```
 
 Pense ensuite à mettre à jour le commit ci-dessus.
+
+## Connecteurs
+
+`connectors.json` et les fiches de `connectors/` (Dataverse, Office 365 Outlook, Mail, SharePoint, Teams, Office 365 Users, OneDrive Entreprise, Approbations) viennent de l'API Power Apps, récupérés le 18/11/2026. Pour les rafraîchir, dans un projet de test : `pp flows connectors refresh` et `pp flows connectors get <nom…>`, puis copier `connectors/_list.json` en `connectors.json` et les fiches dans ce dossier.

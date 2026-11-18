@@ -1,13 +1,15 @@
-// Référentiel des connecteurs (reference/flows/connectors.json et connectors/<nom>.json), depuis l'API Power Apps.
+// Référentiel des connecteurs, depuis l'API Power Apps. Livrés dans reference/flows/ : liste (connectors.json) et fiches
+// des connecteurs courants (connectors/<nom>.json). Dans connectors/ du projet : fiches des autres connecteurs utilisés,
+// liste de l'environnement (_list.json) ; elles l'emportent sur celles livrées.
 // Le swagger est réduit à ce que le JSON d'un flow utilise : opérations, paramètres aplatis (emailMessage/To), champs de réponse.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { azToken } from './auth.mjs';
 import { tr } from './i18n.mjs';
 
-export const REFERENCE = join(import.meta.dirname, '../reference/flows');
-// Fiches non versionnées, récupérées à la demande ; PP_CONNECTORS_DIR : autre dossier (fiches des tests)
-const connectorsDir = () => process.env.PP_CONNECTORS_DIR ?? join(REFERENCE, 'connectors');
+const SHIPPED = join(import.meta.dirname, '../reference/flows/connectors');
+const SHIPPED_LIST = `${SHIPPED}.json`;
+const LIST = '_list.json';
 const API = 'https://api.powerapps.com/providers/Microsoft.PowerApps/apis';
 const MAX_DEPTH = 6;
 
@@ -30,6 +32,8 @@ export async function fetchConnectors(project, envId) {
 
 export async function fetchConnector(project, envId, name) {
   const { properties: p } = await get(project, envId, name);
+  // Swagger propre à l'environnement : une fiche versionnée serait fausse ailleurs
+  if (p?.isCustomApi) throw new Error(tr`${name} : connecteur custom, non pris en charge`);
   if (!p?.swagger) throw new Error(tr`${name} : swagger absent de la réponse`);
   return { name, displayName: p.displayName, publisher: p.publisher, tier: p.tier, operations: reduceSwagger(p.swagger) };
 }
@@ -112,43 +116,38 @@ export function reduceSwagger(swagger) {
 
 // Fiches manquantes des connecteurs utilisés par les flows (validation complète) ; ne fait rien si tout est là
 export async function ensureConnectors(project, flows, envId) {
-  const missing = [...new Set(flows.flatMap((f) => f.connectors))].filter((name) => !readConnector(name)).sort();
+  const missing = [...new Set(flows.flatMap((f) => f.connectors))].filter((name) => !readConnector(project, name)).sort();
   if (!missing.length) return;
   const id = await envId();
   for (const name of missing) {
     try {
-      const file = writeConnector(await fetchConnector(project, id, name));
-      cache.delete(name);
-      console.log(tr`Fiche du connecteur ${name} récupérée : ${file.slice(project.root.length + 1)}`);
+      const file = writeConnector(project, await fetchConnector(project, id, name));
+      console.log(tr`Fiche du connecteur ${name} récupérée : ${relative(project.root, file)}`);
     } catch (e) {
       console.log(tr`Fiche du connecteur ${name} indisponible (${e.message.split('\n')[0]}) : paramètres non vérifiés.`);
     }
   }
 }
 
-export function writeConnectors(list) {
-  writeFileSync(join(REFERENCE, 'connectors.json'), `${JSON.stringify(list, null, 1)}\n`);
-}
-
-export function writeConnector(connector) {
-  const dir = connectorsDir();
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, `${connector.name}.json`);
-  writeFileSync(file, `${JSON.stringify(connector, null, 1)}\n`);
+const write = (project, name, data) => {
+  mkdirSync(project.paths.connectors, { recursive: true });
+  const file = join(project.paths.connectors, name);
+  writeFileSync(file, `${JSON.stringify(data, null, 1)}\n`);
+  cache.delete(file);
   return file;
-}
+};
+
+export const writeConnectors = (project, list) => write(project, LIST, list);
+export const writeConnector = (project, connector) => write(project, `${connector.name}.json`, connector);
 
 // Lecture hors ligne pour les validateurs ; undefined si absent
 const cache = new Map();
-export function readConnector(name) {
-  if (!cache.has(name)) {
-    const file = join(connectorsDir(), `${name}.json`);
-    cache.set(name, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined);
-  }
-  return cache.get(name);
+function read(file) {
+  if (!cache.has(file)) cache.set(file, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined);
+  return cache.get(file);
 }
 
-export function readConnectorList() {
-  const file = join(REFERENCE, 'connectors.json');
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined;
-}
+// Fiche du projet, sinon celle livrée (connecteurs courants)
+export const readConnector = (project, name) => read(join(project.paths.connectors, `${name}.json`)) ?? read(join(SHIPPED, `${name}.json`));
+// Liste de l'environnement si `pp flows connectors refresh` l'a écrite, sinon celle livrée
+export const readConnectorList = (project) => read(join(project.paths.connectors, LIST)) ?? read(SHIPPED_LIST);

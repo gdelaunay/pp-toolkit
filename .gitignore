@@ -34,5 +34,3 @@ _upstream/
 
 # Sorties brutes du MCP canvas-authoring, régénérables (scripts/controls-dump.mjs)
 /reference/controls/raw/
-# Fiches de connecteurs, récupérées à la demande (pp flows connectors get)
-/reference/flows/connectors/

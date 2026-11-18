@@ -55,8 +55,8 @@ pp variables [plan|push|pull] [--destructive]   applique variables.yaml (variabl
 pp flows [plan]   flows de la solution : état dans l'environnement, références pas prêtes
 pp flows new <Nom> [--template manual|schedule|dataverse]   crée un flow dans la solution d'après templates/flows/
 pp flows activate [Nom…]   active les flows (défaut : tous les désactivés) après vérification des références
-pp flows connectors refresh   liste des connecteurs de l'environnement → reference/flows/connectors.json
-pp flows connectors get <shared_x…>   opérations d'un connecteur (swagger réduit) → reference/flows/connectors/<nom>.json
+pp flows connectors refresh   liste des connecteurs de l'environnement → connectors/_list.json
+pp flows connectors get <shared_x…>   opérations d'un connecteur (swagger réduit) → connectors/<nom>.json
 pp data query <table> [--filter <odata>] [--top N] [--columns a,b]   affiche des enregistrements`;
 
 let values, positionals;

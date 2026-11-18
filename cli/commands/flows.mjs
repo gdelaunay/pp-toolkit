@@ -105,12 +105,12 @@ Connexion à ${project.envUrl}…`));
   const envId = await environmentId(await connect(project));
   if (action === 'refresh') {
     const list = await fetchConnectors(project, envId);
-    writeConnectors(list);
-    return console.log(styleText('green', tr`${list.length} connecteurs dans reference/flows/connectors.json.`));
+    const file = writeConnectors(project, list);
+    return console.log(styleText('green', tr`${list.length} connecteurs dans ${relative(project.root, file)}.`));
   }
   for (const name of names) {
     const connector = await fetchConnector(project, envId, name);
-    const file = writeConnector(connector);
+    const file = writeConnector(project, connector);
     console.log(tr`${styleText('green', '✓')} ${name} (${connector.displayName}) : ${Object.keys(connector.operations).length} opérations dans ${relative(project.root, file)}`);
   }
 }

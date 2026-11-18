@@ -204,7 +204,7 @@ function checkFile(file, ctx) {
   function operationOf(node) {
     const host = connectorTypes.has(node.type) ? node.inputs?.host : null;
     const api = host && (flow.properties.connectionReferences?.[host.connectionName]?.api?.name ?? host.apiId?.split('/').pop());
-    return api && readConnector(api)?.operations[host.operationId];
+    return api && readConnector(ctx.project, api)?.operations[host.operationId];
   }
 
   function checkCall(call, path, owner) {
@@ -272,17 +272,17 @@ function checkFile(file, ctx) {
     used.add(name);
     if (!refs[name]) report(pointer(pointer(pointer(path, 'inputs'), 'host'), 'connectionName'), 'error', 'connections', tr`connectionName '${name}' absent de properties.connectionReferences`);
   }
-  // Opérations de connecteur, d'après reference/flows/connectors/<nom>.json
+  // Opérations de connecteur, d'après connectors/<nom>.json du projet
   for (const [node, path] of hosts) {
     const host = connectorTypes.has(node.type) ? node.inputs?.host : null;
     const api = host && (refs[host.connectionName]?.api?.name ?? host.apiId?.split('/').pop());
     if (!api || !host.operationId) continue;
     const hostPath = pointer(pointer(path, 'inputs'), 'host');
-    const connector = readConnector(api);
+    const connector = readConnector(ctx.project, api);
     // La liste de l'API omet quelques connecteurs masqués (shared_sendmail) : sans fiche, simple avertissement
-    const list = readConnectorList();
+    const list = readConnectorList(ctx.project);
     if (!connector && list && !list.some((c) => c.name === api)) {
-      report(pointer(hostPath, 'apiId'), 'warning', 'connector', tr`connecteur '${api}' absent de reference/flows/connectors.json${suggest(api, list.map((c) => c.name))}`);
+      report(pointer(hostPath, 'apiId'), 'warning', 'connector', tr`connecteur '${api}' inconnu${suggest(api, list.map((c) => c.name))}`);
       continue;
     }
     if (!connector) {

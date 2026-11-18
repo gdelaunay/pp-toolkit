@@ -1,0 +1,4635 @@
+{
+ "name": "shared_teams",
+ "displayName": "Microsoft Teams",
+ "publisher": "Microsoft",
+ "tier": "Standard",
+ "operations": {
+  "CreateTeamsMeeting": {
+   "summary": "Create a Teams meeting",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/me/calendars/{calendarid}/events",
+   "visibility": "important",
+   "params": {
+    "calendarid": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Birthdays",
+      "Calendar",
+      "United States holidays"
+     ],
+     "summary": "Calendar id"
+    },
+    "item/subject": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Subject"
+    },
+    "item/body/content": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Event message content"
+    },
+    "item/body/contentType": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Content type"
+    },
+    "item/timeZone": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Time zone"
+    },
+    "item/start/dateTime": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Start time"
+    },
+    "item/end/dateTime": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "End time"
+    },
+    "item/requiredAttendees": {
+     "type": "string",
+     "summary": "Required attendees"
+    },
+    "item/optionalAttendees": {
+     "type": "string",
+     "summary": "Optional attendees"
+    },
+    "item/location/displayName": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "display name"
+    },
+    "item/importance": {
+     "type": "string",
+     "enum": [
+      "low",
+      "normal",
+      "high"
+     ],
+     "visibility": "advanced",
+     "summary": "Importance"
+    },
+    "item/recurrence/pattern/type": {
+     "type": "string",
+     "enum": [
+      "",
+      "daily",
+      "weekly",
+      "relativeMonthly",
+      "relativeYearly"
+     ],
+     "visibility": "advanced",
+     "summary": "Recurrence pattern"
+    },
+    "item/recurrence/pattern/interval": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Recurrence interval"
+    },
+    "item/recurrence/pattern/daysOfWeek": {
+     "type": "array",
+     "summary": "Days of week"
+    },
+    "item/recurrence/pattern/index": {
+     "type": "string",
+     "enum": [
+      "",
+      "first",
+      "second",
+      "third",
+      "fourth",
+      "last"
+     ],
+     "visibility": "advanced",
+     "summary": "Week Index"
+    },
+    "item/recurrence/range/startDate": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Recurrence start date"
+    },
+    "item/recurrence/range/endDate": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Recurrence end date"
+    },
+    "item/isAllDay": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "All day event"
+    },
+    "item/reminderMinutesBeforeStart": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Pre-event reminder time"
+    },
+    "item/isReminderOn": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Enable reminders"
+    },
+    "item/showAs": {
+     "type": "string",
+     "enum": [
+      "free",
+      "tentative",
+      "busy",
+      "oof",
+      "workingElsewhere",
+      "unknown"
+     ],
+     "visibility": "advanced",
+     "summary": "Status show as"
+    },
+    "item/responseRequested": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Request response"
+    },
+    "item/isOnlineMeeting": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Online meeting enabled"
+    },
+    "item/onlineMeetingProvider": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Online meeting provider"
+    }
+   },
+   "response": [
+    "id",
+    "createdDateTime",
+    "lastModifiedDateTime",
+    "categories",
+    "timeZone",
+    "reminderMinutesBeforeStart",
+    "isReminderOn",
+    "hasAttachments",
+    "subject",
+    "bodyPreview",
+    "importance",
+    "sensitivity",
+    "isAllDay",
+    "isCancelled",
+    "isOrganizer",
+    "responseRequested",
+    "showAs",
+    "type",
+    "webLink",
+    "onlineMeetingUrl",
+    "allowNewTimeProposals",
+    "recurrence",
+    "responseStatus",
+    "body",
+    "start",
+    "end",
+    "location",
+    "attendees",
+    "organizer",
+    "onlineMeeting"
+   ]
+  },
+  "GetSupportedTimeZones": {
+   "summary": "Get supported time zones",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/outlook/supportedTimeZones",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetAllTeams": {
+   "summary": "List joined teams",
+   "method": "get",
+   "path": "/{connectionId}/beta/me/joinedTeams",
+   "visibility": "advanced",
+   "params": {},
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetAllAssociatedTeams": {
+   "summary": "List associated teams",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/teamwork/associatedTeams",
+   "visibility": "advanced",
+   "params": {},
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetTeamwork": {
+   "summary": "API to test connections",
+   "method": "get",
+   "path": "/{connectionId}/beta/me/teamwork",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "GetChannelsForGroup": {
+   "summary": "List channels",
+   "method": "get",
+   "path": "/{connectionId}/beta/groups/{groupId}/channels",
+   "visibility": "advanced",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Filter Query"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Order By"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "CreateChannel": {
+   "summary": "Create a channel",
+   "method": "post",
+   "path": "/{connectionId}/beta/groups/{groupId}/channels",
+   "visibility": "advanced",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "body/description": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Description"
+    },
+    "body/displayName": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Name"
+    },
+    "body/membershipType": {
+     "type": "string",
+     "enum": [
+      "standard",
+      "private",
+      "shared"
+     ],
+     "summary": "Membership Type"
+    }
+   },
+   "response": [
+    "description",
+    "displayName",
+    "id",
+    "membershipType"
+   ]
+  },
+  "GetChannelCreationOperation": {
+   "summary": "Get channel creation operation",
+   "method": "get",
+   "path": "/{connectionId}/beta/groups/{groupId}/channelsasyncresult",
+   "visibility": "internal",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    }
+   },
+   "response": [
+    "description",
+    "displayName",
+    "id",
+    "membershipType"
+   ]
+  },
+  "GetChannel": {
+   "summary": "Get details for a specific channel in a team",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{groupId}/channels/{channelId}",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    }
+   },
+   "response": [
+    "id",
+    "displayName",
+    "description",
+    "email",
+    "tenantId",
+    "webUrl",
+    "filesFolderWebUrl",
+    "createdDateTime",
+    "membershipType"
+   ]
+  },
+  "UpdateChannelProperties": {
+   "summary": "Update channel",
+   "method": "patch",
+   "path": "/{connectionId}/beta/teams/{groupId}/channels/{channelId}",
+   "visibility": "advanced",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "body/displayName": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Display name"
+    },
+    "body/description": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Description"
+    }
+   },
+   "response": null
+  },
+  "ArchiveChannel": {
+   "summary": "Archive a channel",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/channels/{channelId}/archive",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "body/shouldSetSpoSiteReadOnlyForMembers": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Set SharePoint site to read-only for members"
+    }
+   },
+   "response": null
+  },
+  "GetChannelArchivalOperation": {
+   "summary": "Get channel archival operation",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/channels/{channelId}/archiveasyncresult",
+   "visibility": "internal",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    }
+   },
+   "response": [
+    "status"
+   ]
+  },
+  "GetAllChannelsForTeam": {
+   "summary": "List all channels",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{groupId}/allChannels",
+   "visibility": "advanced",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Filter Query"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Order By"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetTagsInternal": {
+   "summary": "List all tags for a team",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{groupId}/tags",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "CreateTagInternal": {
+   "summary": "Create a tag for a team",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{groupId}/tags",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "body/displayName": {
+     "type": "string",
+     "required": true,
+     "summary": "Display Name"
+    },
+    "body/members": {
+     "type": "string",
+     "required": true,
+     "summary": "Members' IDs"
+    }
+   },
+   "response": [
+    "@odata.type",
+    "id",
+    "teamId",
+    "displayName",
+    "memberCount"
+   ]
+  },
+  "AddMemberToTagInternal": {
+   "summary": "Add a member to a team tag",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{groupId}/tags/{tagId}/members",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    },
+    "body/userId": {
+     "type": "string",
+     "required": true,
+     "summary": "User's ID"
+    }
+   },
+   "response": [
+    "userId"
+   ]
+  },
+  "GetTagMembersInternal": {
+   "summary": "List the members of a team tag",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{groupId}/tags/{tagId}/members",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "DeleteTagMemberInternal": {
+   "summary": "Delete a member from a team tag",
+   "method": "delete",
+   "path": "/{connectionId}/beta/teams/{groupId}/tags/{tagId}/members/{tagMemberId}",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    },
+    "tagMemberId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag Member ID"
+    }
+   },
+   "response": null
+  },
+  "GetChats": {
+   "summary": "List chats",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/listchats/chattypes/{chatType}/topic/{topic}/expandmembers/false",
+   "params": {
+    "chatType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "all",
+      "group",
+      "meeting",
+      "oneOnOne"
+     ],
+     "summary": "Chat Types"
+    },
+    "topic": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "all",
+      "isDefined",
+      "notDefined"
+     ],
+     "summary": "Topic"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "PostFeedNotification": {
+   "summary": "Post a feed notification",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/feednotification/poster/{poster}/notificationType/{notificationType}",
+   "params": {
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Flow bot"
+     ],
+     "summary": "Post as"
+    },
+    "notificationType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "team"
+     ],
+     "summary": "Notification type"
+    },
+    "body": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body"
+   ],
+   "response": null
+  },
+  "AtMentionTag": {
+   "summary": "Get an @mention token for a team tag",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{groupId}/tags/{tagId}",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    }
+   },
+   "response": [
+    "atMention"
+   ]
+  },
+  "PostMessageToChannelV2": {
+   "summary": "Post a message (V2)",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{groupId}/channels/{channelId}/messages",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "body/subject": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Subject"
+    },
+    "body/body/content": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Message"
+    },
+    "body/body/contentType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "html",
+      "text"
+     ],
+     "visibility": "advanced",
+     "summary": "Type"
+    }
+   },
+   "response": null
+  },
+  "GetMessagesFromChannel": {
+   "summary": "Get messages in a channel",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{groupId}/channels/{channelId}/messages",
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "@odata.count",
+    "@odata.nextLink",
+    "value"
+   ]
+  },
+  "GetMessageDetails": {
+   "summary": "Get message details",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/messages/{messageId}/messageType/{threadType}",
+   "visibility": "important",
+   "params": {
+    "messageId": {
+     "type": "string",
+     "required": true,
+     "summary": "Message"
+    },
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    },
+    "body": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body"
+   ],
+   "response": null
+  },
+  "ListRepliesToMessage": {
+   "summary": "List replies of a channel message",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/channels/{channelId}/messages/{messageId}/replies",
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "messageId": {
+     "type": "string",
+     "required": true,
+     "summary": "Message"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "important",
+     "summary": "Latest replies count"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "ListMembers": {
+   "summary": "List chat or channel members",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/listmembers/threadType/{threadType}",
+   "visibility": "important",
+   "params": {
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Thread type"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Filter Query"
+    },
+    "body": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body"
+   ],
+   "response": [
+    "value"
+   ]
+  },
+  "PostMessageToChannelV3": {
+   "summary": "Post a message (V3)",
+   "method": "post",
+   "path": "/{connectionId}/v3/beta/teams/{groupId}/channels/{channelId}/messages",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "body/subject": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Subject"
+    },
+    "body/body/content": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Message"
+    },
+    "body/body/contentType": {
+     "type": "string",
+     "enum": [
+      "html",
+      "text"
+     ],
+     "visibility": "internal",
+     "summary": "Type"
+    }
+   },
+   "response": [
+    "id"
+   ]
+  },
+  "PostReplyToMessage": {
+   "summary": "Post a reply to a message",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{groupId}/channels/{channelId}/messages/{messageId}/replies",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "messageId": {
+     "type": "string",
+     "required": true,
+     "summary": "Message"
+    },
+    "body/subject": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Subject"
+    },
+    "body/body/content": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Reply"
+    },
+    "body/body/contentType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "html",
+      "text"
+     ],
+     "visibility": "advanced",
+     "summary": "Type"
+    }
+   },
+   "response": null
+  },
+  "PostReplyToMessageV2": {
+   "summary": "Post a reply to a message (V2)",
+   "method": "post",
+   "path": "/{connectionId}/v2/beta/teams/{groupId}/channels/{channelId}/messages/{messageId}/replies",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "messageId": {
+     "type": "string",
+     "required": true,
+     "summary": "Message"
+    },
+    "body/subject": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Subject"
+    },
+    "body/body/content": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Reply"
+    },
+    "body/body/contentType": {
+     "type": "string",
+     "enum": [
+      "html",
+      "text"
+     ],
+     "visibility": "internal",
+     "summary": "Type"
+    }
+   },
+   "response": null
+  },
+  "OnNewChannelMessage": {
+   "summary": "When a new channel message is added",
+   "method": "get",
+   "path": "/{connectionId}/trigger/beta/teams/{groupId}/channels/{channelId}/messages",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "internal",
+     "summary": "Top"
+    }
+   },
+   "response": null
+  },
+  "OnNewChannelMessageMentioningMe": {
+   "summary": "When I am mentioned in a channel message",
+   "method": "get",
+   "path": "/{connectionId}/trigger/beta/teams/{groupId}/channels/{channelId}/messages_mentioningme",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "internal",
+     "summary": "Top"
+    }
+   },
+   "response": null
+  },
+  "WebhookAtMentionTrigger": {
+   "summary": "When I'm @mentioned",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/atmentiontrigger/threadType/{threadType}",
+   "trigger": "single",
+   "params": {
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    },
+    "requestBody": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "requestBody"
+   ],
+   "response": null
+  },
+  "WebhookMessageReactionTrigger": {
+   "summary": "When someone reacted to a message in chat",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/messagereactiontrigger/threadType/{threadType}",
+   "trigger": "single",
+   "params": {
+    "reactionKey": {
+     "type": "string",
+     "required": true,
+     "summary": "Emoji to Track"
+    },
+    "frequency": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Multiple",
+      "Once"
+     ],
+     "summary": "Trigger Frequency"
+    },
+    "runningPolicy": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Myself",
+      "Everyone"
+     ],
+     "summary": "Who can trigger?"
+    },
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    },
+    "requestBody": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "requestBody"
+   ],
+   "response": null
+  },
+  "CallEventTrigger": {
+   "summary": "When a call event occurs",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/calleventtrigger",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "scopeType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "user",
+      "channel",
+      "chat"
+     ],
+     "summary": "Scope"
+    },
+    "body/notificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "body/scope": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body/scope"
+   ],
+   "response": null
+  },
+  "TranscriptTrigger": {
+   "summary": "When a transcript is available",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/transcripttrigger",
+   "trigger": "single",
+   "params": {
+    "scopeType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "user",
+      "meeting",
+      "adhocCallUser"
+     ],
+     "summary": "Scope"
+    },
+    "body/notificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "body/scope": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body/scope"
+   ],
+   "response": null
+  },
+  "RecordingTrigger": {
+   "summary": "When a recording is available",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/recordingtrigger",
+   "trigger": "single",
+   "params": {
+    "scopeType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "user",
+      "meeting",
+      "adhocCallUser"
+     ],
+     "summary": "Scope"
+    },
+    "body/notificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "body/scope": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body/scope"
+   ],
+   "response": null
+  },
+  "SingleTagMemberTrigger": {
+   "summary": "When a specific tag's membership changes",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/singletagmembertrigger",
+   "trigger": "single",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "body/notificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "body/groupId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Team"
+    },
+    "body/tagId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Tag"
+    }
+   },
+   "response": null
+  },
+  "ChannelJoinedUserTrigger": {
+   "summary": "When a user joins a channel",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/channeljoinedusertrigger",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "body/notificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "body/groupId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Team"
+    },
+    "body/channelId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Channel"
+    }
+   },
+   "response": null
+  },
+  "WebhookChatMessageTrigger": {
+   "summary": "When a new chat message is added",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/chatmessagetrigger",
+   "trigger": "single",
+   "params": {
+    "ChatMessageSubscriptionRequest/notificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    }
+   },
+   "response": null
+  },
+  "WebhookKeywordTrigger": {
+   "summary": "When keywords are mentioned",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/keywordtrigger/threadType/{threadType}",
+   "trigger": "single",
+   "params": {
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    },
+    "$search": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Keywords to search for"
+    },
+    "requestBody": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "requestBody"
+   ],
+   "response": null
+  },
+  "WebhookNewMessageTrigger": {
+   "summary": "When a new message is added to a chat or channel",
+   "method": "post",
+   "path": "/{connectionId}/beta/subscriptions/newmessagetrigger/threadType/{threadType}",
+   "trigger": "single",
+   "params": {
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    },
+    "requestBody": {
+     "type": "object"
+    }
+   },
+   "dynamic": [
+    "requestBody"
+   ],
+   "response": null
+  },
+  "DeleteWorkflowsMiddleTierSubscriptions": {
+   "summary": "Delete Workflows MT Subscriptions",
+   "method": "delete",
+   "path": "/{connectionId}/workflows/graphsubscriptions/{subscriptionIds}",
+   "visibility": "internal",
+   "params": {
+    "subscriptionIds": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "RenewWorkflowsMiddleTierSubscriptions": {
+   "summary": "Renew Workflows MT Subscriptions",
+   "method": "patch",
+   "path": "/{connectionId}/workflows/graphsubscriptions/{subscriptionIds}",
+   "visibility": "internal",
+   "params": {
+    "subscriptionIds": {
+     "type": "string",
+     "required": true
+    },
+    "renewEncryptionCert": {
+     "type": "boolean"
+    },
+    "body/expirationDateTime": {
+     "type": "string",
+     "visibility": "important"
+    }
+   },
+   "response": null
+  },
+  "DeleteWorkflowSubscription": {
+   "summary": "Delete Workflow Subscription",
+   "method": "delete",
+   "path": "/{connectionId}/workflows/subscribe/{subscriptionIds}",
+   "visibility": "internal",
+   "params": {
+    "subscriptionIds": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "RenewWorkflowSubscription": {
+   "summary": "Renew Workflow Subscription",
+   "method": "patch",
+   "path": "/{connectionId}/workflows/subscribe/{subscriptionIds}",
+   "visibility": "internal",
+   "params": {
+    "subscriptionIds": {
+     "type": "string",
+     "required": true
+    },
+    "renewEncryptionCert": {
+     "type": "boolean"
+    },
+    "body/expirationDateTime": {
+     "type": "string",
+     "visibility": "important"
+    }
+   },
+   "response": null
+  },
+  "InvokeChannelAgent": {
+   "summary": "Invoke Channel Agent API to post prompt to Channel Agent on behalf of user",
+   "method": "post",
+   "path": "/{connectionId}/workflows/connector/actions/invokeChannelAgent",
+   "visibility": "internal",
+   "params": {
+    "input/teamId": {
+     "type": "string",
+     "required": true
+    },
+    "input/channelId": {
+     "type": "string",
+     "required": true
+    },
+    "input/agentId": {
+     "type": "string",
+     "required": true
+    },
+    "input/botId": {
+     "type": "string",
+     "required": true
+    },
+    "input/userPrompt": {
+     "type": "string",
+     "required": true
+    },
+    "input/replyToMessageId": {
+     "type": "string"
+    },
+    "input/propertyBag": {
+     "type": "object",
+     "visibility": "internal"
+    }
+   },
+   "dynamic": [
+    "input/propertyBag"
+   ],
+   "response": null
+  },
+  "GetChannelAgentOperation": {
+   "summary": "Get Channel Agent Operation",
+   "method": "get",
+   "path": "/{connectionId}/workflows/connector/actions/getChannelAgentOperation/{operationId}",
+   "visibility": "internal",
+   "params": {
+    "operationId": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "DeleteWebHookSubscription": {
+   "summary": "Delete WebHook Subscription",
+   "method": "delete",
+   "path": "/{connectionId}/beta/subscriptions/{subscriptionIds}",
+   "visibility": "internal",
+   "params": {
+    "subscriptionIds": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "RenewWebHookSubscription": {
+   "summary": "Update subscription",
+   "method": "patch",
+   "path": "/{connectionId}/beta/subscriptions/{subscriptionIds}",
+   "visibility": "internal",
+   "params": {
+    "subscriptionIds": {
+     "type": "string",
+     "required": true
+    },
+    "body/expirationDateTime": {
+     "type": "string",
+     "visibility": "important"
+    }
+   },
+   "response": null
+  },
+  "PostMessageToChannel": {
+   "summary": "Post a message",
+   "method": "post",
+   "path": "/{connectionId}/beta/groups/{groupId}/channels/{channelId}/chatThreads",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "body/rootMessage/body/content": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Message"
+    },
+    "body/rootMessage/body/contentType": {
+     "type": "integer",
+     "visibility": "internal",
+     "summary": "Type"
+    }
+   },
+   "response": null
+  },
+  "PostUserNotification": {
+   "summary": "Post a message as the Flow bot to a user",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/actions/notification/recipienttypes/user",
+   "deprecated": true,
+   "params": {
+    "PostNotificationRequest": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "PostNotificationRequest"
+   ],
+   "response": null
+  },
+  "PostChannelNotification": {
+   "summary": "Post a message as the Flow bot to a channel",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/actions/notification/recipienttypes/channel",
+   "deprecated": true,
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "PostNotificationRequest": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "PostNotificationRequest"
+   ],
+   "response": null
+  },
+  "PostUserAdaptiveCard": {
+   "summary": "Post your own adaptive card as the Flow bot to a user",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/actions/adaptivecard/recipienttypes/user",
+   "deprecated": true,
+   "params": {
+    "PostAdaptiveCardRequest": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "PostAdaptiveCardRequest"
+   ],
+   "response": [
+    "id"
+   ]
+  },
+  "PostChannelAdaptiveCard": {
+   "summary": "Post your own adaptive card as the Flow bot to a channel",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/actions/adaptivecard/recipienttypes/channel",
+   "deprecated": true,
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "PostAdaptiveCardRequest": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "PostAdaptiveCardRequest"
+   ],
+   "response": [
+    "id"
+   ]
+  },
+  "GetUnifiedActionSchema": {
+   "summary": "Get unified action input metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/{actionType}/posters/{poster}/recipienttypes/{recipientType}/schema",
+   "visibility": "internal",
+   "params": {
+    "actionType": {
+     "type": "string",
+     "required": true,
+     "summary": "Unified Action"
+    },
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Power Virtual Agents",
+      "Flow bot",
+      "User"
+     ],
+     "summary": "Post as"
+    },
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetPostToConversationResponseSchema": {
+   "summary": "Get response schema",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/{actionType}/posters/{poster}/recipienttypes/{recipientType}/response/schema",
+   "visibility": "internal",
+   "params": {
+    "actionType": {
+     "type": "string",
+     "required": true,
+     "summary": "Unified Action"
+    },
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Power Virtual Agents",
+      "Flow bot",
+      "User"
+     ],
+     "summary": "Post as"
+    },
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetAdaptiveCardInputMetadata": {
+   "summary": "Get adaptive card input metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/adaptivecard/recipienttypes/{recipientType}/$metadata.json/inputs",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    }
+   },
+   "response": [
+    "metadatatype",
+    "activitytype",
+    "schema"
+   ]
+  },
+  "GetNotificationInputMetadata": {
+   "summary": "Get notification input metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/notification/recipienttypes/{recipientType}/$metadata.json/inputs",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    }
+   },
+   "response": [
+    "metadatatype",
+    "activitytype",
+    "schema"
+   ]
+  },
+  "SubscribeUserMessageWithOptions": {
+   "summary": "Post a choice of options as the Flow bot to a user",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/actions/messagewithoptions/recipienttypes/user/$subscriptions",
+   "visibility": "important",
+   "params": {
+    "UserMessageWithOptionsSubscriptionRequest": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "UserMessageWithOptionsSubscriptionRequest"
+   ],
+   "response": null
+  },
+  "SubscribeUserFlowContinuation": {
+   "summary": "Post an Adaptive Card to a Teams user and wait for a response",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/actions/flowcontinuation/recipienttypes/user/$subscriptions",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "UserFlowContinuationSubscriptionRequest/notificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "UserFlowContinuationSubscriptionRequest/body/updateMessage": {
+     "type": "string",
+     "summary": "Update message"
+    },
+    "UserFlowContinuationSubscriptionRequest/body/shouldUpdateCard": {
+     "type": "boolean",
+     "summary": "Should update card"
+    },
+    "UserFlowContinuationSubscriptionRequest/body/recipient/to": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Recipient"
+    },
+    "UserFlowContinuationSubscriptionRequest/body/recipient/summary": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Summary"
+    },
+    "UserFlowContinuationSubscriptionRequest/body/recipient/isAlert": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "IsAlert"
+    },
+    "UserFlowContinuationSubscriptionRequest/body/messageBody": {
+     "type": "string",
+     "required": true,
+     "summary": "Message"
+    }
+   },
+   "response": null
+  },
+  "SubscribeChannelFlowContinuation": {
+   "summary": "Post an Adaptive Card to a Teams channel and wait for a response",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/actions/flowcontinuation/recipienttypes/channel/$subscriptions",
+   "deprecated": true,
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "ChannelFlowContinuationSubscriptionRequest/notificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "ChannelFlowContinuationSubscriptionRequest/body/updateMessage": {
+     "type": "string",
+     "summary": "Update message"
+    },
+    "ChannelFlowContinuationSubscriptionRequest/body/shouldUpdateCard": {
+     "type": "boolean",
+     "summary": "Should update card"
+    },
+    "ChannelFlowContinuationSubscriptionRequest/body/recipient/groupId": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "ChannelFlowContinuationSubscriptionRequest/body/recipient/channelId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Channel"
+    },
+    "ChannelFlowContinuationSubscriptionRequest/body/messageBody": {
+     "type": "string",
+     "required": true,
+     "summary": "Message"
+    }
+   },
+   "response": null
+  },
+  "UnsubscribeMessageWithOptions": {
+   "summary": "Unsubscribe from a choice of options",
+   "method": "delete",
+   "path": "/{connectionId}/flowbot/actions/messagewithoptions/recipienttypes/{recipientType}/$subscriptions/{subscriptionId}",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    },
+    "subscriptionId": {
+     "type": "string",
+     "required": true,
+     "summary": "ID of subscription to be deleted"
+    }
+   },
+   "response": null
+  },
+  "UnsubscribeFlowContinuation": {
+   "summary": "Unsubscribe from a flow continuation",
+   "method": "delete",
+   "path": "/{connectionId}/flowbot/actions/flowcontinuation/recipienttypes/{recipientType}/$subscriptions/{subscriptionId}",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    },
+    "subscriptionId": {
+     "type": "string",
+     "required": true,
+     "summary": "ID of subscription to be deleted"
+    }
+   },
+   "response": null
+  },
+  "GetMessageWithOptionsInputMetadata": {
+   "summary": "Get message with options input metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/messagewithoptions/recipienttypes/{recipientType}/$metadata.json/inputs",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    }
+   },
+   "response": [
+    "metadatatype",
+    "activitytype",
+    "schema"
+   ]
+  },
+  "GetFlowContinuationInputMetadata": {
+   "summary": "Get flow continuation input metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/flowcontinuation/recipienttypes/{recipientType}/$metadata.json/inputs",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    }
+   },
+   "response": [
+    "metadatatype",
+    "activitytype",
+    "schema"
+   ]
+  },
+  "GetMessageWithOptionsSubscriptionInputMetadata": {
+   "summary": "Get message with options subscription input metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/messagewithoptions/recipienttypes/{recipientType}/$metadata.json/subscriptioninputs",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    }
+   },
+   "response": [
+    "metadatatype",
+    "activitytype",
+    "schema"
+   ]
+  },
+  "GetFlowContinuationSubscriptionInputMetadata": {
+   "summary": "Get flow continuation subscription input metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/flowcontinuation/recipienttypes/{recipientType}/$metadata.json/subscriptioninputs",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    }
+   },
+   "response": [
+    "metadatatype",
+    "activitytype",
+    "schema"
+   ]
+  },
+  "GetMessageWithOptionsSubscriptionOutputMetadata": {
+   "summary": "Get message with options subscription output metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/actions/messagewithoptions/recipienttypes/{recipientType}/$metadata.json/subscriptionoutputs",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    }
+   },
+   "response": [
+    "metadatatype",
+    "activitytype",
+    "schema"
+   ]
+  },
+  "GetFlowContinuationSubscriptionOutputMetadata": {
+   "summary": "Get flow continuation subscription output metadata",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/actions/flowcontinuation/recipienttypes/{recipientType}/$metadata.json/subscriptionoutputs",
+   "visibility": "internal",
+   "params": {
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    },
+    "body": {
+     "type": "string",
+     "required": true,
+     "summary": "Message"
+    }
+   },
+   "response": [
+    "metadatatype",
+    "activitytype",
+    "schema"
+   ]
+  },
+  "GetFlowContinuationSubscriptionWithPosterOutputMetadata": {
+   "summary": "Get flow continuation subscription output metadata",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/actions/flowcontinuation/posters/{poster}/recipienttypes/{recipientType}/$metadata.json/subscriptionoutputs",
+   "visibility": "internal",
+   "params": {
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Power Virtual Agents",
+      "Flow bot"
+     ],
+     "summary": "Post as"
+    },
+    "recipientType": {
+     "type": "string",
+     "required": true,
+     "summary": "Type of the recipient of the action"
+    },
+    "body": {
+     "type": "string",
+     "required": true,
+     "summary": "Message"
+    }
+   },
+   "response": [
+    "metadatatype",
+    "activitytype",
+    "schema"
+   ]
+  },
+  "GetSelectedMessageTriggerOutputsMetadata": {
+   "summary": "Get selected message hybrid trigger output metadata",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/triggers/selectedmessage/$metadata.json/selectedmessageoutputs",
+   "visibility": "internal",
+   "params": {
+    "body": {
+     "type": "string",
+     "required": true,
+     "summary": "InputsAdaptiveCard"
+    }
+   },
+   "response": [
+    "TeamsFlowRunContext",
+    "CardOutputs"
+   ]
+  },
+  "GetComposeMessageTriggerOutputsMetadata": {
+   "summary": "Get compose message hybrid trigger output metadata",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/triggers/composemessage/$metadata.json/composemessageoutputs",
+   "visibility": "internal",
+   "params": {
+    "body": {
+     "type": "string",
+     "required": true,
+     "summary": "InputsAdaptiveCard"
+    }
+   },
+   "response": [
+    "TeamsFlowRunContext",
+    "CardOutputs"
+   ]
+  },
+  "GetCardResponseTriggerOutputsMetadata": {
+   "summary": "Get compose message hybrid trigger output metadata",
+   "method": "post",
+   "path": "/{connectionId}/flowbot/triggers/cardresponse/$metadata.json/cardresponseoutputs",
+   "visibility": "internal",
+   "params": {
+    "body": {
+     "type": "string",
+     "required": true,
+     "summary": "InputsAdaptiveCard"
+    }
+   },
+   "response": [
+    "TeamsFlowRunContext",
+    "CardOutputs"
+   ]
+  },
+  "GetTeam": {
+   "summary": "Get a team",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}",
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    }
+   },
+   "response": [
+    "id",
+    "displayName",
+    "description",
+    "internalId",
+    "webUrl",
+    "isArchived",
+    "memberSettings",
+    "guestSettings",
+    "messagingSettings",
+    "funSettings",
+    "discoverySettings"
+   ]
+  },
+  "AtMentionUser": {
+   "summary": "Get an @mention token for a user",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/users/{userId}",
+   "params": {
+    "userId": {
+     "type": "string",
+     "required": true,
+     "summary": "User"
+    }
+   },
+   "response": [
+    "atMention"
+   ]
+  },
+  "AtMentionBot": {
+   "summary": "Get an @mention token for a bot",
+   "method": "post",
+   "path": "/{connectionId}/custom/teams/bots",
+   "visibility": "internal",
+   "params": {
+    "botMention/botId": {
+     "type": "string",
+     "required": true,
+     "summary": "Bot ID"
+    },
+    "botMention/appId": {
+     "type": "string",
+     "required": true,
+     "summary": "App ID"
+    },
+    "botMention/name": {
+     "type": "string",
+     "required": true,
+     "summary": "Bot Name"
+    }
+   },
+   "response": [
+    "atMention"
+   ]
+  },
+  "ListTimeOffReasons": {
+   "summary": "Shifts: List all Time Off reasons",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/timeOffReasons",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "ListShifts": {
+   "summary": "Shifts: List all shifts",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/shifts",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "startTime": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "From Start Time"
+    },
+    "endTime": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "To End Time"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetShift": {
+   "summary": "Shifts: Get a shift",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/shifts/{shiftId}",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "shiftId": {
+     "type": "string",
+     "required": true,
+     "summary": "Shift ID"
+    }
+   },
+   "response": [
+    "id",
+    "createdDateTime",
+    "lastModifiedDateTime",
+    "userId",
+    "schedulingGroupId",
+    "lastModifiedBy",
+    "sharedShift",
+    "draftShift"
+   ]
+  },
+  "DeleteShift": {
+   "summary": "Shifts: Delete a shift",
+   "method": "delete",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/shifts/{shiftId}",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "shiftId": {
+     "type": "string",
+     "required": true,
+     "summary": "Shift ID"
+    }
+   },
+   "response": null
+  },
+  "ListOpenShifts": {
+   "summary": "Shifts: List all Open Shifts",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/openShifts",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "startTime": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "From Start Time"
+    },
+    "endTime": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "To End Time"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "CreateOpenShift": {
+   "summary": "Shifts: Create a new Open Shift",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/openShifts",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "request/schedulingGroupId": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Scheduling Group ID"
+    },
+    "request/sharedOpenShift/displayName": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Display Name"
+    },
+    "request/sharedOpenShift/notes": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Notes"
+    },
+    "request/sharedOpenShift/startDateTime": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "From Start Time"
+    },
+    "request/sharedOpenShift/endDateTime": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "To End Time"
+    },
+    "request/sharedOpenShift/theme": {
+     "type": "string",
+     "enum": [
+      "white",
+      "blue",
+      "green",
+      "purple",
+      "pink",
+      "yellow",
+      "gray",
+      "darkblue",
+      "darkgreen",
+      "darkpurple",
+      "darkpink",
+      "darkyellow"
+     ],
+     "visibility": "advanced",
+     "summary": "Theme"
+    },
+    "request/sharedOpenShift/openSlotCount": {
+     "type": "integer",
+     "visibility": "important",
+     "summary": "Open Slot Count"
+    },
+    "request/sharedOpenShift/activities": {
+     "type": "array",
+     "visibility": "advanced"
+    }
+   },
+   "response": [
+    "id",
+    "createdDateTime",
+    "lastModifiedDateTime",
+    "schedulingGroupId",
+    "lastModifiedBy",
+    "sharedOpenShift",
+    "draftOpenShift"
+   ]
+  },
+  "GetOpenShift": {
+   "summary": "Shifts: Get an open shift",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/openShifts/{openShiftId}",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "openShiftId": {
+     "type": "string",
+     "required": true,
+     "summary": "Open Shift ID"
+    }
+   },
+   "response": [
+    "id",
+    "createdDateTime",
+    "lastModifiedDateTime",
+    "schedulingGroupId",
+    "lastModifiedBy",
+    "sharedOpenShift",
+    "draftOpenShift"
+   ]
+  },
+  "UpdateOpenShift": {
+   "summary": "Shifts: Update an Open Shift",
+   "method": "put",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/openShifts/{openShiftId}",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "openShiftId": {
+     "type": "string",
+     "required": true,
+     "summary": "Open Shift ID"
+    },
+    "request/schedulingGroupId": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Scheduling Group ID"
+    },
+    "request/sharedOpenShift/displayName": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Display Name"
+    },
+    "request/sharedOpenShift/notes": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Notes"
+    },
+    "request/sharedOpenShift/startDateTime": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "From Start Time"
+    },
+    "request/sharedOpenShift/endDateTime": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "To End Time"
+    },
+    "request/sharedOpenShift/theme": {
+     "type": "string",
+     "enum": [
+      "white",
+      "blue",
+      "green",
+      "purple",
+      "pink",
+      "yellow",
+      "gray",
+      "darkblue",
+      "darkgreen",
+      "darkpurple",
+      "darkpink",
+      "darkyellow"
+     ],
+     "visibility": "advanced",
+     "summary": "Theme"
+    },
+    "request/sharedOpenShift/openSlotCount": {
+     "type": "integer",
+     "visibility": "important",
+     "summary": "Open Slot Count"
+    },
+    "request/sharedOpenShift/activities": {
+     "type": "array",
+     "visibility": "advanced"
+    }
+   },
+   "response": [
+    "id",
+    "createdDateTime",
+    "lastModifiedDateTime",
+    "schedulingGroupId",
+    "lastModifiedBy",
+    "sharedOpenShift",
+    "draftOpenShift"
+   ]
+  },
+  "DeleteOpenShift": {
+   "summary": "Shifts: Delete an open shift",
+   "method": "delete",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/openShifts/{openShiftId}",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "openShiftId": {
+     "type": "string",
+     "required": true,
+     "summary": "Open Shift ID"
+    }
+   },
+   "response": null
+  },
+  "ListSchedulingGroups": {
+   "summary": "Shifts: List all scheduling groups",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/schedulinggroups",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetSchedulingGroup": {
+   "summary": "Shifts: Get a scheduling group",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/schedulinggroups/{schedulingGroupId}",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "schedulingGroupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Scheduling Group ID"
+    }
+   },
+   "response": [
+    "id",
+    "displayName",
+    "isActive",
+    "userIds"
+   ]
+  },
+  "ListTimeOffRequests": {
+   "summary": "Shifts: List all Time Off requests",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/timeOffRequests",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "pending",
+      "approved",
+      "declined"
+     ],
+     "visibility": "advanced",
+     "summary": "Request State"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "TimeOffRequestApprove": {
+   "summary": "Shifts: Approve a Time Off request",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/timeOffRequests/{timeOffRequestId}/approve",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "timeOffRequestId": {
+     "type": "string",
+     "required": true,
+     "summary": "Time Off Request ID"
+    },
+    "request/message": {
+     "type": "string",
+     "summary": "Message From Manager"
+    }
+   },
+   "response": null
+  },
+  "TimeOffRequestDecline": {
+   "summary": "Shifts: Decline a Time Off request",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/timeOffRequests/{timeOffRequestId}/decline",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "timeOffRequestId": {
+     "type": "string",
+     "required": true,
+     "summary": "Time Off Request ID"
+    },
+    "request/message": {
+     "type": "string",
+     "summary": "Message From Manager"
+    }
+   },
+   "response": null
+  },
+  "ListOfferShiftRequests": {
+   "summary": "Shifts: List all Offer Shift requests",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/offerShiftRequests",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "pending",
+      "approved",
+      "declined"
+     ],
+     "visibility": "advanced",
+     "summary": "Request State"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "OfferShiftRequestApprove": {
+   "summary": "Shifts: Approve an Offer Shift request",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/offerShiftRequests/{offerShiftRequestId}/approve",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "offerShiftRequestId": {
+     "type": "string",
+     "required": true,
+     "summary": "Offer Shift Request ID"
+    },
+    "request/message": {
+     "type": "string",
+     "summary": "Message From Recipient/Manager"
+    }
+   },
+   "response": null
+  },
+  "OfferShiftRequestDecline": {
+   "summary": "Shifts: Decline an Offer Shift request",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/offerShiftRequests/{offerShiftRequestId}/decline",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "offerShiftRequestId": {
+     "type": "string",
+     "required": true,
+     "summary": "Offer Shift Request ID"
+    },
+    "request/message": {
+     "type": "string",
+     "summary": "Message From Recipient/Manager"
+    }
+   },
+   "response": null
+  },
+  "ListSwapShiftsChangeRequests": {
+   "summary": "Shifts: List all Swap Shifts requests",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/swapShiftsChangeRequests",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "pending",
+      "approved",
+      "declined"
+     ],
+     "visibility": "advanced",
+     "summary": "Request State"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "SwapShiftsChangeRequestApprove": {
+   "summary": "Shifts: Approve a Swap Shifts request",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/swapShiftsChangeRequests/{swapShiftsChangeRequestId}/approve",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "swapShiftsChangeRequestId": {
+     "type": "string",
+     "required": true,
+     "summary": "Swap Shifts Change Request ID"
+    },
+    "request/message": {
+     "type": "string",
+     "summary": "Message From Recipient/Manager"
+    }
+   },
+   "response": null
+  },
+  "SwapShiftsChangeRequestDecline": {
+   "summary": "Shifts: Decline a Swap Shifts request",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/swapShiftsChangeRequests/{swapShiftsChangeRequestId}/decline",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "swapShiftsChangeRequestId": {
+     "type": "string",
+     "required": true,
+     "summary": "Swap Shifts Change Request ID"
+    },
+    "request/message": {
+     "type": "string",
+     "summary": "Message From Recipient/Manager"
+    }
+   },
+   "response": null
+  },
+  "ListOpenShiftChangeRequests": {
+   "summary": "Shifts: List all Open Shift requests",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/openShiftChangeRequests",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$top": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Top Count"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "pending",
+      "approved",
+      "declined"
+     ],
+     "visibility": "advanced",
+     "summary": "Request State"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "OpenShiftChangeRequestApprove": {
+   "summary": "Shifts: Approve an Open Shift request",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/openShiftChangeRequests/{openShiftChangeRequestId}/approve",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "openShiftChangeRequestId": {
+     "type": "string",
+     "required": true,
+     "summary": "Open Shift Change Request ID"
+    },
+    "request/message": {
+     "type": "string",
+     "summary": "Message From Manager"
+    }
+   },
+   "response": null
+  },
+  "OpenShiftChangeRequestDecline": {
+   "summary": "Shifts: Decline an Open Shift request",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule/openShiftChangeRequests/{openShiftChangeRequestId}/decline",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "openShiftChangeRequestId": {
+     "type": "string",
+     "required": true,
+     "summary": "Open Shift Change Request ID"
+    },
+    "request/message": {
+     "type": "string",
+     "summary": "Message From Manager"
+    }
+   },
+   "response": null
+  },
+  "GetSchedule": {
+   "summary": "Shifts: Get a schedule's details",
+   "method": "get",
+   "path": "/{connectionId}/beta/teams/{teamId}/schedule",
+   "deprecated": true,
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    }
+   },
+   "response": [
+    "id",
+    "timeZone",
+    "provisionStatus",
+    "provisionStatusCode"
+   ]
+  },
+  "ForASelectedMessage": {
+   "summary": "For a selected message",
+   "method": "get",
+   "path": "/{connectionId}/hybridtriggers/onselectedmessage",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "inputsAdaptiveCard": {
+     "type": "string",
+     "summary": "Inputs Adaptive Card"
+    },
+    "taskModuleWidth": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Dialog width (px)"
+    },
+    "taskModuleHeight": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Dialog height (px)"
+    }
+   },
+   "response": null
+  },
+  "ForASelectedMessageV2": {
+   "summary": "For a selected message (V2)",
+   "method": "get",
+   "path": "/{connectionId}/hybridtriggers/onselectedmessagev2",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "inputsAdaptiveCard": {
+     "type": "string",
+     "summary": "Inputs Adaptive Card"
+    },
+    "taskModuleWidth": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Dialog width (px)"
+    },
+    "taskModuleHeight": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Dialog height (px)"
+    }
+   },
+   "response": null
+  },
+  "ComposeAMessage": {
+   "summary": "From the compose box",
+   "method": "get",
+   "path": "/{connectionId}/hybridtriggers/oncomposemessage",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "inputsAdaptiveCard": {
+     "type": "string",
+     "summary": "Inputs Adaptive Card"
+    },
+    "taskModuleWidth": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Dialog width (px)"
+    },
+    "taskModuleHeight": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Dialog height (px)"
+    }
+   },
+   "response": null
+  },
+  "ComposeAMessageV2": {
+   "summary": "From the compose box (V2)",
+   "method": "get",
+   "path": "/{connectionId}/hybridtriggers/composeamessagev2",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "inputsAdaptiveCard": {
+     "type": "string",
+     "summary": "Inputs Adaptive Card"
+    },
+    "taskModuleWidth": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Dialog width (px)"
+    },
+    "taskModuleHeight": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Dialog height (px)"
+    }
+   },
+   "response": null
+  },
+  "TeamsCardTrigger": {
+   "summary": "For adaptive card responses",
+   "method": "get",
+   "path": "/{connectionId}/hybridtriggers/teamscardtrigger",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "inputsAdaptiveCard": {
+     "type": "string",
+     "required": true,
+     "summary": "Inputs Adaptive Card"
+    },
+    "CardTypeId": {
+     "type": "string",
+     "required": true,
+     "summary": "Card Type ID"
+    }
+   },
+   "response": null
+  },
+  "OnGroupMembershipRemoval": {
+   "summary": "When a new team member is removed",
+   "method": "get",
+   "path": "/{connectionId}/trigger/v1.0/groups/removal",
+   "trigger": "batch",
+   "visibility": "advanced",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Select"
+    }
+   },
+   "response": null
+  },
+  "OnGroupMembershipAdd": {
+   "summary": "When a new team member is added",
+   "method": "get",
+   "path": "/{connectionId}/trigger/v1.0/groups/delta",
+   "trigger": "batch",
+   "visibility": "advanced",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$select": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "Select"
+    }
+   },
+   "response": null
+  },
+  "CreateChat": {
+   "summary": "Create a chat",
+   "method": "post",
+   "path": "/{connectionId}/beta/chats",
+   "visibility": "important",
+   "params": {
+    "item/topic": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Title"
+    },
+    "item/members": {
+     "type": "string",
+     "required": true,
+     "summary": "Members to add"
+    }
+   },
+   "response": [
+    "id"
+   ]
+  },
+  "GetMessagesFromChat": {
+   "summary": "Get messages in a chat",
+   "method": "get",
+   "path": "/{connectionId}/beta/chats/{chatId}/messages",
+   "visibility": "important",
+   "params": {
+    "chatId": {
+     "type": "string",
+     "required": true,
+     "summary": "Conversation ID"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Filter Query"
+    },
+    "$orderby": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Order By"
+    },
+    "$top": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Top"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "@odata.count",
+    "@odata.nextLink",
+    "value"
+   ]
+  },
+  "PostMessageToSelf": {
+   "summary": "Post a message to myself",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/chats/48:notes/messages",
+   "visibility": "important",
+   "params": {
+    "body/body/contentType": {
+     "type": "string",
+     "enum": [
+      "text",
+      "html"
+     ],
+     "summary": "Content type"
+    },
+    "body/body/content": {
+     "type": "string",
+     "required": true,
+     "summary": "Content"
+    }
+   },
+   "response": [
+    "attachments",
+    "body",
+    "createdDateTime",
+    "deleted",
+    "etag",
+    "from",
+    "id",
+    "importance",
+    "lastModifiedDateTime",
+    "locale",
+    "mentions",
+    "messageType",
+    "reactions",
+    "replyToId",
+    "subject",
+    "summary"
+   ]
+  },
+  "CreateATeam": {
+   "summary": "Create a team",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams",
+   "visibility": "important",
+   "params": {
+    "body/displayName": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Team Name"
+    },
+    "body/description": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Description"
+    },
+    "body/visibility": {
+     "type": "string",
+     "enum": [
+      "Private",
+      "Public"
+     ],
+     "visibility": "advanced",
+     "summary": "Visibility"
+    }
+   },
+   "response": [
+    "newTeamId"
+   ]
+  },
+  "GetTeamsAsyncResult": {
+   "summary": "Get Teams async result",
+   "method": "get",
+   "path": "/{connectionId}/beta/teamsasyncresult",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "newTeamId"
+   ]
+  },
+  "ListTeamMembers": {
+   "summary": "List team members",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/teams/{teamId}/members",
+   "visibility": "important",
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "$filter": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Filter Query"
+    },
+    "$top": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Top"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "AddMemberToTeam": {
+   "summary": "Add a member to a team",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/{teamId}/members",
+   "visibility": "important",
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "body/userId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "User"
+    },
+    "body/owner": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Set user as team owner"
+    }
+   },
+   "response": null
+  },
+  "AddMemberToTeamInternal": {
+   "summary": "Add a member to a team",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{teamId}/members",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "body/userId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "User"
+    },
+    "body/owner": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Set user as team owner"
+    }
+   },
+   "response": null
+  },
+  "RemoveMemberFromTeam": {
+   "summary": "Remove a member from a team",
+   "method": "delete",
+   "path": "/{connectionId}/v1.0/teams/{teamId}/members/{membershipId}",
+   "visibility": "important",
+   "params": {
+    "teamId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "membershipId": {
+     "type": "string",
+     "required": true,
+     "summary": "Membership ID"
+    }
+   },
+   "response": null
+  },
+  "AddMemberToChannel": {
+   "summary": "Add a member to a channel",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/channels/{channelId}/members",
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "body/userId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "User"
+    },
+    "body/owner": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Set user as channel owner"
+    }
+   },
+   "response": null
+  },
+  "RemoveMemberFromChannel": {
+   "summary": "Remove a direct member from a channel",
+   "method": "delete",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/channels/{channelId}/members/{membershipId}",
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "membershipId": {
+     "type": "string",
+     "required": true,
+     "summary": "Membership ID"
+    }
+   },
+   "response": null
+  },
+  "JoinMemberToChannel": {
+   "summary": "Join a member to a channel",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/{groupId}/channels/{channelId}/joinedUsers",
+   "deprecated": true,
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "channelId": {
+     "type": "string",
+     "required": true,
+     "summary": "Channel"
+    },
+    "body/userId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "User"
+    }
+   },
+   "response": null
+  },
+  "PostMessageToConversation": {
+   "summary": "Post message in a chat or channel",
+   "method": "post",
+   "path": "/{connectionId}/beta/teams/conversation/message/poster/{poster}/location/{location}",
+   "visibility": "important",
+   "params": {
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Power Virtual Agents",
+      "Flow bot",
+      "User"
+     ],
+     "summary": "Post as"
+    },
+    "location": {
+     "type": "string",
+     "required": true,
+     "summary": "Post in"
+    },
+    "customizationModifiedTime": {
+     "type": "integer",
+     "visibility": "internal"
+    },
+    "body": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body"
+   ],
+   "response": [
+    "id",
+    "messageLink",
+    "conversationId"
+   ]
+  },
+  "ReplyWithMessageToConversation": {
+   "summary": "Reply with a message in a channel",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/conversation/replyWithMessage/poster/{poster}/location/{location}",
+   "visibility": "important",
+   "params": {
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Flow bot",
+      "User"
+     ],
+     "summary": "Post as"
+    },
+    "location": {
+     "type": "string",
+     "required": true,
+     "summary": "Post in"
+    },
+    "customizationModifiedTime": {
+     "type": "integer",
+     "visibility": "internal"
+    },
+    "body": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body"
+   ],
+   "response": [
+    "id",
+    "messageLink",
+    "conversationId"
+   ]
+  },
+  "PostCardToConversation": {
+   "summary": "Post card in a chat or channel",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/conversation/adaptivecard/poster/{poster}/location/{location}",
+   "visibility": "important",
+   "params": {
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Power Apps",
+      "Power Virtual Agents",
+      "Flow bot",
+      "User"
+     ],
+     "summary": "Post as"
+    },
+    "location": {
+     "type": "string",
+     "required": true,
+     "summary": "Post in"
+    },
+    "customizationModifiedTime": {
+     "type": "integer",
+     "visibility": "internal"
+    },
+    "body": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body"
+   ],
+   "response": [
+    "id",
+    "messageLink",
+    "conversationId"
+   ]
+  },
+  "PostCardAndWaitForResponse": {
+   "summary": "Post adaptive card and wait for a response",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/conversation/gatherinput/poster/{poster}/location/{location}/$subscriptions",
+   "visibility": "important",
+   "params": {
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Power Virtual Agents",
+      "Flow bot"
+     ],
+     "summary": "Post as"
+    },
+    "location": {
+     "type": "string",
+     "required": true,
+     "summary": "Post in"
+    },
+    "customizationModifiedTime": {
+     "type": "integer",
+     "visibility": "internal"
+    },
+    "body/notificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "body/body/recipient": {
+     "type": "object",
+     "required": true
+    },
+    "body/body/messageBody": {
+     "type": "string",
+     "required": true,
+     "summary": "Message"
+    },
+    "body/body/updateMessage": {
+     "type": "string",
+     "summary": "Update message"
+    },
+    "body/body/cardFooter": {
+     "type": "string",
+     "visibility": "internal"
+    }
+   },
+   "dynamic": [
+    "body/body/recipient"
+   ],
+   "response": null
+  },
+  "ReplyWithCardToConversation": {
+   "summary": "Reply with an adaptive card in a channel",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/conversation/replyWithAdaptivecard/poster/{poster}/location/{location}",
+   "visibility": "important",
+   "params": {
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Flow bot",
+      "User"
+     ],
+     "summary": "Post as"
+    },
+    "location": {
+     "type": "string",
+     "required": true,
+     "summary": "Post in"
+    },
+    "customizationModifiedTime": {
+     "type": "integer",
+     "visibility": "internal"
+    },
+    "body": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body"
+   ],
+   "response": [
+    "id",
+    "messageLink",
+    "conversationId"
+   ]
+  },
+  "UpdateCardInConversation": {
+   "summary": "Update an adaptive card in a chat or channel",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/conversation/updateAdaptivecard/poster/{poster}/location/{location}",
+   "visibility": "important",
+   "params": {
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Flow bot",
+      "User"
+     ],
+     "summary": "Post as"
+    },
+    "location": {
+     "type": "string",
+     "required": true,
+     "summary": "Post in"
+    },
+    "customizationModifiedTime": {
+     "type": "integer",
+     "visibility": "internal"
+    },
+    "body": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "body"
+   ],
+   "response": [
+    "id",
+    "messageLink",
+    "conversationId"
+   ]
+  },
+  "GetMessageDetailsInputSchema": {
+   "summary": "Get message details response schema",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/getmessagedetailsinputschema/threadType/{threadType}",
+   "visibility": "internal",
+   "params": {
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMessageDetailsResponseSchema": {
+   "summary": "Get message details input metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/getmessagedetailsresponseschema/threadType/{threadType}",
+   "visibility": "internal",
+   "params": {
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "ListMembersInputSchema": {
+   "summary": "List members input schema",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/listmembersinputschema/threadType/{threadType}",
+   "visibility": "internal",
+   "params": {
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetWebhookTriggerRequestSchema": {
+   "summary": "Input schema for webhook trigger",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/webhookTrigger/inputSchema/threadType/{threadType}",
+   "visibility": "internal",
+   "params": {
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetWebhookTriggerResponseSchema": {
+   "summary": "Response schema for webhook trigger",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/webhookTrigger/triggerType/{triggerType}/responseSchema/threadType/{threadType}",
+   "visibility": "internal",
+   "params": {
+    "triggerType": {
+     "type": "string",
+     "required": true,
+     "summary": "Trigger type"
+    },
+    "threadType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "channel"
+     ],
+     "summary": "Message type"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetMessageLocations": {
+   "summary": "Conversation location for where to post",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/messageType/{messageType}/poster/{poster}",
+   "visibility": "internal",
+   "params": {
+    "messageType": {
+     "type": "string",
+     "required": true,
+     "summary": "Message Type"
+    },
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Power Virtual Agents",
+      "Flow bot",
+      "User"
+     ],
+     "summary": "Post as"
+    }
+   },
+   "response": [
+    "locations"
+   ]
+  },
+  "GetFeedNotificationInputSchema": {
+   "summary": "Get feed notification input metadata",
+   "method": "get",
+   "path": "/{connectionId}/flowbot/getfeednotificationinputschema/poster/{poster}/notificationType/{notificationType}",
+   "visibility": "internal",
+   "params": {
+    "poster": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Flow bot"
+     ],
+     "summary": "Post as"
+    },
+    "notificationType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "groupchat",
+      "team"
+     ],
+     "summary": "Notification type"
+    }
+   },
+   "response": [
+    "schema"
+   ]
+  },
+  "GetVirtualAgentBots": {
+   "summary": "Gets all Microsoft Copilot Studio agents",
+   "method": "get",
+   "path": "/{connectionId}/teams/proxy/pva/bots",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "HttpRequest": {
+   "summary": "Send a Microsoft Graph HTTP request",
+   "method": "post",
+   "path": "/{connectionId}/httprequest",
+   "visibility": "important",
+   "params": {
+    "Uri": {
+     "type": "string",
+     "required": true,
+     "summary": "URI"
+    },
+    "Method": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+     ],
+     "summary": "Method"
+    },
+    "Body": {
+     "type": "string"
+    },
+    "ContentType": {
+     "type": "string",
+     "summary": "Content-Type"
+    },
+    "CustomHeader1": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader1"
+    },
+    "CustomHeader2": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader2"
+    },
+    "CustomHeader3": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader3"
+    },
+    "CustomHeader4": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader4"
+    },
+    "CustomHeader5": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "CustomHeader5"
+    }
+   },
+   "response": null
+  },
+  "GetInstalledAppsForChat": {
+   "summary": "Get @mentionable bots in a chat",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/chats/{chatId}/installedApps",
+   "visibility": "internal",
+   "params": {
+    "chatId": {
+     "type": "string",
+     "required": true,
+     "summary": "Chat ID"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "AddMemberToChat": {
+   "summary": "Add a user to a chat",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/chats/{chatId}/members",
+   "visibility": "important",
+   "params": {
+    "chatId": {
+     "type": "string",
+     "required": true,
+     "summary": "Conversation ID"
+    },
+    "body/userId": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "User"
+    },
+    "body/owner": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Set user as chat owner"
+    },
+    "body/visibleHistoryStartDateTime": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Visible history start date time"
+    }
+   },
+   "response": null
+  },
+  "RemoveMemberFromChat": {
+   "summary": "Remove a member from a chat",
+   "method": "delete",
+   "path": "/{connectionId}/v1.0/chats/{chatId}/members/{membershipId}",
+   "params": {
+    "chatId": {
+     "type": "string",
+     "required": true,
+     "summary": "Conversation ID"
+    },
+    "membershipId": {
+     "type": "string",
+     "required": true,
+     "summary": "Membership ID"
+    }
+   },
+   "response": null
+  },
+  "GetOnlineMeeting": {
+   "summary": "Get an online meeting",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/onlineMeetings/lookup",
+   "visibility": "important",
+   "params": {
+    "lookupType": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "meetingId",
+      "joinWebUrl",
+      "joinMeetingId"
+     ],
+     "summary": "Lookup by"
+    },
+    "lookupValue": {
+     "type": "string",
+     "required": true,
+     "summary": "Lookup value"
+    }
+   },
+   "response": [
+    "id",
+    "subject",
+    "startDateTime",
+    "endDateTime",
+    "creationDateTime",
+    "joinWebUrl",
+    "joinMeetingIdSettings",
+    "participants",
+    "audioConferencing",
+    "isEntryExitAnnounced",
+    "allowedPresenters",
+    "lobbyBypassSettings",
+    "recordAutomatically",
+    "allowMeetingChat",
+    "meetingOptionsWebUrl"
+   ]
+  },
+  "ListMeetingTranscripts": {
+   "summary": "List meeting transcripts",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/onlineMeetings/{meetingId}/transcripts",
+   "visibility": "important",
+   "params": {
+    "meetingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Meeting ID"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetMeetingTranscript": {
+   "summary": "Get meeting transcript",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/onlineMeetings/{meetingId}/transcripts/{transcriptId}",
+   "visibility": "important",
+   "params": {
+    "meetingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Meeting ID"
+    },
+    "transcriptId": {
+     "type": "string",
+     "required": true,
+     "summary": "Transcript ID"
+    }
+   },
+   "response": [
+    "id",
+    "createdDateTime",
+    "transcriptContentUrl",
+    "meetingId",
+    "meetingOrganizerId",
+    "callId"
+   ]
+  },
+  "GetMeetingTranscriptContent": {
+   "summary": "Get meeting transcript content",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/onlineMeetings/{meetingId}/transcripts/{transcriptId}/content",
+   "visibility": "important",
+   "params": {
+    "meetingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Meeting ID"
+    },
+    "transcriptId": {
+     "type": "string",
+     "required": true,
+     "summary": "Transcript ID"
+    }
+   },
+   "response": null
+  },
+  "ListMeetingRecordings": {
+   "summary": "List meeting recordings",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/onlineMeetings/{meetingId}/recordings",
+   "visibility": "important",
+   "params": {
+    "meetingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Meeting ID"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetMeetingRecording": {
+   "summary": "Get meeting recording",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/onlineMeetings/{meetingId}/recordings/{recordingId}",
+   "visibility": "important",
+   "params": {
+    "meetingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Meeting ID"
+    },
+    "recordingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Recording ID"
+    }
+   },
+   "response": [
+    "id",
+    "createdDateTime",
+    "recordingContentUrl",
+    "meetingId",
+    "meetingOrganizerId",
+    "callId"
+   ]
+  },
+  "GetMeetingRecordingContent": {
+   "summary": "Get meeting recording content",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/onlineMeetings/{meetingId}/recordings/{recordingId}/content",
+   "visibility": "important",
+   "params": {
+    "meetingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Meeting ID"
+    },
+    "recordingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Recording ID"
+    }
+   },
+   "response": null
+  },
+  "ListSections": {
+   "summary": "List sections",
+   "method": "get",
+   "path": "/{connectionId}/beta/me/teamwork/sections",
+   "visibility": "important",
+   "params": {},
+   "response": [
+    "@odata.context",
+    "@microsoft.graph.sectionsVersion",
+    "value"
+   ]
+  },
+  "CreateSection": {
+   "summary": "Create a section",
+   "method": "post",
+   "path": "/{connectionId}/beta/me/teamwork/sections",
+   "visibility": "important",
+   "params": {
+    "If-Match": {
+     "type": "string",
+     "required": true,
+     "summary": "ETag"
+    },
+    "body/displayName": {
+     "type": "string",
+     "required": true,
+     "summary": "Display Name"
+    },
+    "body/displayIcon/iconType": {
+     "type": "string",
+     "summary": "Icon Type"
+    },
+    "body/isExpanded": {
+     "type": "boolean",
+     "summary": "Is Expanded"
+    },
+    "body/sortType": {
+     "type": "string",
+     "enum": [
+      "mostRecent",
+      "unreadThenMostRecent",
+      "nameAlphabetical",
+      "userDefinedCustomOrder"
+     ],
+     "summary": "Sort Type"
+    }
+   },
+   "response": [
+    "@odata.etag",
+    "id",
+    "displayName",
+    "displayIcon",
+    "isExpanded",
+    "sortType",
+    "sectionType",
+    "createdDateTime",
+    "lastModifiedDateTime"
+   ]
+  },
+  "GetSection": {
+   "summary": "Get a section",
+   "method": "get",
+   "path": "/{connectionId}/beta/me/teamwork/sections/{sectionId}",
+   "visibility": "important",
+   "params": {
+    "sectionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Section ID"
+    }
+   },
+   "response": [
+    "@odata.etag",
+    "id",
+    "displayName",
+    "displayIcon",
+    "isExpanded",
+    "sortType",
+    "sectionType",
+    "createdDateTime",
+    "lastModifiedDateTime"
+   ]
+  },
+  "UpdateSection": {
+   "summary": "Update a section",
+   "method": "patch",
+   "path": "/{connectionId}/beta/me/teamwork/sections/{sectionId}",
+   "visibility": "important",
+   "params": {
+    "sectionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Section ID"
+    },
+    "If-Match": {
+     "type": "string",
+     "required": true,
+     "summary": "ETag"
+    },
+    "body/displayName": {
+     "type": "string",
+     "summary": "Display Name"
+    },
+    "body/displayIcon/iconType": {
+     "type": "string",
+     "summary": "Icon Type"
+    },
+    "body/isExpanded": {
+     "type": "boolean",
+     "summary": "Is Expanded"
+    },
+    "body/sortType": {
+     "type": "string",
+     "enum": [
+      "mostRecent",
+      "unreadThenMostRecent",
+      "nameAlphabetical",
+      "userDefinedCustomOrder"
+     ],
+     "summary": "Sort Type"
+    }
+   },
+   "response": [
+    "@odata.etag",
+    "id",
+    "displayName",
+    "displayIcon",
+    "isExpanded",
+    "sortType",
+    "sectionType",
+    "createdDateTime",
+    "lastModifiedDateTime"
+   ]
+  },
+  "DeleteSection": {
+   "summary": "Delete a section",
+   "method": "delete",
+   "path": "/{connectionId}/beta/me/teamwork/sections/{sectionId}",
+   "visibility": "important",
+   "params": {
+    "sectionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Section ID"
+    },
+    "If-Match": {
+     "type": "string",
+     "required": true,
+     "summary": "ETag"
+    }
+   },
+   "response": null
+  },
+  "ListSectionItems": {
+   "summary": "List section items",
+   "method": "get",
+   "path": "/{connectionId}/beta/me/teamwork/sections/{sectionId}/items",
+   "visibility": "important",
+   "params": {
+    "sectionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Section ID"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "AddSectionItem": {
+   "summary": "Add an item to a section",
+   "method": "post",
+   "path": "/{connectionId}/beta/me/teamwork/sections/{sectionId}/items",
+   "visibility": "important",
+   "params": {
+    "sectionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Section ID"
+    },
+    "If-Match": {
+     "type": "string",
+     "required": true,
+     "summary": "ETag"
+    },
+    "body/id": {
+     "type": "string",
+     "required": true,
+     "summary": "Item ID"
+    }
+   },
+   "response": [
+    "@odata.etag",
+    "id",
+    "itemType",
+    "createdDateTime",
+    "lastModifiedDateTime"
+   ]
+  },
+  "RemoveSectionItem": {
+   "summary": "Remove an item from a section",
+   "method": "delete",
+   "path": "/{connectionId}/beta/me/teamwork/sections/{sectionId}/items/{sectionItemId}",
+   "visibility": "important",
+   "params": {
+    "sectionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Section ID"
+    },
+    "sectionItemId": {
+     "type": "string",
+     "required": true,
+     "summary": "Section Item ID"
+    },
+    "If-Match": {
+     "type": "string",
+     "required": true,
+     "summary": "ETag"
+    }
+   },
+   "response": null
+  },
+  "MoveSectionItem": {
+   "summary": "Move a section item",
+   "method": "post",
+   "path": "/{connectionId}/beta/me/teamwork/sections/{sectionId}/items/{sectionItemId}/move",
+   "visibility": "important",
+   "params": {
+    "sectionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Section ID"
+    },
+    "sectionItemId": {
+     "type": "string",
+     "required": true,
+     "summary": "Section Item ID"
+    },
+    "If-Match": {
+     "type": "string",
+     "required": true,
+     "summary": "ETag"
+    },
+    "body/targetSectionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Target Section ID"
+    }
+   },
+   "response": [
+    "@odata.etag",
+    "id",
+    "itemType",
+    "createdDateTime",
+    "lastModifiedDateTime"
+   ]
+  },
+  "GetSubscriptionScopeSchema": {
+   "summary": "Get subscription scope input schema",
+   "method": "get",
+   "path": "/{connectionId}/internalparameters/triggers/subscriptionscope/{scopeType}/schema",
+   "visibility": "internal",
+   "params": {
+    "scopeType": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": []
+  },
+  "GetTags": {
+   "summary": "List all tags for a team",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/tags",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "CreateTag": {
+   "summary": "Create a tag for a team",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/tags",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "body/displayName": {
+     "type": "string",
+     "required": true,
+     "summary": "Display Name"
+    },
+    "body/members": {
+     "type": "string",
+     "required": true,
+     "summary": "Members' IDs"
+    }
+   },
+   "response": [
+    "@odata.type",
+    "id",
+    "teamId",
+    "displayName",
+    "memberCount"
+   ]
+  },
+  "GetTag": {
+   "summary": "Get a team tag",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/tags/{tagId}",
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    }
+   },
+   "response": [
+    "@odata.type",
+    "id",
+    "teamId",
+    "displayName",
+    "memberCount"
+   ]
+  },
+  "UpdateTag": {
+   "summary": "Update a team tag",
+   "method": "patch",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/tags/{tagId}",
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    },
+    "body/displayName": {
+     "type": "string",
+     "required": true,
+     "summary": "Display Name"
+    }
+   },
+   "response": [
+    "@odata.type",
+    "id",
+    "teamId",
+    "displayName",
+    "memberCount"
+   ]
+  },
+  "DeleteTag": {
+   "summary": "Delete a team tag",
+   "method": "delete",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/tags/{tagId}",
+   "visibility": "important",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    }
+   },
+   "response": null
+  },
+  "AddMemberToTag": {
+   "summary": "Add a member to a team tag",
+   "method": "post",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/tags/{tagId}/members",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    },
+    "body/userId": {
+     "type": "string",
+     "required": true,
+     "summary": "User's ID"
+    }
+   },
+   "response": [
+    "userId"
+   ]
+  },
+  "GetTagMembers": {
+   "summary": "List the members of a team tag",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/tags/{tagId}/members",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    }
+   },
+   "response": [
+    "value"
+   ]
+  },
+  "DeleteTagMember": {
+   "summary": "Delete a member from a team tag",
+   "method": "delete",
+   "path": "/{connectionId}/v1.0/teams/{groupId}/tags/{tagId}/members/{tagMemberId}",
+   "params": {
+    "groupId": {
+     "type": "string",
+     "required": true,
+     "summary": "Team"
+    },
+    "tagId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag"
+    },
+    "tagMemberId": {
+     "type": "string",
+     "required": true,
+     "summary": "Tag Member ID"
+    }
+   },
+   "response": null
+  },
+  "ListCallRecordings": {
+   "summary": "List call recordings",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/adhocCalls/{callId}/recordings",
+   "visibility": "important",
+   "params": {
+    "callId": {
+     "type": "string",
+     "required": true,
+     "summary": "Call ID"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetCallRecording": {
+   "summary": "Get call recording",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/adhocCalls/{callId}/recordings/{recordingId}",
+   "visibility": "important",
+   "params": {
+    "callId": {
+     "type": "string",
+     "required": true,
+     "summary": "Call ID"
+    },
+    "recordingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Recording ID"
+    }
+   },
+   "response": [
+    "id",
+    "createdDateTime",
+    "recordingContentUrl",
+    "meetingId",
+    "meetingOrganizerId",
+    "callId"
+   ]
+  },
+  "GetCallRecordingContent": {
+   "summary": "Get call recording content",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/adhocCalls/{callId}/recordings/{recordingId}/content",
+   "visibility": "important",
+   "params": {
+    "callId": {
+     "type": "string",
+     "required": true,
+     "summary": "Call ID"
+    },
+    "recordingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Recording ID"
+    }
+   },
+   "response": null
+  },
+  "ListCallTranscripts": {
+   "summary": "List call transcripts",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/adhocCalls/{callId}/transcripts",
+   "visibility": "important",
+   "params": {
+    "callId": {
+     "type": "string",
+     "required": true,
+     "summary": "Call ID"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetCallTranscript": {
+   "summary": "Get call transcript",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/adhocCalls/{callId}/transcripts/{transcriptId}",
+   "visibility": "important",
+   "params": {
+    "callId": {
+     "type": "string",
+     "required": true,
+     "summary": "Call ID"
+    },
+    "transcriptId": {
+     "type": "string",
+     "required": true,
+     "summary": "Transcript ID"
+    }
+   },
+   "response": [
+    "id",
+    "createdDateTime",
+    "transcriptContentUrl",
+    "meetingId",
+    "meetingOrganizerId",
+    "callId"
+   ]
+  },
+  "GetCallTranscriptContent": {
+   "summary": "Get call transcript content",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/adhocCalls/{callId}/transcripts/{transcriptId}/content",
+   "visibility": "important",
+   "params": {
+    "callId": {
+     "type": "string",
+     "required": true,
+     "summary": "Call ID"
+    },
+    "transcriptId": {
+     "type": "string",
+     "required": true,
+     "summary": "Transcript ID"
+    }
+   },
+   "response": null
+  },
+  "GetAllAdhocCallRecordings": {
+   "summary": "Get all ad-hoc call recordings",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/adhocCalls/getAllRecordings",
+   "visibility": "important",
+   "params": {
+    "startDateTime": {
+     "type": "string",
+     "summary": "Start Date Time"
+    },
+    "endDateTime": {
+     "type": "string",
+     "summary": "End Date Time"
+    },
+    "$top": {
+     "type": "integer",
+     "summary": "Top"
+    },
+    "$skiptoken": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Skip Token"
+    },
+    "$deltatoken": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Delta Token"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetAllAdhocCallTranscripts": {
+   "summary": "Get all ad-hoc call transcripts",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/me/adhocCalls/getAllTranscripts",
+   "visibility": "important",
+   "params": {
+    "startDateTime": {
+     "type": "string",
+     "summary": "Start Date Time"
+    },
+    "endDateTime": {
+     "type": "string",
+     "summary": "End Date Time"
+    },
+    "$top": {
+     "type": "integer",
+     "summary": "Top"
+    },
+    "$skiptoken": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Skip Token"
+    },
+    "$deltatoken": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Delta Token"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "ListAiInsights": {
+   "summary": "List AI insights",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/copilot/me/onlineMeetings/{meetingId}/aiInsights",
+   "visibility": "important",
+   "params": {
+    "meetingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Meeting ID"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "value"
+   ]
+  },
+  "GetAiInsight": {
+   "summary": "Get AI insight",
+   "method": "get",
+   "path": "/{connectionId}/v1.0/copilot/me/onlineMeetings/{meetingId}/aiInsights/{aiInsightId}",
+   "visibility": "important",
+   "params": {
+    "meetingId": {
+     "type": "string",
+     "required": true,
+     "summary": "Meeting ID"
+    },
+    "aiInsightId": {
+     "type": "string",
+     "required": true,
+     "summary": "AI Insight ID"
+    }
+   },
+   "response": [
+    "@odata.context",
+    "id",
+    "callId",
+    "contentCorrelationId",
+    "createdDateTime",
+    "endDateTime",
+    "recapUrl",
+    "meetingNotes",
+    "actionItems",
+    "viewpoint"
+   ]
+  },
+  "WebhookResponse": {
+   "summary": "Proxy endpoint to validate subscriptions and forward notifications",
+   "method": "post",
+   "path": "/whr",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "WebhookLifecycleNotification": {
+   "summary": "Proxy endpoint to validate and handle lifecycle notifications",
+   "method": "post",
+   "path": "/whlifecycle",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  }
+ }
+}

@@ -26,9 +26,8 @@ for (const bad of ["@concat('a'", '@foo(', "@concat('a')?", "@{x"]) {
 }
 
 const root = join(import.meta.dirname, 'fixtures');
-// Fiches réduites aux opérations des fixtures : celles de reference/ ne sont pas versionnées
-process.env.PP_CONNECTORS_DIR = join(root, 'connectors');
-const project = { paths: { connections: join(root, 'connections.yaml') } };
+// Fiches réduites aux opérations des fixtures
+const project = { paths: { connections: join(root, 'connections.yaml'), connectors: join(root, 'connectors') } };
 const files = walk(root).filter(validator.match);
 const got = validator.run(files, { project })
   .map((d) => `${basename(d.file).replace(/-[0-9A-F-]{36}\.json$/i, '')}:${d.line}:${d.col} ${d.severity} ${d.rule} ${d.message}`)

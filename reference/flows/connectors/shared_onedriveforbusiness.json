@@ -1,0 +1,1423 @@
+{
+ "name": "shared_onedriveforbusiness",
+ "displayName": "OneDrive for Business",
+ "publisher": "Microsoft",
+ "tier": "Standard",
+ "operations": {
+  "GetDataSetsMetadata": {
+   "method": "get",
+   "path": "/{connectionId}/$metadata.json/datasets",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "tabular",
+    "blob"
+   ]
+  },
+  "GetFileMetadata": {
+   "summary": "Get file metadata",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/files/{id}",
+   "visibility": "advanced",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "UpdateFile": {
+   "summary": "Update file",
+   "method": "put",
+   "path": "/{connectionId}/datasets/default/files/{id}",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "DeleteFile": {
+   "summary": "Delete file",
+   "method": "delete",
+   "path": "/{connectionId}/datasets/default/files/{id}",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    }
+   },
+   "response": null
+  },
+  "GetFileMetadataByPath": {
+   "summary": "Get file metadata using path",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/GetFileByPath",
+   "visibility": "advanced",
+   "params": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "summary": "File Path"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "CreateShareLink": {
+   "summary": "Create share link",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/files/{id}/share",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "type": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "View",
+      "Edit",
+      "Direct"
+     ],
+     "summary": "Link type"
+    },
+    "scope": {
+     "type": "string",
+     "enum": [
+      "Anonymous",
+      "Organization"
+     ],
+     "summary": "Link scope"
+    }
+   },
+   "response": [
+    "WebUrl"
+   ]
+  },
+  "CreateShareLinkV2": {
+   "summary": "Create share link",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/files/{id}/shareV2",
+   "visibility": "advanced",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "type": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "View",
+      "Edit"
+     ],
+     "summary": "Link type"
+    },
+    "scope": {
+     "type": "string",
+     "enum": [
+      "Anonymous",
+      "Organization"
+     ],
+     "summary": "Link scope"
+    }
+   },
+   "response": [
+    "WebUrl"
+   ]
+  },
+  "CreateShareLinkByPath": {
+   "summary": "Create share link by path",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/CreateShareLinkByPath",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "summary": "File Path"
+    },
+    "type": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "View",
+      "Edit",
+      "Direct"
+     ],
+     "summary": "Link type"
+    },
+    "scope": {
+     "type": "string",
+     "enum": [
+      "Anonymous",
+      "Organization"
+     ],
+     "summary": "Link scope"
+    }
+   },
+   "response": [
+    "WebUrl"
+   ]
+  },
+  "CreateShareLinkByPathV2": {
+   "summary": "Create share link by path",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/CreateShareLinkByPathV2",
+   "visibility": "advanced",
+   "params": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "summary": "File Path"
+    },
+    "type": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "View",
+      "Edit"
+     ],
+     "summary": "Link type"
+    },
+    "scope": {
+     "type": "string",
+     "enum": [
+      "Anonymous",
+      "Organization"
+     ],
+     "summary": "Link scope"
+    }
+   },
+   "response": [
+    "WebUrl"
+   ]
+  },
+  "GetFileContentByPath": {
+   "summary": "Get file content using path",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/GetFileContentByPath",
+   "params": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "summary": "File Path"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer Content Type"
+    }
+   },
+   "response": null
+  },
+  "GetFileContent": {
+   "summary": "Get file content",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/files/{id}/content",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer Content Type"
+    }
+   },
+   "response": null
+  },
+  "CreateFile": {
+   "summary": "Create file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/files",
+   "visibility": "important",
+   "params": {
+    "folderPath": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder Path"
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "summary": "File Name"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "CreateFileUploadChunk": {
+   "method": "patch",
+   "path": "/{connectionId}/datasets/default/files/chunk",
+   "visibility": "internal",
+   "params": {
+    "folderPath": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder Path"
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "summary": "File Name"
+    },
+    "sessionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Upload session ID"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "ContinueUpload": {
+   "method": "patch",
+   "path": "/{connectionId}/datasets/default/files/{id}/continueupload",
+   "visibility": "internal",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "uploadId": {
+     "type": "string",
+     "required": true,
+     "summary": "Id of upload session from SharePoint"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "UpdateFileUploadChunk": {
+   "method": "patch",
+   "path": "/{connectionId}/datasets/default/files/{id}/chunk",
+   "visibility": "internal",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "sessionId": {
+     "type": "string",
+     "required": true,
+     "summary": "Upload session ID"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "AppendFile": {
+   "summary": "Append file",
+   "method": "patch",
+   "path": "/{connectionId}/datasets/default/files/{id}/append",
+   "visibility": "internal",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "CopyFile": {
+   "summary": "Upload file from URL",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/copyFile",
+   "visibility": "advanced",
+   "params": {
+    "source": {
+     "type": "string",
+     "required": true,
+     "summary": "Source URL"
+    },
+    "destination": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination File Path"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "summary": "Overwrite"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "CopyDriveFile": {
+   "summary": "Copy file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/files/{id}/copy",
+   "visibility": "advanced",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "destination": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination File Path"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "summary": "Overwrite"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "CopyDriveFileByPath": {
+   "summary": "Copy file using path",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/CopyFileByPath",
+   "visibility": "advanced",
+   "params": {
+    "source": {
+     "type": "string",
+     "required": true,
+     "summary": "File Path"
+    },
+    "destination": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination File Path"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "summary": "Overwrite"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "MoveFile": {
+   "summary": "Move or rename a file",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/files/{id}/move",
+   "visibility": "advanced",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "destination": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination File Path"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "summary": "Overwrite"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "MoveFileByPath": {
+   "summary": "Move or rename a file using path",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/MoveFileByPath",
+   "visibility": "advanced",
+   "params": {
+    "source": {
+     "type": "string",
+     "required": true,
+     "summary": "File Path"
+    },
+    "destination": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination File Path"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "summary": "Overwrite"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "ConvertFile": {
+   "summary": "Convert file",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/files/{id}/convert",
+   "visibility": "advanced",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "PDF",
+      "GLB",
+      "HTML",
+      "JPG"
+     ],
+     "summary": "Target type"
+    }
+   },
+   "response": null
+  },
+  "ConvertFileByPath": {
+   "summary": "Convert file using path",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/ConvertFileByPath",
+   "visibility": "advanced",
+   "params": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "summary": "File Path"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "PDF",
+      "GLB",
+      "HTML",
+      "JPG"
+     ],
+     "summary": "Target type"
+    }
+   },
+   "response": null
+  },
+  "GetFileThumbnail": {
+   "summary": "Get file thumbnail",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/files/{id}/thumbnail",
+   "visibility": "advanced",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "File"
+    },
+    "size": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "Small",
+      "Medium",
+      "Large"
+     ],
+     "summary": "Thumbnail Size"
+    }
+   },
+   "response": [
+    "Url",
+    "Width",
+    "Height"
+   ]
+  },
+  "GetFileMetadata_Old": {
+   "method": "get",
+   "path": "/{connectionId}/api/blob/files/{id}",
+   "visibility": "internal",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "UpdateFile_Old": {
+   "method": "put",
+   "path": "/{connectionId}/api/blob/files/{id}",
+   "visibility": "internal",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "DeleteFile_Old": {
+   "method": "delete",
+   "path": "/{connectionId}/api/blob/files/{id}",
+   "visibility": "internal",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "GetFileMetadataByPath_Old": {
+   "method": "get",
+   "path": "/{connectionId}/api/blob/GetFileByPath",
+   "visibility": "internal",
+   "params": {
+    "path": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "GetFileContentByPath_Old": {
+   "method": "get",
+   "path": "/{connectionId}/api/blob/GetFileContentByPath",
+   "visibility": "internal",
+   "params": {
+    "path": {
+     "type": "string",
+     "required": true
+    },
+    "inferContentType": {
+     "type": "boolean"
+    }
+   },
+   "response": null
+  },
+  "GetFileContent_Old": {
+   "method": "get",
+   "path": "/{connectionId}/api/blob/files/{id}/content",
+   "visibility": "internal",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true
+    },
+    "inferContentType": {
+     "type": "boolean"
+    }
+   },
+   "response": null
+  },
+  "CreateFile_Old": {
+   "method": "post",
+   "path": "/{connectionId}/api/blob/files",
+   "visibility": "internal",
+   "params": {
+    "folderPath": {
+     "type": "string",
+     "required": true
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "body": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "CopyFile_Old": {
+   "method": "post",
+   "path": "/{connectionId}/api/blob/copyFile",
+   "visibility": "internal",
+   "params": {
+    "source": {
+     "type": "string",
+     "required": true
+    },
+    "destination": {
+     "type": "string",
+     "required": true
+    },
+    "overwrite": {
+     "type": "boolean"
+    }
+   },
+   "response": [
+    "Id",
+    "Name",
+    "NameNoExt",
+    "DisplayName",
+    "Path",
+    "LastModified",
+    "Size",
+    "MediaType",
+    "IsFolder",
+    "ETag",
+    "FileLocator",
+    "LastModifiedBy"
+   ]
+  },
+  "OnNewFile": {
+   "summary": "When a file is created",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/triggers/onnewfile",
+   "trigger": "single",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer Content Type"
+    },
+    "x-ms-operation-context": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "x-ms-operation-context"
+    }
+   },
+   "response": null
+  },
+  "OnNewFileV2": {
+   "summary": "When a file is created",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/triggers/onnewfilev2",
+   "trigger": "single",
+   "visibility": "important",
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "includeSubfolders": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Include subfolders"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer Content Type"
+    },
+    "simulate": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Simulate"
+    },
+    "x-ms-operation-context": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "x-ms-operation-context"
+    }
+   },
+   "response": null
+  },
+  "OnUpdatedFile": {
+   "summary": "When a file is modified",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/triggers/onupdatedfile",
+   "trigger": "single",
+   "deprecated": true,
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "includeFileContent": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Include file content"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer Content Type"
+    },
+    "x-ms-operation-context": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "x-ms-operation-context"
+    }
+   },
+   "response": null
+  },
+  "OnUpdatedFileV2": {
+   "summary": "When a file is modified",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/triggers/onupdatedfilev2",
+   "trigger": "single",
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "includeSubfolders": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Include subfolders"
+    },
+    "includeFileContent": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Include file content"
+    },
+    "inferContentType": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Infer Content Type"
+    },
+    "simulate": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Simulate"
+    },
+    "x-ms-operation-context": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "x-ms-operation-context"
+    }
+   },
+   "response": null
+  },
+  "ForASelectedFile": {
+   "summary": "For a selected file",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/triggers/single/forASelectedFile",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "filePath",
+    "fileUrl"
+   ]
+  },
+  "OnNewFiles": {
+   "summary": "When a file is created (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/triggers/batch/onnewfile",
+   "trigger": "batch",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "maxFileCount": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Number of files to return"
+    },
+    "x-ms-operation-context": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "x-ms-operation-context"
+    }
+   },
+   "response": null
+  },
+  "OnNewFilesV2": {
+   "summary": "When a file is created (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/triggers/batch/onnewfilesv2",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "includeSubfolders": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Include subfolders"
+    },
+    "maxFileCount": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Number of files to return"
+    },
+    "simulate": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Simulate"
+    },
+    "x-ms-operation-context": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "x-ms-operation-context"
+    }
+   },
+   "response": null
+  },
+  "OnUpdatedFiles": {
+   "summary": "When a file is modified (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/triggers/batch/onupdatedfile",
+   "trigger": "batch",
+   "deprecated": true,
+   "visibility": "important",
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "maxFileCount": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Number of files to return"
+    },
+    "x-ms-operation-context": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "x-ms-operation-context"
+    }
+   },
+   "response": null
+  },
+  "OnUpdatedFilesV2": {
+   "summary": "When a file is modified (properties only)",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/triggers/batch/onupdatedfilesv2",
+   "trigger": "batch",
+   "visibility": "important",
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "includeSubfolders": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Include subfolders"
+    },
+    "maxFileCount": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Number of files to return"
+    },
+    "simulate": {
+     "type": "boolean",
+     "visibility": "internal",
+     "summary": "Simulate"
+    },
+    "x-ms-operation-context": {
+     "type": "string",
+     "visibility": "internal",
+     "summary": "x-ms-operation-context"
+    }
+   },
+   "response": null
+  },
+  "OnNewFile_Old": {
+   "method": "get",
+   "path": "/{connectionId}/api/trigger/onnewfile",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true
+    },
+    "inferContentType": {
+     "type": "boolean"
+    }
+   },
+   "response": null
+  },
+  "OnUpdatedFile_Old": {
+   "method": "get",
+   "path": "/{connectionId}/api/trigger/onupdatedfile",
+   "trigger": "single",
+   "visibility": "internal",
+   "params": {
+    "folderId": {
+     "type": "string",
+     "required": true
+    },
+    "includeFileContent": {
+     "type": "boolean"
+    },
+    "inferContentType": {
+     "type": "boolean"
+    }
+   },
+   "response": null
+  },
+  "ListFolder": {
+   "summary": "List files in folder",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/folders/{id}",
+   "deprecated": true,
+   "visibility": "advanced",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "includeSubfolders": {
+     "type": "boolean",
+     "summary": "Include subfolders"
+    }
+   },
+   "response": null
+  },
+  "ListFolderV2": {
+   "summary": "List files in folder",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/foldersV2/{id}",
+   "visibility": "important",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "skipToken": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "top": {
+     "type": "integer",
+     "visibility": "internal",
+     "summary": "Top"
+    }
+   },
+   "response": [
+    "value",
+    "nextLink"
+   ]
+  },
+  "ListRootFolder": {
+   "summary": "List files in root folder",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/folders",
+   "visibility": "advanced",
+   "params": {},
+   "response": null
+  },
+  "ListAllRootFolders": {
+   "summary": "Lists all the root folders",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/rootfolders",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "ExtractFolderV2": {
+   "summary": "Extract archive to folder",
+   "method": "post",
+   "path": "/{connectionId}/datasets/default/extractFolderV2",
+   "visibility": "advanced",
+   "params": {
+    "source": {
+     "type": "string",
+     "required": true,
+     "summary": "Source Archive File Path"
+    },
+    "destination": {
+     "type": "string",
+     "required": true,
+     "summary": "Destination Folder Path"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "summary": "Overwrite"
+    }
+   },
+   "response": null
+  },
+  "ExtractFolderV2_Continue": {
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/extractFolderV2",
+   "visibility": "internal",
+   "params": {
+    "source": {
+     "type": "string",
+     "required": true
+    },
+    "destination": {
+     "type": "string",
+     "required": true
+    },
+    "overwrite": {
+     "type": "boolean"
+    },
+    "skiptoken": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "FindFiles": {
+   "summary": "Find files in folder",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/folders/{id}/search",
+   "visibility": "advanced",
+   "params": {
+    "query": {
+     "type": "string",
+     "required": true,
+     "summary": "Search Query"
+    },
+    "id": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder"
+    },
+    "findMode": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "OneDriveSearch",
+      "Pattern"
+     ],
+     "summary": "File Search Mode"
+    },
+    "maxFileCount": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Number of files to return"
+    }
+   },
+   "response": null
+  },
+  "FindFilesByPath": {
+   "summary": "Find files in folder by path",
+   "method": "get",
+   "path": "/{connectionId}/datasets/default/findFile",
+   "visibility": "advanced",
+   "params": {
+    "query": {
+     "type": "string",
+     "required": true,
+     "summary": "Search Query"
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "summary": "Folder Path"
+    },
+    "findMode": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "OneDriveSearch",
+      "Pattern"
+     ],
+     "summary": "File Search Mode"
+    },
+    "maxFileCount": {
+     "type": "integer",
+     "visibility": "advanced",
+     "summary": "Number of files to return"
+    }
+   },
+   "response": null
+  },
+  "ListFolder_Old": {
+   "method": "get",
+   "path": "/{connectionId}/api/blob/folders/{id}",
+   "visibility": "internal",
+   "params": {
+    "id": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "response": null
+  },
+  "ListRootFolder_Old": {
+   "method": "get",
+   "path": "/{connectionId}/api/blob/folders",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  },
+  "ExtractFolder_Old": {
+   "method": "post",
+   "path": "/{connectionId}/api/blob/extractFolder",
+   "visibility": "internal",
+   "params": {
+    "source": {
+     "type": "string",
+     "required": true
+    },
+    "destination": {
+     "type": "string",
+     "required": true
+    },
+    "overwrite": {
+     "type": "boolean"
+    }
+   },
+   "response": null
+  },
+  "TestConnection": {
+   "method": "get",
+   "path": "/{connectionId}/testconnection",
+   "visibility": "internal",
+   "params": {},
+   "response": null
+  }
+ }
+}

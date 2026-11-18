@@ -1,0 +1,332 @@
+{
+ "name": "shared_approvals",
+ "displayName": "Standard approvals",
+ "publisher": "Microsoft",
+ "tier": "Standard",
+ "operations": {
+  "GetApprovalTypes": {
+   "method": "get",
+   "path": "/{connectionId}/types",
+   "visibility": "internal",
+   "params": {},
+   "response": [
+    "value"
+   ]
+  },
+  "GetApprovalTypeMetadataV2": {
+   "method": "get",
+   "path": "/{connectionId}/types/{approvalType}/metadata/{metadataType}",
+   "visibility": "internal",
+   "params": {
+    "approvalType": {
+     "type": "string",
+     "required": true,
+     "summary": "Approval type"
+    },
+    "metadataType": {
+     "type": "string",
+     "required": true,
+     "summary": "Metadata type"
+    }
+   },
+   "response": null
+  },
+  "GetSubscriptionMetadata": {
+   "method": "get",
+   "path": "/{connectionId}/metadata/{metadataType}",
+   "visibility": "internal",
+   "params": {
+    "metadataType": {
+     "type": "string",
+     "required": true,
+     "summary": "Metadata type"
+    }
+   },
+   "response": null
+  },
+  "StartAndWaitForAnApproval": {
+   "summary": "Start and wait for an approval",
+   "method": "post",
+   "path": "/{connectionId}/types/{approvalType}/subscriptions",
+   "params": {
+    "approvalType": {
+     "type": "string",
+     "required": true,
+     "summary": "Approval type"
+    },
+    "WebhookApprovalCreationInput": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "WebhookApprovalCreationInput"
+   ],
+   "response": null
+  },
+  "StartAndWaitForATextSuggestionApproval": {
+   "summary": "Start and wait for an approval of text",
+   "method": "post",
+   "path": "/{connectionId}/types/textSuggestion/subscriptions",
+   "params": {
+    "WebhookTextSuggestionApprovalCreationInput/NotificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/title": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Title"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/suggestedText": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Suggested text"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/details": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Details"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/itemLink": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Item Link"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/itemLinkDescription": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Item Link Description"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/assignedTo": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Assigned To"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/requestor": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Requestor"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/enableNotifications": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Enable notifications"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/enableReassignment": {
+     "type": "boolean",
+     "visibility": "advanced",
+     "summary": "Enable reassignment"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/attachments": {
+     "type": "array",
+     "visibility": "advanced",
+     "summary": "Attachments"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/partnerMetadata": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "PartnerMetadata"
+    },
+    "WebhookTextSuggestionApprovalCreationInput/partnerId": {
+     "type": "string",
+     "visibility": "advanced",
+     "summary": "Partner ID"
+    }
+   },
+   "response": null
+  },
+  "CreateAnApproval": {
+   "summary": "Create an approval",
+   "method": "post",
+   "path": "/{connectionId}/types/{approvalType}",
+   "params": {
+    "approvalType": {
+     "type": "string",
+     "required": true,
+     "summary": "Approval type"
+    },
+    "ApprovalCreationInput": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "ApprovalCreationInput"
+   ],
+   "response": null
+  },
+  "WaitForAnApproval": {
+   "summary": "Wait for an approval",
+   "method": "post",
+   "path": "/{connectionId}/approvals/{approvalName}/subscriptions",
+   "params": {
+    "approvalName": {
+     "type": "string",
+     "required": true,
+     "summary": "Approval ID"
+    },
+    "ApprovalSubscriptionInput": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "ApprovalSubscriptionInput"
+   ],
+   "response": null
+  },
+  "UnsubscribeStartAnApproval": {
+   "method": "delete",
+   "path": "/{connectionId}/types/{approvalType}/subscriptions/{subscriptionid}",
+   "visibility": "internal",
+   "params": {
+    "approvalType": {
+     "type": "string",
+     "required": true,
+     "summary": "Approval type"
+    },
+    "subscriptionid": {
+     "type": "string",
+     "required": true,
+     "summary": "Subscription Id"
+    }
+   },
+   "response": null
+  },
+  "UnsubscribeWaitForAnApproval": {
+   "method": "delete",
+   "path": "/{connectionId}/approvals/{approvalName}/subscriptions/{subscriptionid}",
+   "visibility": "internal",
+   "params": {
+    "approvalName": {
+     "type": "string",
+     "required": true,
+     "summary": "Approval ID"
+    },
+    "subscriptionid": {
+     "type": "string",
+     "required": true,
+     "summary": "Subscription Id"
+    }
+   },
+   "response": null
+  },
+  "GetApprovalTypeMetadata": {
+   "method": "get",
+   "path": "/{connectionId}/types/{approvalType}/$metadata.json/{metadataType}",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "approvalType": {
+     "type": "string",
+     "required": true,
+     "summary": "Approval type"
+    },
+    "metadataType": {
+     "type": "string",
+     "required": true,
+     "summary": "Metadata type"
+    }
+   },
+   "response": null
+  },
+  "approvalSubscribeV2": {
+   "summary": "Start and wait for an approval (Deprecated)",
+   "method": "post",
+   "path": "/{connectionId}/types/{approvalType}/$subscriptions",
+   "deprecated": true,
+   "params": {
+    "approvalType": {
+     "type": "string",
+     "required": true,
+     "summary": "Approval type"
+    },
+    "ApprovalCreationInput": {
+     "type": "object",
+     "required": true
+    }
+   },
+   "dynamic": [
+    "ApprovalCreationInput"
+   ],
+   "response": null
+  },
+  "approvalUnsubscribeV2": {
+   "method": "delete",
+   "path": "/{connectionId}/types/{approvalType}/$subscriptions/{subscriptionid}",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "approvalType": {
+     "type": "string",
+     "required": true,
+     "summary": "Approval type"
+    },
+    "subscriptionid": {
+     "type": "string",
+     "required": true,
+     "summary": "Subscription Id"
+    }
+   },
+   "response": null
+  },
+  "approvalSubscribe": {
+   "summary": "Start and wait for an Approve or Reject - First to respond approval (Deprecated)",
+   "method": "post",
+   "path": "/{connectionId}/basic/$subscriptions",
+   "deprecated": true,
+   "params": {
+    "ApprovalCreationInput/NotificationUrl": {
+     "type": "string",
+     "visibility": "internal"
+    },
+    "ApprovalCreationInput/title": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Title"
+    },
+    "ApprovalCreationInput/details": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Details"
+    },
+    "ApprovalCreationInput/itemLink": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Item Link"
+    },
+    "ApprovalCreationInput/itemLinkDescription": {
+     "type": "string",
+     "visibility": "important",
+     "summary": "Item Link Description"
+    },
+    "ApprovalCreationInput/assignedTo": {
+     "type": "string",
+     "required": true,
+     "visibility": "important",
+     "summary": "Assigned To"
+    }
+   },
+   "response": null
+  },
+  "approvalUnsubscribe": {
+   "method": "delete",
+   "path": "/{connectionId}/basic/$subscriptions/{subscriptionid}",
+   "deprecated": true,
+   "visibility": "internal",
+   "params": {
+    "subscriptionid": {
+     "type": "string",
+     "required": true,
+     "summary": "Subscription Id"
+    }
+   },
+   "response": null
+  }
+ }
+}

@@ -13,7 +13,7 @@ Audit du 15/11/2026, commit `5add560`. Tous les axes sont traités.
 5. Le moteur Power Fx est livré compilé (`engine/fx/dist/`, 2,9 Mo) : il suffit du runtime .NET 10. Paquet : 1,4 Mo compressé, 4,9 Mo décompressé.
 6. `npm publish` refuse un arbre Git sale, un lint ou un test en échec. Un workflow de CI (Linux et Windows) est écrit.
 7. Interface et doc en français et en anglais (`PP_LANG`, sinon langue du système).
-8. Reste à faire : fiches de connecteurs hors du dossier d'installation (S3), licence.
+8. Reste à faire : licence.
 9. Non vérifié : tout ce qui demande un environnement réel, les OS autres que Windows, le détail du moteur C# (survolé).
 
 ## Méthode et limites
@@ -24,17 +24,7 @@ Lecture de `cli/`, `components/`, de l'infrastructure de `core/` et des parties 
 
 ## Points reportés
 
-- **[Important] S3. Fiches de connecteurs écrites dans le dossier d'installation, partagées entre projets**
-  - Où : `core/flows-connectors.mjs:9`, `:113-125`, `:128-137` ; appelé par `cli/commands/push.mjs` et `cli/commands/flows.mjs`
-  - Problème : `ensureConnectors` et `pp flows connectors get|refresh` écrivent dans `reference/flows/` du toolkit installé, pas dans le projet. Les connecteurs custom ne sont pas exclus de `fetchConnector`.
-  - Scénario concret : `pp push` chez le client A télécharge le swagger d'un connecteur custom et le range dans l'installation globale. Chez le client B, un connecteur de même nom est validé contre la fiche de A. `npm update -g` efface tout. Sur une installation non inscriptible, l'écriture échoue. Le chemin affiché (`file.slice(project.root.length + 1)`) est faux puisque le fichier n'est pas sous le projet.
-  - Correction suggérée : cache par projet (dossier ignoré par Git) ou par utilisateur et par environnement ; `connectors.json` livré en lecture seule.
-  - Effort : M
-
-- **Licence** : champ `license` absent de `package.json`, pas de fichier `LICENSE`. Les binaires tiers redistribués dans `engine/fx/dist/` (Power Fx, YamlDotNet, Microsoft.Bcl.AsyncInterfaces, tous sous MIT) sont cités dans `THIRD-PARTY-NOTICES.md` ; à revoir si les versions NuGet du moteur changent.
-
-- **Mineurs**
-  - m16. `docs/fr/flows.md:12`, `docs/en/flows.md:12` et `cli/pp.mjs` (aide de `pp flows connectors`) donnent des chemins `reference/flows/…` sans dire qu'ils sont dans l'installation du toolkit (avec S3).
+- **Licence** : champ `license` absent de `package.json`, pas de fichier `LICENSE`. Les binaires tiers redistribués dans `engine/fx/dist/` (Power Fx, YamlDotNet, Microsoft.Bcl.AsyncInterfaces, tous sous MIT) sont cités dans `THIRD-PARTY-NOTICES.md` ; à revoir si les versions NuGet du moteur changent. Les fiches de connecteurs livrées (`reference/flows/connectors/`) sont dérivées des swaggers servis par l'API Power Apps, sans licence explicite : seule la description des opérations est gardée (noms, paramètres, champs), mais les connecteurs Microsoft ne sont pas dans le dépôt MIT `microsoft/PowerPlatformConnectors`.
 
 ---
 

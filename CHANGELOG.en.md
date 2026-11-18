@@ -15,7 +15,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 - Plan, confirmation and execution loop shared by all `plan`/`push` commands (`cli/apply.mjs`).
 - Power Fx engine shipped compiled (`engine/fx/dist/`): the .NET 10 runtime is enough, the SDK is only needed if the sources change (recompilation with a lock and a timeout).
 - `pp tables push` regenerates the tables in the apps that use them.
-- Connector sheets neither versioned nor published, fetched on demand (`connectors.json` is still shipped).
+- Sheets of common connectors shipped (Dataverse, Office 365 Outlook, Mail, SharePoint, Teams, Office 365 Users, OneDrive for Business, Approvals); the others are written to the project's `connectors/`, to be versioned, and no longer to the toolkit installation; `pp flows connectors refresh` writes the environment's list there (`_list.json`), which replaces the shipped one. Custom connectors refused.
 - Power Apps CLI (`pa`) resolved as an npm dependency.
 - Node 22.2 minimum.
 - Module documentation moved to `docs/fr/`.

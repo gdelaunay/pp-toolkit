@@ -29,7 +29,9 @@
 - **Templates de solution** : `pp init --template <nom>` démarre d'une base (table, MDA, canvas, flow).
 - **Partage** : une commande pour partager tout ce qui est partageable de la solution (canvas apps, flows, connexions…) avec un utilisateur ou un groupe.
 - **Déploiement** : lancer le pipeline Power Platform de la solution, ou au moins ouvrir sa page.
+- **`pp docs`** : accès à la doc et aux références de l'installation npm (pages des modules, schémas, `reference/`) dans la langue courante : liste avec chemins, `pp docs <sujet>`, `pp docs --path`. Les modèles et `.zed/settings.json` (chemin absolu des schémas, cassé chez un collègue ou après changement de version de Node) y renverraient.
 - **CI** : `pp validate` et `pp check` à chaque PR.
+- **Flows, connecteurs custom** : fiches des connecteurs custom (swagger propre à l'environnement, aujourd'hui refusé), pour valider leurs opérations comme les autres.
 - **Flows** : YAML d'écriture compilé vers le JSON (si le JSON s'avère pénible), `pp flows run --dry` sur des entrées fictives, complétion dans Zed.
 - **Tests sur DataWorld** : exécuter `pp apps tests run` sur un environnement DataWorld local (`http://localhost:5555`, déjà appelé par `pp data`) au lieu de `tests/data`.
 - Lointain : `pp doc` (Markdown depuis `tables/*.yaml` et les apps), composants PCF, ressources web.

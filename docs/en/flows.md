@@ -9,8 +9,8 @@ pp flows                       # state of each flow in the environment, referenc
 pp flows new <Name> [--template manual|schedule|dataverse]
 pp flows activate [Name…]      # default: all flows that are off
 pp push --activate             # imports, then turns on the flows that are off
-pp flows connectors refresh    # list of connectors → reference/flows/connectors.json
-pp flows connectors get <shared_x…>   # operations of a connector → reference/flows/connectors/<name>.json
+pp flows connectors refresh    # list of the environment's connectors → connectors/_list.json
+pp flows connectors get <shared_x…>   # operations of a connector → connectors/<name>.json
 ```
 
 `--env` picks the environment (default: dev). `pp check` also shows the state of the flows. `pp validate --file <flow>.json` (or its `.json.data.xml`) only validates this flow.
@@ -21,10 +21,10 @@ The JSON of `Workflows/` is written directly (the `.data.xml` does not change). 
 
 | Need | Where |
 |---|---|
-| Name of a connector (`shared_x`) | `reference/flows/connectors.json` |
-| Operations of a connector: `operationId`, parameters (flattened path, required, `advanced`), response fields | `reference/flows/connectors/<name>.json` (`pp flows connectors get <name>` if missing) |
-| Built-ins (`If`, `Foreach`, `Until`, `Switch`, `Scope`, variables, `Compose`, `ParseJson`, `Select`, `Http`…): inputs | `reference/flows/builtins.json` |
-| Expression functions and signatures | `reference/flows/functions.json` |
+| Name of a connector (`shared_x`) | `connectors.json` in `reference/flows/` (toolkit installation), or the project's `connectors/_list.json` |
+| Operations of a connector: `operationId`, parameters (flattened path, required, `advanced`), response fields | The project's `connectors/<name>.json`, otherwise the one in `reference/flows/` (toolkit installation) for common connectors (`pp flows connectors get <name>` if missing) |
+| Built-ins (`If`, `Foreach`, `Until`, `Switch`, `Scope`, variables, `Compose`, `ParseJson`, `Select`, `Http`…): inputs | `builtins.json` in `reference/flows/` (toolkit installation) |
+| Expression functions and signatures | `functions.json` in `reference/flows/` (toolkit installation) |
 
 Syntax:
 
@@ -75,7 +75,7 @@ An imported flow can stay off as long as its connection references are not linke
 
 To write a connector action, you need its `operationId` and its parameters. `pp flows connectors get shared_office365` fetches the connector's swagger from the environment and keeps, per operation: summary, parameters flattened as in the flow JSON (`emailMessage/To`), required ones, types, enums, visibility (`advanced`, `internal`), deprecation and response fields. Parameters defined by the environment (columns of a Dataverse table under `item/`) are listed in `dynamic`: their content is not checked.
 
-`reference/flows/connectors.json` (list of connectors: name, display name, publisher, tier) is provided and is used to choose the connector. Connector sheets are neither versioned nor published: everyone fetches them from their environment, before writing a flow that uses a new connector. They are read offline. `pp push` and `pp flows` fetch the missing sheets of the connectors used by the solution's flows by themselves; `pp validate`, offline, only adds a note. Any connector visible in the environment works, third-party ones included; custom connectors are not in `connectors.json`. For a third-party connector without an environment at hand: [microsoft/PowerPlatformConnectors](https://github.com/microsoft/PowerPlatformConnectors) (swagger of each certified connector) or the [connector reference](https://learn.microsoft.com/connectors/connector-reference/).
+The list of connectors (name, display name, publisher, tier) ships with the toolkit (`reference/flows/connectors.json` in the installation) and is used to choose the connector. `pp flows connectors refresh` writes the environment's list to the project's `connectors/_list.json`, which then replaces it. The sheets of common connectors ship too (Dataverse, Office 365 Outlook, Mail, SharePoint, Teams, Office 365 Users, OneDrive for Business, Approvals). The others are written to the project's `connectors/`, to be versioned: validation gives the same result for everyone, CI included, and a sheet only changes through a `get`. A project sheet takes precedence over the shipped one. They are read offline. `pp push` and `pp flows` fetch the missing sheets of the connectors used by the solution's flows by themselves; `pp validate`, offline, only adds a note. Any connector visible in the environment works, third-party ones included; custom connectors, whose swagger is specific to the environment, are not supported. For a third-party connector without an environment at hand: [microsoft/PowerPlatformConnectors](https://github.com/microsoft/PowerPlatformConnectors) (swagger of each certified connector) or the [connector reference](https://learn.microsoft.com/connectors/connector-reference/).
 
 API used (not publicly documented, subject to change; az token for `https://service.powerapps.com/`): `GET https://api.powerapps.com/providers/Microsoft.PowerApps/apis[/<name>]?api-version=2016-11-01&$filter=environment eq '<envId>'`, swagger in `properties.swagger`.
 
@@ -86,7 +86,7 @@ API used (not publicly documented, subject to change; az token for `https://serv
 - Expressions: syntax, known functions and arity, `body('X')`/`outputs('X')` on an action that has already run, `items()` in a `Foreach`, `variables()` initialized at root, `parameters()` declared.
 - Connections: `connectionName` declared, reference present in `connections.yaml` (compared without prefix), same connector.
 - Child flows: called flow present in the solution.
-- Connector operations (if `reference/flows/connectors/<name>.json` exists, otherwise a note gives the `get` command): known `operationId`, deprecated or internal (warning), required parameters present, no unknown parameter (with suggestion), `body('X')?['field']` present in the response (warning). Connector missing from `connectors.json` and without a sheet: warning.
+- Connector operations (if the sheet exists, shipped or in `connectors/<name>.json`, otherwise a note gives the `get` command): known `operationId`, deprecated or internal (warning), required parameters present, no unknown parameter (with suggestion), `body('X')?['field']` present in the response (warning). Connector missing from the list and without a sheet: warning.
 
 ## Scope
 

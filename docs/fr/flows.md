@@ -9,8 +9,8 @@ pp flows                       # état de chaque flow dans l'environnement, réf
 pp flows new <Nom> [--template manual|schedule|dataverse]
 pp flows activate [Nom…]       # défaut : tous les flows désactivés
 pp push --activate             # importe, puis active les flows désactivés
-pp flows connectors refresh    # liste des connecteurs → reference/flows/connectors.json
-pp flows connectors get <shared_x…>   # opérations d'un connecteur → reference/flows/connectors/<nom>.json
+pp flows connectors refresh    # liste des connecteurs de l'environnement → connectors/_list.json
+pp flows connectors get <shared_x…>   # opérations d'un connecteur → connectors/<nom>.json
 ```
 
 `--env` choisit l'environnement (défaut : dev). `pp check` affiche aussi l'état des flows. `pp validate --file <flow>.json` (ou son `.json.data.xml`) ne valide que ce flow.
@@ -21,10 +21,10 @@ Le JSON de `Workflows/` s'écrit directement (le `.data.xml` ne bouge pas). Réf
 
 | Besoin | Où |
 |---|---|
-| Nom d'un connecteur (`shared_x`) | `reference/flows/connectors.json` |
-| Opérations d'un connecteur : `operationId`, paramètres (chemin aplati, obligatoires, `advanced`), champs de la réponse | `reference/flows/connectors/<nom>.json` (`pp flows connectors get <nom>` s'il manque) |
-| Built-ins (`If`, `Foreach`, `Until`, `Switch`, `Scope`, variables, `Compose`, `ParseJson`, `Select`, `Http`…) : entrées | `reference/flows/builtins.json` |
-| Fonctions d'expression et signatures | `reference/flows/functions.json` |
+| Nom d'un connecteur (`shared_x`) | `connectors.json` de `reference/flows/` (installation du toolkit), ou `connectors/_list.json` du projet |
+| Opérations d'un connecteur : `operationId`, paramètres (chemin aplati, obligatoires, `advanced`), champs de la réponse | `connectors/<nom>.json` du projet, sinon celui de `reference/flows/` (installation du toolkit) pour les connecteurs courants (`pp flows connectors get <nom>` s'il manque) |
+| Built-ins (`If`, `Foreach`, `Until`, `Switch`, `Scope`, variables, `Compose`, `ParseJson`, `Select`, `Http`…) : entrées | `builtins.json` de `reference/flows/` (installation du toolkit) |
+| Fonctions d'expression et signatures | `functions.json` de `reference/flows/` (installation du toolkit) |
 
 Syntaxe :
 
@@ -75,7 +75,7 @@ Un flow importé peut rester désactivé tant que ses références de connexion 
 
 Pour écrire une action de connecteur, il faut son `operationId` et ses paramètres. `pp flows connectors get shared_office365` récupère le swagger du connecteur dans l'environnement et en garde, par opération : résumé, paramètres aplatis comme dans le JSON du flow (`emailMessage/To`), obligatoires, types, enums, visibilité (`advanced`, `internal`), dépréciation et champs de la réponse. Les paramètres définis par l'environnement (colonnes d'une table Dataverse sous `item/`) sont listés dans `dynamic` : leur contenu n'est pas vérifié.
 
-`reference/flows/connectors.json` (liste des connecteurs : nom, nom affiché, éditeur, niveau) est fourni et sert à choisir le connecteur. Les fiches ne sont ni versionnées ni publiées : chacun les récupère depuis son environnement, avant d'écrire un flow qui utilise un nouveau connecteur. Elles sont lues hors ligne. `pp push` et `pp flows` récupèrent d'eux-mêmes les fiches manquantes des connecteurs utilisés par les flows de la solution ; `pp validate`, hors ligne, se contente d'une note. Tout connecteur visible dans l'environnement marche, tiers compris ; les connecteurs custom ne sont pas dans `connectors.json`. Pour un connecteur tiers sans environnement sous la main : [microsoft/PowerPlatformConnectors](https://github.com/microsoft/PowerPlatformConnectors) (swagger de chaque connecteur certifié) ou la [référence des connecteurs](https://learn.microsoft.com/connectors/connector-reference/).
+La liste des connecteurs (nom, nom affiché, éditeur, niveau) est livrée avec le toolkit (`reference/flows/connectors.json` de l'installation) et sert à choisir le connecteur. `pp flows connectors refresh` écrit celle de l'environnement dans `connectors/_list.json` du projet, qui la remplace alors. Les fiches des connecteurs courants sont livrées aussi (Dataverse, Office 365 Outlook, Mail, SharePoint, Teams, Office 365 Users, OneDrive Entreprise, Approbations). Les autres sont écrites dans `connectors/` du projet, à versionner : la validation donne le même résultat pour tous, CI comprise, et une fiche ne change que par un `get`. Une fiche du projet l'emporte sur celle livrée. Elles sont lues hors ligne. `pp push` et `pp flows` récupèrent d'eux-mêmes les fiches manquantes des connecteurs utilisés par les flows de la solution ; `pp validate`, hors ligne, se contente d'une note. Tout connecteur visible dans l'environnement marche, tiers compris ; les connecteurs custom, dont le swagger est propre à l'environnement, ne sont pas pris en charge. Pour un connecteur tiers sans environnement sous la main : [microsoft/PowerPlatformConnectors](https://github.com/microsoft/PowerPlatformConnectors) (swagger de chaque connecteur certifié) ou la [référence des connecteurs](https://learn.microsoft.com/connectors/connector-reference/).
 
 API utilisée (non documentée publiquement, susceptible de changer ; jeton az pour `https://service.powerapps.com/`) : `GET https://api.powerapps.com/providers/Microsoft.PowerApps/apis[/<nom>]?api-version=2016-11-01&$filter=environment eq '<envId>'`, swagger dans `properties.swagger`.
 
@@ -86,7 +86,7 @@ API utilisée (non documentée publiquement, susceptible de changer ; jeton az p
 - Expressions : syntaxe, fonctions connues et arité, `body('X')`/`outputs('X')` sur une action qui a déjà tourné, `items()` dans un `Foreach`, `variables()` initialisées à la racine, `parameters()` déclarés.
 - Connexions : `connectionName` déclaré, référence présente dans `connections.yaml` (comparée sans préfixe), même connecteur.
 - Flows enfants : flow appelé présent dans la solution.
-- Opérations de connecteur (si `reference/flows/connectors/<nom>.json` existe, sinon une note donne la commande `get`) : `operationId` connu, dépréciée ou interne (warning), paramètres obligatoires présents, aucun paramètre inconnu (avec suggestion), `body('X')?['champ']` présent dans la réponse (warning). Connecteur absent de `connectors.json` et sans fiche : warning.
+- Opérations de connecteur (si la fiche existe, livrée ou dans `connectors/<nom>.json`, sinon une note donne la commande `get`) : `operationId` connu, dépréciée ou interne (warning), paramètres obligatoires présents, aucun paramètre inconnu (avec suggestion), `body('X')?['champ']` présent dans la réponse (warning). Connecteur absent de la liste et sans fiche : warning.
 
 ## Périmètre
 

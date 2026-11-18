@@ -40,7 +40,6 @@
     "CHANGELOG.en.md",
     "README.en.md",
     "!reference/controls/raw",
-    "!reference/flows/connectors",
     "!reference/apptests",
     "!engine/fx/bin",
     "!engine/fx/obj",
