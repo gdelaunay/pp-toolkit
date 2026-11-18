@@ -23,9 +23,6 @@ const tmp = mkdtempSync(join(tmpdir(), 'pp-zip-'));
 const file = join(tmp, 'app.msapr');
 copyFileSync(fixture, file);
 
-// Contenu d'une entrée, décompressé si besoin, pour comparer indépendamment de l'implémentation
-const original = (suffix) => readZipEntry(file, suffix);
-
 check('open + names : mêmes entrées que zipEntryNames', () => {
   deepStrictEqual(ZipArchive.open(file).names(), zipEntryNames(file));
 });

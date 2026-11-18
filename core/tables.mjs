@@ -308,7 +308,9 @@ export function attributeBody({ spec, schemaName }, ctx, optionSetId) {
       return clean({ ...type('Integer'), MinValue: spec.MinValue ?? -2147483648, MaxValue: spec.MaxValue ?? 2147483647, Format: spec.Format ?? 'None' });
     case 'Decimal':
     case 'Double':
-      return clean({ ...type(spec.AttributeType), Precision: spec.Precision ?? 2, MinValue: spec.MinValue ?? -100000000000, MaxValue: spec.MaxValue ?? 100000000000 });
+      return clean({
+        ...type(spec.AttributeType), Precision: spec.Precision ?? 2, MinValue: spec.MinValue ?? -100000000000, MaxValue: spec.MaxValue ?? 100000000000,
+      });
     case 'Money':
       return clean({
         ...type('Money'),
@@ -507,7 +509,9 @@ function updatedBody(current, changes, type) {
 const describe = (changes) => changes.map((c) => `${c.name} ${c.from} → ${c.to}`).join(', ');
 
 // Options existantes, libellés sous forme { <LCID>: texte }
-export const envOptions = (list) => list.map((o) => ({ value: o.Value, label: envLabel(o.Label), description: envLabel(o.Description), color: o.Color || undefined }));
+export const envOptions = (list) => list.map((o) => ({
+  value: o.Value, label: envLabel(o.Label), description: envLabel(o.Description), color: o.Color || undefined,
+}));
 
 // Option du YAML ↔ option existante : par Value si elle est donnée, sinon par libellé (une langue en commun suffit).
 // Renvoie pour chaque option du YAML l'option trouvée (ou undefined), et les options existantes non reconnues.

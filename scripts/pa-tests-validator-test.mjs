@@ -20,7 +20,6 @@ const files = [msapr, ...T.testFiles(dir)];
 let failures = 0;
 const check = (label, expect, fn) => {
   const d = fn();
-  const got = d.map((x) => `${x.rule}`).join(',');
   const ok = expect === '' ? d.length === 0 : expect.split(',').every((r) => d.some((x) => x.rule === r)) && (expect.split(',').length === new Set(d.map((x) => x.rule)).size);
   console.log(`${ok ? 'ok  ' : 'ECHEC'} ${label} → ${d.length ? d.map((x) => `${x.severity}/${x.rule}`).join(' | ') : 'RAS'}`);
   if (!ok) failures++;

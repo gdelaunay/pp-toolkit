@@ -61,7 +61,9 @@ function collect(map, path, ancestors, { actions, report }) {
     const actionPath = pointer(path, name);
     if (actions.has(name)) report(actionPath, 'error', 'graph', tr`action '${name}' en double (les noms sont uniques dans tout le flow)`);
     actions.set(name, { name, action, path: actionPath, siblings, ancestors });
-    for (const [rel] of containers(action)) collect(rel.reduce((o, k) => o?.[k], action), rel.reduce(pointer, actionPath), [name, ...ancestors], { actions, report });
+    for (const [rel] of containers(action)) {
+      collect(rel.reduce((o, k) => o?.[k], action), rel.reduce(pointer, actionPath), [name, ...ancestors], { actions, report });
+    }
   }
 }
 

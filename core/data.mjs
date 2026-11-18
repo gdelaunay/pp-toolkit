@@ -272,7 +272,9 @@ async function resolveFiles(files, tables, ctx, report) {
     const unit = { file: data.file, format: data.format, meta: table, key, records: [] };
 
     data.records.forEach((record, index) => {
-      const keyRaw = key.map((c) => Object.entries(record.values).find(([n]) => findColumn(table, n, ctx) === c)?.[1]).filter((v) => v !== undefined && v !== null);
+      const keyRaw = key
+        .map((c) => Object.entries(record.values).find(([n]) => findColumn(table, n, ctx) === c)?.[1])
+        .filter((v) => v !== undefined && v !== null);
       const label = record.id ?? (keyRaw.length ? keyRaw.map((v) => (typeof v === 'object' ? Object.values(v).join(' / ') : v)).join(' / ') : `#${index + 1}`);
       const where = data.format === 'csv' ? tr`ligne ${record.line}` : tr`enregistrement ${label}`;
       const fail = (message) => report.error(data.file, `${where} : ${message}`);

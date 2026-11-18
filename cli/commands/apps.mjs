@@ -127,7 +127,9 @@ function runTestsLocally(project, names) {
         steps: c.Steps.map((s) => ({ description: s.Description, formula: s.Formula })) })),
     }));
     const model = AppModel.load(dir, { runtime: true });
-    const report = runTests({ app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources), ...declaredRuntime(dir) });
+    const report = runTests({
+      app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources), ...declaredRuntime(dir),
+    });
     for (const suite of report) {
       console.log(`  ${suite.name}`);
       for (const c of suite.cases) {
@@ -232,7 +234,10 @@ export async function create(project, [displayName], { format = 'tablette', temp
   const archive = ZipArchive.open(msapr);
   const id = randomUUID();
   const properties = JSON.parse(archive.read('Properties.json'));
-  Object.assign(properties, { Name: displayName, Id: id, FileID: id, DocumentLayoutWidth: f.width, DocumentLayoutHeight: f.height, DocumentLayoutOrientation: f.orientation, DocumentAppType: f.appType });
+  Object.assign(properties, {
+    Name: displayName, Id: id, FileID: id,
+    DocumentLayoutWidth: f.width, DocumentLayoutHeight: f.height, DocumentLayoutOrientation: f.orientation, DocumentAppType: f.appType,
+  });
   if (library) Object.assign(properties, { DocumentType: 'ComponentLibrary', DocumentLayoutScaleToFit: true, DefaultConnectedDataSourceMaxGetRowsCount: 500 });
   archive.write('Properties.json', Buffer.from(JSON.stringify(properties, null, 2)));
   const publish = JSON.parse(archive.read('PublishInfo.json'));

@@ -13,7 +13,7 @@ export default [
       "max-len": ["warn", { code: 160, ignoreComments: true, ignoreStrings: true, ignoreTemplateLiterals: true, ignoreRegExpLiterals: true }],
       "no-duplicate-imports": "error",
       "no-empty": ["error", { allowEmptyCatch: false }],
-      "no-unused-vars": ["warn", { args: "none" }],
+      "no-unused-vars": ["warn", { args: "none", ignoreRestSiblings: true }],
       "no-irregular-whitespace": ["error", { skipTemplates: true }],
     },
   },

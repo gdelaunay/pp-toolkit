@@ -59,7 +59,9 @@ function desiredColumn(detail, table, ctx, n) {
     if (rel.SchemaName.toLowerCase() !== defaultRelationship(ctx.prefix, table.LogicalName, detail.LogicalName, rel.ReferencedEntity).toLowerCase()) {
       spec.RelationshipSchemaName = n.bare(rel.SchemaName);
     }
-    const cascade = Object.fromEntries(CASCADE_KEYS.filter((k) => rel.CascadeConfiguration[k] !== CASCADE_DEFAULTS[k]).map((k) => [k, rel.CascadeConfiguration[k]]));
+    const cascade = Object.fromEntries(CASCADE_KEYS
+      .filter((k) => rel.CascadeConfiguration[k] !== CASCADE_DEFAULTS[k])
+      .map((k) => [k, rel.CascadeConfiguration[k]]));
     if (Object.keys(cascade).length) spec.CascadeConfiguration = cascade;
   }
   return clean(spec);
@@ -77,7 +79,11 @@ const clean = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => 
 
 function desiredPrimary(table, ctx, n) {
   const detail = table.details.get(table.PrimaryNameAttribute);
-  const spec = { SchemaName: n.bare(detail.SchemaName), DisplayName: yamlLabel(envLabel(detail.DisplayName), ctx), Description: yamlLabel(envLabel(detail.Description), ctx) };
+  const spec = {
+    SchemaName: n.bare(detail.SchemaName),
+    DisplayName: yamlLabel(envLabel(detail.DisplayName), ctx),
+    Description: yamlLabel(envLabel(detail.Description), ctx),
+  };
   if (detail.MaxLength !== 100) spec.MaxLength = detail.MaxLength;
   if (detail.AutoNumberFormat) spec.AutoNumberFormat = detail.AutoNumberFormat;
   if (detail.RequiredLevel?.Value !== 'ApplicationRequired') spec.RequiredLevel = detail.RequiredLevel?.Value;
@@ -102,7 +108,11 @@ function desiredParts(table, ctx, n, warnings) {
     const id = k.SchemaName.toLowerCase();
     const label = yamlLabel(envLabel(k.DisplayName), ctx);
     if (!label) unlabeled.add(id);
-    return [id, { SchemaName: n.bare(k.SchemaName), DisplayName: label ?? n.bare(k.SchemaName), KeyAttributes: k.KeyAttributes.map((c) => n.bare(schemaNames.get(c) ?? c)) }];
+    return [id, {
+      SchemaName: n.bare(k.SchemaName),
+      DisplayName: label ?? n.bare(k.SchemaName),
+      KeyAttributes: k.KeyAttributes.map((c) => n.bare(schemaNames.get(c) ?? c)),
+    }];
   }));
   // Index en cours de construction (Pending, InProgress) : la clé n'est pas encore stable, le YAML n'est pas modifié
   const building = new Set(ourKeys.filter((k) => k.EntityKeyIndexStatus && !['Active', 'Failed'].includes(k.EntityKeyIndexStatus)).map((k) => k.SchemaName.toLowerCase()));

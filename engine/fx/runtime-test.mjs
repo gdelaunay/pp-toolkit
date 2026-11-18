@@ -18,7 +18,10 @@ for (const app of readdirSync(apps)) {
     cases: suite.Cases.map((c) => ({ id: c.Name, name: c.Name, steps: c.Steps.map((s) => ({ formula: s.Formula })) })),
   }));
   const model = AppModel.load(dir, { runtime: true });
-  for (const suite of runTests({ app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources), ...declaredRuntime(dir) })) {
+  const results = runTests({
+    app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources), ...declaredRuntime(dir),
+  });
+  for (const suite of results) {
     if (suite.error) { failures++; console.log(`ÉCART  ${suite.name} : ${suite.error}`); }
     for (const c of suite.cases) {
       const expected = c.name.endsWith('(échec)') ? 'failed' : 'passed';

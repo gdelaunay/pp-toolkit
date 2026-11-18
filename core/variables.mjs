@@ -53,7 +53,9 @@ export async function envVariables(dv, solution) {
   const types = { definition: await componentType(dv, 'environmentvariabledefinition'), value: await componentType(dv, 'environmentvariablevalue') };
   const members = new Set((await solutionComponents(dv, solution, [types.definition, types.value])).map((c) => c.objectid));
   const values = new Map((await dv.getAll('environmentvariablevalues?$select=environmentvariablevalueid,value,_environmentvariabledefinitionid_value'))
-    .map((v) => [v._environmentvariabledefinitionid_value, { id: v.environmentvariablevalueid, value: v.value, inSolution: members.has(v.environmentvariablevalueid) }]));
+    .map((v) => [v._environmentvariabledefinitionid_value, {
+      id: v.environmentvariablevalueid, value: v.value, inSolution: members.has(v.environmentvariablevalueid),
+    }]));
   const vars = (await dv.getAll(`environmentvariabledefinitions?$select=${SELECT}`)).map((d) => ({
     ...d,
     inSolution: members.has(d.environmentvariabledefinitionid),
@@ -154,7 +156,10 @@ export function pull(project, { vars }, { prefix }) {
   const envByName = new Map(fromEnv.map((v) => [v.schemaname.toLowerCase(), v]));
   const fieldsOf = (env) => {
     const type = typeName(env.type);
-    return { Type: type, DisplayName: env.displayname, Description: env.description ?? undefined, Default: fromText(type, env.defaultvalue), Value: fromText(type, env.current?.value) };
+    return {
+      Type: type, DisplayName: env.displayname, Description: env.description ?? undefined,
+      Default: fromText(type, env.defaultvalue), Value: fromText(type, env.current?.value),
+    };
   };
   const same = (a, b) => toText('JSON', a) === toText('JSON', b);
 

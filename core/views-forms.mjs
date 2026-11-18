@@ -226,7 +226,9 @@ function planView(table, spec, column, env, ctx, { destructive, warnings }) {
   if (changes.length) {
     steps.push({ op: changes.some((c) => c.startsWith('-')) ? '-' : '~', label: `${label} : ${changes.join(', ')}`, run: (dv) => dv.patch(`savedqueries(${existing.savedqueryid})`, fields) });
   }
-  if (!env.members.has(existing.savedqueryid) && !env.members.has(table.MetadataId)) steps.push(addToSolution(label, existing.savedqueryid, COMPONENT.view, ctx));
+  if (!env.members.has(existing.savedqueryid) && !env.members.has(table.MetadataId)) {
+    steps.push(addToSolution(label, existing.savedqueryid, COMPONENT.view, ctx));
+  }
   return steps;
 }
 

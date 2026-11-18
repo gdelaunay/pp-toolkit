@@ -357,7 +357,8 @@ function optionSetInfos(dataSources) {
   const sets = {};
   for (const s of dataSources) {
     if (s?.Type !== 'OptionSetInfo' || !s.DisplayName) continue;
-    sets[s.DisplayName] = { values: Object.values(s.OptionSetInfoNameMapping ?? {}), mapping: s.OptionSetInfoNameMapping ?? {}, boolean: !!s.OptionSetIsBooleanValued };
+    const mapping = s.OptionSetInfoNameMapping ?? {};
+    sets[s.DisplayName] = { values: Object.values(mapping), mapping, boolean: !!s.OptionSetIsBooleanValued };
     const refs = Object.values(s.OptionSetReference ?? {});
     if (!refs.length) refs.push({ OptionSetReferenceEntityName: s.RelatedEntityName, OptionSetReferenceColumnName: s.RelatedColumnInvariantName });
     for (const r of refs) byColumn.set(`${r.OptionSetReferenceEntityName}|${r.OptionSetReferenceColumnName}`, s.DisplayName);

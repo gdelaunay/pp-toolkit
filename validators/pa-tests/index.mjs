@@ -45,7 +45,7 @@ function diagnostics(dir) {
 
   // Schéma des fichiers de suite, avec diagnostics positionnés
   const suites = [];
-  for (const { file, suite } of declared) {
+  for (const { file } of declared) {
     const { diagnostics: schema, data } = checkYaml(file, schemaOf('app-tests'));
     result.push(...schema);
     if (data) suites.push({ file, suite: normalizeSuite(data) });
