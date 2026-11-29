@@ -13,6 +13,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 ### Infrastructure
 - Automated release: the `v*` tag triggers the gate (tag == version, lint, tests), `npm publish` to the Forgejo registry and the tag release with the `.tgz` attached ([release.yml](.forgejo/workflows/release.yml)).
 - Catalog guard: `scripts/catalog-sync-test.mjs` checks that `reference/controls/` remains a copy of the pinned package; `scripts/sync-catalog.mjs` recopies it. Fixtures cache written atomically (two tests started together no longer tread on each other).
+- Catalog: `Pp.Canvas` pinned at `[0.1.3]`, which ships `controls.json` as files (contentFiles copied into `engine/fx/dist/`): the `reference/controls/controls.json` copy is deleted, Node validators read the package file; `app-screen.json` remains a copy checked by the guard.
 
 ## [0.10.0] - 2026-11-18
 

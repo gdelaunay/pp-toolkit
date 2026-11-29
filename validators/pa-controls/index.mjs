@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMap, isSeq } from 'yaml';
 import { parseYaml } from '../../core/yaml-schema.mjs';
+import { catalogPath } from '../../engine/fx/index.mjs';
 import { tr } from '../../core/i18n.mjs';
 
 const dir = join(import.meta.dirname, '../../reference/controls');
@@ -14,7 +15,8 @@ const UNCHECKED = new Set(['component', 'codecomponent']);
 let catalog;
 export function loadCatalog() {
   if (catalog) return catalog;
-  const controls = JSON.parse(readFileSync(join(dir, 'controls.json'), 'utf8'));
+  // controls.json : livré en fichiers par le paquet Pp.Canvas (dist/) ; app-screen.json : embarqué, seule la copie du toolkit le lit
+  const controls = JSON.parse(readFileSync(catalogPath('controls.json'), 'utf8'));
   const { App, Screen } = JSON.parse(readFileSync(join(dir, 'app-screen.json'), 'utf8'));
   catalog = { controls: new Map(Object.values(controls).map((c) => [c.name.toLowerCase(), c])), App, Screen };
   return catalog;

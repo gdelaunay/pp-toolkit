@@ -1,21 +1,25 @@
-// Garde-fou : reference/controls/ doit rester la copie du catalogue embarqué dans le paquet Pp.Canvas épinglé
-// (la lib le produit, le toolkit le lit). Divergence : node scripts/sync-catalog.mjs.
+// Garde-fou du catalogue : app-screen.json (seule copie locale, ressource embarquée sans voie fichier) doit rester
+// conforme au paquet Pp.Canvas épinglé ; controls.json est lu depuis les contentFiles copiés dans dist/ — vérifié
+// présent et exploitable. Divergence : node scripts/sync-catalog.mjs.
 // node scripts/catalog-sync-test.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deepStrictEqual } from 'node:assert';
-import { dumpCatalog } from '../engine/fx/index.mjs';
+import { catalogPath, dumpCatalog } from '../engine/fx/index.mjs';
 
-const dir = join(import.meta.dirname, '..', 'reference', 'controls');
 const embedded = dumpCatalog();
 let failures = 0;
-for (const [name, text] of [['controls.json', embedded.controls], ['app-screen.json', embedded.appScreen]]) {
-  try {
-    deepStrictEqual(JSON.parse(readFileSync(join(dir, name), 'utf8')), JSON.parse(text));
-    console.log(`ok    ${name} conforme au paquet`);
-  } catch {
-    failures++;
-    console.log(`ÉCHEC ${name} : la copie diverge du catalogue embarqué — node scripts/sync-catalog.mjs`);
-  }
-}
+const check = (label, fn) => {
+  try { fn(); console.log(`ok    ${label}`); }
+  catch (e) { failures++; console.log(`ÉCHEC ${label} : ${e.message.split('\n')[0]}`); }
+};
+
+check('app-screen.json conforme au paquet embarqué', () =>
+  deepStrictEqual(JSON.parse(readFileSync(join(import.meta.dirname, '..', 'reference', 'controls', 'app-screen.json'), 'utf8')), JSON.parse(embedded.appScreen)));
+check('controls.json livré par le paquet (contentFiles)', () => {
+  const controls = JSON.parse(readFileSync(catalogPath('controls.json'), 'utf8'));
+  if (Object.keys(controls).length < 100) throw new Error(`catalogue suspect : ${Object.keys(controls).length} contrôles`);
+});
+
+console.log(failures ? `${failures} échec(s)` : 'OK');
 process.exitCode = failures ? 1 : 0;

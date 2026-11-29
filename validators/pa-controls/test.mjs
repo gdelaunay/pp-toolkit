@@ -1,5 +1,5 @@
 // Test hors ligne de pa-controls : une source canvas valide ne lève rien ; propriété/enfant/contrôle/variante
-// inconnus lèvent les règles attendues. Catalogue local reference/controls/, aucune connexion.
+// inconnus lèvent les règles attendues. Catalogue : contentFiles du paquet (dist/) et copie app-screen, aucune connexion réseau.
 // node validators/pa-controls/test.mjs
 import { join } from 'node:path';
 import { deepStrictEqual } from 'node:assert';

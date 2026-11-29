@@ -520,6 +520,8 @@
  "runtime .NET {0} ou plus récent introuvable (PATH, DOTNET_ROOT ou %LOCALAPPDATA%\\Microsoft\\dotnet) : installer le runtime .NET (https://dotnet.microsoft.com/download), formules non vérifiées": ".NET runtime {0} or later not found (PATH, DOTNET_ROOT or %LOCALAPPDATA%\\Microsoft\\dotnet): install the .NET runtime (https://dotnet.microsoft.com/download), formulas not checked",
  "moteur Power Fx : pas de réponse après {0} s (PP_ENGINE_TIMEOUT pour allonger)": "Power Fx engine: no response after {0} s (PP_ENGINE_TIMEOUT to extend)",
  "moteur Power Fx : {0}": "Power Fx engine: {0}",
+ "catalogue Pp.Canvas indisponible : {0}": "Pp.Canvas catalog unavailable: {0}",
+ "catalogue Pp.Canvas indisponible : dist/reference/{0} absent (paquet 0.1.3 ou plus récent requis)": "Pp.Canvas catalog unavailable: dist/reference/{0} missing (package 0.1.3 or newer required)",
  "Références de connexion : syntaxe, schéma connections.schema.yaml, noms en double": "Connection references: syntax, connections.schema.yaml schema, duplicate names",
  "référence": "reference",
  "texte attendu": "text expected",

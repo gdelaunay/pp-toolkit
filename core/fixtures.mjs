@@ -2,7 +2,7 @@
 // version que Pp.Canvas). Le paquet (un .nupkg, zip) est téléchargé du feed Forgejo puis décompressé une fois dans
 // un cache utilisateur ; les tests du toolkit lisent ce cache, aucune copie de corpus n'est versionnée ici.
 // await fixturesDir() → <cache>/fixtures (apps/, libraries/)
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ZipArchive } from './zip.mjs';
@@ -13,7 +13,7 @@ function canvasVersion() {
   const csproj = readFileSync(join(import.meta.dirname, '..', 'engine', 'fx', 'PpFx.csproj'), 'utf8');
   const m = csproj.match(/Include="Pp\.Canvas"\s+Version="([^"]+)"/);
   if (!m) throw new Error(tr`version de Pp.Canvas introuvable dans engine/fx/PpFx.csproj`);
-  return m[1];
+  return m[1].replace(/[[\]]/g, "");
 }
 
 // Répertoire des fixtures de la lib, téléchargées et décompressées à la demande (cache par version).

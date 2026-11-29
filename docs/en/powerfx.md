@@ -170,5 +170,5 @@ The toolkit references two feed packages: `Pp.Canvas` and, through it, the `Pp.P
 
 ### Notes
 
-- The control catalog is carried by the library (embedded resources); the toolkit's `reference/controls/` copy, synchronized from the library, serves the Node validators (`pa-controls`, `pa-qa`) that don't run the engine. `scripts/catalog-sync-test.mjs` (in `npm test`) checks the copy against the pinned package; after a version bump: `node scripts/sync-catalog.mjs`.
+- The control catalog is carried by the library: `controls.json` ships as package contentFiles, copied into `engine/fx/dist/` at build time — the Node validators (`pa-controls`, `pa-qa`) read it there (`catalogPath`) without touching the assembly. `app-screen.json`, embedded with no file path, remains a synchronized `reference/controls/` copy. `scripts/catalog-sync-test.mjs` (in `npm test`) checks both; after a version bump: `node scripts/sync-catalog.mjs`.
 - In pa.yaml, `: ` is forbidden in a plain scalar (`=UpdateContext({a: 1})`): use a `|-` block whose first line starts with `=`.

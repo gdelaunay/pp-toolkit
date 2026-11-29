@@ -13,6 +13,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 ### Infrastructure
 - Release automatisée : le tag `v*` déclenche le gate (étiquette == version, lint, tests), `npm publish` vers le registre Forgejo et la release du tag avec le `.tgz` ([release.yml](.forgejo/workflows/release.yml)).
 - Garde-fou du catalogue : `scripts/catalog-sync-test.mjs` vérifie que `reference/controls/` reste la copie du paquet épinglé, `scripts/sync-catalog.mjs` la recopie. Cache de fixtures écrit atomiquement (deux tests lancés ensemble ne se marchent pas dessus).
+- Catalogue : `Pp.Canvas` épinglé en `[0.1.3]`, qui livre `controls.json` en fichiers (contentFiles copiés dans `engine/fx/dist/`) : la copie `reference/controls/controls.json` est supprimée, les validateurs Node lisent le fichier du paquet ; `app-screen.json` reste une copie vérifiée par le garde-fou.
 
 ## [0.10.0] - 2026-11-18
 

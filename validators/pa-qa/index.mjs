@@ -7,10 +7,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMap, isSeq } from 'yaml';
 import { parseYaml } from '../../core/yaml-schema.mjs';
+import { catalogPath } from '../../engine/fx/index.mjs';
 import { tr } from '../../core/i18n.mjs';
 
 let catalog;
-const controlsOf = () => (catalog ??= new Map(Object.values(JSON.parse(readFileSync(join(import.meta.dirname, '../../reference/controls/controls.json'), 'utf8'))).map((c) => [c.name, c])));
+const controlsOf = () => (catalog ??= new Map(Object.values(JSON.parse(readFileSync(catalogPath('controls.json'), 'utf8'))).map((c) => [c.name, c])));
 
 // --- Arbre des contrôles d'un fichier ---
 

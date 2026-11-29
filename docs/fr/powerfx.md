@@ -170,5 +170,5 @@ Le toolkit référence deux paquets du feed Forgejo : `Pp.Canvas` et, par son in
 
 ### Notes
 
-- Le catalogue des contrôles, la lib le porte (ressources embarquées) ; la copie `reference/controls/` du toolkit, synchronisée depuis la lib, sert aux validateurs Node (`pa-controls`, `pa-qa`) qui n'exécutent pas le moteur. `scripts/catalog-sync-test.mjs` (dans `npm test`) vérifie que la copie suit le paquet épinglé ; après une montée de version : `node scripts/sync-catalog.mjs`.
+- Le catalogue des contrôles, la lib le porte : `controls.json` est livré par le paquet en contentFiles et copié dans `engine/fx/dist/` à la compilation — les validateurs Node (`pa-controls`, `pa-qa`) le lisent là (`catalogPath`), sans lire l'assembly. `app-screen.json`, embarqué sans voie fichier, reste une copie `reference/controls/` synchronisée. `scripts/catalog-sync-test.mjs` (dans `npm test`) vérifie les deux ; après une montée de version : `node scripts/sync-catalog.mjs`.
 - En pa.yaml, `: ` est interdit dans un scalaire simple (`=UpdateContext({a: 1})`) : utiliser un bloc `|-` dont la première ligne commence par `=`.
