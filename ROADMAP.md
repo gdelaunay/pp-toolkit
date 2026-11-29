@@ -38,3 +38,9 @@
 - **Relevés Studio dans la lib** : `ResettableControls` (44 contrôles), `SettableProperties` et les codes ignorés d'`AppChecker` sont des faits sur Studio et ses contrôles, relevés à l'époque du catalogue de 113. Les porter côté Pp.Canvas (avec re-relevé sur le catalogue courant, 118) supprimerait le mode de défaillance « le catalogue évolue, le relevé reste » ; en attendant, les contrôles non relevés sont traités comme hors catalogue.
 - **Protocole `{ dir, tests }`** : faire énumérer les formules du modèle par le moteur plutôt que par le scan Node (supprime les branches d'absorption). Coût réel : la lib réécrit certaines formules (`Items.SeriesN` des graphiques en projection `AddColumns`), il faut alors un mapping des offsets du texte réécrit vers le YAML, ou renoncer à la précision de position sur ces cas.
 - Lointain : `pp doc` (Markdown depuis `tables/*.yaml` et les apps), composants PCF, ressources web.
+-- **`InternalsVisibleTo` à étendre à `pp-canvas-runtime`** (`src/PpCanvas.csproj`, l. 66-74) : l'exécutable hôte de
+  pp-runtimes change de nom — il était `pp-canvas`, comme le dépôt et comme le paquet, il devient `pp-canvas-runtime`
+  (fiche `FICHE-pp-canvas-runtime.md` dans pp-runtimes). Ouvre les internes aux **deux** noms pendant un cycle,
+  commentaire à jour (il dit « l'exe pp-canvas ») ; rien d'autre ne bouge côté lib : le nom du paquet `Pp.Canvas` et le
+  namespace `PpCanvas` restent. Puis `<Version>` 0.1.4, `dotnet test`, étiquette `v0.1.4`, publication sur le feed.
+  L'ouverture `pp-canvas` se retire seulement quand pp-runtimes a basculé son `AssemblyName` et re-épinglé `[0.1.4]`.
