@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-29
+
 ### Engine
 - The toolkit's Power Fx engine is replaced by the [Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas) library: app loading (`AppLoader`), typing and binding (`AppTypes`), test execution (`TestRunner`). `engine/fx` keeps only the reporting policy (`AppChecker`, `FormulaColumnChecker`) and the JSON host (~3.2k engine lines removed).
 - Catalog and corpus: toolkit copies removed, the library produces them. `controls.json` comes from the pinned package (contentFiles copied into `engine/fx/dist/`, read by the Node validators); the fixture corpus from the `Pp.Canvas.Fixtures` content package (cache per version); `reference/controls/` only keeps `app-screen.json`, an embedded resource with no file path.
@@ -152,6 +154,7 @@ First distributed version: global npm package on the Forgejo registry.
 - `pa.yaml` validator, Zed tasks.
 
 [Unreleased]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.10.0...main
+[0.11.0]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.10.0...v0.11.0
 [0.10.0]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.9.1...v0.10.0
 [0.9.1]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.9.0...v0.9.1
 [0.9.0]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/8687610...v0.9.0
