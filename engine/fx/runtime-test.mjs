@@ -1,26 +1,16 @@
-// Test du runtime sur les apps de fixtures/apps : les cas nommés « … (échec) » doivent échouer, les autres réussir ;
-// aucune suite en erreur (OnTestSuiteComplete).
+// Test du runtime de la lib (PpCanvas.Execution) sur trois apps du corpus de Pp.Canvas : les cas nommés « … (échec) »
+// doivent échouer, les autres réussir ; aucune suite en erreur (OnTestSuiteComplete). Vérifie le trajet tests du
+// toolkit (hôte JSON + TestRunner/TestLoader de la lib, qui lit tests/, les données et les réponses simulées).
 // node engine/fx/runtime-test.mjs
-import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { testData } from '../../core/canvas-test-data.mjs';
-import { declaredAppTests, declaredRuntime, declaredTests } from '../../core/canvas-tests.mjs';
-import { AppModel } from '../../validators/pa-formulas/model.mjs';
+import { fixturesDir } from '../../core/fixtures.mjs';
 import { runTests } from './index.mjs';
 
-const apps = join(import.meta.dirname, 'fixtures', 'apps');
+const apps = join(await fixturesDir(), 'apps');
 let failures = 0;
-for (const app of readdirSync(apps)) {
-  const dir = join(apps, app);
+for (const app of ['Connecteurs', 'Donnees', 'Runtime']) {
   console.log(app);
-  const suites = declaredTests(dir).map(({ suite }) => ({
-    id: suite.Suite, name: suite.Suite,
-    cases: suite.Cases.map((c) => ({ id: c.Name, name: c.Name, steps: c.Steps.map((s) => ({ formula: s.Formula })) })),
-  }));
-  const model = AppModel.load(dir, { runtime: true });
-  const results = runTests({
-    app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources), ...declaredRuntime(dir),
-  });
+  const results = runTests({ dir: join(apps, app) });
   for (const suite of results) {
     if (suite.error) { failures++; console.log(`ÉCART  ${suite.name} : ${suite.error}`); }
     for (const c of suite.cases) {

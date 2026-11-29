@@ -1,9 +1,10 @@
-// Test hors ligne de pa-formulas sur les connecteurs, d'après la fixture engine/fx/fixtures/apps/Connecteurs (Office 365 Users) :
+// Test de pa-formulas sur les connecteurs, d'après la fixture Connecteurs du corpus de Pp.Canvas (Office 365 Users) :
 // appels typés d'après la WADL, opération non prise en charge non signalée, réponses simulées (tests/connectors) vérifiées.
 // node scripts/pa-formulas-connectors-test.mjs
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fixturesDir } from '../core/fixtures.mjs';
+import { tmpdir } from 'node:os';
 import validator from '../validators/pa-formulas/index.mjs';
 
 // fs.cpSync fait planter Node sous Windows
@@ -15,7 +16,7 @@ const copy = (from, to) => {
 
 const root = mkdtempSync(join(tmpdir(), 'pa-connectors-'));
 const dir = join(root, 'apps', 'Connecteurs');
-copy('engine/fx/fixtures/apps/Connecteurs', dir);
+copy(join(await fixturesDir(), 'apps', 'Connecteurs'), dir);
 const screen = join(dir, 'Src', 'Screen2.pa.yaml');
 const responses = join(dir, 'tests', 'connectors', 'Office365Users.yaml');
 const files = [screen, join(dir, 'tests', 'connecteurs.yaml'), responses];
