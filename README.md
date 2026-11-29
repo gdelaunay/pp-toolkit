@@ -155,7 +155,7 @@ cli/          point d'entrée et commandes
 core/         config projet, appels pac et pa, connexions, Web API Dataverse, solution, tables, vues/formulaires, apps model-driven, données, références de connexion, variables d'environnement, flows
 components/   transformations par type de composant (canvas-app, flow)
 validators/   validateurs, découverts automatiquement
-engine/fx/    moteur Power Fx (.NET) : typage des formules, exécution locale des tests ; compilé dans dist/ (npm run build:engine, automatique avant chaque pack)
+engine/fx/    hôte .NET du moteur Pp.Canvas : politique de rapport, exécution locale des tests ; compilé dans dist/ (npm run build:engine, automatique avant chaque pack ; restaure Pp.Canvas et le fork Power Fx sur le feed NuGet Forgejo)
 reference/    schémas (pa.yaml, tables, vues, formulaires, mda, données, connexions, variables, tests), catalogue des contrôles, réglages des apps, référentiel flows (connecteurs, fonctions, built-ins), doc pac et Web API
 templates/    fichiers copiés dans les projets : modèles de canvas app et de flows, exemples de specs (tables, vues, formulaires, mda, données, connexions, variables) ; variante anglaise en .en (exemple.en.yaml)
 i18n/         traduction anglaise des messages (en.json, clés : texte français du code)
@@ -169,7 +169,7 @@ sandbox/      projet de test local, non versionné : pp --root sandbox (ou pp de
 
 - **Flows** : `reference/flows/functions.json` et `builtins.json` sont générés depuis [Azure/LogicAppsUX](https://github.com/Azure/LogicAppsUX) (MIT), cloné dans `_upstream/logic-apps/` ; `core/wdl/expression.mjs` en est un portage. Commandes de clone et de régénération : [reference/flows/UPSTREAM.md](reference/flows/UPSTREAM.md).
 - **QA canvas** : les règles `QACHK-*` du validateur `pa-qa` viennent du plugin canvas-apps de [power-platform-skills](https://github.com/microsoft/power-platform-skills/tree/main/plugins/canvas-apps) (`references/QAChecks.md`), attendu dans `_upstream/canvas-apps/`.
-- **Runtime** : `_upstream/` contient aussi `pp-runtimes` (`canvas/`, `database/`), référence pour le runtime local complet (serveur, recalcul, rendu) et DataWorld.
+- **Runtime** : `_upstream/` contient aussi `pp-runtimes` (`canvas/`, `database/`), produit du runtime complet (serveur, recalcul, rendu) et DataWorld ; la sémantique canvas commune aux deux est la bibliothèque `Pp.Canvas` (NuGet Forgejo, [doc](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas/src/branch/main/docs/fr/README.md)).
 
 Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/` : c'est une copie synchronisée du catalogue de [Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas) (`reference/`, [documentation](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas/src/branch/main/docs/fr/reference.md)) : la lib le produit, le toolkit le lit.
 

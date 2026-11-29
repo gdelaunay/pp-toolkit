@@ -67,9 +67,9 @@ Rules and messages observed in Studio (Test Studio and editor).
 
 ## Local run
 
-`pp apps tests run [App…]` runs the suites locally, without publishing the app, on the open source Power Fx interpreter. How it works, supported functions and controls, limits: [powerfx.md](powerfx.md#local-run).
+`pp apps tests run [App…]` runs the suites locally, without publishing the app, on the Pp.Canvas library runtime. How it works, supported functions and controls, limits: [powerfx.md](powerfx.md#local-run).
 
-Per case: fresh app (`App.OnStart`, start screen), `OnTestCaseStart`, steps in order, `OnTestCaseComplete`; `OnTestSuiteComplete` after the last case of the suite. After each step, time moves forward to the next timer deadline ([powerfx.md](powerfx.md#supported)). A case fails at the first false `Assert` (its message) or at the first error (invalid formula, unsupported function); the following steps are not run. A case without steps is skipped. Exit code 1 if a case fails.
+Per case: fresh app (`App.OnStart`, start screen), `OnTestCaseStart`, steps in order, `OnTestCaseComplete`; `OnTestSuiteComplete` after the last case of the suite. After each step, time moves forward to the next timer deadline ([controls.md of Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas/src/branch/main/docs/en/controls.md)). A case fails at the first false `Assert` (its message) or at the first error (invalid formula, unsupported function); the following steps are not run. A case without steps is skipped. Exit code 1 if a case fails.
 
 ### Settings
 
