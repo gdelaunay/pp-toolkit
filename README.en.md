@@ -1,8 +1,22 @@
+<div align="center">
+
+<img src="assets/canvas.svg" alt="Canvas" width="72" height="72" />
+<img src="assets/dataworld.svg" alt="Dataverse" width="72" height="72" />
+<img src="assets/flow.svg" alt="Flow" width="72" height="72" />
+
 # pp-toolkit
 
-[Français](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/src/branch/main/README.md)
+**`pp` CLI to develop Power Platform solutions locally: `pac` orchestration, static validation of the sources and a technical reference (schemas, `pac` docs).**
 
-`pp` CLI to develop Power Platform solutions locally: `pac` orchestration, static validation of the sources and a technical reference (schemas, `pac` docs).
+[![CI](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/actions/workflows/ci.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/actions)
+[![npm](https://img.shields.io/badge/npm-0.10.0-cb3837)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/npm/@gdelaunay%2Fpp-toolkit)
+[![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.2-b8bb26)](https://nodejs.org)
+
+[**Français**](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/src/branch/main/README.md) · [**Getting started**](#getting-started) · [**Commands**](#commands) · [**Documentation**](#module-documentation) · [**Troubleshooting**](#troubleshooting) · [**Changelog**](CHANGELOG.en.md) · [**Download**](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/releases) · [**npm packages**](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/npm/@gdelaunay%2Fpp-toolkit)
+
+</div>
+
+---
 
 Independent project, not affiliated with or endorsed by Microsoft. The Power Apps formats and behaviors it supports were documented by observation (exported files, results in Studio), for interoperability. Microsoft, Power Platform, Power Apps, Power Automate and Dataverse are trademarks of the Microsoft group of companies.
 
