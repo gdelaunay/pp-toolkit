@@ -9,7 +9,8 @@
 **CLI `pp` pour développer des solutions Power Platform en local : orchestration de `pac`, validation statique des sources et référentiel technique (schémas, doc `pac`).**
 
 [![CI](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/actions/workflows/ci.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/actions)
-[![npm](https://img.shields.io/badge/npm-0.10.0-cb3837)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/npm/@gdelaunay%2Fpp-toolkit)
+[![Workflow de release](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/actions/workflows/release.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/releases)
+[![Paquet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnpm%26q%3Dpp-toolkit&query=%24%5B0%5D.version&label=%40gdelaunay%2Fpp-toolkit&logo=npm&color=cb3837)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/npm/@gdelaunay%2Fpp-toolkit)
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.2-b8bb26)](https://nodejs.org)
 
 [**English**](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/src/branch/main/README.en.md) · [**Démarrage**](#démarrage) · [**Commandes**](#commandes) · [**Documentation**](#documentation-des-modules) · [**Dépannage**](#dépannage) · [**Changelog**](CHANGELOG.md) · [**Télécharger**](https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/releases) · [**Packages npm**](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/npm/@gdelaunay%2Fpp-toolkit)
