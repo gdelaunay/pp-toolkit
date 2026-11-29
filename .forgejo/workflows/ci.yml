@@ -1,11 +1,14 @@
 # Lint et tests hors ligne à chaque push et pull request, sous Linux et Windows.
 # Les libellés de runs-on doivent correspondre à ceux des runners enregistrés sur l'instance Forgejo.
+# Les modifications de documentation (*.md, docs/**) ne déclenchent pas le workflow.
 name: ci
 
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**']
 
 jobs:
   test:
