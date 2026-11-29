@@ -142,8 +142,6 @@ Le comportement exécuté (saisie, listes, galeries, composants, timers, formula
 | `engine/fx/smoke-test.mjs` | Canari du moteur (app minimale posée en temporaire) |
 | `engine/fx/runtime-test.mjs` | Exécution des suites sur trois apps du corpus de la lib |
 | `core/fixtures.mjs` | Corpus `Pp.Canvas.Fixtures` : téléchargement du paquet épinglé, cache atomique (`fixturesDir`) |
-| `scripts/sync-catalog.mjs` | Recopie `app-screen.json` depuis le paquet épinglé (après un bump) |
-| `scripts/catalog-sync-test.mjs` | Garde-fou : copie `app-screen` conforme, `controls.json` présent dans dist/, 118 contrôles |
 
 ## Maintenance
 
@@ -155,7 +153,7 @@ node validators/pa-formulas/test.mjs [-v]
 
 App de test : `validators/pa-formulas/fixtures/apps/Test`. Chaque ligne marquée `attendu` (commentaire `#` en YAML, `//` en Power Fx) doit porter au moins une erreur, les autres aucune. Le `.msapr` est celui d'une app réelle avec trois tables Dataverse (`Projets pp`, `Tâches pp`, `Contacts`). Les dossiers `fixtures` sont exclus de `pp validate`.
 
-Corpus de la lib : les fixtures ne sont plus dupliquées ici — le paquet de contenu `Pp.Canvas.Fixtures` (même version que `Pp.Canvas`) est téléchargé du feed et décompressé dans un cache (`core/fixtures.mjs`, `PP_FIXTURES_CACHE`). `node engine/fx/runtime-test.mjs` joue les suites de trois apps du corpus (`Runtime`, `Donnees`, `Connecteurs`) : les cas dont le nom se termine par `(échec)` doivent échouer, les autres réussir. `node scripts/pa-formulas-connectors-test.mjs` vérifie les connecteurs d'action sur l'app `Connecteurs`. `node validators/pa-yaml-schema/test.mjs` verrouille le schéma pa.yaml sur le corpus entier (deux écarts nommés des fixtures de la lib, verrouillés). Un cas de formule découvert côté toolkit s'ajoute au corpus de la lib, pas ici.
+Corpus de la lib : les fixtures ne sont plus dupliquées ici — le paquet de contenu `Pp.Canvas.Fixtures` (même version que `Pp.Canvas`) est téléchargé du feed et décompressé dans un cache (`core/fixtures.mjs`, `PP_FIXTURES_CACHE`). `node engine/fx/runtime-test.mjs` joue les suites de trois apps du corpus (`Runtime`, `Donnees`, `Connecteurs`) : les cas dont le nom se termine par `(échec)` doivent échouer, les autres réussir. `node scripts/pa-formulas-connectors-test.mjs` vérifie les connecteurs d'action sur l'app `Connecteurs`. `node validators/pa-yaml-schema/test.mjs` verrouille le schéma pa.yaml sur le corpus entier. Un cas de formule découvert côté toolkit s'ajoute au corpus de la lib, pas ici.
 
 ### Vérification contre Studio
 
@@ -173,6 +171,6 @@ Le toolkit référence deux paquets du feed Forgejo : `Pp.Canvas` et, par son in
 
 ### Notes
 
-- Depuis la bascule, `pa-controls` et `pa-qa` lisent `engine/fx/dist/reference/controls.json` : ils dépendent du paquet (livré dans le npm ; dans un clone, de `dist/` — compilé à la demande, SDK requis, sinon erreur explicite). Ce n'est plus un fichier versionné qui tombe sous la main.
-- Le catalogue des contrôles, la lib le porte : `controls.json` est livré par le paquet en contentFiles et copié dans `engine/fx/dist/` à la compilation — les validateurs Node (`pa-controls`, `pa-qa`) le lisent là (`catalogPath`), sans lire l'assembly. `app-screen.json`, embarqué sans voie fichier, reste une copie `reference/controls/` synchronisée. `scripts/catalog-sync-test.mjs` (dans `npm test`) vérifie les deux ; après une montée de version : `node scripts/sync-catalog.mjs`.
+- Depuis la bascule, `pa-controls` et `pa-qa` lisent `engine/fx/dist/reference/controls.json` et `app-screen.json` : ils dépendent du paquet (livré dans le npm ; dans un clone, de `dist/` — compilé à la demande, SDK requis, sinon erreur explicite). Ce n'est plus un fichier versionné qui tombe sous la main.
+- Le catalogue des contrôles, la lib le porte : `controls.json` et `app-screen.json` sont livrés par le paquet en contentFiles et copiés dans `engine/fx/dist/reference/` à la compilation — les validateurs Node (`pa-controls`, `pa-qa`) les lisent là (`catalogPath`), sans lire l'assembly. Plus de copie versionnée ni de script de synchro : un bump de `Pp.Canvas` se propage par `npm run build:engine`.
 - En pa.yaml, `: ` est interdit dans un scalaire simple (`=UpdateContext({a: 1})`) : utiliser un bloc `|-` dont la première ligne commence par `=`.

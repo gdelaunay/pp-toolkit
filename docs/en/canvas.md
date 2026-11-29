@@ -37,7 +37,7 @@ apps/<App>/
 | Validator | Files | Checks |
 |---|---|---|
 | `pa-yaml-schema` | `*.pa.yaml` | YAML syntax, official pa.yaml v3.0 schema (replaces `pac canvas validate`, removed) |
-| `pa-controls` | `*.pa.yaml` | according to the Pp.Canvas package catalog (`engine/fx/dist/reference/controls.json`) and `reference/controls/app-screen.json` (App, screens): known control, `Variant` and `Layout`, unknown or read-only property, literal enum value, nesting. As warnings: property accepted by Studio but without effect (container, other variant) |
+| `pa-controls` | `*.pa.yaml` | according to the Pp.Canvas package catalog (`engine/fx/dist/reference/controls.json` and `app-screen.json`): known control, `Variant` and `Layout`, unknown or read-only property, literal enum value, nesting. As warnings: property accepted by Studio but without effect (container, other variant) |
 | `pa-qa` | `*.pa.yaml` | `QAChecks.md` warnings decidable on the YAML: layout (sizes, scrolling, FillPortions, galleries), accessibility (`AccessibleLabel`), contrast |
 | `pa-formulas` | `Src/*.pa.yaml`, `tests/*.yaml`, `tests/connectors/*.yaml` | Power Fx typing of formulas: names, columns, choices, expected types, action functions, connector operations; simulated connector responses. `engine/fx/` engine (.NET 10 runtime). Doc: [powerfx.md](powerfx.md) |
 | `pa-datasources` | `apps/<App>/*.msapr` | custom tables of the app described in `tables/*.yaml` (warning); tables of `datasources.yaml` present in the `.msapr` (error otherwise: `pp apps sync`) |

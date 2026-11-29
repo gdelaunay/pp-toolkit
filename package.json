@@ -41,7 +41,6 @@
     "CHANGELOG.md",
     "CHANGELOG.en.md",
     "README.en.md",
-    "!reference/controls/raw",
     "!reference/apptests",
     "!engine/fx/bin",
     "!engine/fx/obj",

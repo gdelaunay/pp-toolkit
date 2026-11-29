@@ -148,11 +148,8 @@ export const checkFormulaColumns = (model) => run({ formulaColumns: model });
 // Tests Test Studio exécutés sur le runtime de la lib : { dir } (la lib lit tests/, données et réponses simulées) → rapport par suite
 export const runTests = (tests) => exec({ tests }).suites;
 
-// Catalogue embarqué dans Pp.Canvas : source de la copie app-screen.json (scripts/sync-catalog.mjs)
-export const dumpCatalog = () => exec({ dumpCatalog: true });
-
-// Catalogue des contrôles livré par le paquet en contentFiles, copiés dans dist/ à la compilation :
-// voie fichier Node pour les validateurs (pa-controls, pa-qa), rien n'est lu de l'assembly.
+// Catalogue des contrôles et du squelette App/écrans, livré par le paquet en contentFiles et copié dans dist/ à la
+// compilation : voie fichier Node pour les validateurs (pa-controls, pa-qa), rien n'est lu de l'assembly.
 export function catalogPath(name) {
   const f = join(dist, 'reference', name);
   if (!existsSync(f)) {

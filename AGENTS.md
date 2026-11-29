@@ -16,5 +16,5 @@
 ## Code
 
 - `pac` vide les dossiers qu'il écrit : tout nouveau fichier posé par le toolkit dans `apps/<App>/` s'ajoute à la liste sauvegardée et remise au pull (`core/solution.mjs`, `components/canvas-app.mjs`), sinon il disparaît (`tests/` est gardé en entier).
-- Version épinglée de `Pp.Canvas` (`engine/fx/PpFx.csproj`) : un bump se propage à trois endroits — `npm run build:engine` (contentFiles du catalogue dans `engine/fx/dist/`), `node scripts/sync-catalog.mjs` (copie `app-screen.json`) et le seuil de `scripts/catalog-sync-test.mjs` ; le cache de fixtures se renouvelle seul (version dérivée du csproj).
+- Version épinglée de `Pp.Canvas` (`engine/fx/PpFx.csproj`) : un bump se propage par `npm run build:engine` (contentFiles du catalogue dans `engine/fx/dist/`, lus par les validateurs Node) ; le cache de fixtures se renouvelle seul (version dérivée du csproj).
 - `pac` et `az` sont des `.cmd` sur Windows, lancés par `cmd.exe` : tout programme lancé par le shell passe par `spawnCli` (`core/shell.mjs`), qui échappe les arguments.

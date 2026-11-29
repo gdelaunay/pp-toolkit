@@ -142,8 +142,6 @@ The executed behavior (input, lists, galleries, components, timers, forms, Datav
 | `engine/fx/smoke-test.mjs` | Engine canary (minimal app laid down in a temp folder) |
 | `engine/fx/runtime-test.mjs` | Suites run on three apps of the library corpus |
 | `core/fixtures.mjs` | `Pp.Canvas.Fixtures` corpus: pinned package download, atomic cache (`fixturesDir`) |
-| `scripts/sync-catalog.mjs` | Recopy `app-screen.json` from the pinned package (after a bump) |
-| `scripts/catalog-sync-test.mjs` | Guard: `app-screen` copy in sync, `controls.json` present in dist/, 118 controls |
 
 ## Maintenance
 
@@ -155,7 +153,7 @@ node validators/pa-formulas/test.mjs [-v]
 
 Test app: `validators/pa-formulas/fixtures/apps/Test`. Each line marked `attendu` (`#` comment in YAML, `//` in Power Fx) must carry at least one error, the others none. The `.msapr` is a real app's with three Dataverse tables (`Projets pp`, `Tâches pp`, `Contacts`). `fixtures` folders are excluded from `pp validate`.
 
-Library corpus: fixtures are no longer duplicated here — the content package `Pp.Canvas.Fixtures` (same version as `Pp.Canvas`) is downloaded from the feed and unpacked into a cache (`core/fixtures.mjs`, `PP_FIXTURES_CACHE`). `node engine/fx/runtime-test.mjs` plays the suites of three corpus apps (`Runtime`, `Donnees`, `Connecteurs`): cases whose name ends with `(échec)` must fail, the others pass. `node scripts/pa-formulas-connectors-test.mjs` checks action connectors on the `Connecteurs` app. `node validators/pa-yaml-schema/test.mjs` locks the pa.yaml schema across the whole corpus (two named fixture deviations, locked). A formula case discovered on the toolkit side is added to the library's corpus, not here.
+Library corpus: fixtures are no longer duplicated here — the content package `Pp.Canvas.Fixtures` (same version as `Pp.Canvas`) is downloaded from the feed and unpacked into a cache (`core/fixtures.mjs`, `PP_FIXTURES_CACHE`). `node engine/fx/runtime-test.mjs` plays the suites of three corpus apps (`Runtime`, `Donnees`, `Connecteurs`): cases whose name ends with `(échec)` must fail, the others pass. `node scripts/pa-formulas-connectors-test.mjs` checks action connectors on the `Connecteurs` app. `node validators/pa-yaml-schema/test.mjs` locks the pa.yaml schema across the whole corpus. A formula case discovered on the toolkit side is added to the library's corpus, not here.
 
 ### Checking against Studio
 
@@ -173,6 +171,6 @@ The toolkit references two feed packages: `Pp.Canvas` and, through it, the `Pp.P
 
 ### Notes
 
-- Since the switch, `pa-controls` and `pa-qa` read `engine/fx/dist/reference/controls.json`: they depend on the package (shipped in the npm tarball; in a clone, on `dist/` — compiled on demand, SDK required, otherwise an explicit error). It is no longer a versioned file anyone can bump by hand.
-- The control catalog is carried by the library: `controls.json` ships as package contentFiles, copied into `engine/fx/dist/` at build time — the Node validators (`pa-controls`, `pa-qa`) read it there (`catalogPath`) without touching the assembly. `app-screen.json`, embedded with no file path, remains a synchronized `reference/controls/` copy. `scripts/catalog-sync-test.mjs` (in `npm test`) checks both; after a version bump: `node scripts/sync-catalog.mjs`.
+- Since the switch, `pa-controls` and `pa-qa` read `engine/fx/dist/reference/controls.json` and `app-screen.json`: they depend on the package (shipped in the npm tarball; in a clone, on `dist/` — compiled on demand, SDK required, otherwise an explicit error). It is no longer a versioned file anyone can bump by hand.
+- The control catalog is carried by the library: `controls.json` and `app-screen.json` ship as package contentFiles, copied into `engine/fx/dist/reference/` at build time — the Node validators (`pa-controls`, `pa-qa`) read them there (`catalogPath`) without touching the assembly. No versioned copy and no sync script left: a `Pp.Canvas` bump propagates through `npm run build:engine`.
 - In pa.yaml, `: ` is forbidden in a plain scalar (`=UpdateContext({a: 1})`): use a `|-` block whose first line starts with `=`.

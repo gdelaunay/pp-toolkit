@@ -15,20 +15,10 @@ using PpFx;
 
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
-// Langue des messages de la lib : PP_LANG (transmis par engine/fx/index.mjs). Sans ça, la lib suit la culture
-// du système — anglais sur un runner Linux, français sur un runner Windows : mêmes apps, messages différents.
-PpCanvas.I18n.UseTerminalLanguage();
 
 try
 {
     using var input = JsonDocument.Parse(Console.In.ReadToEnd());
-    if (input.RootElement.TryGetProperty("dumpCatalog", out _))
-    {
-        // Copie toolkit à garder synchronisée : app-screen.json, embarqué sans voie fichier (controls.json est livré en contentFiles)
-        var asm = typeof(PpCanvas.Loading.Catalog).Assembly;
-        Console.Out.Write(JsonSerializer.Serialize(new { appScreen = CatalogResource(asm, "app-screen.json") }, Json.Options));
-        return 0;
-    }
     if (input.RootElement.TryGetProperty("tests", out var tests))
     {
         var run = tests.Deserialize<TestInput>(Json.Options) ?? throw new InvalidOperationException(T($"entrée vide"));
@@ -65,7 +55,7 @@ try
 }
 catch (InvalidDataException e)
 {
-    // Données de test invalides : message complet, sans pile
+    // Données de test invalides (y compris réponses simulées, une entrée par ligne) : message complet, sans pile
     Console.Error.Write(e.Message);
     return 2;
 }
@@ -74,12 +64,6 @@ catch (Exception e)
     Console.Error.WriteLine(e);
     return 1;
 }
-
-// Catalogue embarqué : reference/<fichier>, lu dans l'assembly de la lib (mêmes ressources que Catalog)
-static string CatalogResource(System.Reflection.Assembly asm, string file) =>
-    asm.GetManifestResourceStream($"reference/{file}") is not { } stream
-        ? throw new InvalidOperationException(T($"reference/{file} absent de l'assembly"))
-        : new StreamReader(stream).ReadToEnd();
 
 // Une app seule, à la racine de l'entrée (mêmes champs que les entrées de apps)
 static List<Diagnostic> Single(JsonElement root)

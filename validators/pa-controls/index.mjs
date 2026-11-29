@@ -1,23 +1,21 @@
-// Contenu des sources canvas (*.pa.yaml), d'après le catalogue reference/controls/ : contrôle connu, Variant et Layout,
+// Contenu des sources canvas (*.pa.yaml), d'après le catalogue Pp.Canvas : contrôle connu, Variant et Layout,
 // propriétés existantes pour le contrôle (selon sa variante et son conteneur), propriétés en lecture seule, valeurs d'enum,
 // imbrication. La structure est vérifiée par pa-yaml-schema ; les formules ne sont pas analysées.
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { isMap, isSeq } from 'yaml';
 import { parseYaml } from '../../core/yaml-schema.mjs';
 import { catalogPath } from '../../engine/fx/index.mjs';
 import { tr } from '../../core/i18n.mjs';
 
-const dir = join(import.meta.dirname, '../../reference/controls');
 // Contrôles non décrits par le catalogue : composants, composants de code (PCF)
 const UNCHECKED = new Set(['component', 'codecomponent']);
 
 let catalog;
 export function loadCatalog() {
   if (catalog) return catalog;
-  // controls.json : livré en fichiers par le paquet Pp.Canvas (dist/) ; app-screen.json : embarqué, seule la copie du toolkit le lit
+  // controls.json et app-screen.json : livrés en fichiers par le paquet Pp.Canvas (dist/), copiés à la compilation
   const controls = JSON.parse(readFileSync(catalogPath('controls.json'), 'utf8'));
-  const { App, Screen } = JSON.parse(readFileSync(join(dir, 'app-screen.json'), 'utf8'));
+  const { App, Screen } = JSON.parse(readFileSync(catalogPath('app-screen.json'), 'utf8'));
   catalog = { controls: new Map(Object.values(controls).map((c) => [c.name.toLowerCase(), c])), App, Screen };
   return catalog;
 }
@@ -186,7 +184,7 @@ function checker(file, doc, lineCounter, components = new Map()) {
 
 export default {
   id: 'pa-controls',
-  description: tr`Sources canvas : contrôles, variantes, propriétés, enums et imbrication d'après reference/controls/`,
+  description: tr`Sources canvas : contrôles, variantes, propriétés, enums et imbrication d'après le catalogue Pp.Canvas`,
   match: (file) => file.endsWith('.pa.yaml'),
   run(files) {
     const components = componentsOf(files);

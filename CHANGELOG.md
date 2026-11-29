@@ -6,6 +6,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## [Non publié]
 
+### Motorisation
+- Pp.Canvas 0.1.4 : `app-screen.json` est livré en contentFiles, comme `controls.json` (copiés dans `engine/fx/dist/`). La copie `reference/controls/`, `scripts/sync-catalog.mjs`, `scripts/catalog-sync-test.mjs` et l'endpoint `dumpCatalog` du moteur sont supprimés : un bump se propage par `npm run build:engine`.
+- `PP_LANG` est appliqué par la lib au premier message : l'hôte du moteur ne l'appelle plus. `UseTerminalLanguage()` reste disponible pour un hôte qui gère la langue par requête.
+- Fixtures conformes au schéma (`ComponentLibraryUniqueName: pptst_libtest`, dossier `fixtures/libraries/pptst_libtest`) : `validators/pa-yaml-schema` ne verrouille plus les deux écarts.
+- Réponses simulées invalides : toujours `InvalidDataException`, une ligne par entrée dans le message ; la liste typée voyage dans `e.Data["Errors"]` (`ConnectorData.ErrorsKey`) pour un rapport détaillé.
+
 ## [0.11.0] - 2026-11-29
 
 ### Motorisation
