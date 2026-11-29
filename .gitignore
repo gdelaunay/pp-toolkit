@@ -34,3 +34,6 @@ _upstream/
 
 # Sorties brutes du MCP canvas-authoring, régénérables (scripts/controls-dump.mjs)
 /reference/controls/raw/
+
+# Fiche privée de migration (non versionnée)
+migration-toolkit.md

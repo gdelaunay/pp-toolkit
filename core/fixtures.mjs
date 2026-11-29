@@ -16,38 +16,43 @@ function canvasVersion() {
   return m[1];
 }
 
-// Répertoire des fixtures de la lib, téléchargées et décompressées à la demande (cache par version)
+// Répertoire des fixtures de la lib, téléchargées et décompressées à la demande (cache par version).
+// L'écriture est atomique (dossier temporaire puis rename) : deux tests lancés ensemble ne se marchent pas dessus.
 export async function fixturesDir() {
   const version = canvasVersion();
   const dir = join(process.env.PP_FIXTURES_CACHE ?? join(homedir(), '.cache', 'pp-toolkit'), `fixtures-${version}`);
-  if (existsSync(join(dir, 'ok'))) return join(dir, 'fixtures');
+  const ok = join(dir, 'ok');
+  if (existsSync(ok)) return join(dir, 'fixtures');
   const url = `https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/package/pp.canvas.fixtures/${version}/pp.canvas.fixtures.${version}.nupkg`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
   if (!res.ok) throw new Error(tr`Pp.Canvas.Fixtures ${version} : téléchargement impossible (${res.status})`);
-  const partial = join(tmpdir(), `fixtures-${version}-${process.pid}.nupkg`);
-  const stamp = join(dir, 'ok');
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
+  const tmp = `${dir}.tmp-${process.pid}`;
+  const pkg = join(tmpdir(), `fixtures-${version}-${process.pid}.nupkg`);
+  rmSync(tmp, { recursive: true, force: true });
+  mkdirSync(tmp, { recursive: true });
   try {
-    writeFileSync(partial, Buffer.from(await res.arrayBuffer()));
-    const zip = ZipArchive.open(partial);
+    writeFileSync(pkg, Buffer.from(await res.arrayBuffer()));
+    const zip = ZipArchive.open(pkg);
     const prefix = 'contentFiles/any/any/';
     for (const name of zip.names()) {
       if (!name.startsWith(prefix)) continue;
-      const target = join(dir, name.slice(prefix.length));
+      const target = join(tmp, name.slice(prefix.length));
       mkdirSync(join(target, '..'), { recursive: true });
       writeFileSync(target, zip.read(name));
     }
-  } catch (e) {
-    rmSync(dir, { recursive: true, force: true });
-    throw e;
+    if (!existsSync(join(tmp, 'fixtures', 'apps'))) throw new Error(tr`paquet Pp.Canvas.Fixtures ${version} : fixtures/apps absent`);
+    writeFileSync(join(tmp, 'ok'), version + '\n');
+    try {
+      renameSync(tmp, dir);
+    } catch (e) {
+      // second processus concurrent : le dossier existe déjà, on attend sa marque plutôt que de tout casser
+      if (e.code !== 'EEXIST' && e.code !== 'EPERM' && e.code !== 'EACCES') throw e;
+      for (let t = Date.now(); !existsSync(ok) && Date.now() - t < 120_000; ) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200);
+      if (!existsSync(ok)) throw new Error(tr`cache de fixtures ${dir} incomplet (autre processus ?)`);
+    }
   } finally {
-    rmSync(partial, { force: true });
+    rmSync(tmp, { recursive: true, force: true });
+    rmSync(pkg, { force: true });
   }
-  if (!existsSync(join(dir, 'fixtures', 'apps'))) {
-    rmSync(dir, { recursive: true, force: true });
-    throw new Error(tr`paquet Pp.Canvas.Fixtures ${version} : fixtures/apps absent`);
-  }
-  writeFileSync(stamp, version + '\n');
   return join(dir, 'fixtures');
 }

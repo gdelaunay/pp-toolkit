@@ -147,3 +147,6 @@ export const checkFormulaColumns = (model) => run({ formulaColumns: model });
 
 // Tests Test Studio exécutés sur le runtime de la lib : { dir } (la lib lit tests/, données et réponses simulées) → rapport par suite
 export const runTests = (tests) => exec({ tests }).suites;
+
+// Catalogue embarqué dans Pp.Canvas (contrôles, App et Screen) : source de reference/controls/ (scripts/sync-catalog.mjs)
+export const dumpCatalog = () => exec({ dumpCatalog: true });

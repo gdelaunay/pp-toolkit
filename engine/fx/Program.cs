@@ -19,6 +19,13 @@ Console.OutputEncoding = Encoding.UTF8;
 try
 {
     using var input = JsonDocument.Parse(Console.In.ReadToEnd());
+    if (input.RootElement.TryGetProperty("dumpCatalog", out _))
+    {
+        // Catalogue embarqué dans la lib : la copie reference/controls/ du toolkit doit rester identique (scripts/catalog-sync-test.mjs)
+        var asm = typeof(PpCanvas.Loading.Catalog).Assembly;
+        Console.Out.Write(JsonSerializer.Serialize(new { controls = CatalogResource(asm, "controls.json"), appScreen = CatalogResource(asm, "app-screen.json") }, Json.Options));
+        return 0;
+    }
     if (input.RootElement.TryGetProperty("tests", out var tests))
     {
         var run = tests.Deserialize<TestInput>(Json.Options) ?? throw new InvalidOperationException(T($"entrée vide"));
@@ -64,6 +71,12 @@ catch (Exception e)
     Console.Error.WriteLine(e);
     return 1;
 }
+
+// Catalogue embarqué : reference/<fichier>, lu dans l'assembly de la lib (mêmes ressources que Catalog)
+static string CatalogResource(System.Reflection.Assembly asm, string file) =>
+    asm.GetManifestResourceStream($"reference/{file}") is not { } stream
+        ? throw new InvalidOperationException(T($"reference/{file} absent de l'assembly"))
+        : new StreamReader(stream).ReadToEnd();
 
 // Une app seule, à la racine de l'entrée (mêmes champs que les entrées de apps)
 static List<Diagnostic> Single(JsonElement root)

@@ -2,6 +2,8 @@
 // engine/fx/), les exécute et affiche un bilan. Sort en code 1 au premier échec constaté.
 // Les tests « en ligne » (qui appellent l'environnement : fichiers *-online-test.mjs) sont ignorés par
 // défaut ; --online les joue. node scripts/run-tests.mjs [--online]  (ou npm test / npm run test:online)
+// Hors ligne ne veut pas dire local : la suite dépend du feed Forgejo — restauration NuGet du moteur et
+// corpus Pp.Canvas.Fixtures (téléchargé une fois par version, en cache ; PP_FIXTURES_CACHE pour la cible).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
