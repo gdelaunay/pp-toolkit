@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-11-30
+
 ### Engine
 - Pp.Canvas 0.1.4: `app-screen.json` ships as contentFiles, like `controls.json` (copied into `engine/fx/dist/`). The `reference/controls/` copy, `scripts/sync-catalog.mjs`, `scripts/catalog-sync-test.mjs` and the engine's `dumpCatalog` endpoint are removed: a bump propagates through `npm run build:engine`.
 - `PP_LANG` is applied by the library on the first message: the engine host no longer calls it. `UseTerminalLanguage()` remains available for a host that handles the language per request.
@@ -161,7 +163,8 @@ First distributed version: global npm package on the Forgejo registry.
 - `pp` CLI in Node (`cli`, `core`, `components`, `validators`, `reference`): `pull`, `push`, `pack`, `status`, `check`, `validate`, `maker`.
 - `pa.yaml` validator, Zed tasks.
 
-[Unreleased]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.10.0...main
+[Unreleased]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.11.1...main
+[0.11.1]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.11.0...v0.11.1
 [0.11.0]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.10.0...v0.11.0
 [0.10.0]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.9.1...v0.10.0
 [0.9.1]: https://forgejo.gdelaunay.fr/gdelaunay/pp-toolkit/compare/v0.9.0...v0.9.1
