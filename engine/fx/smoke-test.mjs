@@ -1,9 +1,14 @@
-// Test de fumée du moteur Power Fx : canari rapide des internes utilisés via Krafs.Publicizer (typage +
-// interpréteur). À lancer après une montée de version ou un fork de Microsoft.PowerFx (voir docs/fr/powerfx.md,
-// « Montée de version du moteur ») : il échoue bruyamment si le moteur ne répond plus comme attendu, avant
-// même les tests de non-régression sur fixtures. node engine/fx/smoke-test.mjs
+// Test de fumée du moteur : canari rapide de Pp.Canvas (internes ouverts à PpFx : AppLoader, AppTypes.Bind) et du
+// hôte JSON. À lancer après une montée de version de la lib ou du fork Power Fx (voir docs/fr/powerfx.md) : il
+// échoue bruyamment si le moteur ne répond plus comme attendu, avant même les tests de non-régression sur fixtures.
+// App minimale posée en temporaire (Src/, tests/), scannée par Rules comme une app réelle.
+// node engine/fx/smoke-test.mjs
 import { deepStrictEqual } from 'node:assert';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { checkApps, runTests } from './index.mjs';
+import { Rules } from '../../validators/pa-formulas/model.mjs';
 
 let failures = 0;
 const check = (label, fn) => {
@@ -16,43 +21,59 @@ const check = (label, fn) => {
   }
 };
 
-// App minimale : App + un écran + un Label avec deux formules (une valide, un nom inconnu)
-const app = {
-  elements: [
-    { name: 'App', kind: 'app', control: 'App', props: {}, rules: [] },
-    { name: 'S1', kind: 'screen', control: 'Screen', props: {}, rules: [] },
-    { name: 'lbl', kind: 'control', control: 'Label', parent: 'S1', screen: 'S1', props: { Text: 'Text' }, rules: [
-      { id: '0', property: 'Text', text: '"ok"', behavior: false, expected: 'Text' },
-      { id: '1', property: 'Text', text: 'NomInconnu', behavior: false, expected: 'Text' },
-    ] },
-  ],
-  enums: {}, dataSources: [], optionSets: {}, booleanOptionSets: [], powerFxV1: false,
-  screens: ['S1'], connectors: [], connectorFiles: [],
-};
+// App minimale : App + un écran + deux Label (une formule valide, un nom inconnu), une suite de tests Assert
+const dir = mkdtempSync(join(tmpdir(), 'smoke-'));
+mkdirSync(join(dir, 'Src'), { recursive: true });
+mkdirSync(join(dir, 'tests'), { recursive: true });
+try {
+  writeFileSync(join(dir, 'Src', 'App.pa.yaml'), 'App:\n  Properties: {}\n');
+  writeFileSync(join(dir, 'Src', 'Ecran.pa.yaml'), `Screens:
+  Ecran:
+    Properties: {}
+    Children:
+      - lbl:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="ok"
+      - lbl2:
+          Control: Label@2.5.1
+          Properties:
+            Text: =NomInconnu
+`);
+  writeFileSync(join(dir, 'tests', 'verif.yaml'), `Suite: verif
+Cases:
+  - Name: assert vrai
+    Steps:
+      - Assert(1 + 1 = 2, "arith")
+  - Name: assert faux (échec)
+    Steps:
+      - Assert(1 + 1 = 3, "arith")
+`);
 
-check('typage : le moteur répond sans erreur', () => {
-  const [res] = checkApps([app]);
-  if (res.error) throw new Error(`moteur en erreur : ${res.error}`);
-  deepStrictEqual(res.diagnostics.filter((d) => d.rule === '0'), []);
-});
+  const rules = Rules.load(dir);
+  const ok = [...rules.rules].find(([, r]) => r.owner === 'lbl' && r.property === 'Text')[0];
+  const inconnu = [...rules.rules].find(([, r]) => r.owner === 'lbl2' && r.property === 'Text')[0];
 
-check('typage : un nom inconnu est détecté (ErrInvalidName)', () => {
-  const [res] = checkApps([app]);
-  const codes = res.diagnostics.filter((d) => d.rule === '1').map((d) => d.code);
-  if (!codes.includes('ErrInvalidName')) throw new Error(`attendu ErrInvalidName, obtenu ${JSON.stringify(codes)}`);
-});
-
-check('runtime : Assert vrai passe, Assert faux échoue', () => {
-  const report = runTests({
-    app, properties: {},
-    suites: [{ id: 's', name: 'smoke', description: null, cases: [
-      { id: 'ok', name: 'ok', description: null, steps: [{ description: null, formula: 'Assert(1 + 1 = 2, "arith")' }] },
-      { id: 'ko', name: 'ko (échec)', description: null, steps: [{ description: null, formula: 'Assert(1 + 1 = 3, "arith")' }] },
-    ] }],
+  check('typage : le moteur répond sans erreur', () => {
+    const [res] = checkApps([{ dir, rules: rules.toJSON() }]);
+    if (res.error) throw new Error(`moteur en erreur : ${res.error}`);
+    deepStrictEqual(res.diagnostics.filter((d) => d.rule === ok), []);
   });
-  if (report[0].error) throw new Error(`suite en erreur : ${report[0].error}`);
-  deepStrictEqual(report[0].cases.map((c) => c.status), ['passed', 'failed']);
-});
+
+  check('typage : un nom inconnu est détecté (ErrInvalidName)', () => {
+    const [res] = checkApps([{ dir, rules: rules.toJSON() }]);
+    const codes = res.diagnostics.filter((d) => d.rule === inconnu).map((d) => d.code);
+    if (!codes.includes('ErrInvalidName')) throw new Error(`attendu ErrInvalidName, obtenu ${JSON.stringify(codes)}`);
+  });
+
+  check('runtime : Assert vrai passe, Assert faux échoue', () => {
+    const report = runTests({ dir });
+    if (report[0].error) throw new Error(`suite en erreur : ${report[0].error}`);
+    deepStrictEqual(report[0].cases.map((c) => c.status), ['passed', 'failed']);
+  });
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}
 
 console.log(failures ? `${failures} échec(s)` : 'OK');
 process.exitCode = failures ? 1 : 0;

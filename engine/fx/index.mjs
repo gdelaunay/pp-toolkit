@@ -134,15 +134,16 @@ function exec(input) {
 
 const run = (input) => exec(input).diagnostics;
 
-// model : voir engine/fx/Model.cs. Renvoie les diagnostics bruts du moteur.
+// { dir, rules, powerFxV1? } : l'app chargée depuis son dossier par la lib, règles de position de l'hôte (model.mjs).
+// Renvoie les diagnostics bruts du moteur (id de règle + offsets).
 export const checkApp = (model) => run(model);
 
 // Plusieurs apps en une invocation (un seul démarrage du moteur) : renvoie un tableau par app,
 // { diagnostics } ou { error } si cette app a fait échouer le moteur (les autres sont quand même analysées).
 export const checkApps = (models) => exec({ apps: models }).apps;
 
-// model : voir engine/fx/FormulaColumnChecker.cs (core/formula-columns.mjs)
+// Colonnes formule : voir engine/fx/Model.cs et core/formula-columns.mjs
 export const checkFormulaColumns = (model) => run({ formulaColumns: model });
 
-// Tests Test Studio exécutés sur le runtime (engine/fx/TestRunner.cs) : { app: modèle, properties, suites } → rapport par suite
+// Tests Test Studio exécutés sur le runtime de la lib : { dir } (la lib lit tests/, données et réponses simulées) → rapport par suite
 export const runTests = (tests) => exec({ tests }).suites;

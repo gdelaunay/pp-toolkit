@@ -22,7 +22,7 @@
     <PackageReference Include="Pp.PowerFx.Core" Version="1.8.1-pp.2" />
     <PackageReference Include="Pp.PowerFx.Interpreter" Version="1.8.1-pp.2" />
     <PackageReference Include="Pp.PowerFx.Json" Version="1.8.1-pp.2" />
-    <PackageReference Include="Pp.Canvas" Version="0.1.1" />
+    <PackageReference Include="Pp.Canvas" Version="0.1.2" />
     <PackageReference Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>
 

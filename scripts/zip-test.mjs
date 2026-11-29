@@ -1,4 +1,4 @@
-// Test hors ligne de core/zip.mjs : ZipArchive (lecture unique, écritures groupées, flush unique) et
+// Test de core/zip.mjs (fixture : corpus de Pp.Canvas) : ZipArchive (lecture unique, écritures groupées, flush unique) et
 // équivalence des raccourcis readZipEntry / writeZipEntry / upsertZipEntry / zipEntryNames.
 // node scripts/zip-test.mjs
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deepStrictEqual } from 'node:assert';
 import { ZipArchive, readZipEntry, writeZipEntry, upsertZipEntry, zipEntryNames } from '../core/zip.mjs';
+import { fixturesDir } from '../core/fixtures.mjs';
 
 let failures = 0;
 const check = (label, fn) => {
@@ -18,7 +19,7 @@ const check = (label, fn) => {
   }
 };
 
-const fixture = join(import.meta.dirname, '..', 'engine', 'fx', 'fixtures', 'apps', 'Donnees', 'Donnees.msapr');
+const fixture = join(await fixturesDir(), 'apps', 'Donnees', 'Donnees.msapr');
 const tmp = mkdtempSync(join(tmpdir(), 'pp-zip-'));
 const file = join(tmp, 'app.msapr');
 copyFileSync(fixture, file);

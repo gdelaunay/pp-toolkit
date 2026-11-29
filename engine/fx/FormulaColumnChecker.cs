@@ -6,26 +6,15 @@ using Microsoft.PowerFx;
 using Microsoft.PowerFx.Core.Binding;
 using Microsoft.PowerFx.Core.Functions;
 using Microsoft.PowerFx.Core.Localization;
+using Microsoft.PowerFx.Functions;
 using Microsoft.PowerFx.Core.Types;
 using Microsoft.PowerFx.Core.Utils;
 using Microsoft.PowerFx.Syntax;
 using Microsoft.PowerFx.Types;
+using PpCanvas.Typing;
 
 namespace PpFx;
 
-record FormulaColumnsModel(List<FcTable> Tables, List<FcFormula> Formulas);
-
-record FcTable(string Name, List<FcColumn> Columns);
-
-// Name : nom logique (propriété de navigation pour un lookup). Type : String, Memo, Integer, Decimal, Double, Money, Boolean,
-// DateTime, Picklist, Lookup ; tout autre type est non typé (erreurs qui en dépendent ignorées).
-// Behavior : UserLocal, TimeZoneIndependent ou DateOnly. Format : FormatName (String) ou Format (Integer).
-// OptionSet, Options : nom Power Fx du choix et libellés de ses options.
-record FcColumn(string Name, string? Display, string Type, string? Behavior = null, string? Format = null, string? Target = null,
-    string? OptionSet = null, List<string>? Options = null);
-
-// Expected : AttributeType du YAML. Check : false pour une formule inchangée (seulement lue pour les références circulaires).
-record FcFormula(string Id, string Table, string Column, string Text, string Expected, bool Check = true);
 
 sealed class FormulaColumnChecker
 {
@@ -83,10 +72,16 @@ sealed class FormulaColumnChecker
         new Simple("IsUTCToday", DType.Boolean, DType.DateTime),
     ];
 
+    // Fonction sans surcharge : signature = même nom répété pour chaque argument (patron de la lib, ComponentFunctionInfo)
     sealed class Simple(string name, DType returns, params DType[] parameters)
-        : NamedFunction(DPath.Root, name, FunctionCategories.MathAndStat, returns, parameters)
+        : BuiltinFunction(DPath.Root, name, name, (_) => name, FunctionCategories.MathAndStat, returns, 0, parameters.Length, parameters.Length, parameters)
     {
         public override bool IsSelfContained => true;
+
+        public override IEnumerable<TexlStrings.StringGetter[]> GetSignatures()
+        {
+            yield return Enumerable.Repeat<TexlStrings.StringGetter>(_ => Name, MaxArity).ToArray();
+        }
     }
 
     public List<Diagnostic> Run()

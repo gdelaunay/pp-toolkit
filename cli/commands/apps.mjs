@@ -10,10 +10,8 @@ import { packageEntries, writePackage } from '../../core/canvas-export.mjs';
 import { addTable, appDirs, declaredTables, DECLARATION, generate, msaprOf, readSources, removeTable, session, tablesIn, writeDeclaration, writeSources } from '../../core/canvas-datasources.mjs';
 import { libraryDependencies, libraryDirs, updateApp } from '../../core/canvas-libraries.mjs';
 import { applySettings, declaredSettings, readProperties, SETTINGS, updateTags } from '../../core/canvas-settings.mjs';
-import { testData } from '../../core/canvas-test-data.mjs';
-import { applyTests, appNamespace, caseId, declaredAppTests, declaredRuntime, declaredTests, persistIds, readAppTests, suiteId, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
+import { applyTests, appNamespace, declaredAppTests, declaredTests, persistIds, readAppTests, TESTS_DIR, writeTestsYaml } from '../../core/canvas-tests.mjs';
 import { runTests } from '../../engine/fx/index.mjs';
-import { AppModel } from '../../validators/pa-formulas/model.mjs';
 import { pac } from '../../core/pac.mjs';
 import { confirm } from '../../core/prompt.mjs';
 import { solutionSrc } from '../../core/solution.mjs';
@@ -119,17 +117,7 @@ function runTestsLocally(project, names) {
   let hookErrors = 0;
   for (const dir of dirs) {
     console.log(styleText('bold', `\n${relative(project.root, dir)}`));
-    const declared = declaredTests(dir) ?? [];
-    const ns = appNamespace(msaprOf(dir));
-    const suites = declared.map(({ suite }) => ({
-      id: suiteId(ns, suite), name: suite.Suite, description: suite.Description,
-      cases: suite.Cases.map((c) => ({ id: caseId(ns, suite, c), name: c.Name, description: c.Description,
-        steps: c.Steps.map((s) => ({ description: s.Description, formula: s.Formula })) })),
-    }));
-    const model = AppModel.load(dir, { runtime: true });
-    const report = runTests({
-      app: model.toJSON(), properties: declaredAppTests(dir), suites, data: testData(dir, model.dataSources), ...declaredRuntime(dir),
-    });
+    const report = runTests({ dir });
     for (const suite of report) {
       console.log(`  ${suite.name}`);
       for (const c of suite.cases) {

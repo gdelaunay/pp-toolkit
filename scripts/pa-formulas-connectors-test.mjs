@@ -26,7 +26,9 @@ const users = "'Utilisateursd’Office365'";
 let failures = 0;
 const check = (label, expected) => {
   const d = validator.run(files);
-  const got = d.map((x) => `${x.file.endsWith('.pa.yaml') ? 'formule' : `${x.file.split(/[\\/]/).at(-1)}:${x.line}`} ${x.message}`);
+  // erreur du moteur (réponses simulées refusées en bloc) : une ligne de contenu par entrée attendue
+  const got = d.flatMap((x) => x.rule === 'engine' ? x.message.split('\n').slice(1).map((l) => l.trim())
+    : [`${x.file.endsWith('.pa.yaml') ? 'formule' : `${x.file.split(/[\\/]/).at(-1)}:${x.line}`} ${x.message}`]);
   const ok = expected.length === got.length && expected.every((e, i) => got[i].includes(e));
   console.log(`${ok ? 'ok   ' : 'ECHEC'} ${label}${got.length ? got.map((g) => `\n        ${g}`).join('') : ' → RAS'}`);
   if (!ok) failures++;
@@ -51,7 +53,7 @@ formula(`If(${users}.UpdateMyProfile({aboutMe:"x"}), "a", "b")`);
 check('écriture hors formule d\'action', ['formule']);
 
 formula(`If(${users}.UpdateMyPhoto("x"), "a", "b")`);
-check('opération non prise en charge (corps binaire) : non vérifiée', []);
+check('corps binaire : opération typée, comportement hors propriété action', ['formule']);
 writeFileSync(screen, original);
 
 writeFileSync(responses, `Connector: office365users
@@ -64,17 +66,18 @@ Operations:
   UpdateMyProfile:
     Response: {}
 `);
+// refus en bloc (ConnectorData de la lib) : chaque ligne de l'erreur liste son entrée
 check('réponses simulées invalides', [
-  'yaml:3 Absente : opération inconnue de Utilisateursd’Office365',
-  'yaml:5 MyProfileV2 : Response.displayName : valeur simple attendue',
-  'yaml:5 MyProfileV2 : Response : champ inconnu inconnu',
-  'yaml:5 MyProfileV2 : Response.hireDate : date attendue',
-  'yaml:7 UserProfileV2 : Args : paramètre userId inconnu (id, $select)',
-  'yaml:9 UpdateMyProfile : Response : l\'opération ne renvoie rien',
+  'Absente : opération inconnue de Utilisateursd’Office365',
+  'Response.displayName : valeur simple attendue',
+  'Response : champ inconnu inconnu',
+  'Response.hireDate : date attendue',
+  'Args : paramètre userId inconnu (id, $select)',
+  "Response : l'opération ne renvoie rien",
 ]);
 
 writeFileSync(responses, 'Connector: Sharepoint\nOperations: {}\n');
-check('connecteur absent de l\'app', ['yaml:1 connecteur Sharepoint absent de l\'app']);
+check('connecteur absent de l\'app', ["connecteur Sharepoint absent de l'app"]);
 
 rmSync(root, { recursive: true, force: true });
 console.log(failures ? `${failures} échec(s)` : 'OK');
