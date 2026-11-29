@@ -15,6 +15,9 @@ using PpFx;
 
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
+// Langue des messages de la lib : PP_LANG (transmis par engine/fx/index.mjs). Sans ça, la lib suit la culture
+// du système — anglais sur un runner Linux, français sur un runner Windows : mêmes apps, messages différents.
+PpCanvas.I18n.UseTerminalLanguage();
 
 try
 {

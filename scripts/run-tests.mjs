@@ -46,9 +46,13 @@ for (const file of discover()) {
   const r = spawnSync(process.execPath, [file], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: timeout * 1000, env: { ...process.env, PP_LANG: 'fr' } });
   const ok = r.status === 0;
   if (!ok) failed++;
-  const output = (r.stderr || r.stdout || '').trim().split('\n').filter(Boolean).slice(-3).join(' | ');
-  const detail = ok ? '' : r.error?.code === 'ETIMEDOUT' ? `arrêté après ${timeout} s (PP_TEST_TIMEOUT pour allonger)` : output;
-  results.push({ status: ok ? 'ok' : 'ÉCHEC', label, detail });
+  // Sortie complète du test conservée pour le mode CI : une ligne de progrès sur stderr ne doit pas
+  // masquer le constat, écrit sur stdout (compilation du moteur, écarts).
+  const output = [r.stderr, r.stdout].filter((s) => s?.trim()).join('\n');
+  const detail = ok ? '' : r.error?.code === 'ETIMEDOUT' ? `arrêté après ${timeout} s (PP_TEST_TIMEOUT pour allonger)`
+    : r.status === null ? `terminé par le signal ${r.signal}`
+    : output.trim().split('\n').filter(Boolean).slice(-3).join(' | ');
+  results.push({ status: ok ? 'ok' : 'ÉCHEC', label, detail, output: ok ? '' : output });
 }
 
 const width = Math.max(...results.map((r) => r.label.length));
@@ -57,4 +61,8 @@ for (const { status, label, detail } of results) {
 }
 const passed = results.length - failed - skipped;
 console.log(`\n${passed} réussi(s), ${failed} échec(s), ${skipped} ignoré(s).`);
+// En CI (et seulement là : le détail est bruyant en local), la sortie intégrale des tests en échec
+if (process.env.CI) for (const r of results.filter((x) => x.output)) {
+  console.log(`\n===== ${r.label} =====\n${r.output.trim()}`);
+}
 process.exitCode = failed ? 1 : 0;

@@ -11,10 +11,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 ### Engine
 - The toolkit's Power Fx engine is replaced by the [Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas) library: app loading (`AppLoader`), typing and binding (`AppTypes`), test execution (`TestRunner`). `engine/fx` keeps only the reporting policy (`AppChecker`, `FormulaColumnChecker`) and the JSON host (~3.2k engine lines removed).
 - Catalog and corpus: toolkit copies removed, the library produces them. `controls.json` comes from the pinned package (contentFiles copied into `engine/fx/dist/`, read by the Node validators); the fixture corpus from the `Pp.Canvas.Fixtures` content package (cache per version); `reference/controls/` only keeps `app-screen.json`, an embedded resource with no file path.
+- Language of the library messages: `PP_LANG` now applies to the engine host. Previously `Pp.Canvas` followed the system culture (English on Linux, French on Windows): same apps, diagnostics varying with the machine.
 
 ### Infrastructure
 - Automated release: the `v*` tag triggers the gate (tag == version, lint, tests), `npm publish` to the Forgejo registry and the tag release with the `.tgz` attached ([release.yml](.forgejo/workflows/release.yml)).
 - Guards: `scripts/catalog-sync-test.mjs` (in `npm test`) checks the `app-screen.json` copy, the package content and the control count; `scripts/sync-catalog.mjs` recopies after a bump. Fixtures cache written atomically (two tests started together no longer tread on each other).
+- Portable CI: the golden fixture `reference/apptests/studio-sample.json` is pinned to CRLF (`.gitattributes`) — the format observed from Studio, which `pp apps sync` rewrites byte for byte, used to be normalized to LF at checkout and the two golden tests failed on any clone. `scripts/run-tests.mjs` logs the full output of failing tests under `CI`.
 
 ## [0.10.0] - 2026-11-18
 
