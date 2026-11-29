@@ -171,7 +171,7 @@ sandbox/      projet de test local, non versionné : pp --root sandbox (ou pp de
 - **QA canvas** : les règles `QACHK-*` du validateur `pa-qa` viennent du plugin canvas-apps de [power-platform-skills](https://github.com/microsoft/power-platform-skills/tree/main/plugins/canvas-apps) (`references/QAChecks.md`), attendu dans `_upstream/canvas-apps/`.
 - **Runtime** : `_upstream/` contient aussi `pp-runtimes` (`canvas/`, `database/`), référence pour le runtime local complet (serveur, recalcul, rendu) et DataWorld.
 
-Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/` : il est extrait du serveur MCP `canvas-authoring` ([reference/controls/README.md](reference/controls/README.md)).
+Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/` : c'est une copie synchronisée du catalogue de [Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas) (`reference/`, [documentation](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas/src/branch/main/docs/fr/reference.md)) : la lib le produit, le toolkit le lit.
 
 **Validateur** : `validators/<id>/index.mjs` exporte `{ id, description, match(file), run(files, ctx) }` et renvoie des diagnostics `{ file, line, col?, severity, message, rule? }`, affichés au format `fichier:ligne:col: error: message [id/règle]`.
 
