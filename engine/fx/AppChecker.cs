@@ -163,7 +163,7 @@ sealed class AppChecker
             }
             if (!parsed.UDFs.Any()) continue;
             _engine.Current = null;
-            var functions = UserDefinedFunction.CreateFunctions(parsed.UDFs.Where(u => u.IsParseValid), _engine.CreateResolver(), out _);
+            var functions = UserDefinedFunction.CreateFunctions(parsed.UDFs.Where(u => u.IsParseValid), _engine.Resolver(), out _);
             foreach (var udf in functions)
             {
                 try { _config.SymbolTable.AddFunction(udf); } catch (ArgumentException) { continue; } // doublon : UDF déjà déclarée

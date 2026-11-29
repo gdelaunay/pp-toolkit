@@ -417,13 +417,13 @@ sealed partial class Runtime : ICanvasHost, ITracer
     {
         public Element Element => element;
 
-        public override bool TryGetField(FormulaType fieldType, string fieldName, out FormulaValue result)
+        protected override bool TryGetField(FormulaType fieldType, string fieldName, out FormulaValue result)
         {
             result = runtime.PropertyAsync(element, fieldName, fieldType).GetAwaiter().GetResult();
             return true;
         }
 
-        public override async Task<(bool Result, FormulaValue Value)> TryGetFieldAsync(FormulaType fieldType, string fieldName, CancellationToken cancellationToken) =>
+        protected override async Task<(bool Result, FormulaValue Value)> TryGetFieldAsync(FormulaType fieldType, string fieldName, CancellationToken cancellationToken) =>
             (true, await runtime.PropertyAsync(element, fieldName, fieldType));
 
         public override object ToObject() => element.Name;

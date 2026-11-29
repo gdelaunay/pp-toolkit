@@ -117,7 +117,7 @@ sealed partial class Runtime
     // Lookup : ligne visée lue à chaque accès ; sa clé seule si la ligne a été supprimée
     sealed class LinkedRecord(Runtime runtime, DataSource target, Guid id, RecordType type) : RecordValue(type)
     {
-        public override bool TryGetField(FormulaType fieldType, string fieldName, out FormulaValue result)
+        protected override bool TryGetField(FormulaType fieldType, string fieldName, out FormulaValue result)
         {
             var row = fieldName == target.PrimaryKey ? null : runtime.CurrentRows(target).FirstOrDefault(r => HasKey(r, target.PrimaryKey, id));
             result = fieldName == target.PrimaryKey ? FormulaValue.New(id)
@@ -140,7 +140,7 @@ sealed partial class Runtime
 
     sealed class RecordView(RecordValue inner, RecordType type) : RecordValue(type)
     {
-        public override bool TryGetField(FormulaType fieldType, string fieldName, out FormulaValue result)
+        protected override bool TryGetField(FormulaType fieldType, string fieldName, out FormulaValue result)
         {
             result = inner.Type.FieldNames.Contains(fieldName) ? Lazy(inner.GetField(fieldName), fieldType) : EmptyOf(fieldType);
             return true;
@@ -184,7 +184,7 @@ sealed partial class Runtime
                 && simple.All(f => rows[i].Value.Type.FieldNames.Contains(f.Name) && Equals(rows[i].Value.GetField(f.Name).ToObject(), f.Value.ToObject())), -1);
         }
 
-        public override Task<RecordValue> FindAsync(RecordValue baseRecord, CancellationToken cancel, bool mutationCopy)
+        protected override Task<RecordValue> FindAsync(RecordValue baseRecord, CancellationToken cancel, bool mutationCopy)
         {
             var index = IndexOf(baseRecord);
             if (index < 0) return Task.FromResult<RecordValue>(null!);
@@ -222,7 +222,7 @@ sealed partial class Runtime
 
         // Enregistrement de base sans clé (Patch(T, Defaults(T), …)) ou ligne introuvable (supprimée, clé inventée) : ajout de la
         // ligne, avec la clé de l'enregistrement s'il en a une ; Dataverse fait un upsert, sans erreur (vérifié dans Power Apps)
-        public override Task<DValue<RecordValue>> PatchCoreAsync(RecordValue baseRecord, RecordValue changeRecord, CancellationToken cancel)
+        protected override Task<DValue<RecordValue>> PatchCoreAsync(RecordValue baseRecord, RecordValue changeRecord, CancellationToken cancel)
         {
             if (reject(changeRecord) is { } rejected) return Task.FromResult(DValue<RecordValue>.Of(rejected));
             if (Key is { } k && baseRecord.Type.FieldNames.Contains(k) && baseRecord.GetField(k) is BlankValue || IndexOf(baseRecord) < 0)

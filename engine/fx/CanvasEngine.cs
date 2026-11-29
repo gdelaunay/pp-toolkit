@@ -32,9 +32,12 @@ sealed class CanvasEngine : Engine
     }
 
 #pragma warning disable CS0672
-    public override INameResolver CreateResolver() =>
-        new CanvasSymbols(this, Current == null ? [GetCombinedEngineSymbols()] : [Current, GetCombinedEngineSymbols()]);
+    // L'override sert au moteur (CreateResolverInternal, même accessibilité que sa base du fork) ;
+    // les appels directs passent par Resolver (patron de Pp.Canvas/StudioEngine)
+    private protected override INameResolver CreateResolver() => Resolver();
 #pragma warning restore CS0672
+
+    public INameResolver Resolver() => new CanvasSymbols(this, Current == null ? [GetCombinedEngineSymbols()] : [Current, GetCombinedEngineSymbols()]);
 
     sealed class CanvasSymbols(CanvasEngine engine, ReadOnlySymbolTable[] tables) : ComposedReadOnlySymbolTable(tables), INameResolver
     {
