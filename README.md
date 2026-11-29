@@ -183,20 +183,13 @@ Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/`
 
 ## Publication (mainteneurs)
 
-Setup unique : token Forgejo (Settings → Applications, permission package Read and Write, all repositories), puis :
-
-```
-npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>
-```
-
 Release : passer la section `[Non publié]` de `CHANGELOG.md` (et `[Unreleased]` de `CHANGELOG.en.md`) sous le numéro de version et la committer, puis (`npm version` bumpe package.json, committe et tague) :
 
 ```
 npm version patch|minor|major
 git push --follow-tags
-npm publish
 ```
 
-Puis créer la Release Forgejo sur le tag poussé (Releases → New, tag `v<version>` existant) : le tag et le paquet npm ne suffisent pas.
+Le tag `v*` déclenche [release.yml](.forgejo/workflows/release.yml) : vérification que l'étiquette égale la version du `package.json` et suite de tests, `npm publish` vers le [registre npm Forgejo](https://forgejo.gdelaunay.fr/gdelaunay/-/packages) (jeton `NPM_TOKEN` en secret du dépôt), puis création de la release du tag avec le `.tgz` en archive. Rien d'autre à faire : le registre est le canal d'installation, l'asset ne sert qu'à la traçabilité.
 
-`npm whoami` ne fonctionne pas sur Forgejo (endpoint non implémenté) : le premier `npm publish` sert de test du token.
+Publier depuis son poste (à éviter, la CI le fait) : token Forgejo (Settings → Applications, permission package Read and Write) puis `npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>`. `npm whoami` ne fonctionne pas sur Forgejo (endpoint non implémenté) : le premier `npm publish` sert de test du token.

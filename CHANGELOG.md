@@ -6,6 +6,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## [Non publié]
 
+### Motorisation
+- Le moteur Power Fx du toolkit est remplacé par la bibliothèque [Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas) : lecture des apps (`AppLoader`), typage et liaison (`AppTypes`), exécution des tests (`TestRunner`). `engine/fx` ne garde que la politique de rapport (`AppChecker`, `FormulaColumnChecker`) et l'hôte JSON (~3,2k lignes de moteur supprimées).
+- Catalogue des contrôles et corpus de fixtures : copies du toolkit supprimées, remplacées par celles de la lib (`reference/controls/` synchronisé, paquet de contenu `Pp.Canvas.Fixtures` en cache).
+
+### Infrastructure
+- Release automatisée : le tag `v*` déclenche le gate (étiquette == version, lint, tests), `npm publish` vers le registre Forgejo et la release du tag avec le `.tgz` ([release.yml](.forgejo/workflows/release.yml)).
+
 ## [0.10.0] - 2026-11-18
 
 ### Sécurité

@@ -1,0 +1,74 @@
+name: Release
+
+# Sur étiquette v* : gate (étiquette == version du package.json + suite de tests), puis npm publish
+# vers le registre npm Forgejo, et création de la release du tag avec le .tgz en asset. Modèle : pp-canvas.
+#
+# Le paquet embarque le moteur compilé : prepack (scripts/build-engine.mjs) compile engine/fx, qui
+# restaure Pp.Canvas et le fork Pp.PowerFx sur le feed NuGet Forgejo (engine/fx/nuget.config).
+#
+# Secrets requis : NPM_TOKEN (token Forgejo, permission package write). GITHUB_TOKEN sert à la release.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Gate — étiquette == version
+        run: |
+          expected="$(node -p "require('./package.json').version")"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$expected" ]; then
+            echo "::error::étiquette $GITHUB_REF_NAME ≠ version du package.json ($expected) — bumper avant de tagger."
+            exit 1
+          fi
+      - run: npm ci
+      - name: Gate — lint et tests (i18n inclus dans la suite)
+        run: |
+          npm run lint
+          npm test
+
+  publish:
+    needs: gate
+    runs-on: ubuntu-latest
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: npm ci
+      - name: Publication sur le registre Forgejo
+        run: |
+          # prepublishOnly (garde-fous : Git propre, lint, tests) et prepack (moteur compilé) joués par npm publish ;
+          # le registre est celui de publishConfig dans package.json.
+          echo "//forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=${NPM_TOKEN}" >> "$HOME/.npmrc"
+          npm publish --access public
+      - name: Archive du paquet
+        run: |
+          mkdir -p artifacts
+          npm pack --pack-destination artifacts
+      - name: Release du tag (asset .tgz)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/ci-release.mjs --dir artifacts

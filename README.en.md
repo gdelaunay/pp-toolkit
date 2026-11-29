@@ -183,20 +183,13 @@ The control catalog (`reference/controls/`) does not come from `_upstream/`: it 
 
 ## Publishing (maintainers)
 
-One-time setup: Forgejo token (Settings → Applications, package permission Read and Write, all repositories), then:
-
-```
-npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>
-```
-
 Release: move the `[Non publié]` section of `CHANGELOG.md` (and `[Unreleased]` of `CHANGELOG.en.md`) under the version number and commit it, then (`npm version` bumps package.json, commits and tags):
 
 ```
 npm version patch|minor|major
 git push --follow-tags
-npm publish
 ```
 
-Then create the Forgejo Release on the pushed tag (Releases → New, existing `v<version>` tag): the tag and the npm package are not enough.
+The `v*` tag triggers [release.yml](.forgejo/workflows/release.yml): it checks that the tag equals the `package.json` version and runs the test suite, publishes to the [Forgejo npm registry](https://forgejo.gdelaunay.fr/gdelaunay/-/packages) (`NPM_TOKEN` repository secret), then creates the tag release with the `.tgz` as archive. Nothing else to do: the registry is the install channel, the asset is traceability only.
 
-`npm whoami` does not work on Forgejo (endpoint not implemented): the first `npm publish` acts as the token test.
+Publishing from your own machine (avoid, CI does it): Forgejo token (Settings → Applications, package permission Read and Write) then `npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>`. `npm whoami` does not work on Forgejo (endpoint not implemented): the first `npm publish` acts as the token test.
