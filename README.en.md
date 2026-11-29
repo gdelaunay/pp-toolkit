@@ -19,8 +19,6 @@
 
 ---
 
-Independent project, not affiliated with or endorsed by Microsoft. The Power Apps formats and behaviors it supports were documented by observation (exported files, results in Studio), for interoperability. Microsoft, Power Platform, Power Apps, Power Automate and Dataverse are trademarks of the Microsoft group of companies.
-
 The toolkit is installed globally with npm (once per machine). A project matches one Power Platform solution. It starts from an empty repo: `pp init` creates `pp.config.json` in it, then `pp pull` exports the solution from the environment and extracts its sources into `solutions/`.
 
 ```
@@ -194,3 +192,7 @@ git push --follow-tags
 The `v*` tag triggers [release.yml](.forgejo/workflows/release.yml): it checks that the tag equals the `package.json` version and runs the test suite, publishes to the [Forgejo npm registry](https://forgejo.gdelaunay.fr/gdelaunay/-/packages) (`NPM_TOKEN` repository secret), then creates the tag release with the `.tgz` as archive. Nothing else to do: the registry is the install channel, the asset is traceability only.
 
 Publishing from your own machine (avoid, CI does it): Forgejo token (Settings → Applications, package permission Read and Write) then `npm config set //forgejo.gdelaunay.fr/api/packages/gdelaunay/npm/:_authToken=<TOKEN>`. `npm whoami` does not work on Forgejo (endpoint not implemented): the first `npm publish` acts as the token test.
+
+---
+
+<sub>Independent project, not affiliated with or endorsed by Microsoft. The Power Apps formats and behaviors it supports were documented by observation (exported files, results in Studio), for interoperability. Microsoft, Power Platform, Power Apps, Power Automate and Dataverse are trademarks of the Microsoft group of companies.</sub>
