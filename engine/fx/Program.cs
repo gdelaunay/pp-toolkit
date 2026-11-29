@@ -21,9 +21,9 @@ try
     using var input = JsonDocument.Parse(Console.In.ReadToEnd());
     if (input.RootElement.TryGetProperty("dumpCatalog", out _))
     {
-        // Catalogue embarqué dans la lib : la copie reference/controls/ du toolkit doit rester identique (scripts/catalog-sync-test.mjs)
+        // Copie toolkit à garder synchronisée : app-screen.json, embarqué sans voie fichier (controls.json est livré en contentFiles)
         var asm = typeof(PpCanvas.Loading.Catalog).Assembly;
-        Console.Out.Write(JsonSerializer.Serialize(new { controls = CatalogResource(asm, "controls.json"), appScreen = CatalogResource(asm, "app-screen.json") }, Json.Options));
+        Console.Out.Write(JsonSerializer.Serialize(new { appScreen = CatalogResource(asm, "app-screen.json") }, Json.Options));
         return 0;
     }
     if (input.RootElement.TryGetProperty("tests", out var tests))

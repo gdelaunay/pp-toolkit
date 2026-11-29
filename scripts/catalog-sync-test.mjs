@@ -18,7 +18,8 @@ check('app-screen.json conforme au paquet embarqué', () =>
   deepStrictEqual(JSON.parse(readFileSync(join(import.meta.dirname, '..', 'reference', 'controls', 'app-screen.json'), 'utf8')), JSON.parse(embedded.appScreen)));
 check('controls.json livré par le paquet (contentFiles)', () => {
   const controls = JSON.parse(readFileSync(catalogPath('controls.json'), 'utf8'));
-  if (Object.keys(controls).length < 100) throw new Error(`catalogue suspect : ${Object.keys(controls).length} contrôles`);
+  // 118 contrôles dans le paquet épinglé : un bump qui change le catalogue doit être un choix, pas une dérive
+  if (Object.keys(controls).length !== 118) throw new Error(`catalogue inattendu : ${Object.keys(controls).length} contrôles (118 dans Pp.Canvas 0.1.3) → npm run build:engine puis node scripts/sync-catalog.mjs`);
 });
 
 console.log(failures ? `${failures} échec(s)` : 'OK');

@@ -8,12 +8,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ### Motorisation
 - Le moteur Power Fx du toolkit est remplacé par la bibliothèque [Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas) : lecture des apps (`AppLoader`), typage et liaison (`AppTypes`), exécution des tests (`TestRunner`). `engine/fx` ne garde que la politique de rapport (`AppChecker`, `FormulaColumnChecker`) et l'hôte JSON (~3,2k lignes de moteur supprimées).
-- Catalogue des contrôles et corpus de fixtures : copies du toolkit supprimées, remplacées par celles de la lib (`reference/controls/` synchronisé, paquet de contenu `Pp.Canvas.Fixtures` en cache).
+- Catalogue et corpus : copies du toolkit supprimées, la lib les produit. `controls.json` vient du paquet épinglé (contentFiles copiés dans `engine/fx/dist/`, lus par les validateurs Node) ; le corpus de fixtures du paquet de contenu `Pp.Canvas.Fixtures` (cache par version) ; `reference/controls/` ne garde qu'`app-screen.json`, ressource embarquée sans voie fichier.
 
 ### Infrastructure
 - Release automatisée : le tag `v*` déclenche le gate (étiquette == version, lint, tests), `npm publish` vers le registre Forgejo et la release du tag avec le `.tgz` ([release.yml](.forgejo/workflows/release.yml)).
-- Garde-fou du catalogue : `scripts/catalog-sync-test.mjs` vérifie que `reference/controls/` reste la copie du paquet épinglé, `scripts/sync-catalog.mjs` la recopie. Cache de fixtures écrit atomiquement (deux tests lancés ensemble ne se marchent pas dessus).
-- Catalogue : `Pp.Canvas` épinglé en `[0.1.3]`, qui livre `controls.json` en fichiers (contentFiles copiés dans `engine/fx/dist/`) : la copie `reference/controls/controls.json` est supprimée, les validateurs Node lisent le fichier du paquet ; `app-screen.json` reste une copie vérifiée par le garde-fou.
+- Garde-fous : `scripts/catalog-sync-test.mjs` (dans `npm test`) vérifie la copie `app-screen.json`, le contenu du paquet et le nombre de contrôles ; `scripts/sync-catalog.mjs` recopie après un bump. Cache de fixtures écrit atomiquement (deux tests lancés ensemble ne se marchent pas dessus).
 
 ## [0.10.0] - 2026-11-18
 

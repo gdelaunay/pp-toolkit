@@ -132,7 +132,7 @@ The executed behavior (input, lists, galleries, components, timers, forms, Datav
 | `validators/pa-formulas/index.mjs` | Validator: grouping per app, engine call, positions |
 | `validators/pa-formulas/model.mjs` | Position scan: one rule per formula (`Rules`) |
 | `validators/pa-formulas/test.mjs` | Regression test (`Test` app, reporting policy) |
-| `engine/fx/index.mjs` | dotnet lookup, recompilation if sources changed (`engine/fx/dist`), calls (`checkApps`, `checkFormulaColumns`, `runTests`) |
+| `engine/fx/index.mjs` | dotnet lookup, recompilation if sources changed (`engine/fx/dist`), calls (`checkApps`, `checkFormulaColumns`, `runTests`), catalog resolver (`catalogPath`) |
 | `engine/fx/nuget.config` | Forgejo NuGet feed: `Pp.Canvas`, `Pp.PowerFx` fork |
 | `engine/fx/AppChecker.cs` | Reporting policy: noise filters, own rules, severities |
 | `engine/fx/FormulaColumnChecker.cs` | Dataverse formula columns (`tables/*.yaml`, [data.md](data.md)) |
@@ -141,6 +141,9 @@ The executed behavior (input, lists, galleries, components, timers, forms, Datav
 | `engine/fx/I18n.cs` | Toolkit messages in the chosen language (catalog `i18n/en.json`) |
 | `engine/fx/smoke-test.mjs` | Engine canary (minimal app laid down in a temp folder) |
 | `engine/fx/runtime-test.mjs` | Suites run on three apps of the library corpus |
+| `core/fixtures.mjs` | `Pp.Canvas.Fixtures` corpus: pinned package download, atomic cache (`fixturesDir`) |
+| `scripts/sync-catalog.mjs` | Recopy `app-screen.json` from the pinned package (after a bump) |
+| `scripts/catalog-sync-test.mjs` | Guard: `app-screen` copy in sync, `controls.json` present in dist/, 118 controls |
 
 ## Maintenance
 
@@ -170,5 +173,6 @@ The toolkit references two feed packages: `Pp.Canvas` and, through it, the `Pp.P
 
 ### Notes
 
+- Since the switch, `pa-controls` and `pa-qa` read `engine/fx/dist/reference/controls.json`: they depend on the package (shipped in the npm tarball; in a clone, on `dist/` — compiled on demand, SDK required, otherwise an explicit error). It is no longer a versioned file anyone can bump by hand.
 - The control catalog is carried by the library: `controls.json` ships as package contentFiles, copied into `engine/fx/dist/` at build time — the Node validators (`pa-controls`, `pa-qa`) read it there (`catalogPath`) without touching the assembly. `app-screen.json`, embedded with no file path, remains a synchronized `reference/controls/` copy. `scripts/catalog-sync-test.mjs` (in `npm test`) checks both; after a version bump: `node scripts/sync-catalog.mjs`.
 - In pa.yaml, `: ` is forbidden in a plain scalar (`=UpdateContext({a: 1})`): use a `|-` block whose first line starts with `=`.

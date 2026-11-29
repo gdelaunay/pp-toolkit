@@ -48,7 +48,7 @@ export default {
         return;
       }
       for (const d of res.diagnostics) {
-        const rule = rules.rules.get(d.rule);
+        const rule = rules.byId.get(d.rule);
         if (!rule || !wanted.has(rule.file)) continue;
         const { file, line, col } = rules.position(d.rule, d.start);
         diagnostics.push({

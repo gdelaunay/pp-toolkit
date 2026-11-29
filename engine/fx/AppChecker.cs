@@ -291,8 +291,11 @@ sealed class AppChecker
 
     // ---- Règles propres ----
 
-    // Contrôles acceptés par Reset : relevé par compile_canvas sur les 113 contrôles du catalogue (le catalogue donne à tort
-    // une propriété Reset à Classic/Icon). Tout autre contrôle du catalogue est refusé ; composants et contrôles hors catalogue : non signalés
+    // Contrôles acceptés par Reset : relevé par compile_canvas sur le catalogue de 113 contrôles (il en donne un tort à
+    // Classic/Icon). Tout autre contrôle relevé est refusé ; composants et contrôles hors catalogue : non signalés.
+    // Pp.Canvas 0.1.3 ajoute cinq contrôles modernes au catalogue : non relevés, ils sont traités comme hors catalogue
+    static readonly string[] CatalogueNonReleve = ["ModernAvatarGroup", "ModernCardGallery", "ModernMetricCard", "ModernPersona", "Table"];
+
     static readonly HashSet<string> ResettableControls = ["AddMedia", "Attachments", "Audio", "BarcodeScanner", "BusinessCardReader",
         "Classic/CheckBox", "Classic/ComboBox", "Classic/DatePicker", "Classic/DropDown", "Classic/Radio", "Classic/Slider", "Classic/TextInput",
         "Classic/Toggle", "FluidGrid", "FormProcessor", "Gallery", "ListBox", "Lookup", "Microphone", "ModernAttachments", "ModernCheckbox",
@@ -307,7 +310,7 @@ sealed class AppChecker
             if (call.Head.Name.Value != "Reset" || call.Args.ChildNodes is not [FirstNameNode target]) continue;
             var el = _elements.Values.FirstOrDefault(e => e.Name == target.Ident.Name.Value);
             if (el == null || el.Kind != ElementKind.Control || el.Control is null or "CanvasComponent"
-                || ResettableControls.Contains(el.Control)) continue;
+                || ResettableControls.Contains(el.Control) || CatalogueNonReleve.Contains(el.Control)) continue;
             var span = target.GetCompleteSpan();
             yield return new Diagnostic(rule.Id, span.Min, span.Lim, "error", "ErrNotResettable", T($"La fonction attend un contrôle réinitialisable comme entrée ({el.Control} ne l'est pas)."));
         }

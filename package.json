@@ -29,6 +29,7 @@
     "cli",
     "core",
     "engine",
+    "!engine/fx/dist/reference/studio",
     "validators",
     "components",
     "templates",

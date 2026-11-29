@@ -157,7 +157,7 @@ export function catalogPath(name) {
   const f = join(dist, 'reference', name);
   if (!existsSync(f)) {
     try { compile(); } catch (e) { throw new Error(tr`catalogue Pp.Canvas indisponible : ${e.message}`); }
-    if (!existsSync(f)) throw new Error(tr`catalogue Pp.Canvas indisponible : dist/reference/${name} absent (paquet 0.1.3 ou plus récent requis)`);
+    if (!existsSync(f)) throw new Error(tr`catalogue Pp.Canvas indisponible : dist/reference/${name} absent (paquet épinglé trop ancien, relancer npm run build:engine)`);
   }
   return f;
 }

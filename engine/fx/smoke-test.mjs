@@ -51,8 +51,8 @@ Cases:
 `);
 
   const rules = Rules.load(dir);
-  const ok = [...rules.rules].find(([, r]) => r.owner === 'lbl' && r.property === 'Text')[0];
-  const inconnu = [...rules.rules].find(([, r]) => r.owner === 'lbl2' && r.property === 'Text')[0];
+  const ok = [...rules.byId].find(([, r]) => r.owner === 'lbl' && r.property === 'Text')[0];
+  const inconnu = [...rules.byId].find(([, r]) => r.owner === 'lbl2' && r.property === 'Text')[0];
 
   check('typage : le moteur répond sans erreur', () => {
     const [res] = checkApps([{ dir, rules: rules.toJSON() }]);

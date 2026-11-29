@@ -30,7 +30,7 @@ function lineStarts(source, node, text) {
 export class Rules {
   constructor(appDir) {
     this.appDir = appDir;
-    this.rules = new Map(); // id → { file, screen, owner, property, text?, node, lineCounter, starts, prefix? }
+    this.byId = new Map(); // id → { file, screen, owner, property, text?, node, lineCounter, starts, prefix? }
   }
 
   static load(appDir) {
@@ -43,13 +43,13 @@ export class Rules {
 
   // Règles pour le moteur : [{ id, screen, owner, property, text? }] — text : formule de test, hors modèle de la lib
   toJSON() {
-    return [...this.rules].map(([id, r]) => ({ id, screen: r.screen ?? null, owner: r.owner, property: r.property,
+    return [...this.byId].map(([id, r]) => ({ id, screen: r.screen ?? null, owner: r.owner, property: r.property,
       ...(r.test && { text: r.text }) }));
   }
 
   // Position (ligne, colonne) dans le fichier d'un décalage dans le texte de la formule
   position(id, offset) {
-    const rule = this.rules.get(id);
+    const rule = this.byId.get(id);
     const prefix = rule.prefix ?? '=';
     const value = prefix + rule.text;
     const index = Math.min(offset + prefix.length, value.length);
@@ -91,8 +91,8 @@ export class Rules {
     if (!existsSync(dir)) return;
     const formula = (ctx, owner, property, node) => {
       if (!isScalar(node) || typeof node.value !== 'string' || !node.value.trim()) return;
-      const id = String(this.rules.size);
-      this.rules.set(id, { file: ctx.file, screen: null, owner, property, text: node.value, test: true, prefix: '', node, lineCounter: ctx.lineCounter,
+      const id = String(this.byId.size);
+      this.byId.set(id, { file: ctx.file, screen: null, owner, property, text: node.value, test: true, prefix: '', node, lineCounter: ctx.lineCounter,
         starts: lineStarts(ctx.source, node, node.value) });
     };
     for (const name of readdirSync(dir).filter((f) => f.endsWith('.yaml') && f !== '_runtime.yaml').sort()) {
@@ -134,8 +134,8 @@ export class Rules {
       const node = pair.value;
       if (!isScalar(node) || typeof node.value !== 'string' || !node.value.startsWith('=')) continue;
       const property = keyOf(pair);
-      const id = String(this.rules.size);
-      this.rules.set(id, { file: ctx.file, screen, owner, property, text: node.value.slice(1), node, lineCounter: ctx.lineCounter,
+      const id = String(this.byId.size);
+      this.byId.set(id, { file: ctx.file, screen, owner, property, text: node.value.slice(1), node, lineCounter: ctx.lineCounter,
         starts: lineStarts(ctx.source, node, node.value) });
     }
   }

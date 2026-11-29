@@ -171,7 +171,7 @@ sandbox/      projet de test local, non versionné : pp --root sandbox (ou pp de
 - **QA canvas** : les règles `QACHK-*` du validateur `pa-qa` viennent du plugin canvas-apps de [power-platform-skills](https://github.com/microsoft/power-platform-skills/tree/main/plugins/canvas-apps) (`references/QAChecks.md`), attendu dans `_upstream/canvas-apps/`.
 - **Runtime** : `_upstream/` contient aussi `pp-runtimes` (`canvas/`, `database/`), produit du runtime complet (serveur, recalcul, rendu) et DataWorld ; la sémantique canvas commune aux deux est la bibliothèque `Pp.Canvas` (NuGet Forgejo, [doc](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas/src/branch/main/docs/fr/README.md)).
 
-Le catalogue des contrôles (`reference/controls/`) ne vient pas de `_upstream/` : c'est une copie synchronisée du catalogue de [Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas) (`reference/`, [documentation](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas/src/branch/main/docs/fr/reference.md)) : la lib le produit, le toolkit le lit.
+Le catalogue des contrôles ne vient pas de `_upstream/` : `controls.json` est livré par le paquet [Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas) (contentFiles, copiés dans `engine/fx/dist/` à la compilation) ; il ne reste dans `reference/controls/` que `app-screen.json`, copie synchronisée de la ressource embarquée, sans voie fichier ([documentation](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas/src/branch/main/docs/fr/reference.md)) : la lib produit, le toolkit lit.
 
 **Validateur** : `validators/<id>/index.mjs` exporte `{ id, description, match(file), run(files, ctx) }` et renvoie des diagnostics `{ file, line, col?, severity, message, rule? }`, affichés au format `fichier:ligne:col: error: message [id/règle]`.
 

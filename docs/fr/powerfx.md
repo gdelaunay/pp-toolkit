@@ -132,7 +132,7 @@ Le comportement exécuté (saisie, listes, galeries, composants, timers, formula
 | `validators/pa-formulas/index.mjs` | Validateur : regroupement par app, appel du moteur, positions |
 | `validators/pa-formulas/model.mjs` | Scan des positions : une règle par formule (`Rules`) |
 | `validators/pa-formulas/test.mjs` | Test de non-régression (app `Test`, politique de rapport) |
-| `engine/fx/index.mjs` | Recherche de dotnet, compilation si les sources ont changé (`engine/fx/dist`), appel (`checkApps`, `checkFormulaColumns`, `runTests`) |
+| `engine/fx/index.mjs` | Recherche de dotnet, compilation si les sources ont changé (`engine/fx/dist`), appel (`checkApps`, `checkFormulaColumns`, `runTests`), résolveur du catalogue (`catalogPath`) |
 | `engine/fx/nuget.config` | Feed NuGet Forgejo : `Pp.Canvas`, fork `Pp.PowerFx` |
 | `engine/fx/AppChecker.cs` | Politique de rapport : filtres de bruit, règles propres, sévérités |
 | `engine/fx/FormulaColumnChecker.cs` | Colonnes formule Dataverse (`tables/*.yaml`, [data.md](data.md)) |
@@ -141,6 +141,9 @@ Le comportement exécuté (saisie, listes, galeries, composants, timers, formula
 | `engine/fx/I18n.cs` | Messages du toolkit dans la langue choisie (catalogue `i18n/en.json`) |
 | `engine/fx/smoke-test.mjs` | Canari du moteur (app minimale posée en temporaire) |
 | `engine/fx/runtime-test.mjs` | Exécution des suites sur trois apps du corpus de la lib |
+| `core/fixtures.mjs` | Corpus `Pp.Canvas.Fixtures` : téléchargement du paquet épinglé, cache atomique (`fixturesDir`) |
+| `scripts/sync-catalog.mjs` | Recopie `app-screen.json` depuis le paquet épinglé (après un bump) |
+| `scripts/catalog-sync-test.mjs` | Garde-fou : copie `app-screen` conforme, `controls.json` présent dans dist/, 118 contrôles |
 
 ## Maintenance
 
@@ -170,5 +173,6 @@ Le toolkit référence deux paquets du feed Forgejo : `Pp.Canvas` et, par son in
 
 ### Notes
 
+- Depuis la bascule, `pa-controls` et `pa-qa` lisent `engine/fx/dist/reference/controls.json` : ils dépendent du paquet (livré dans le npm ; dans un clone, de `dist/` — compilé à la demande, SDK requis, sinon erreur explicite). Ce n'est plus un fichier versionné qui tombe sous la main.
 - Le catalogue des contrôles, la lib le porte : `controls.json` est livré par le paquet en contentFiles et copié dans `engine/fx/dist/` à la compilation — les validateurs Node (`pa-controls`, `pa-qa`) le lisent là (`catalogPath`), sans lire l'assembly. `app-screen.json`, embarqué sans voie fichier, reste une copie `reference/controls/` synchronisée. `scripts/catalog-sync-test.mjs` (dans `npm test`) vérifie les deux ; après une montée de version : `node scripts/sync-catalog.mjs`.
 - En pa.yaml, `: ` est interdit dans un scalaire simple (`=UpdateContext({a: 1})`) : utiliser un bloc `|-` dont la première ligne commence par `=`.

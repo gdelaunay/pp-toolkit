@@ -5,7 +5,7 @@
 - Cycle pull → validate → pack → push / check.
 - Canvas apps : validation sans Studio, `pp apps new` / `add-table` / `sync`, index des contrôles ([docs/fr/canvas.md](docs/fr/canvas.md)).
 - Bibliothèques de composants : `pp libraries new`, mise à jour des apps qui les importent ([docs/fr/canvas.md](docs/fr/canvas.md#bibliothèques-de-composants)).
-- Tests Test Studio : `pp apps tests`, exécution locale `pp apps tests run`, connecteurs simulés ([docs/fr/tests.md](docs/fr/tests.md)) ; limites : [docs/fr/powerfx.md](docs/fr/powerfx.md#limites-de-lexécution). Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes/canvas`.
+- Tests Test Studio : `pp apps tests`, exécution locale `pp apps tests run`, connecteurs simulés ([docs/fr/tests.md](docs/fr/tests.md)) ; limites : [docs/fr/powerfx.md](docs/fr/powerfx.md#limites-de-lexécution). Runtime complet (serveur, recalcul, rendu) : dépôt `pp-runtimes`, moteur partagé [Pp.Canvas](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas).
 - Tables Dataverse : `pp tables`, diagramme `pp tables erd` ([docs/fr/tables.md](docs/fr/tables.md)).
 - Vues et formulaires : `pp views`, `pp forms`, dans les deux sens ([docs/fr/views-forms.md](docs/fr/views-forms.md)).
 - Apps model-driven : `pp mda` ([docs/fr/model-apps.md](docs/fr/model-apps.md)).
